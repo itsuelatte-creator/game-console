@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>별빛 지뢰찾기</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #fffff9; background: radial-gradient(ellipse at top, #342051, #130e24 65%); min-height: 100dvh; font: 16px system-ui, sans-serif; }
+  main { width: min(100% - 24px, 700px); margin: auto; padding: 28px 0; }
+  header, .controls, .stats { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  h1 { margin: 0; color: #ffe393; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+  a { color: #a4ffea; }
+  .controls, .stats { margin-top: 16px; }
+  button, select { font: inherit; color: inherit; background: #33264e; border: 1px solid #8b70ac; border-radius: 8px; padding: 8px; }
+  button { cursor: pointer; }
+  button[aria-pressed="true"] { background: #ffe393; color: #231839; }
+  :focus-visible { outline: 2px solid #a4ffea; outline-offset: 2px; }
+  .stats { color: #e0d8f0; font-variant-numeric: tabular-nums; }
+  .board-wrap { overflow: auto; margin-top: 12px; padding: 4px; }
+  #board { display: grid; gap: 3px; width: max-content; margin: auto; }
+  .cell { width: clamp(32px, 7vw, 43px); aspect-ratio: 1; padding: 0; border-radius: 5px; touch-action: manipulation; font-weight: 800; box-shadow: inset 0 2px #b7a4d040; }
+  .cell.open { background: #1b152b; box-shadow: none; border-color: #524062; }
+  .cell.mine { background: #792a53; }
+  .cell[data-number="1"] { color: #84e7ff; }
+  .cell[data-number="2"] { color: #a4ffb8; }
+  .cell[data-number="3"] { color: #ffacaa; }
+  .cell[data-number="4"], .cell[data-number="5"] { color: #ffe393; }
+  p { color: #e0d8f0; line-height: 1.55; }
+  #status { min-height: 1.55em; color: #ffe393; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>별빛 지뢰찾기</h1><a href="../">오락실 메인</a></header>
+  <div class="controls">
+    <strong id="stage"></strong>
+    <button id="flag-mode" type="button" aria-pressed="false">🚩 깃발 모드</button>
+    <button id="restart" type="button">처음부터</button>
+    <button id="next" type="button" hidden>다음 스테이지</button>
+  </div>
+  <div class="stats"><span>남은 지뢰 <strong id="remaining"></strong></span><span>시간 <strong id="time">0초</strong></span><span>이 판 최단 기록 <strong id="best">—</strong></span></div>
+  <div class="board-wrap"><div id="board" role="group" aria-label="지뢰찾기 보드"></div></div>
+  <p id="status" role="status"></p>
+  <p>숫자는 주변 지뢰의 개수예요. PC에서는 우클릭, 모바일에서는 깃발 모드로 표시하세요. 열린 숫자 칸을 누르면 주변 깃발 수가 맞을 때 나머지 칸이 열려요.</p>
+</main>
+<script>
+  function stageSettings(stage) {
+    const size = Math.min(16, 7 + stage);
+    const mines = Math.min(Math.floor(size * size * .42), Math.floor(size * size * .15) + stage - 1);
+    return { size, mines };
+  }
+
+  function neighbors(index, size) {
+    const row = Math.floor(index / size), col = index % size;
+    const nearby = [];
+    for (let y = Math.max(0, row - 1); y <= Math.min(size - 1, row + 1); y++) {
+      for (let x = Math.max(0, col - 1); x <= Math.min(size - 1, col + 1); x++) {
+        const next = y * size + x;
+        if (next !== index) nearby.push(next);
+      }
+    }
+    return nearby;
+  }
+
+  function seedBoard(cells, size, mines, first) {
+    const safe = new Set([first, ...neighbors(first, size)]);
+    const pool = cells.map((_, index) => index).filter(index => !safe.has(index));
+    for (let i = 0; i < mines; i++) {
+      const next = i + Math.floor(Math.random() * (pool.length - i));
+      [pool[i], pool[next]] = [pool[next], pool[i]];
+      cells[pool[i]].mine = true;
+    }
+    cells.forEach((cell, index) => {
+      cell.count = neighbors(index, size).filter(next => cells[next].mine).length;
+    });
+  }
+
+  function uncover(game, index) {
+    const cell = game.cells[index];
+    if (cell.flag || game.phase === "won" || game.phase === "lost") return;
+    if (game.phase === "ready") {
+      seedBoard(game.cells, game.size, game.mines, index);
+      game.started = performance.now();
+      game.phase = "playing";
+    }
+    let queue = [index];
+    if (cell.open) {
+      const nearby = neighbors(index, game.size);
+      if (!cell.count || nearby.filter(next => game.cells[next].flag).length !== cell.count) return;
+      queue = nearby;
+    }
+    while (queue.length) {
+      const current = queue.pop();
+      const next = game.cells[current];
+      if (next.open || next.flag) continue;
+      next.open = true;
+      if (next.mine) {
+        game.phase = "lost";
+        game.hit = current;
+        return;
+      }
+      game.opened++;
+      if (!next.count) queue.push(...neighbors(current, game.size));
+    }
+    if (game.opened === game.cells.length - game.mines) game.phase = "won";
+  }
+
+  const $ = id => document.getElementById(id);
+  const board = $("board");
+  const nextStage = $("next");
+  let stage = 1;
+  const mode = $("flag-mode");
+  const sessionBest = new Map();
+  let game;
+  let buttons;
+  let flagMode = false;
+  let focusIndex = 0;
+
+  function record(seconds) {
+    const key = "sweet-arcade-mines-stage-" + stage;
+    let previous = sessionBest.get(key) ?? Infinity;
+    try { previous = Math.min(previous, Number(localStorage.getItem(key) ?? Infinity)); } catch {}
+    const best = seconds === undefined ? previous : Math.min(previous, seconds);
+    if (seconds !== undefined) {
+      sessionBest.set(key, best);
+      try { localStorage.setItem(key, String(best)); } catch {}
+    }
+    $("best").textContent = Number.isFinite(best) ? best + "초" : "—";
+  }
+
+  function updateTime() {
+    if (game.phase === "playing") game.seconds = Math.floor((performance.now() - game.started) / 1000);
+    $("time").textContent = game.seconds + "초";
+  }
+
+  function render() {
+    const lost = game.phase === "lost";
+    game.cells.forEach((cell, index) => {
+      const button = buttons[index];
+      const number = cell.open && !cell.mine ? cell.count : 0;
+      const mine = lost && cell.mine;
+      const wrong = lost && cell.flag && !cell.mine;
+      const state = mine ? (index === game.hit ? "밟은 지뢰" : "지뢰") : wrong ? "잘못 꽂은 깃발"
+        : cell.flag ? "깃발" : cell.open ? (number ? "주변 지뢰 " + number : "빈칸") : "닫힌 칸";
+      button.classList.toggle("open", cell.open);
+      button.classList.toggle("mine", mine || wrong);
+      button.dataset.number = number;
+      button.textContent = mine ? "✹" : wrong ? "✕" : cell.flag ? "🚩" : number || "";
+      button.tabIndex = index === focusIndex ? 0 : -1;
+      button.setAttribute("aria-label", (Math.floor(index / game.size) + 1) + "행 " + (index % game.size + 1) + "열, " + state);
+    });
+    $("remaining").textContent = game.mines - game.flags;
+  }
+
+  function act(index, flag) {
+    if (game.phase === "won" || game.phase === "lost") return;
+    focusIndex = index;
+    const cell = game.cells[index];
+    if (flag && !cell.open) {
+      if (cell.flag || game.flags < game.mines) {
+        cell.flag = !cell.flag;
+        game.flags += cell.flag ? 1 : -1;
+      } else $("status").textContent = "깃발을 모두 사용했어요.";
+    } else if (!flag) uncover(game, index);
+
+    if (game.phase === "won" || game.phase === "lost") {
+      game.seconds = Math.floor((performance.now() - game.started) / 1000);
+      if (game.phase === "won") {
+        record(game.seconds);
+        nextStage.hidden = false;
+      }
+      $("status").textContent = game.phase === "won"
+        ? stage + "단계 클리어! " + game.seconds + "초 · 다음 스테이지로 도전하세요." : "지뢰를 밟았어요. 1단계부터 다시 도전할 수 있어요.";
+    } else if (!flag) $("status").textContent = "지뢰가 없는 칸을 모두 여세요.";
+    updateTime();
+    render();
+  }
+
+  function reset() {
+    const { size, mines } = stageSettings(stage);
+    $("stage").textContent = stage + "단계 · " + size + "×" + size + " · 지뢰 " + mines + "개";
+    nextStage.hidden = true;
+    game = { size, mines, phase: "ready", flags: 0, opened: 0, seconds: 0,
+      cells: Array.from({ length: size * size }, () => ({ mine: false, open: false, flag: false, count: 0 })) };
+    focusIndex = 0;
+    flagMode = false;
+    mode.setAttribute("aria-pressed", "false");
+    board.style.gridTemplateColumns = "repeat(" + size + ", max-content)";
+    buttons = game.cells.map((_, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "cell";
+      button.dataset.index = index;
+      return button;
+    });
+    board.replaceChildren(...buttons);
+    $("status").textContent = "첫 칸과 그 주변은 안전해요. 아무 칸이나 열어 보세요.";
+    record();
+    updateTime();
+    render();
+  }
+
+  board.addEventListener("click", event => {
+    if (event.target.matches(".cell")) act(Number(event.target.dataset.index), flagMode);
+  });
+  board.addEventListener("contextmenu", event => {
+    if (!event.target.matches(".cell")) return;
+    event.preventDefault();
+    act(Number(event.target.dataset.index), true);
+  });
+  board.addEventListener("keydown", event => {
+    if (!event.target.matches(".cell")) return;
+    const index = Number(event.target.dataset.index);
+    const row = Math.floor(index / game.size), col = index % game.size;
+    const move = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[event.key];
+    if (event.key.toLowerCase() === "f") { event.preventDefault(); act(index, true); }
+    if (!move) return;
+    event.preventDefault();
+    const y = row + move[0], x = col + move[1];
+    if (y < 0 || y >= game.size || x < 0 || x >= game.size) return;
+    buttons[focusIndex].tabIndex = -1;
+    focusIndex = y * game.size + x;
+    buttons[focusIndex].tabIndex = 0;
+    buttons[focusIndex].focus();
+  });
+  mode.addEventListener("click", () => {
+    flagMode = !flagMode;
+    mode.setAttribute("aria-pressed", String(flagMode));
+  });
+  nextStage.addEventListener("click", () => {
+    if (game.phase !== "won") return;
+    stage++;
+    reset();
+    buttons[0].focus();
+  });
+  $("restart").addEventListener("click", () => {
+    stage = 1;
+    reset();
+  });
+  reset();
+  setInterval(updateTime, 200);
+</script>
+</body>
+</html>
