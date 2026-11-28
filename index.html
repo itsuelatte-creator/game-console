@@ -404,69 +404,6 @@
       filter: drop-shadow(0 0 12px rgba(255,255,255,0.12));
     }
 
-    .mines-thumb {
-      background: radial-gradient(ellipse at 50% 35%, #513763, #251a38 75%);
-      padding: 12px;
-    }
-
-    .mines-icon {
-      width: min(100%, 156px);
-      padding: 6px;
-      background: #c5c5cb;
-      border: 4px solid;
-      border-color: #f8f8fb #666673 #666673 #f8f8fb;
-      box-shadow: 0 5px 14px #160c20b3;
-    }
-
-    .mines-icon-display {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      padding: 3px;
-      margin-bottom: 5px;
-      border: 2px solid;
-      border-color: #777783 #f1f1f4 #f1f1f4 #777783;
-    }
-
-    .mines-icon-counter {
-      padding: 1px 3px;
-      background: #171317;
-      color: #ff5149;
-      font: bold clamp(10px, 2.6vw, 15px)/1.2 monospace;
-    }
-
-    .mines-icon-face {
-      display: grid;
-      place-items: center;
-      width: 19px;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      color: #2a1c13;
-      background: #ffd163;
-      font: bold 15px/1 system-ui, sans-serif;
-    }
-
-    .mines-icon-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 1px;
-      background: #878792;
-    }
-
-    .mines-icon-grid span {
-      display: grid;
-      place-items: center;
-      aspect-ratio: 1;
-      background: #c9c9d0;
-      border: 2px solid;
-      border-color: #f7f7fa #9595a2 #9595a2 #f7f7fa;
-      font: bold clamp(8px, 2.5vw, 13px)/1 monospace;
-    }
-
-    .mines-icon-grid .mines-icon-open { border: 0; color: #2146ae; background: #b4b4bc; }
-    .mines-icon-grid .mines-icon-flag { color: #a02124; }
-
     .label {
       padding: 16px 14px 18px;
       text-align: center;
@@ -895,15 +832,31 @@
       </a>
 
       <a class="game-card" href="./minesweeper/">
-        <div class="thumb mines-thumb" aria-hidden="true">
-          <div class="mines-icon">
-            <div class="mines-icon-display">
-              <span class="mines-icon-counter">009</span>
-              <span class="mines-icon-face">☺</span>
-              <span class="mines-icon-counter">000</span>
-            </div>
-            <div class="mines-icon-grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="mines-icon-open">1</span><span class="mines-icon-open">2</span><span class="mines-icon-flag">⚑</span><span></span><span></span><span></span><span class="mines-icon-open"></span><span class="mines-icon-open">1</span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-          </div>
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="240" rx="24" fill="#1a1246"/>
+            <rect x="66" y="25" width="188" height="190" rx="24" fill="#281d66" stroke="#45f3ff" stroke-width="4"/>
+            <g fill="#3f3086">
+              <rect x="86" y="45" width="44" height="44" rx="10"/>
+              <rect x="138" y="45" width="44" height="44" rx="10"/>
+              <rect x="190" y="45" width="44" height="44" rx="10"/>
+              <rect x="86" y="98" width="44" height="44" rx="10"/>
+              <rect x="138" y="98" width="44" height="44" rx="10" fill="#ff4fd8"/>
+              <rect x="190" y="98" width="44" height="44" rx="10" fill="#ffd166"/>
+              <rect x="86" y="151" width="44" height="44" rx="10" fill="#45f3ff"/>
+              <rect x="138" y="151" width="44" height="44" rx="10" fill="#7dff91"/>
+              <rect x="190" y="151" width="44" height="44" rx="10"/>
+            </g>
+            <path d="M153 132v-24l16 6-16 6m-5 12h11" fill="#20143f" stroke="#20143f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+            <g fill="#17132d" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="25">
+              <text x="212" y="129">3</text>
+              <text x="108" y="182">1</text>
+              <text x="160" y="182">2</text>
+            </g>
+            <circle cx="42" cy="74" r="5" fill="#ffd166"/>
+            <circle cx="278" cy="164" r="7" fill="#c77dff"/>
+            <path d="M276 71h12m-6-6v12M38 160h12m-6-6v12" stroke="#45f3ff" stroke-width="3" stroke-linecap="round"/>
+          </svg>
         </div>
         <div class="label">
           <span class="name">별빛 지뢰찾기</span>
