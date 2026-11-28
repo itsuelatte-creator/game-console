@@ -433,28 +433,54 @@
     async function showRankings(area, count) {
       const message = area.querySelector('[role="status"]');
       const list = area.querySelector(".rank-results");
+      let session;
       try {
-        const { player, rankings } = await connectRankings();
-        if (!player) {
-          message.textContent = "오락실에서 게임 ID를 먼저 등록해 주세요.";
-          return;
+        session = await connectRankings();
+      } catch (error) {
+        console.error("갤러그 랭킹 연결 실패", error);
+        message.textContent = "랭킹에 연결하지 못했어요. 점수판을 다시 열어 주세요.";
+        return;
+      }
+
+      if (!area.isConnected) return;
+      const { player, rankings } = session;
+      if (!player) {
+        message.textContent = "오락실에서 게임 ID를 먼저 등록해 주세요.";
+        return;
+      }
+
+      message.textContent = "내 기록을 불러오고 있어요.";
+      list.textContent = "공용 랭킹을 불러오고 있어요.";
+
+      const boardRequest = rankings.getRanking(GAME_ID, count).then(board => {
+        if (area.isConnected) list.innerHTML = renderRankList(board);
+      }).catch(error => {
+        console.error("갤러그 공용 랭킹 조회 실패", error);
+        if (area.isConnected) list.textContent = "공용 랭킹을 불러오지 못했어요. 점수판을 다시 열어 주세요.";
+      });
+
+      let personalFailed = false;
+      const bestRequest = rankings.getMyBest(GAME_ID).then(best => {
+        if (area.isConnected) {
+          state.best = best;
+          updateHUD();
+          if (!personalFailed) message.textContent = "내 최고점 " + best + "점 · 내 순위 확인 중";
         }
-        const [board, best, rank] = await Promise.all([
-          rankings.getRanking(GAME_ID, count),
-          rankings.getMyBest(GAME_ID),
-          rankings.getMyRank(GAME_ID)
-        ]);
+        return best;
+      });
+
+      const personalRequest = Promise.all([bestRequest, rankings.getMyRank(GAME_ID)]).then(([best, rank]) => {
         if (!area.isConnected) return;
-        state.best = best;
-        updateHUD();
         message.textContent = rank === null
           ? "아직 내 기록이 없어요."
           : "내 최고점 " + best + "점 · 내 순위 " + rank + "위";
-        list.innerHTML = renderRankList(board);
-      } catch (error) {
-        console.error("갤러그 랭킹 조회 실패", error);
-        message.textContent = "랭킹을 불러오지 못했어요. 점수판을 다시 열어 주세요.";
-      }
+      }).catch(error => {
+        personalFailed = true;
+        console.error("갤러그 개인 기록 조회 실패", error);
+        if (area.isConnected) message.textContent = "내 기록을 불러오지 못했어요. 점수판을 다시 열어 주세요.";
+      });
+
+      await Promise.all([boardRequest, personalRequest]);
     }
 
     function ensureAudioContext() {
