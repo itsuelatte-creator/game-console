@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네온 궤도 핀볼</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(ellipse at top,#23254a,#080911 68%); color: #edfaff; font: 16px system-ui, sans-serif; }
+  main { width: min(100% - 24px, 460px); margin: 12px auto; }
+  header, .controls, .stats { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h1 { font-size: 1.35rem; margin: 8px 0; }
+  a { color: #90f9ee; }
+  .stats { padding: 8px 0; font-variant-numeric: tabular-nums; }
+  canvas { display: block; width: min(100%, 51dvh); height: auto; margin: auto; border: 2px solid #706b81; border-radius: 14px; background: #15172e; box-shadow: 0 0 0 3px #242333, 0 12px 30px #000b; }
+  button { border: 1px solid #59628b; border-radius: 11px; color: inherit; background: #252945; font: inherit; padding: 10px 13px; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #90f9ee; outline-offset: 3px; }
+  .controls { margin-top: 9px; }
+  .controls button { flex: 1; touch-action: none; }
+  #launch { background: #91f4d8; color: #101629; font-weight: 800; }
+  .table-stats { display:flex; justify-content:space-between; gap:8px; color:#ffd594; font-size:.82rem; padding:7px 0 2px; }
+  p { margin: 8px 0; font-size: .88rem; color: #c5c9e0; }
+  dialog { width: min(90vw, 360px); color: inherit; background: #191c34; border: 1px solid #59628b; border-radius: 16px; }
+  dialog::backdrop { background: #060710bd; }
+  li { margin-bottom: 8px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>네온 궤도 핀볼</h1><a href="../">오락실 메인</a></header>
+  <div class="stats"><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="balls">3</strong></span><button id="rank">랭킹 보기</button></div>
+  <canvas id="table" width="360" height="580" aria-label="핀볼 테이블"></canvas>
+  <div class="table-stats"><span id="combo">배수 ×1</span><span id="targets">타깃 0 / 3</span><span id="bonus">추가 공 대기</span></div>
+  <div class="controls">
+    <button id="left">◀ 왼쪽</button><button id="launch">발사</button><button id="right">오른쪽 ▶</button>
+  </div>
+  <p>← / → 플리퍼 · 스페이스 발사 · 범퍼 연속 명중으로 배수 상승 · 타깃 3개로 추가 공</p>
+  <p id="player" role="status">게임 ID를 확인하고 있어요.</p>
+  <p id="status" role="status">공은 한 판에 3개예요.</p>
+  <button id="retry" hidden>저장 다시 시도</button>
+</main>
+<dialog id="board" aria-labelledby="board-title">
+  <h2 id="board-title">공용 랭킹 TOP 10</h2>
+  <p id="personal"></p><p id="board-status" role="status"></p><ol id="rows"></ol>
+  <form method="dialog"><button autofocus>닫기</button></form>
+</dialog>
+<script type="module">
+const $ = id => document.getElementById(id);
+const canvas = $("table");
+const ctx = canvas.getContext("2d");
+const board = $("board");
+const launch = $("launch");
+const retry = $("retry");
+const R = 7;
+const walls = [
+  [47, 20, 308, 20], [20, 64, 47, 20], [308, 20, 340, 58],
+  [20, 64, 20, 442], [340, 58, 340, 550], [312, 162, 312, 549],
+  [20, 442, 104, 505], [312, 442, 256, 505], [312, 550, 340, 550]
+];
+const bumpers = [
+  { x: 98, y: 195, radius: 24, color: "#7dfbec", points: 150, flash: 0 },
+  { x: 229, y: 195, radius: 24, color: "#e79aff", points: 150, flash: 0 },
+  { x: 166, y: 283, radius: 30, color: "#ffd288", points: 250, flash: 0 },
+  { x: 74, y: 358, radius: 16, color: "#7dfbec", points: 100, flash: 0 },
+  { x: 254, y: 358, radius: 16, color: "#e79aff", points: 100, flash: 0 }
+];
+const flippers = [
+  { x: 104, y: 505, direction: 1, angle: .43, held: false },
+  { x: 256, y: 505, direction: -1, angle: .43, held: false }
+];
+const targets = [
+  { x: 76, y: 111, lit: false },
+  { x: 163, y: 91, lit: false },
+  { x: 247, y: 111, lit: false }
+];
+let chain = 0, chainTimer = 0, extraAwarded = false;
+let ball, score = 0, balls = 3, saving = false, pending = null, rankings, rankingRequest = 0;
+let previous = 0;
+let accumulator = 0;
+const step = 1 / 240;
+
+function park() {
+  ball = { x: 326, y: 530, vx: 0, vy: 0, live: false };
+}
+function refresh() {
+  $("score").textContent = score.toLocaleString("ko-KR");
+  $("balls").textContent = balls;
+  $("combo").textContent = "배수 ×" + multiplier();
+  $("targets").textContent = "타깃 " + targets.filter(t => t.lit).length + " / 3";
+  $("bonus").textContent = extraAwarded ? "추가 공 획득" : "추가 공 대기";
+  launch.disabled = ball.live || saving || pending !== null;
+  launch.textContent = balls ? "발사" : "다시 시작";
+}
+function multiplier() { return Math.min(4, 1 + Math.floor(chain / 3)); }
+function hitBumper(bumper) {
+  chain++;
+  chainTimer = 3;
+  score += bumper.points * multiplier();
+  bumper.flash = .16;
+  refresh();
+}
+function hitTarget(target) {
+  if (target.lit) return;
+  target.lit = true;
+  score += 300 * multiplier();
+  if (targets.every(t => t.lit)) {
+    score += 1000;
+    if (!extraAwarded) { balls++; extraAwarded = true; }
+    $("status").textContent = "타깃 보너스 +1,000점" + (balls > 0 ? " · 추가 공 획득" : "");
+  }
+  refresh();
+}
+function launchBall() {
+  if (launch.disabled) return;
+  if (!balls) { balls = 3; score = 0; extraAwarded = false; targets.forEach(t => { t.lit = false; }); park(); }
+  ball.live = true;
+  ball.vy = -850;
+  $("status").textContent = "범퍼에 맞히면 점수가 올라가요.";
+  refresh();
+}
+function collide(ax, ay, bx, by, radius, kick = 0) {
+  const dx = bx - ax, dy = by - ay;
+  const along = Math.max(0, Math.min(1, ((ball.x - ax) * dx + (ball.y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  const nx = ball.x - (ax + along * dx), ny = ball.y - (ay + along * dy);
+  const distance = Math.hypot(nx, ny);
+  if (!distance || distance >= radius) return false;
+  const ux = nx / distance, uy = ny / distance;
+  ball.x += ux * (radius - distance);
+  ball.y += uy * (radius - distance);
+  const speed = ball.vx * ux + ball.vy * uy;
+  if (speed >= 0 && !kick) return false;
+  const impulse = Math.max(0, -1.75 * speed) + kick;
+  ball.vx += ux * impulse;
+  ball.vy += uy * impulse;
+  return true;
+}
+function flipperEnd(f) {
+  return [f.x + f.direction * Math.cos(f.angle) * 69, f.y + Math.sin(f.angle) * 69];
+}
+function physics(dt) {
+  for (const f of flippers) {
+    const target = f.held ? -.40 : .43;
+    const rising = f.angle > target + .02;
+    f.angle += (target - f.angle) * Math.min(1, dt * 58);
+    if (ball.live) collide(f.x, f.y, ...flipperEnd(f), R + 5, rising && ball.y < f.y + 5 ? 480 : 0);
+  }
+  if (chainTimer > 0) {
+    chainTimer -= dt;
+    if (chainTimer <= 0) { chain = 0; refresh(); }
+  }
+  for (const bumper of bumpers) bumper.flash = Math.max(0, bumper.flash - dt);
+  if (!ball.live) return;
+  ball.vy += 520 * dt;
+  const speed = Math.hypot(ball.vx, ball.vy);
+  if (speed > 950) { ball.vx *= 950 / speed; ball.vy *= 950 / speed; }
+  ball.x += ball.vx * dt;
+  ball.y += ball.vy * dt;
+  for (const wall of walls) collide(...wall, R + 2);
+  for (const b of bumpers) {
+    if (collide(b.x, b.y, b.x, b.y, b.radius + R)) {
+      hitBumper(b);
+    }
+  }
+  for (const t of targets) {
+    if (collide(t.x - 10, t.y, t.x + 10, t.y, R + 5)) hitTarget(t);
+  }
+  if (ball.y > 596 || ball.x < -30 || ball.x > 390) {
+    balls--;
+    chain = 0;
+    chainTimer = 0;
+    park();
+    if (balls) $("status").textContent = "공을 놓쳤어요. 다음 공을 발사하세요.";
+    else {
+      $("status").textContent = "게임 종료 · " + score + "점";
+      if (rankings) { pending = score; void saveResult(); }
+      else $("status").textContent += " · 연습 기록";
+    }
+    refresh();
+  }
+}
+function line(points, color, width) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(points[0], points[1]);
+  ctx.lineTo(points[2], points[3]);
+  ctx.stroke();
+}
+function circle(x, y, radius, fill) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+function draw() {
+  const surface = ctx.createLinearGradient(0, 0, 360, 580);
+  surface.addColorStop(0, "#2a2443");
+  surface.addColorStop(.48, "#121d39");
+  surface.addColorStop(1, "#2a1740");
+  ctx.fillStyle = surface;
+  ctx.fillRect(0, 0, 360, 580);
+  for (let y = 36; y < 570; y += 19) {
+    for (let x = 29; x < 337; x += 19) circle(x, y, .8, "#666081");
+  }
+  ctx.strokeStyle = "#48516e";
+  ctx.lineWidth = 2;
+  for (const [rx, ry, angle] of [[118, 180, -.33], [90, 160, .4], [62, 121, -.62]]) {
+    ctx.beginPath();
+    ctx.ellipse(166, 268, rx, ry, angle, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (const wall of walls) {
+    line(wall, "#100f21", 13);
+    line(wall, "#b17f61", 8);
+    line(wall, "#ecd59d", 2);
+  }
+  for (let i = 0; i < 15; i++) {
+    const angle = (i / 15) * Math.PI * 2;
+    const active = i < chain;
+    circle(166 + Math.cos(angle) * 48, 283 + Math.sin(angle) * 48, 3.5, active ? "#ffe096" : "#594170");
+  }
+  for (const t of targets) {
+    line([t.x - 12, t.y + 3, t.x + 12, t.y + 3], "#42252e", 14);
+    line([t.x - 10, t.y, t.x + 10, t.y], t.lit ? "#faffae" : "#c06d62", 8);
+  }
+  for (const b of bumpers) {
+    circle(b.x, b.y, b.radius + 6, "#34253d");
+    circle(b.x, b.y, b.radius + 3, "#d6a378");
+    circle(b.x, b.y, b.radius, b.flash ? "#fff9d3" : b.color);
+    circle(b.x, b.y, b.radius * .65, "#211b3e");
+    ctx.fillStyle = "#ffe8b0";
+    ctx.font = "bold 12px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText(b.points, b.x, b.y + 4);
+  }
+  for (const f of flippers) {
+    const points = [f.x, f.y, ...flipperEnd(f)];
+    line(points, "#301837", 16);
+    line(points, "#f2c0d4", 11);
+    line(points, "#fff0c2", 3);
+    circle(f.x, f.y, 5, "#aa776d");
+  }
+  ctx.fillStyle = "#baa0d4";
+  ctx.font = "bold 11px system-ui";
+  ctx.textAlign = "center";
+  ctx.fillText("N E O N   O R B I T", 180, 560);
+  circle(ball.x, ball.y, R + 3, "#687ba3");
+  circle(ball.x, ball.y, R, "#f1fbff");
+  circle(ball.x - 2, ball.y - 2, 2, "#fff");
+}
+function frame(time) {
+  const elapsed = previous ? Math.min((time - previous) / 1000, .05) : 0;
+  previous = time;
+  accumulator = board.open ? 0 : accumulator + elapsed;
+  while (accumulator >= step) { physics(step); accumulator -= step; }
+  draw();
+  requestAnimationFrame(frame);
+}
+async function saveResult() {
+  if (pending === null || saving) return;
+  saving = true;
+  retry.hidden = true;
+  refresh();
+  $("status").textContent = "점수를 저장하고 있어요.";
+  try {
+    const result = await rankings.saveScore("pinball", pending);
+    pending = null;
+    $("status").textContent = result.updated ? "최고점이 저장됐어요." : "기존 최고점이 유지됐어요.";
+  } catch (error) {
+    console.error(error);
+    $("status").textContent = "점수를 저장하지 못했어요.";
+    retry.hidden = false;
+  } finally {
+    saving = false;
+    refresh();
+  }
+  if (board.open) void loadBoard();
+}
+async function loadBoard() {
+  const request = ++rankingRequest;
+  const current = () => board.open && rankingRequest === request;
+  $("rows").replaceChildren();
+  $("personal").textContent = "";
+  if (!rankings) { $("board-status").textContent = $("player").textContent; return; }
+  $("board-status").textContent = "순위표를 불러오고 있어요.";
+  const shared = rankings.getRanking("pinball", 10).then(rows => {
+    if (!current()) return;
+    $("board-status").textContent = rows.length ? "" : "아직 기록이 없어요.";
+    for (const row of rows) {
+      const item = document.createElement("li");
+      item.textContent = row.rank + "위 · " + row.nickname + " · " + row.score + "점";
+      $("rows").append(item);
+    }
+  }).catch(() => { if (current()) $("board-status").textContent = "랭킹을 불러오지 못했어요."; });
+  const personal = Promise.all([rankings.getMyBest("pinball"), rankings.getMyRank("pinball")])
+    .then(([best, rank]) => {
+      if (current()) $("personal").textContent = rank === null ? "아직 내 기록이 없어요." : "내 최고점 " + best + "점 · 내 순위 " + rank + "위";
+    }).catch(() => { if (current()) $("personal").textContent = "내 기록을 불러오지 못했어요."; });
+  await Promise.all([shared, personal]);
+}
+async function connect() {
+  try {
+    const [auth, service] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js")]);
+    const player = await auth.getPlayer();
+    if (player) {
+      rankings = service;
+      $("player").textContent = "게임 ID · " + player.nickname;
+    } else $("player").textContent = "오락실에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";
+  } catch (error) {
+    console.error(error);
+    $("player").textContent = "랭킹 연결이 끊겼어요. 연습 플레이는 가능해요.";
+  }
+  if (board.open) void loadBoard();
+}
+for (const [index, id] of ["left", "right"].entries()) {
+  const button = $(id);
+  button.addEventListener("pointerdown", event => {
+    button.setPointerCapture(event.pointerId);
+    flippers[index].held = true;
+  });
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    button.addEventListener(event, () => { flippers[index].held = false; });
+  }
+}
+const keyIndex = { ArrowLeft: 0, ArrowRight: 1 };
+window.addEventListener("keydown", event => {
+  if (board.open) return;
+  if (event.key in keyIndex) { event.preventDefault(); flippers[keyIndex[event.key]].held = true; }
+  if (event.code === "Space" && event.target.tagName !== "BUTTON" && event.target.tagName !== "A") {
+    event.preventDefault();
+    if (!event.repeat) launchBall();
+  }
+});
+window.addEventListener("keyup", event => {
+  if (event.key in keyIndex) flippers[keyIndex[event.key]].held = false;
+});
+window.addEventListener("blur", () => flippers.forEach(f => { f.held = false; }));
+launch.addEventListener("click", launchBall);
+retry.addEventListener("click", saveResult);
+$("rank").addEventListener("click", () => {
+  flippers.forEach(f => { f.held = false; });
+  board.showModal();
+  void loadBoard();
+});
+park();
+refresh();
+requestAnimationFrame(frame);
+void connect();
+</script>
+</body>
+</html>
