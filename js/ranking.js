@@ -1,4 +1,3 @@
-
 import { db } from "./firebase-config.js";
 import { getPlayer } from "./auth.js";
 
@@ -20,7 +19,8 @@ const GAME_IDS = [
   "galaga",
   "whackamole",
   "snake",
-  "pinball"
+  "pinball",
+  "minesweeper"
 ];
 
 function validateGameId(gameId) {
