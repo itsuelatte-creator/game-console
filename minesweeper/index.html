@@ -140,7 +140,7 @@
   let rankRequest = 0;
 
   function connectRanking() {
-    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js")])
+    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=157c893")])
       .then(async ([auth, service]) => ({ player: await auth.getPlayer(), service }))
       .catch(error => { connection = undefined; throw error; });
     return connection;
