@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ko">
+<head>
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>로또번호 생성기</title>
+  <meta name="description" content="로또번호 랜덤 생성기 - 추천번호 6개(공) 생성" />
+  <style>
+    :root{
+      /* Luxury Dark Navy Palette */
+      --bg:#050b18;          /* page */
+      --bg2:#071225;         /* subtle depth */
+      --cardTop: rgba(10,20,40,.92);
+      --cardBot: rgba(8,14,28,.86);
+
+      --panelTop: rgba(12,22,44,.74);
+      --panelBot: rgba(8,16,32,.58);
+
+      --line: rgba(255,255,255,.10);
+      --line2: rgba(255,255,255,.14);
+
+      --text: #ffffff;
+      --muted: rgba(255,255,255,.78);
+      --muted2: rgba(255,255,255,.62);
+
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --shadow2: 0 10px 22px rgba(0,0,0,.35);
+      --radius: 18px;
+
+      /* Accent (kept subtle & premium) */
+      --accent1:#6d5efc;
+      --accent2:#a78bfa;
+      --accentGlow: rgba(109,94,252,.22);
+
+      /* Buttons */
+      --btnTop: rgba(255,255,255,.10);
+      --btnBot: rgba(255,255,255,.06);
+    }
+
+    *{box-sizing:border-box}
+
+    /* 120% scale via font sizing (keeps responsive width full) */
+    html{ font-size: 120%; }
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(109,94,252,.18), transparent 60%),
+        radial-gradient(900px 600px at 85% 30%, rgba(167,139,250,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg2) 45%, #040814);
+      color: var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:16px;
+    }
+
+    /* Responsive full width */
+    .wrap{
+      width:100%;
+      max-width: 1200px;
+    }
+
+    .card{
+      width:100%;
+      background: linear-gradient(180deg, var(--cardTop), var(--cardBot));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    /* subtle top sheen */
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:0 0 auto 0;
+      height:140px;
+      background: linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,0));
+      opacity:.35;
+      pointer-events:none;
+    }
+
+    header{
+      padding:22px 22px 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border-bottom:1px solid var(--line);
+      position:relative;
+      z-index:1;
+    }
+    h1{
+      margin:0;
+      font-size:1.2rem;
+      letter-spacing:-.3px;
+      color:#fff;
+    }
+    .sub{
+      margin-top:8px;
+      color: var(--muted);
+      font-size:.82rem;
+      line-height:1.45;
+    }
+
+    .content{
+      padding:18px 22px 22px;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:16px;
+      position:relative;
+      z-index:1;
+    }
+
+    @media (max-width: 900px){
+      body{ padding:12px; }
+      .content{ grid-template-columns:1fr; padding:16px; }
+      header{ padding:18px 16px 12px; }
+    }
+
+    .panel{
+      background: linear-gradient(180deg, var(--panelTop), var(--panelBot));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding:16px;
+      width:100%;
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(8px);
+    }
+
+    .panel h2{
+      margin:0 0 10px;
+      font-size:.92rem;
+      color:#fff;
+      letter-spacing:-.2px;
+    }
+
+    .balls{
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      flex-wrap:wrap;
+      gap:10px;
+      padding:8px 4px 4px;
+      min-height:76px;
+    }
+
+    .placeholder{
+      color: rgba(255,255,255,.86);
+      font-size:.82rem;
+      padding: 14px 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255,255,255,.18);
+      background: rgba(255,255,255,.04);
+      width:100%;
+    }
+
+    /* Balls keep official color mapping, but text stays white? user asked all text white.
+       Numbers on balls are text too; however black text increases readability on bright balls.
+       We'll keep numbers navy-dark for contrast, while all UI text is white. */
+    .ball{
+      width:3.2rem;
+      height:3.2rem;
+      border-radius:999px;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      font-size:1.02rem;
+      color:#081225; /* contrast on bright balls */
+      position:relative;
+      user-select:none;
+      transform: translateY(0) scale(1);
+      transition: transform .25s ease, filter .25s ease;
+      box-shadow:
+        0 12px 22px rgba(0,0,0,.30),
+        inset 0 10px 14px rgba(255,255,255,.35),
+        inset 0 -10px 16px rgba(0,0,0,.22);
+    }
+    .ball::after{
+      content:"";
+      position:absolute;
+      inset:8px 10px auto 10px;
+      height:14px;
+      border-radius:999px;
+      background: rgba(255,255,255,.55);
+      transform: rotate(-12deg);
+    }
+    .ball.pop{
+      transform: translateY(-2px) scale(1.06);
+      filter: brightness(1.06);
+    }
+
+    .yellow{ background: linear-gradient(180deg, #ffef8a, #f6c343); }
+    .blue  { background: linear-gradient(180deg, #a8d9ff, #3aa0ff); }
+    .red   { background: linear-gradient(180deg, #ffb0b0, #ff4d4d); }
+    .gray  { background: linear-gradient(180deg, #e0e0e0, #8f8f8f); }
+    .green { background: linear-gradient(180deg, #c1f6d6, #34d399); }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 14px;
+      padding:12px 14px;
+      font-weight:900;
+      cursor:pointer;
+      color:#fff;
+      letter-spacing:-.2px;
+      transition: transform .08s ease, filter .2s ease, opacity .2s ease, box-shadow .2s ease, border-color .2s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      user-select:none;
+      background: linear-gradient(180deg, var(--btnTop), var(--btnBot));
+      backdrop-filter: blur(6px);
+    }
+    button:active{transform: translateY(1px)}
+    button:hover{
+      filter: brightness(1.06);
+      border-color: rgba(255,255,255,.22);
+    }
+
+    .btn-primary{
+      background: linear-gradient(90deg, rgba(109,94,252,.95), rgba(167,139,250,.85));
+      border-color: rgba(255,255,255,.18);
+      box-shadow: 0 14px 26px var(--accentGlow);
+    }
+    .btn-primary:hover{
+      box-shadow: 0 18px 34px rgba(109,94,252,.28);
+    }
+    .btn-primary[disabled]{opacity:.55; cursor:not-allowed}
+
+    .btn-ghost{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+    }
+
+    .meta{
+      margin-top:10px;
+      color: rgba(255,255,255,.86);
+      font-size:.76rem;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .pill{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      padding:8px 10px;
+      border-radius:999px;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      color:#fff;
+    }
+    .dot{
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:#22c55e;
+      box-shadow: 0 0 0 4px rgba(34,197,94,.12);
+    }
+
+    .accum{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      height:100%;
+      min-height: 260px;
+    }
+
+    .accum-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .accum-note{
+      color: rgba(255,255,255,.80);
+      font-size:.76rem;
+      line-height:1.5;
+      margin-top:2px;
+    }
+
+    .list{
+      margin:0;
+      padding:12px;
+      list-style:none;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      overflow:auto;
+      max-height: 380px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      width:100%;
+    }
+
+    .list.empty{
+      display:grid;
+      place-items:center;
+      color: rgba(255,255,255,.78);
+      font-size:.82rem;
+      min-height: 160px;
+    }
+
+    .row{
+      border:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius:14px;
+      padding:10px 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .row-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 0;
+    }
+
+    .badge{
+      font-size:.7rem;
+      color: rgba(255,255,255,.86);
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      padding:4px 8px;
+      border-radius:999px;
+      white-space:nowrap;
+      flex-shrink:0;
+    }
+
+    .mini-balls{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      min-width: 0;
+    }
+
+    .mini{
+      width:1.9rem;
+      height:1.9rem;
+      border-radius:999px;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      font-size:.72rem;
+      color:#081225; /* contrast */
+      box-shadow:
+        0 10px 16px rgba(0,0,0,.22),
+        inset 0 8px 10px rgba(255,255,255,.30),
+        inset 0 -8px 12px rgba(0,0,0,.18);
+      position:relative;
+      user-select:none;
+    }
+    .mini::after{
+      content:"";
+      position:absolute;
+      inset:5px 6px auto 6px;
+      height:8px;
+      border-radius:999px;
+      background: rgba(255,255,255,.55);
+      transform: rotate(-12deg);
+    }
+
+    .row-actions{
+      display:flex;
+      gap:8px;
+      flex-shrink:0;
+    }
+
+    .icon-btn{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.14);
+      color:#fff;
+      border-radius:12px;
+      padding:9px 10px;
+      font-weight:900;
+      cursor:pointer;
+    }
+    .icon-btn:hover{filter:brightness(1.06); border-color: rgba(255,255,255,.22);}
+    .icon-btn:active{transform: translateY(1px)}
+
+    footer{
+      padding:14px 22px 18px;
+      border-top:1px solid rgba(255,255,255,.10);
+      color: rgba(255,255,255,.62);
+      font-size:.72rem;
+      text-align:center;
+    }
+
+    .arcade-link{display:inline-block;margin-bottom:8px;color:#aef4ff;}
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:.7rem;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color:#fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="application" aria-label="로또번호 생성기">
+      <header>
+        <a class="arcade-link" href="../">← 오락실 메인</a>
+        <h1>로또 번호 생성기</h1>
+        <div class="sub">1부터 45까지 중복 없는 번호 6개를 무작위로 뽑아요.</div>
+      </header>
+
+      <div class="content">
+        <section class="panel">
+          <h2>추천번호</h2>
+          <div id="balls" class="balls" aria-live="polite" aria-label="추천번호 6개"></div>
+
+          <div class="controls">
+            <button id="btnGen" class="btn-primary" type="button" aria-label="번호 생성">🎲 번호 생성</button>
+            <button id="btnCopy" class="btn-ghost" type="button" aria-label="번호 복사">📋 복사</button>
+            <button id="btnReset" class="btn-ghost" type="button" aria-label="초기화">↺ 초기화</button>
+          </div>
+
+          <div class="meta">
+            <span class="pill"><span class="dot" aria-hidden="true"></span><span id="status">대기 중</span></span>
+          </div>
+
+          <div class="accum-note" style="margin-top:10px;">
+            팁: 키보드 <span class="kbd">Enter</span> 로도 번호 생성이 됩니다.
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="accum">
+            <div class="accum-top">
+              <div>
+                <h2 style="margin:0;">누적 번호</h2>
+                <div class="accum-note">생성한 번호가 여기에 누적됩니다. 새로고침/재접속 시 누적 목록은 초기화됩니다.</div>
+              </div>
+              <div class="row-actions">
+                <button id="btnClearList" class="icon-btn" type="button" title="전체 삭제">전체 삭제</button>
+              </div>
+            </div>
+
+            <ul id="accumList" class="list empty" aria-label="누적 번호 목록">
+              <li>아직 누적된 번호가 없습니다.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <footer>
+        © Lotto Number Generator
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const ballsEl = document.getElementById("balls");
+    const statusEl = document.getElementById("status");
+
+    const btnGen = document.getElementById("btnGen");
+    const btnCopy = document.getElementById("btnCopy");
+    const btnReset = document.getElementById("btnReset");
+
+    const accumListEl = document.getElementById("accumList");
+    const btnClearList = document.getElementById("btnClearList");
+
+    function colorClass(n){
+      if (n >= 1 && n <= 10) return "yellow";
+      if (n >= 11 && n <= 20) return "blue";
+      if (n >= 21 && n <= 30) return "red";
+      if (n >= 31 && n <= 40) return "gray";
+      return "green";
+    }
+
+    function generateNumbers(){
+      const set = new Set();
+      while(set.size < 6){
+        set.add(Math.floor(Math.random() * 45) + 1);
+      }
+      return Array.from(set).sort((a,b)=>a-b);
+    }
+
+    function setStatus(msg){
+      statusEl.textContent = msg;
+    }
+
+    function showPlaceholder(){
+      ballsEl.innerHTML = `<div class="placeholder">번호생성 버튼을 눌러주세요</div>`;
+    }
+
+    function renderBalls(nums){
+      ballsEl.innerHTML = "";
+      nums.forEach((n, idx) => {
+        const d = document.createElement("div");
+        d.className = `ball ${colorClass(n)}`;
+        d.textContent = n;
+
+        setTimeout(() => d.classList.add("pop"), 70 * idx);
+        setTimeout(() => d.classList.remove("pop"), 70 * idx + 320);
+
+        ballsEl.appendChild(d);
+      });
+    }
+
+    function getCurrentNums(){
+      const nums = [];
+      ballsEl.querySelectorAll(".ball").forEach(b => nums.push(Number(b.textContent)));
+      return nums;
+    }
+
+    async function copyText(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        return true;
+      }catch(e){
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try { return document.execCommand("copy"); }
+        catch { return false; }
+        finally { ta.remove(); }
+      }
+    }
+
+    async function copyNums(){
+      const nums = getCurrentNums();
+      if (nums.length !== 6){
+        setStatus("복사할 번호가 없습니다");
+        return;
+      }
+      const text = nums.join(", ");
+      if (!await copyText(text)) { setStatus("복사하지 못했어요."); return; }
+      setStatus(`복사 완료: ${text}`);
+    }
+
+    function ensureListNotEmptyState(){
+      const hasRows = accumListEl.querySelectorAll("li.row").length > 0;
+      if (!hasRows){
+        accumListEl.classList.add("empty");
+        accumListEl.innerHTML = "<li>아직 누적된 번호가 없습니다.</li>";
+      }
+    }
+
+    function addToAccum(nums){
+      if (accumListEl.classList.contains("empty")){
+        accumListEl.classList.remove("empty");
+        accumListEl.innerHTML = "";
+      }
+
+      const li = document.createElement("li");
+      li.className = "row";
+
+      const left = document.createElement("div");
+      left.className = "row-left";
+
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = `#${accumListEl.querySelectorAll("li.row").length + 1}`;
+
+      const miniWrap = document.createElement("div");
+      miniWrap.className = "mini-balls";
+
+      nums.forEach(n => {
+        const m = document.createElement("div");
+        m.className = `mini ${colorClass(n)}`;
+        m.textContent = n;
+        miniWrap.appendChild(m);
+      });
+
+      left.appendChild(badge);
+      left.appendChild(miniWrap);
+
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+
+      const btnRowCopy = document.createElement("button");
+      btnRowCopy.className = "icon-btn";
+      btnRowCopy.type = "button";
+      btnRowCopy.textContent = "복사";
+      btnRowCopy.addEventListener("click", async () => {
+        const text = nums.join(", ");
+        if (!await copyText(text)) { setStatus("복사하지 못했어요."); return; }
+        setStatus(`복사 완료: ${text}`);
+      });
+
+      const btnRowDel = document.createElement("button");
+      btnRowDel.className = "icon-btn";
+      btnRowDel.type = "button";
+      btnRowDel.textContent = "삭제";
+      btnRowDel.addEventListener("click", () => {
+        li.remove();
+        Array.from(accumListEl.querySelectorAll("li.row .badge")).forEach((b, i) => b.textContent = `#${i+1}`);
+        ensureListNotEmptyState();
+        setStatus("삭제 완료");
+      });
+
+      actions.appendChild(btnRowCopy);
+      actions.appendChild(btnRowDel);
+
+      li.appendChild(left);
+      li.appendChild(actions);
+
+      accumListEl.prepend(li);
+    }
+
+    function clearAccum(){
+      accumListEl.innerHTML = "";
+      ensureListNotEmptyState();
+      setStatus("누적 번호 전체 삭제");
+    }
+
+    function reset(){
+      showPlaceholder();
+      setStatus("대기 중");
+    }
+
+    function generate(){
+      if (btnGen.disabled) return;
+      btnGen.disabled = true;
+      setStatus("생성 중...");
+
+      const nums = generateNumbers();
+
+      setTimeout(() => {
+        renderBalls(nums);
+        addToAccum(nums);
+        setStatus(`생성 완료: ${nums.join(", ")}`);
+        btnGen.disabled = false;
+      }, 180);
+    }
+
+    btnGen.addEventListener("click", generate);
+    btnCopy.addEventListener("click", copyNums);
+    btnReset.addEventListener("click", reset);
+    btnClearList.addEventListener("click", clearAccum);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.repeat && !e.target.closest("button, a, input, textarea, select")) generate();
+    });
+
+    reset();
+  </script>
+</body>
+</html>
