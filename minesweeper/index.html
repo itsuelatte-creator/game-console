@@ -27,6 +27,9 @@
   .cell[data-number="3"] { color: #ffacaa; }
   .cell[data-number="4"], .cell[data-number="5"] { color: #ffe393; }
   p { color: #e0d8f0; line-height: 1.55; }
+  dialog { width: min(90vw, 440px); max-height: 85dvh; overflow: auto; color: inherit; background: #241934; border: 1px solid #8b70ac; border-radius: 14px; }
+  dialog::backdrop { background: #080511c9; }
+  dialog li { margin: 7px 0; overflow-wrap: anywhere; }
   #status { min-height: 1.55em; color: #ffe393; }
 </style>
 </head>
@@ -36,6 +39,7 @@
   <div class="controls">
     <strong id="stage"></strong>
     <button id="flag-mode" type="button" aria-pressed="false">🚩 깃발 모드</button>
+    <button id="show-ranking" type="button">랭킹 보기</button>
     <button id="restart" type="button">처음부터</button>
     <button id="next" type="button" hidden>다음 스테이지</button>
   </div>
@@ -44,7 +48,17 @@
   <p id="status" role="status"></p>
   <p>숫자는 주변 지뢰의 개수예요. PC에서는 우클릭, 모바일에서는 깃발 모드로 표시하세요. 열린 숫자 칸을 누르면 주변 깃발 수가 맞을 때 나머지 칸이 열려요.</p>
 </main>
-<script>
+<dialog id="ranking" aria-labelledby="rank-title">
+  <h2 id="rank-title">공용 랭킹 TOP 10</h2>
+  <p id="rank-result"></p>
+  <p id="rank-status" role="status"></p>
+  <ol id="rank-list"></ol>
+  <p id="rank-personal"></p>
+  <p id="rank-save" role="status"></p>
+  <button id="retry-rank" type="button" hidden>기록 저장 다시 시도</button>
+  <form method="dialog"><button autofocus>닫기</button></form>
+</dialog>
+<script type="module">
   function stageSettings(stage) {
     const size = Math.min(16, 7 + stage);
     const mines = Math.min(Math.floor(size * size * .42), Math.floor(size * size * .15) + stage - 1);
@@ -116,6 +130,100 @@
   let buttons;
   let flagMode = false;
   let focusIndex = 0;
+  const GAME_ID = "minesweeper";
+  const ranking = $("ranking");
+  const retryRank = $("retry-rank");
+  let connection;
+  let pendingStage = 0;
+  let saving = false;
+  let saveFailed = false;
+  let rankRequest = 0;
+
+  function connectRanking() {
+    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js")])
+      .then(async ([auth, service]) => ({ player: await auth.getPlayer(), service }))
+      .catch(error => { connection = undefined; throw error; });
+    return connection;
+  }
+
+  async function loadRanking() {
+    const request = ++rankRequest;
+    const current = () => ranking.open && request === rankRequest;
+    const status = $("rank-status"), list = $("rank-list"), personal = $("rank-personal");
+    status.textContent = "공용 랭킹을 불러오고 있어요.";
+    list.replaceChildren();
+    personal.textContent = "";
+    try {
+      const { player, service } = await connectRanking();
+      if (!current()) return;
+      if (!player) { status.textContent = "오락실 메인에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요."; return; }
+
+      const shared = service.getRanking(GAME_ID, 10).then(rows => {
+        if (!current()) return;
+        status.textContent = rows.length ? "" : "아직 클리어 기록이 없어요.";
+        for (const row of rows) {
+          const entry = document.createElement("li");
+          entry.textContent = row.rank + "위 · " + row.nickname + " · " + row.score + "단계 클리어";
+          list.append(entry);
+        }
+      }).catch(error => {
+        console.error(error);
+        if (current()) status.textContent = "공용 랭킹을 불러오지 못했어요.";
+      });
+      const own = Promise.all([service.getMyBest(GAME_ID), service.getMyRank(GAME_ID)])
+        .then(([best, rank]) => {
+          if (current()) personal.textContent = rank === null ? "아직 내 클리어 기록이 없어요."
+            : "내 최고 기록 " + best + "단계 · " + rank + "위";
+        }).catch(error => {
+          console.error(error);
+          if (current()) personal.textContent = "내 순위를 불러오지 못했어요.";
+        });
+      await Promise.all([shared, own]);
+    } catch (error) {
+      console.error(error);
+      if (current()) status.textContent = "랭킹에 연결하지 못했어요.";
+    }
+  }
+
+  async function saveClearedStage() {
+    if (saving || !pendingStage) return;
+    saving = true;
+    saveFailed = false;
+    retryRank.hidden = true;
+    $("rank-save").textContent = "클리어 기록을 저장하고 있어요.";
+    try {
+      const { player, service } = await connectRanking();
+      if (!player) {
+        pendingStage = 0;
+        $("rank-save").textContent = "게임 ID를 등록하면 다음 클리어부터 기록돼요.";
+        return;
+      }
+      while (pendingStage) {
+        const cleared = pendingStage;
+        const result = await service.saveScore(GAME_ID, cleared);
+        if (pendingStage === cleared) pendingStage = 0;
+        $("rank-save").textContent = result.updated ? cleared + "단계 클리어 기록을 저장했어요." : "기존 최고 기록을 유지했어요.";
+      }
+      if (ranking.open) void loadRanking();
+    } catch (error) {
+      console.error(error);
+      saveFailed = true;
+      $("rank-save").textContent = "클리어 기록을 저장하지 못했어요.";
+      retryRank.hidden = false;
+    } finally {
+      saving = false;
+    }
+  }
+
+  function showRanking(result = "") {
+    $("rank-result").textContent = result;
+    retryRank.hidden = !saveFailed;
+    if (!ranking.open) ranking.showModal();
+    void loadRanking();
+  }
+
+  $("show-ranking").addEventListener("click", () => showRanking());
+  retryRank.addEventListener("click", saveClearedStage);
 
   function record(seconds) {
     const key = "sweet-arcade-mines-stage-" + stage;
@@ -168,6 +276,8 @@
       game.seconds = Math.floor((performance.now() - game.started) / 1000);
       if (game.phase === "won") {
         record(game.seconds);
+        pendingStage = Math.max(stage, pendingStage);
+        void saveClearedStage();
         nextStage.hidden = false;
       }
       $("status").textContent = game.phase === "won"
@@ -175,6 +285,10 @@
     } else if (!flag) $("status").textContent = "지뢰가 없는 칸을 모두 여세요.";
     updateTime();
     render();
+    if (game.phase === "lost") {
+      const cleared = stage - 1;
+      showRanking(cleared ? cleared + "단계까지 클리어했어요." : "이번 도전에서는 클리어한 단계가 없어요.");
+    }
   }
 
   function reset() {
