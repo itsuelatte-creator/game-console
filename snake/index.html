@@ -56,6 +56,8 @@
     .shared-rank ol{margin:8px 0;padding-left:0;list-style:none}
     .shared-rank li{padding:4px 0;overflow-wrap:anywhere}
     .arcade-home{color:inherit;align-self:center}
+    .rank-dialog{width:min(440px,90vw);max-height:85dvh;overflow:auto;border:1px solid #7293c4;border-radius:18px;background:#101b32;color:#f5fbff;padding:20px}
+    .rank-dialog::backdrop{background:rgba(4,9,20,.76)}
     @media (max-width:980px){.row{flex-direction:column}.stats{min-width:0;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.brand{max-width:none;width:100%}}
     @media (max-width:780px){.bullet-grid{grid-template-columns:1fr}.mobile-stick,.mobile-buttons{display:flex}.minimap-wrap{width:116px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
@@ -90,6 +92,7 @@
             <button class="gold" id="restartBtn">재시작</button>
             <button class="secondary" id="fullscreenBtn">전체화면</button>
             <button class="sound-on" id="soundBtn">사운드 ON</button>
+            <button class="secondary" id="hudRankBtn">랭킹 보기</button>
           </div>
         </div>
       </div>
@@ -109,15 +112,10 @@
         <div class="cta-row">
           <button class="primary" id="overlayStartBtn" disabled>바로 시작</button>
           <button class="secondary" id="overlayHowBtn">조작 보기</button>
+          <button class="secondary" id="startRankBtn">랭킹 보기</button>
           <a class="arcade-home" href="../">오락실 메인</a>
         </div>
         <p id="playerStatus" role="status">게임 ID를 확인하고 있어요.</p>
-        <div class="shared-rank">
-          <h3>공용 랭킹 TOP 10</h3>
-          <p class="rank-personal" role="status"></p>
-          <p class="rank-status" role="status"></p>
-          <ol class="rank-list"></ol>
-        </div>
       </div>
     </div>
 
@@ -137,9 +135,20 @@
         <div class="cta-row">
           <button class="primary" id="retryBtn">다시 도전</button>
           <button class="secondary" id="closeOverBtn">닫기</button>
+          <button class="secondary" id="endRankBtn">랭킹 보기</button>
         </div>
       </div>
     </div>
+
+    <dialog class="rank-dialog" id="rankDialog" aria-labelledby="rankDialogTitle">
+      <div class="shared-rank">
+        <h3 id="rankDialogTitle">공용 랭킹 TOP 10</h3>
+        <p class="rank-personal" role="status"></p>
+        <p class="rank-status" role="status"></p>
+        <ol class="rank-list"></ol>
+      </div>
+      <form method="dialog"><button class="secondary" autofocus>닫기</button></form>
+    </dialog>
 
     <div class="toast" id="toast">BOOST</div>
     <div class="mobile-stick" id="stickBase"><div class="nub" id="stickNub"></div></div>
@@ -501,15 +510,19 @@ const startButtons = [ui.startBtn, ui.restartBtn, ui.overlayStartBtn, ui.retryBt
 let session;
 let pendingScore = null;
 let saving = false;
-let resultRequest = 0;
+const rankDialog = document.getElementById("rankDialog");
+const rankTriggers = ["hudRankBtn", "startRankBtn", "endRankBtn"].map(id => document.getElementById(id));
+let pausedForRanking = false;
+const rankRequests = new WeakMap();
 
 async function loadRankings(overlay) {
   const area = overlay.querySelector(".shared-rank");
   const status = area.querySelector(".rank-status");
   const personal = area.querySelector(".rank-personal");
   const list = area.querySelector(".rank-list");
-  const request = overlay === ui.gameOverOverlay ? ++resultRequest : null;
-  const current = () => request === null || request === resultRequest;
+  const request = Symbol();
+  rankRequests.set(overlay, request);
+  const current = () => rankRequests.get(overlay) === request;
   list.replaceChildren();
   status.textContent = "공용 랭킹을 불러오고 있어요.";
   personal.textContent = "내 기록을 불러오고 있어요.";
@@ -574,7 +587,7 @@ async function connectPlayer() {
     session = { rankings };
     playerStatus.textContent = "게임 ID · " + player.nickname;
     startButtons.forEach(button => { button.disabled = false; });
-    void loadRankings(ui.startOverlay);
+    if (rankDialog.open) void loadRankings(rankDialog);
   } catch (error) {
     console.error("스네이크 로그인 연결 실패", error);
     playerStatus.textContent = "게임 ID를 확인하지 못했어요. 페이지를 새로고침해 주세요.";
@@ -583,7 +596,7 @@ async function connectPlayer() {
 
 function startGame() {
   if (!session || saving) return;
-  ++resultRequest;
+  rankRequests.delete(ui.gameOverOverlay);
   pendingScore = null;
   retrySaveBtn.hidden = true;
   const area = ui.gameOverOverlay.querySelector(".shared-rank");
@@ -594,6 +607,25 @@ function startGame() {
   playStart();
   resetGame();
 }
+function openRankDialog() {
+  if (rankDialog.open) return;
+  pausedForRanking = running && !paused && !gameOver;
+  if (pausedForRanking) togglePause();
+  rankDialog.showModal();
+  if (session) {
+    void loadRankings(rankDialog);
+  } else {
+    rankDialog.querySelector(".rank-status").textContent = playerStatus.textContent;
+  }
+}
+
+rankTriggers.forEach(button => button.addEventListener("click", openRankDialog));
+rankDialog.addEventListener("close", () => {
+  rankRequests.delete(rankDialog);
+  if (pausedForRanking && running && paused && !gameOver) togglePause();
+  pausedForRanking = false;
+});
+
 retrySaveBtn.addEventListener("click", saveResult);
 void connectPlayer();
 function togglePause(){if(gameOver||!game.player)return;paused=!paused;ui.pauseBtn.textContent=paused?'계속':'정지';}
@@ -609,7 +641,7 @@ ui.overlayHowBtn.addEventListener('click',function(){alert('PC: 마우스/방향
 ui.closeOverBtn.addEventListener('click',function(){ui.gameOverOverlay.classList.add('hidden');});
 ui.soundBtn.addEventListener('click',function(){soundEnabled=!soundEnabled;ui.soundBtn.textContent=soundEnabled?'사운드 ON':'사운드 OFF';ui.soundBtn.className=soundEnabled?'sound-on':'secondary';if(soundEnabled){ensureAudio();playTone(660,.06,'triangle',.03);}});
 
-document.addEventListener('keydown',function(e){if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;if(e.code==='ArrowUp'||e.code==='KeyW')keys.up=true;if(e.code==='ArrowDown'||e.code==='KeyS')keys.down=true;if(e.code==='Space'){keys.boost=true;e.preventDefault();}if(e.code==='KeyP')togglePause();},{passive:false});
+document.addEventListener('keydown',function(e){if(rankDialog.open)return;if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;if(e.code==='ArrowUp'||e.code==='KeyW')keys.up=true;if(e.code==='ArrowDown'||e.code==='KeyS')keys.down=true;if(e.code==='Space'){keys.boost=true;e.preventDefault();}if(e.code==='KeyP')togglePause();},{passive:false});
 document.addEventListener('keyup',function(e){if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;if(e.code==='ArrowUp'||e.code==='KeyW')keys.up=false;if(e.code==='ArrowDown'||e.code==='KeyS')keys.down=false;if(e.code==='Space')keys.boost=false;});
 canvas.addEventListener('mousemove',function(e){pointer.active=true;pointer.x=e.clientX;pointer.y=e.clientY;});
 canvas.addEventListener('mouseleave',function(){pointer.active=false;});
