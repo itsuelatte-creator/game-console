@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Neon Snake Arena Evolution</title>
+  <style>
+    :root{
+      --bg1:#050b16;--bg2:#0d1b31;--panel:rgba(7,14,28,.72);--line:rgba(255,255,255,.12);
+      --text:#f5fbff;--sub:#bcd7ff;--accent:#5fe7ff;--accent2:#8d7bff;--gold:#ffd56f;
+      --danger:#ff6f95;--good:#83ffb7;--warn:#ff9f4a;--shadow:0 18px 45px rgba(0,0,0,.34);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif;color:var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(95,231,255,.14), transparent 22%),
+        radial-gradient(circle at 85% 10%, rgba(141,123,255,.12), transparent 24%),
+        radial-gradient(circle at 50% 90%, rgba(255,213,111,.08), transparent 28%),
+        linear-gradient(180deg,var(--bg2),var(--bg1));
+    }
+    #app{position:relative;width:100%;height:100%} canvas{display:block;width:100%;height:100%}
+    .hud{position:absolute;inset:0;pointer-events:none;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+    .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto}
+    .brand{padding:12px 14px;max-width:310px}.brand h1{margin:0;font-size:18px;letter-spacing:-.03em}.brand p{margin:4px 0 0;font-size:12px;color:var(--sub);line-height:1.4}
+    .stats{display:grid;grid-template-columns:repeat(6,minmax(74px,1fr));gap:8px;padding:8px;min-width:min(760px,calc(100vw - 28px))}
+    .stat{padding:10px 12px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.08)}
+    .stat .label{font-size:10px;color:var(--sub);margin-bottom:5px;letter-spacing:.02em}.stat .value{font-size:18px;font-weight:800;letter-spacing:-.03em}
+    .controls,.side{display:flex;gap:8px;align-items:flex-start}.controls{padding:8px;flex-wrap:wrap}
+    button{appearance:none;border:0;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:800;cursor:pointer;transition:.12s ease;pointer-events:auto}
+    button:hover{transform:translateY(-1px)} button:active{transform:translateY(1px) scale(.99)}
+    .primary{background:linear-gradient(180deg,#a8f8ff,#5fe7ff);color:#04111d;box-shadow:0 10px 24px rgba(95,231,255,.25)}
+    .secondary{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.08)}
+    .gold{background:linear-gradient(180deg,#ffe9aa,#ffc95e);color:#1b1300;box-shadow:0 10px 24px rgba(255,201,94,.24)}
+    .sound-on{background:linear-gradient(180deg,#b3ffc8,#77f7a4);color:#03150a;box-shadow:0 10px 24px rgba(119,247,164,.24)}
+    .minimap-wrap{padding:8px;width:132px}.minimap-title{font-size:10px;color:var(--sub);margin-bottom:6px}
+    #minimap{width:100%;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+    .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:22px;background:linear-gradient(180deg,rgba(2,8,15,.42),rgba(2,8,15,.78));transition:opacity .2s ease}
+    .overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+    .card{width:min(760px,100%);padding:24px;border-radius:26px;background:linear-gradient(180deg, rgba(8,16,29,.96), rgba(10,18,34,.9));border:1px solid rgba(255,255,255,.18);box-shadow:var(--shadow)}
+    .eyebrow{display:inline-flex;padding:8px 12px;border-radius:999px;background:rgba(95,231,255,.16);border:1px solid rgba(95,231,255,.32);font-size:11px;font-weight:800;color:#effcff;margin-bottom:12px}
+    .card h2{margin:0;font-size:clamp(28px,5vw,50px);line-height:1;letter-spacing:-.05em;color:#ffffff;text-shadow:0 2px 12px rgba(95,231,255,.16)}
+    .card p{margin:12px 0 0;color:#eef7ff;line-height:1.75;font-size:15px}
+    .bullet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+    .bullet{padding:12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);font-size:13px;color:#ffffff}
+    .cta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+    .toast{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);padding:10px 16px;border-radius:999px;background:rgba(7,15,29,.88);border:1px solid rgba(255,255,255,.09);box-shadow:var(--shadow);opacity:0;transition:.2s ease;pointer-events:none;font-size:13px}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+    .mobile-stick{position:absolute;left:16px;bottom:18px;width:118px;height:118px;border-radius:50%;display:none;pointer-events:auto;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);box-shadow:var(--shadow)}
+    .nub{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(180deg,#a7fbff,#61d7ff);box-shadow:0 10px 24px rgba(97,215,255,.28)}
+    .mobile-buttons{position:absolute;right:16px;bottom:18px;display:none;gap:10px;pointer-events:auto}
+    .mobile-btn{width:78px;height:78px;border-radius:50%;padding:0;display:grid;place-items:center;text-align:center}
+    .overlay .card{max-height:90dvh;overflow:auto}
+    .shared-rank{margin-top:16px;text-align:left}
+    .shared-rank h3{margin:0 0 8px}
+    .shared-rank ol{margin:8px 0;padding-left:0;list-style:none}
+    .shared-rank li{padding:4px 0;overflow-wrap:anywhere}
+    .arcade-home{color:inherit;align-self:center}
+    @media (max-width:980px){.row{flex-direction:column}.stats{min-width:0;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.brand{max-width:none;width:100%}}
+    @media (max-width:780px){.bullet-grid{grid-template-columns:1fr}.mobile-stick,.mobile-buttons{display:flex}.minimap-wrap{width:116px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+    <div class="hud">
+      <div class="row">
+        <div class="panel brand">
+          <h1>Neon Snake Evolution</h1>
+          <p>아이템을 먹고 진화하면 상대 뱀을 처치할 수 있습니다</p>
+        </div>
+        <div class="panel stats">
+          <div class="stat"><div class="label">LENGTH</div><div class="value" id="lengthValue">0</div></div>
+          <div class="stat"><div class="label">SCORE</div><div class="value" id="scoreValue">0</div></div>
+          <div class="stat"><div class="label">경기 내 순위</div><div class="value" id="rankValue">-</div></div>
+          <div class="stat"><div class="label">BOOST</div><div class="value" id="boostValue">100%</div></div>
+          <div class="stat"><div class="label">THREAT</div><div class="value" id="missileValue">SAFE</div></div>
+          <div class="stat"><div class="label">FORM</div><div class="value" id="itemValue">NORMAL</div></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="side">
+          <div class="panel minimap-wrap">
+            <div class="minimap-title">MAP</div>
+            <canvas id="minimap" width="200" height="200"></canvas>
+          </div>
+          <div class="panel controls">
+            <button class="primary" id="startBtn">시작</button>
+            <button class="secondary" id="pauseBtn">정지</button>
+            <button class="gold" id="restartBtn">재시작</button>
+            <button class="secondary" id="fullscreenBtn">전체화면</button>
+            <button class="sound-on" id="soundBtn">사운드 ON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="startOverlay">
+      <div class="card">
+        <div class="eyebrow">EVOLUTION MODE · BRIGHT HUD</div>
+        <h2>진화해서<br>상대를 잡아라</h2>
+        <p>아이템을 먹으면 보호막, 자석, 점멸, 버스트를 얻고, 일정 수 이상 먹으면 진화 상태에 들어갑니다. 진화 상태에서는 머리 충돌로 상대 뱀을 처치할 수 있습니다.</p>
+        <div class="bullet-grid">
+          <div class="bullet">아이템 획득 → 진화 게이지 상승</div>
+          <div class="bullet">진화 상태 → 머리 충돌 우세</div>
+          <div class="bullet">처음/다시도전 화면 글씨 밝게 개선</div>
+          <div class="bullet">YOU 배지 + 진화 오라 표시</div>
+        </div>
+        <div class="cta-row">
+          <button class="primary" id="overlayStartBtn" disabled>바로 시작</button>
+          <button class="secondary" id="overlayHowBtn">조작 보기</button>
+          <a class="arcade-home" href="../">오락실 메인</a>
+        </div>
+        <p id="playerStatus" role="status">게임 ID를 확인하고 있어요.</p>
+        <div class="shared-rank">
+          <h3>공용 랭킹 TOP 10</h3>
+          <p class="rank-personal" role="status"></p>
+          <p class="rank-status" role="status"></p>
+          <ol class="rank-list"></ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="gameOverOverlay">
+      <div class="card">
+        <div class="eyebrow">GAME OVER</div>
+        <h2>다시 진화해볼까?</h2>
+        <p id="gameOverText">점수 0 · 길이 0</p>
+        <p id="saveStatus" role="status"></p>
+        <button class="secondary" id="retrySaveBtn" hidden>저장 다시 시도</button>
+        <div class="shared-rank">
+          <h3>공용 랭킹 TOP 10</h3>
+          <p class="rank-personal" role="status"></p>
+          <p class="rank-status" role="status"></p>
+          <ol class="rank-list"></ol>
+        </div>
+        <div class="cta-row">
+          <button class="primary" id="retryBtn">다시 도전</button>
+          <button class="secondary" id="closeOverBtn">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">BOOST</div>
+    <div class="mobile-stick" id="stickBase"><div class="nub" id="stickNub"></div></div>
+    <div class="mobile-buttons"><button class="mobile-btn gold" id="mobileBoostBtn">부스트</button></div>
+  </div>
+
+<script type="module">
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+const minimap=document.getElementById('minimap');
+const mctx=minimap.getContext('2d');
+const ui={
+  lengthValue:document.getElementById('lengthValue'),
+  scoreValue:document.getElementById('scoreValue'),
+  rankValue:document.getElementById('rankValue'),
+  boostValue:document.getElementById('boostValue'),
+  missileValue:document.getElementById('missileValue'),
+  itemValue:document.getElementById('itemValue'),
+  startOverlay:document.getElementById('startOverlay'),
+  gameOverOverlay:document.getElementById('gameOverOverlay'),
+  gameOverText:document.getElementById('gameOverText'),
+  toast:document.getElementById('toast'),
+  startBtn:document.getElementById('startBtn'),
+  pauseBtn:document.getElementById('pauseBtn'),
+  restartBtn:document.getElementById('restartBtn'),
+  fullscreenBtn:document.getElementById('fullscreenBtn'),
+  overlayStartBtn:document.getElementById('overlayStartBtn'),
+  overlayHowBtn:document.getElementById('overlayHowBtn'),
+  retryBtn:document.getElementById('retryBtn'),
+  closeOverBtn:document.getElementById('closeOverBtn'),
+  mobileBoostBtn:document.getElementById('mobileBoostBtn'),
+  soundBtn:document.getElementById('soundBtn')
+};
+
+const WORLD=4600, FOOD_COUNT=300, BOT_COUNT=12, MISSILE_MAX=16, HAZARD_MAX=20, ITEM_MAX=9;
+const MISSILE_SPAWN_INTERVAL=1.8, HAZARD_SPAWN_INTERVAL=2.2, ITEM_SPAWN_INTERVAL=5.5;
+const SEGMENT_DIST=12, BASE_SPEED=150, BOOST_SPEED=270, MAX_TURN=4.6, BOT_TURN=4.65, PLAYER_RADIUS=11, EVOLUTION_ITEM_NEED=3;
+const BOT_NAMES=['Luna','Flash','Nova','Mint','Echo','Pixel','Ray','Berry','Bolt','Jelly','Ares','Vega'];
+const COLORS=[['#6cf0ff','#eaffff'],['#8cff8e','#e2ffdf'],['#ffb36b','#ffe8ca'],['#ff72b2','#ffd4e7'],['#bf8fff','#eadcff'],['#ffe26c','#fff6c3'],['#66a7ff','#dbe9ff'],['#ff8b8b','#ffe1e1']];
+
+let dpr=1, viewW=0, viewH=0, running=false, paused=false, gameOver=false, lastTime=0, boostTouchActive=false, toastTimer=0, soundEnabled=true, audioCtx=null;
+let missileSpawnTimer=0, hazardSpawnTimer=0, itemSpawnTimer=0, threatTimer=0;
+const keys={left:false,right:false,up:false,down:false,boost:false};
+const pointer={active:false,x:0,y:0};
+const camera={x:WORLD/2,y:WORLD/2,zoom:1};
+const gridIndex=new Map();
+const CELL=180;
+const joystick={active:false,base:document.getElementById('stickBase'),nub:document.getElementById('stickNub'),center:{x:0,y:0},vector:{x:0,y:0},radius:44};
+const game={foods:[],snakes:[],particles:[],projectiles:[],hazards:[],items:[],player:null};
+
+function rand(min,max){return Math.random()*(max-min)+min;}
+function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function wrapAngle(a){while(a<-Math.PI)a+=Math.PI*2;while(a>Math.PI)a-=Math.PI*2;return a;}
+function angleTo(a,b){return Math.atan2(b.y-a.y,b.x-a.x);}
+function getHead(snake){return snake.segments[0];}
+function cellKey(x,y){return ((x/CELL)|0)+','+((y/CELL)|0);}
+function sqrDist(ax,ay,bx,by){const dx=ax-bx,dy=ay-by;return dx*dx+dy*dy;}
+function roundRectPath(ctx,x,y,w,h,r){
+  const rr=Math.max(0,Math.min(r,Math.min(w,h)/2));
+  ctx.beginPath();
+  ctx.moveTo(x+rr,y);
+  ctx.lineTo(x+w-rr,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+rr);
+  ctx.lineTo(x+w,y+h-rr);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-rr,y+h);
+  ctx.lineTo(x+rr,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-rr);
+  ctx.lineTo(x,y+rr);
+  ctx.quadraticCurveTo(x,y,x+rr,y);
+  ctx.closePath();
+}
+
+function ensureAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();}
+function playTone(freq=440,dur=.08,type='sine',vol=.03){if(!soundEnabled)return;ensureAudio();if(!audioCtx)return;const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(vol,now+0.01);gain.gain.exponentialRampToValueAtTime(0.0001,now+dur);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+dur+0.02);}
+function playEat(){playTone(rand(620,820),.06,'triangle',.025);} function playBoost(){playTone(180,.05,'sawtooth',.018);}
+function playDie(){playTone(220,.18,'square',.035);setTimeout(()=>playTone(140,.22,'square',.025),70);}
+function playStart(){playTone(520,.07,'triangle',.03);setTimeout(()=>playTone(720,.09,'triangle',.025),80);}
+function playMissile(){playTone(120,.11,'sawtooth',.03);setTimeout(()=>playTone(90,.13,'square',.02),50);}
+function playItem(){playTone(880,.09,'triangle',.03);setTimeout(()=>playTone(1120,.08,'triangle',.02),60);}
+function playEvolution(){playTone(980,.11,'triangle',.04);setTimeout(()=>playTone(1320,.13,'triangle',.03),80);}
+
+function resize(){dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));viewW=window.innerWidth;viewH=window.innerHeight;canvas.width=Math.floor(viewW*dpr);canvas.height=Math.floor(viewH*dpr);canvas.style.width=viewW+'px';canvas.style.height=viewH+'px';ctx.setTransform(dpr,0,0,dpr,0,0);}
+function makeFood(x=rand(80,WORLD-80),y=rand(80,WORLD-80),value=1){return{x,y,value,r:3+value*0.8,hue:rand(0,360),glow:rand(.8,1.3)};}
+function spawnBurst(x,y,color,count=10){for(let i=0;i<count;i++){const a=(Math.PI*2*i)/count+rand(-0.25,0.25),s=rand(35,190);game.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.45,1),maxLife:1,size:rand(2,6),color,glow:true});}}
+function spawnRing(x,y,baseHue){for(let i=0;i<28;i++){const hue=baseHue+rand(-30,30);game.particles.push({x,y,vx:Math.cos((Math.PI*2*i)/28)*rand(80,240),vy:Math.sin((Math.PI*2*i)/28)*rand(80,240),life:rand(.55,1.1),maxLife:1,size:rand(3,7),color:'hsla('+hue+',100%,70%,0.95)',glow:true});}}
+
+function spawnProjectile(type='rocket'){
+  if(game.projectiles.length>=MISSILE_MAX) return;
+  const side=(Math.random()*4)|0; let x=0,y=0,angle=0;
+  if(side===0){x=-60;y=rand(80,WORLD-80);angle=0;}
+  else if(side===1){x=WORLD+60;y=rand(80,WORLD-80);angle=Math.PI;}
+  else if(side===2){x=rand(80,WORLD-80);y=-60;angle=Math.PI/2;}
+  else {x=rand(80,WORLD-80);y=WORLD+60;angle=-Math.PI/2;}
+  const spread=type==='plasma'?0.9:0.45; angle+=rand(-spread,spread);
+  const speed=type==='plasma'?rand(260,340):rand(220,310), radius=type==='plasma'?12:10;
+  game.projectiles.push({type,x,y,angle,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,speed,life:type==='plasma'?9:12,r:radius,trail:[],hitMap:new Map()});
+  threatTimer=1.6;
+}
+function spawnRandomThreats(){
+  spawnProjectile(Math.random()<0.58?'rocket':'plasma');
+  if(Math.random()<0.48) spawnProjectile(Math.random()<0.5?'rocket':'plasma');
+  if(Math.random()<0.35&&game.hazards.length<HAZARD_MAX){
+    const kind=Math.random()<0.55?'mine':'laserGate';
+    if(kind==='mine') game.hazards.push({type:'mine',x:rand(120,WORLD-120),y:rand(120,WORLD-120),r:14,life:18});
+    else{
+      const vertical=Math.random()<0.5;
+      game.hazards.push({type:'laserGate',vertical,x:vertical?rand(260,WORLD-260):rand(180,WORLD-180),y:vertical?rand(180,WORLD-180):rand(260,WORLD-260),length:rand(360,560),life:8.5,warmup:1.2,width:18});
+    }
+  }
+}
+function spawnItem(){if(game.items.length>=ITEM_MAX)return;const kinds=['shield','magnet','blink','burst'];const type=kinds[(Math.random()*kinds.length)|0];game.items.push({type,x:rand(140,WORLD-140),y:rand(140,WORLD-140),r:16,life:16});}
+
+function createSnake({x,y,isPlayer=false,name='BOT',palette=['#6cf0ff','#efffff'],initialLength=28}){
+  const angle=rand(0,Math.PI*2),segments=[]; for(let i=0;i<initialLength;i++) segments.push({x:x-Math.cos(angle)*SEGMENT_DIST*i,y:y-Math.sin(angle)*SEGMENT_DIST*i});
+  return {id:Math.random().toString(36).slice(2),name,isPlayer,alive:true,colorA:palette[0],colorB:palette[1],speed:BASE_SPEED,boostEnergy:100,score:0,radius:PLAYER_RADIUS,heading:angle,targetHeading:angle,segments,desiredSegments:initialLength,evolution:{charge:0,active:0},effects:{shield:0,magnet:0,blink:0,burst:0},ai:{mode:'forage',wanderAngle:rand(0,Math.PI*2),changeTimer:rand(.6,1.8),boostCooldown:rand(1,3.5),attackTimer:rand(.8,2.2),interceptBias:rand(-0.45,0.45),aggression:rand(0.72,0.98)}};
+}
+function rebuildGrid(){gridIndex.clear();for(const snake of game.snakes){if(!snake.alive)continue;const skip=snake.segments.length>320?4:snake.segments.length>200?3:snake.segments.length>120?2:1;for(let i=4;i<snake.segments.length;i+=skip){const seg=snake.segments[i],key=cellKey(seg.x,seg.y);let arr=gridIndex.get(key);if(!arr){arr=[];gridIndex.set(key,arr);}arr.push({snake,seg,i});}}}
+function resetGame(){
+  game.foods=[];game.snakes=[];game.particles=[];game.projectiles=[];game.hazards=[];game.items=[];
+  for(let i=0;i<FOOD_COUNT;i++) game.foods.push(makeFood());
+  const player=createSnake({x:WORLD/2,y:WORLD/2,isPlayer:true,name:'YOU',palette:['#6cf0ff','#efffff'],initialLength:28});
+  game.player=player;game.snakes.push(player);
+  for(let i=0;i<BOT_COUNT;i++) game.snakes.push(createSnake({x:rand(300,WORLD-300),y:rand(300,WORLD-300),isPlayer:false,name:BOT_NAMES[i%BOT_NAMES.length],palette:COLORS[i%COLORS.length],initialLength:Math.floor(rand(24,52))}));
+  missileSpawnTimer=MISSILE_SPAWN_INTERVAL;hazardSpawnTimer=HAZARD_SPAWN_INTERVAL;itemSpawnTimer=ITEM_SPAWN_INTERVAL;threatTimer=0;running=true;paused=false;gameOver=false;ui.pauseBtn.textContent='정지';ui.startOverlay.classList.add('hidden');ui.gameOverOverlay.classList.add('hidden');updateUI();
+}
+function currentPlayerFormText(p){if(p.evolution.active>0)return'EVOLVED';if(p.effects.shield>0)return'SHIELD';if(p.effects.magnet>0)return'MAGNET';if(p.effects.blink>0)return'BLINK';if(p.effects.burst>0)return'BURST';return'NORMAL';}
+function addEvolutionCharge(snake,amount=1){snake.evolution.charge+=amount;if(snake.evolution.charge>=EVOLUTION_ITEM_NEED){snake.evolution.charge=0;snake.evolution.active=Math.max(snake.evolution.active,9);spawnRing(getHead(snake).x,getHead(snake).y,55);playEvolution();if(snake.isPlayer){ui.toast.textContent='EVOLVED';toastTimer=0.9;}}}
+function updateUI(){const p=game.player;if(!p)return;const alive=game.snakes.filter(s=>s.alive).sort((a,b)=>b.score-a.score),rank=alive.findIndex(s=>s.id===p.id)+1;ui.lengthValue.textContent=String(p.segments.length);ui.scoreValue.textContent=String(Math.floor(p.score));ui.rankValue.textContent=rank>0?rank+' / '+alive.length:'-';ui.boostValue.textContent=Math.round(p.boostEnergy)+'%';ui.missileValue.textContent=threatTimer>0?'DANGER':'SAFE';ui.missileValue.style.color=threatTimer>0?'#ff9ab5':'#9ff2c1';ui.itemValue.textContent=currentPlayerFormText(p);ui.itemValue.style.color=p.evolution.active>0?'#ffd86b':p.effects.shield>0?'#bff8ff':p.effects.magnet>0?'#ffe8a2':p.effects.blink>0?'#ddb7ff':p.effects.burst>0?'#ffb08d':'#f5fbff';}
+function applyEffect(snake,type){if(type==='shield')snake.effects.shield=Math.max(snake.effects.shield,8);if(type==='magnet')snake.effects.magnet=Math.max(snake.effects.magnet,9);if(type==='blink')snake.effects.blink=Math.max(snake.effects.blink,7);if(type==='burst')snake.effects.burst=Math.max(snake.effects.burst,6);addEvolutionCharge(snake,1);if(snake.isPlayer){ui.toast.textContent=type.toUpperCase();toastTimer=0.7;}playItem();}
+function consumeItems(){for(let ii=game.items.length-1;ii>=0;ii--){const item=game.items[ii];let consumed=false;for(const snake of game.snakes){if(!snake.alive)continue;const head=getHead(snake),rr=snake.radius+item.r+5;if(sqrDist(head.x,head.y,item.x,item.y)<rr*rr){applyEffect(snake,item.type);spawnRing(item.x,item.y,rand(0,360));game.items.splice(ii,1);consumed=true;break;}}if(consumed)continue;}}
+function consumeFood(snake){
+  const head=getHead(snake),magnetRange=snake.effects.magnet>0?130:0;
+  for(let i=game.foods.length-1;i>=0;i--){
+    const f=game.foods[i],rr=snake.radius+8+f.r,d2=sqrDist(head.x,head.y,f.x,f.y);
+    if(magnetRange>0&&d2<magnetRange*magnetRange){const dx=head.x-f.x,dy=head.y-f.y,d=Math.hypot(dx,dy)||1;f.x+=dx/d*3.8;f.y+=dy/d*3.8;}
+    if(d2<rr*rr){snake.desiredSegments+=f.value*.75;snake.score+=f.value*10;spawnBurst(f.x,f.y,'hsla('+f.hue+',100%,72%,0.95)',8);if(Math.random()<.12)spawnRing(f.x,f.y,f.hue);playEat();game.foods.splice(i,1);game.foods.push(makeFood());}
+  }
+}
+function updateSegments(snake){
+  const need=Math.floor(snake.desiredSegments);while(snake.segments.length<need){const t=snake.segments[snake.segments.length-1];snake.segments.push({x:t.x,y:t.y});}
+  while(snake.segments.length>need&&snake.segments.length>8)snake.segments.pop();
+  const len=snake.segments.length,damping=len>300?0.9:len>180?0.95:1;
+  for(let i=1;i<len;i++){const prev=snake.segments[i-1],seg=snake.segments[i],dx=prev.x-seg.x,dy=prev.y-seg.y,d=Math.hypot(dx,dy)||.0001,targetX=prev.x-dx/d*SEGMENT_DIST,targetY=prev.y-dy/d*SEGMENT_DIST;seg.x=lerp(seg.x,targetX,damping);seg.y=lerp(seg.y,targetY,damping);}
+}
+function shrinkSnake(snake,amount,reason){
+  if(snake.effects.shield>0){snake.effects.shield=0;spawnRing(getHead(snake).x,getHead(snake).y,190);if(snake.isPlayer){ui.toast.textContent='SHIELD SAVE';toastTimer=0.7;}return;}
+  const cut=Math.min(amount,Math.max(0,snake.segments.length-12));if(cut<=0)return;
+  snake.desiredSegments=Math.max(10,snake.desiredSegments-cut);while(snake.segments.length>Math.floor(snake.desiredSegments)&&snake.segments.length>10)snake.segments.pop();
+  snake.score=Math.max(0,snake.score-cut*6);const head=getHead(snake);spawnBurst(head.x,head.y,'hsla(5,100%,70%,0.95)',16);if(snake.isPlayer){toastTimer=.5;ui.toast.textContent=reason||'HIT';}
+}
+function killSnake(snake,reason){
+  if(!snake.alive)return;
+  if(snake.effects.shield>0){snake.effects.shield=0;shrinkSnake(snake,16,'SHIELD BREAK');return;}
+  snake.alive=false;
+  for(let i=0;i<snake.segments.length;i+=3){const seg=snake.segments[i];game.foods.push(makeFood(seg.x+rand(-10,10),seg.y+rand(-10,10),1.1+Math.random()*1.4));}
+  spawnBurst(getHead(snake).x,getHead(snake).y,snake.colorA,30);spawnRing(getHead(snake).x,getHead(snake).y,rand(0,360));playDie();
+  if(snake.isPlayer){running=false;gameOver=true;ui.gameOverText.textContent='점수 '+Math.floor(snake.score)+' · 길이 '+snake.segments.length+' · '+reason;ui.gameOverOverlay.classList.remove('hidden');pendingScore=Math.floor(snake.score);void saveResult();}
+  else {const idx=game.snakes.findIndex(s=>s.id===snake.id);if(idx>=0)game.snakes[idx]=createSnake({x:rand(300,WORLD-300),y:rand(300,WORLD-300),isPlayer:false,name:snake.name,palette:[snake.colorA,snake.colorB],initialLength:Math.floor(rand(28,48))});}
+}
+function checkCollision(snake){
+  const head=getHead(snake);if(head.x<18||head.y<18||head.x>WORLD-18||head.y>WORLD-18){killSnake(snake,'벽 충돌');return;}
+  const cx=(head.x/CELL)|0,cy=(head.y/CELL)|0;
+  for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const list=gridIndex.get((cx+ox)+','+(cy+oy));if(!list)continue;for(const item of list){if(item.snake.id===snake.id&&item.i<10)continue;const rr=snake.radius+5;if(sqrDist(head.x,head.y,item.seg.x,item.seg.y)<rr*rr){if(snake.evolution.active>0&&item.snake.id!==snake.id){killSnake(item.snake,'EVOLUTION KILL');spawnRing(head.x,head.y,48);if(snake.isPlayer){ui.toast.textContent='EVOLUTION KILL';toastTimer=0.7;}return;}killSnake(snake,item.snake.id===snake.id?'자기 몸통 충돌':'상대 몸통 충돌');return;}}}
+  for(const other of game.snakes){
+    if(!other.alive||other.id===snake.id)continue;
+    const otherHead=getHead(other),rr=snake.radius+other.radius+2;
+    if(sqrDist(head.x,head.y,otherHead.x,otherHead.y)<rr*rr){
+      if(snake.evolution.active>0&&other.evolution.active<=0){killSnake(other,'EVOLUTION HEAD KILL');return;}
+      if(other.evolution.active>0&&snake.evolution.active<=0){killSnake(snake,'EVOLUTION HEAD KILL');return;}
+      const myLen=snake.segments.length,otherLen=other.segments.length;
+      if(myLen===otherLen){if(snake.id<other.id)killSnake(snake,'정면 충돌');else killSnake(other,'정면 충돌');}
+      else if(myLen<otherLen)killSnake(snake,'정면 충돌');
+      else killSnake(other,'정면 충돌');
+      return;
+    }
+  }
+}
+function checkProjectileCollisions(){
+  for(const p of game.projectiles){
+    for(const snake of game.snakes){
+      if(!snake.alive)continue;
+      const lastHit=p.hitMap.get(snake.id)??999;if(lastHit<0.32)continue;let didHit=false;const head=getHead(snake);
+      if(sqrDist(head.x,head.y,p.x,p.y)<(snake.radius+p.r+3)*(snake.radius+p.r+3)){shrinkSnake(snake,p.type==='plasma'?(snake.isPlayer?22:18):(snake.isPlayer?18:14),p.type.toUpperCase()+' HIT');didHit=true;}
+      else {const len=snake.segments.length,skip=len>280?5:len>180?4:len>100?3:2;for(let i=8;i<len;i+=skip){const seg=snake.segments[i];if(sqrDist(seg.x,seg.y,p.x,p.y)<(p.r+5)*(p.r+5)){shrinkSnake(snake,p.type==='plasma'?(snake.isPlayer?18:14):(snake.isPlayer?14:10),p.type.toUpperCase()+' HIT');didHit=true;break;}}}
+      if(didHit){p.hitMap.set(snake.id,0);spawnBurst(p.x,p.y,p.type==='plasma'?'hsla(280,100%,72%,0.95)':'hsla(10,100%,68%,0.95)',12);playMissile();}
+    }
+  }
+}
+function updateHazards(dt){
+  for(let i=game.hazards.length-1;i>=0;i--){
+    const h=game.hazards[i];h.life-=dt;if(h.life<=0){game.hazards.splice(i,1);continue;}
+    if(h.type==='mine'){for(const snake of game.snakes){if(!snake.alive)continue;const head=getHead(snake),rr=snake.radius+h.r+4;if(sqrDist(head.x,head.y,h.x,h.y)<rr*rr){shrinkSnake(snake,snake.isPlayer?20:16,'MINE');spawnRing(h.x,h.y,20);game.hazards.splice(i,1);break;}}}
+    if(h.type==='laserGate'&&h.warmup>0)h.warmup-=dt;
+    if(h.type==='laserGate'&&h.warmup<=0){for(const snake of game.snakes){if(!snake.alive)continue;const head=getHead(snake);if(h.vertical){const insideY=Math.abs(head.y-h.y)<h.length*0.5,insideX=Math.abs(head.x-h.x)<h.width;if(insideX&&insideY)shrinkSnake(snake,snake.isPlayer?10:8,'LASER');}else{const insideX=Math.abs(head.x-h.x)<h.length*0.5,insideY=Math.abs(head.y-h.y)<h.width;if(insideX&&insideY)shrinkSnake(snake,snake.isPlayer?10:8,'LASER');}}}
+  }
+}
+function findNearestFood(pos,range){let best=null,bestD=Infinity;for(const f of game.foods){const d2=sqrDist(pos.x,pos.y,f.x,f.y);if(d2<range*range&&d2<bestD){bestD=d2;best=f;}}return best;}
+function findNearestThreat(pos,range){
+  let best=null,bestD=Infinity;
+  for(const p of game.projectiles){const d2=sqrDist(pos.x,pos.y,p.x,p.y);if(d2<range*range&&d2<bestD){bestD=d2;best={type:'projectile',ref:p,d2};}}
+  for(const h of game.hazards){const d2=sqrDist(pos.x,pos.y,h.x,h.y);if(d2<range*range&&d2<bestD){bestD=d2;best={type:'hazard',ref:h,d2};}}
+  return best;
+}
+function findDangerHeading(snake){
+  const head=getHead(snake);
+  for(const other of game.snakes){
+    if(!other.alive||other.id===snake.id)continue;
+    const aheadX=head.x+Math.cos(snake.heading)*70,aheadY=head.y+Math.sin(snake.heading)*70;
+    const len=other.segments.length,skip=len>260?4:len>150?3:2;
+    for(let i=5;i<len;i+=skip){const seg=other.segments[i],d=Math.hypot(aheadX-seg.x,aheadY-seg.y);if(d<92)return{angle:Math.atan2(head.y-seg.y,head.x-seg.x),urgent:d<58,dist:d,other};}
+  } return null;
+}
+function predictIntercept(chaser,target,lead=0.58){const head=getHead(chaser),tHead=getHead(target),future={x:tHead.x+Math.cos(target.heading)*target.speed*lead,y:tHead.y+Math.sin(target.heading)*target.speed*lead};return Math.atan2(future.y-head.y,future.x-head.x);}
+function inputHeading(currentHeading){
+  let tx=0,ty=0;if(keys.left)tx-=1;if(keys.right)tx+=1;if(keys.up)ty-=1;if(keys.down)ty+=1;
+  if(joystick.active||Math.hypot(joystick.vector.x,joystick.vector.y)>.08){tx=joystick.vector.x;ty=joystick.vector.y;}
+  else if(pointer.active){tx=pointer.x-viewW/2;ty=pointer.y-viewH/2;}
+  if(Math.abs(tx)>.001||Math.abs(ty)>.001)return Math.atan2(ty,tx); return currentHeading;
+}
+function maybeUseBlink(snake){if(snake.effects.blink<=0)return;const head=getHead(snake),jump=48;head.x+=Math.cos(snake.heading)*jump;head.y+=Math.sin(snake.heading)*jump;snake.effects.blink=Math.max(0,snake.effects.blink-2.4);spawnRing(head.x,head.y,270);}
+function updatePlayer(dt){
+  const p=game.player;if(!p||!p.alive)return;
+  p.targetHeading=inputHeading(p.heading);const delta=wrapAngle(p.targetHeading-p.heading);p.heading+=clamp(delta,-MAX_TURN*dt,MAX_TURN*dt);
+  const wantsBoost=(keys.boost||boostTouchActive)&&p.boostEnergy>1&&p.segments.length>18;
+  const evoBonus=p.evolution.active>0?18:0,burstBonus=p.effects.burst>0?28:0,targetSpeed=wantsBoost?BOOST_SPEED+burstBonus+evoBonus:BASE_SPEED+(p.effects.burst>0?10:0)+evoBonus;
+  p.speed=lerp(p.speed,targetSpeed,10*dt);
+  if(wantsBoost){if(Math.random()<.18)playBoost();p.boostEnergy=Math.max(0,p.boostEnergy-24*dt);p.score=Math.max(0,p.score-1.15*dt);ui.toast.textContent='BOOST';toastTimer=.16;} else p.boostEnergy=Math.min(100,p.boostEnergy+14*dt);
+  if(p.effects.blink>0&&wantsBoost&&Math.random()<0.08)maybeUseBlink(p);
+  const len=p.segments.length,slow=clamp((len-25)/260,0,.28),speed=p.speed*(1-slow),head=getHead(p);
+  head.x+=Math.cos(p.heading)*speed*dt;head.y+=Math.sin(p.heading)*speed*dt;updateSegments(p);consumeFood(p);
+}
+function updateBot(snake,dt){
+  if(!snake.alive)return;
+  const head=getHead(snake),ai=snake.ai;ai.changeTimer-=dt;ai.boostCooldown-=dt;ai.attackTimer-=dt;
+  let desired=snake.heading,boosting=false;
+  const bodyDanger=findDangerHeading(snake),threat=findNearestThreat(head,300),targetFood=findNearestFood(head,420); let targetEnemy=null;
+  for(const other of game.snakes){
+    if(!other.alive||other.id===snake.id)continue;
+    const d2=sqrDist(head.x,head.y,getHead(other).x,getHead(other).y);
+    if(d2<620*620){const evoAdv=snake.evolution.active>0&&other.evolution.active<=0,canHunt=evoAdv||snake.segments.length>other.segments.length*0.96;if(canHunt){if(!targetEnemy||d2<sqrDist(head.x,head.y,getHead(targetEnemy).x,getHead(targetEnemy).y))targetEnemy=other;}}
+  }
+  if(threat){
+    if(threat.type==='projectile'){desired=Math.atan2(head.y-threat.ref.y,head.x-threat.ref.x)+(Math.random()<0.5?0.85:-0.85);ai.mode='evade-projectile';}
+    else if(threat.ref.type==='mine'){desired=Math.atan2(head.y-threat.ref.y,head.x-threat.ref.x);ai.mode='evade-mine';}
+    else {desired=threat.ref.vertical?(head.x<threat.ref.x?Math.PI:0):(head.y<threat.ref.y?-Math.PI/2:Math.PI/2);ai.mode='evade-laser';}
+    boosting=ai.boostCooldown<=0&&snake.boostEnergy>18;if(boosting)ai.boostCooldown=rand(0.7,1.3);
+  } else if(bodyDanger&&bodyDanger.urgent){
+    desired=bodyDanger.angle;ai.mode='evade-body';boosting=ai.boostCooldown<=0&&snake.boostEnergy>18;if(boosting)ai.boostCooldown=rand(0.7,1.5);
+  } else if(targetEnemy){
+    desired=predictIntercept(snake,targetEnemy,0.56+ai.interceptBias*0.18);ai.mode='hunt';const enemyHead=getHead(targetEnemy),dist2=sqrDist(head.x,head.y,enemyHead.x,enemyHead.y);
+    if(dist2<220*220&&ai.boostCooldown<=0&&snake.boostEnergy>24){boosting=true;ai.boostCooldown=rand(0.9,1.9);}
+  } else if(targetFood){desired=angleTo(head,targetFood);ai.mode='forage';}
+  else {if(ai.changeTimer<=0){ai.wanderAngle+=rand(-1.4,1.4);ai.changeTimer=rand(.45,1.1);}desired=ai.wanderAngle;ai.mode='wander';}
+
+  const edgePad=180;if(head.x<edgePad)desired=0;if(head.x>WORLD-edgePad)desired=Math.PI;if(head.y<edgePad)desired=Math.PI/2;if(head.y>WORLD-edgePad)desired=-Math.PI/2;
+  const delta=wrapAngle(desired-snake.heading);snake.heading+=clamp(delta,-BOT_TURN*dt,BOT_TURN*dt);
+
+  const evoBonus=snake.evolution.active>0?16:0,burstBonus=snake.effects.burst>0?24:0;
+  snake.speed=lerp(snake.speed,boosting?BOOST_SPEED+burstBonus+evoBonus:BASE_SPEED*1.03+(snake.effects.burst>0?8:0)+evoBonus,6.4*dt);
+  if(boosting)snake.boostEnergy=Math.max(0,snake.boostEnergy-20*dt); else snake.boostEnergy=Math.min(100,snake.boostEnergy+10.5*dt);
+  if(snake.effects.blink>0&&ai.mode.startsWith('evade')&&Math.random()<0.06)maybeUseBlink(snake);
+
+  const slow=clamp((snake.segments.length-25)/260,0,.29),speed=snake.speed*(1-slow);
+  head.x+=Math.cos(snake.heading)*speed*dt;head.y+=Math.sin(snake.heading)*speed*dt;
+  updateSegments(snake);consumeFood(snake);
+  if(Math.random()<0.0013)addEvolutionCharge(snake,1);
+  if(Math.random()<0.0009&&snake.effects.shield<=0)snake.effects.shield=5.5;
+}
+function updateProjectiles(dt){
+  missileSpawnTimer-=dt;if(missileSpawnTimer<=0){spawnRandomThreats();missileSpawnTimer=MISSILE_SPAWN_INTERVAL+rand(-.55,.55);}
+  hazardSpawnTimer-=dt;if(hazardSpawnTimer<=0){spawnRandomThreats();hazardSpawnTimer=HAZARD_SPAWN_INTERVAL+rand(-.8,.8);}
+  itemSpawnTimer-=dt;if(itemSpawnTimer<=0){spawnItem();if(Math.random()<0.35)spawnItem();itemSpawnTimer=ITEM_SPAWN_INTERVAL+rand(-1.0,1.2);}
+  threatTimer=Math.max(0,threatTimer-dt);
+
+  for(let i=game.projectiles.length-1;i>=0;i--){
+    const p=game.projectiles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.trail.length>12)p.trail.shift();p.trail.push({x:p.x,y:p.y});
+    for(const [id,t] of p.hitMap)p.hitMap.set(id,t+dt);
+    if(p.life<=0||p.x<-120||p.y<-120||p.x>WORLD+120||p.y>WORLD+120)game.projectiles.splice(i,1);
+  }
+  for(let i=game.items.length-1;i>=0;i--){game.items[i].life-=dt;if(game.items[i].life<=0)game.items.splice(i,1);}
+  for(const snake of game.snakes){if(!snake.alive)continue;snake.effects.shield=Math.max(0,snake.effects.shield-dt);snake.effects.magnet=Math.max(0,snake.effects.magnet-dt);snake.effects.blink=Math.max(0,snake.effects.blink-dt);snake.effects.burst=Math.max(0,snake.effects.burst-dt);snake.evolution.active=Math.max(0,snake.evolution.active-dt);}
+}
+
+function updateParticles(dt){
+  for(let i=game.particles.length-1;i>=0;i--){
+    const p=game.particles[i];
+    p.life-=dt;
+    if(p.life<=0){
+      game.particles.splice(i,1);
+      continue;
+    }
+    p.x+=p.vx*dt;
+    p.y+=p.vy*dt;
+    p.vx*=(1-1.4*dt);
+    p.vy*=(1-1.4*dt);
+  }
+}
+
+function updateCamera(dt){const p=game.player;if(!p)return;const head=getHead(p),targetZoom=clamp(1.18-(p.segments.length-24)*.0042,.62,1.15);camera.zoom=lerp(camera.zoom,targetZoom,3.2*dt);camera.x=lerp(camera.x,head.x,5*dt);camera.y=lerp(camera.y,head.y,5*dt);}
+function worldToScreen(x,y){return{x:(x-camera.x)*camera.zoom+viewW/2,y:(y-camera.y)*camera.zoom+viewH/2};}
+function drawGrid(){const grid=70,ox=(-(camera.x*camera.zoom)%(grid*camera.zoom)),oy=(-(camera.y*camera.zoom)%(grid*camera.zoom));ctx.save();ctx.lineWidth=1;ctx.strokeStyle='rgba(255,255,255,.04)';for(let x=ox;x<viewW;x+=grid*camera.zoom){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,viewH);ctx.stroke();}for(let y=oy;y<viewH;y+=grid*camera.zoom){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(viewW,y);ctx.stroke();}ctx.restore();}
+function drawBounds(){const tl=worldToScreen(0,0),br=worldToScreen(WORLD,WORLD);ctx.save();ctx.strokeStyle='rgba(103,232,255,.22)';ctx.lineWidth=6;ctx.shadowColor='rgba(103,232,255,.18)';ctx.shadowBlur=20;ctx.strokeRect(tl.x,tl.y,br.x-tl.x,br.y-tl.y);ctx.restore();}
+function drawFoods(){for(const f of game.foods){const s=worldToScreen(f.x,f.y);if(s.x<-30||s.y<-30||s.x>viewW+30||s.y>viewH+30)continue;const r=f.r*camera.zoom,g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,r*5.2);g.addColorStop(0,'hsla('+f.hue+',100%,78%,1)');g.addColorStop(.25,'hsla('+f.hue+',100%,68%,0.68)');g.addColorStop(1,'hsla('+f.hue+',100%,55%,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,r*5.2*f.glow,0,Math.PI*2);ctx.fill();ctx.fillStyle='hsl('+f.hue+',100%,78%)';ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);ctx.fill();}}
+function drawSnake(snake){
+  if(!snake.alive||snake.segments.length<2)return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  const len=snake.segments.length,skipDraw=len>340?2:1;
+  for(let i=len-1;i>0;i-=skipDraw){
+    const a=worldToScreen(snake.segments[i].x,snake.segments[i].y),b=worldToScreen(snake.segments[i-1].x,snake.segments[i-1].y),t=i/len,w=(snake.radius*1.45-t*snake.radius*.72)*camera.zoom,grad=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+    if(snake.evolution.active>0){grad.addColorStop(0,'#ffd86b');grad.addColorStop(.5,'#fff1b8');grad.addColorStop(1,'#ff9c5f');}
+    else {grad.addColorStop(0,snake.colorA);grad.addColorStop(.5,snake.colorB);grad.addColorStop(1,snake.colorA);}
+    ctx.strokeStyle=grad;ctx.lineWidth=Math.max(3,w);ctx.shadowBlur=snake.isPlayer?20:12;ctx.shadowColor=snake.evolution.active>0?'#ffd86b':snake.colorA;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  }
+  const head=worldToScreen(getHead(snake).x,getHead(snake).y),hr=snake.radius*1.45*camera.zoom,hg=ctx.createRadialGradient(head.x-hr*.32,head.y-hr*.35,0,head.x,head.y,hr*1.6);
+  if(snake.evolution.active>0){hg.addColorStop(0,'#fff5c4');hg.addColorStop(1,'#ffb05f');} else {hg.addColorStop(0,snake.colorB);hg.addColorStop(1,snake.colorA);}
+  ctx.fillStyle=hg;ctx.shadowBlur=snake.isPlayer?26:16;ctx.shadowColor=snake.evolution.active>0?'#ffd86b':snake.colorA;ctx.beginPath();ctx.arc(head.x,head.y,hr,0,Math.PI*2);ctx.fill();
+  if(snake.effects.shield>0){ctx.strokeStyle='rgba(185,245,255,.95)';ctx.lineWidth=Math.max(2,3*camera.zoom);ctx.beginPath();ctx.arc(head.x,head.y,hr+8*camera.zoom,0,Math.PI*2);ctx.stroke();}
+  if(snake.evolution.active>0){ctx.strokeStyle='rgba(255,216,107,.95)';ctx.lineWidth=Math.max(2,4*camera.zoom);ctx.beginPath();ctx.arc(head.x,head.y,hr+14*camera.zoom,0,Math.PI*2);ctx.stroke();}
+  if(snake.isPlayer){
+    ctx.save();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=Math.max(2,2.4*camera.zoom);ctx.beginPath();ctx.arc(head.x,head.y,hr+5*camera.zoom,0,Math.PI*2);ctx.stroke();
+    const badgeW=Math.max(34,40*camera.zoom),badgeH=Math.max(16,18*camera.zoom),bx=head.x-badgeW/2,by=head.y-hr-20*camera.zoom;
+    ctx.fillStyle='rgba(255,255,255,.95)';roundRectPath(ctx,bx,by,badgeW,badgeH,999);ctx.fill();
+    ctx.fillStyle='#04111d';ctx.font=`800 ${Math.max(10,10*camera.zoom)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('YOU',head.x,by+badgeH/2+0.5);ctx.restore();
+  }
+  ctx.restore();
+}
+function drawProjectile(p){
+  const s=worldToScreen(p.x,p.y);if(s.x<-120||s.y<-120||s.x>viewW+120||s.y>viewH+120)return;ctx.save();
+  for(let i=0;i<p.trail.length;i++){const t=p.trail[i],ts=worldToScreen(t.x,t.y),a=i/p.trail.length;ctx.globalAlpha=a*.48;ctx.fillStyle=p.type==='plasma'?'rgba(192,118,255,.85)':'rgba(255,140,120,.8)';ctx.beginPath();ctx.arc(ts.x,ts.y,Math.max(1.5,p.r*camera.zoom*.36*a),0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;ctx.translate(s.x,s.y);ctx.rotate(p.angle);
+  if(p.type==='rocket'){
+    ctx.shadowBlur=22;ctx.shadowColor='#ff7b66';ctx.fillStyle='#d4dce8';ctx.beginPath();ctx.moveTo(18*camera.zoom,0);ctx.lineTo(4*camera.zoom,-7*camera.zoom);ctx.lineTo(-10*camera.zoom,-7*camera.zoom);ctx.lineTo(-16*camera.zoom,0);ctx.lineTo(-10*camera.zoom,7*camera.zoom);ctx.lineTo(4*camera.zoom,7*camera.zoom);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ff6c4f';ctx.beginPath();ctx.moveTo(18*camera.zoom,0);ctx.lineTo(7*camera.zoom,-5*camera.zoom);ctx.lineTo(7*camera.zoom,5*camera.zoom);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#4fc3ff';ctx.beginPath();ctx.arc(0,0,3.4*camera.zoom,0,Math.PI*2);ctx.fill();
+    const flame=12+Math.sin(performance.now()*0.025)*4;ctx.fillStyle='#ffb347';ctx.beginPath();ctx.moveTo(-16*camera.zoom,0);ctx.lineTo((-16-flame)*camera.zoom,-4*camera.zoom);ctx.lineTo((-16-flame)*camera.zoom,4*camera.zoom);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffec9f';ctx.beginPath();ctx.moveTo(-16*camera.zoom,0);ctx.lineTo((-13-flame*0.55)*camera.zoom,-2.5*camera.zoom);ctx.lineTo((-13-flame*0.55)*camera.zoom,2.5*camera.zoom);ctx.closePath();ctx.fill();
+  } else {
+    ctx.shadowBlur=24;ctx.shadowColor='#b85dff';const g=ctx.createRadialGradient(0,0,0,0,0,14*camera.zoom);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.25,'rgba(221,171,255,1)');g.addColorStop(1,'rgba(144,72,255,0.15)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,14*camera.zoom,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(239,213,255,.85)';ctx.lineWidth=2*camera.zoom;ctx.beginPath();ctx.arc(0,0,8*camera.zoom,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawHazards(){for(const h of game.hazards){if(h.type==='mine'){const s=worldToScreen(h.x,h.y);if(s.x<-80||s.y<-80||s.x>viewW+80||s.y>viewH+80)continue;ctx.save();ctx.shadowBlur=18;ctx.shadowColor='#ff8e4a';ctx.fillStyle='#3b4655';ctx.beginPath();ctx.arc(s.x,s.y,h.r*camera.zoom,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffb55e';for(let i=0;i<8;i++){const a=Math.PI*2*i/8;ctx.beginPath();ctx.arc(s.x+Math.cos(a)*h.r*0.85*camera.zoom,s.y+Math.sin(a)*h.r*0.85*camera.zoom,2.3*camera.zoom,0,Math.PI*2);ctx.fill();}ctx.restore();}else if(h.type==='laserGate'){ctx.save();const alpha=h.warmup>0?0.28+Math.sin(performance.now()*0.015)*0.12:0.82;ctx.strokeStyle=h.warmup>0?`rgba(255,120,120,${alpha})`:`rgba(255,75,75,${alpha})`;ctx.lineWidth=h.width*camera.zoom;ctx.shadowBlur=h.warmup>0?10:22;ctx.shadowColor='#ff6e6e';if(h.vertical){const p1=worldToScreen(h.x,h.y-h.length*0.5),p2=worldToScreen(h.x,h.y+h.length*0.5);ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}else{const p1=worldToScreen(h.x-h.length*0.5,h.y),p2=worldToScreen(h.x+h.length*0.5,h.y);ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}ctx.restore();}}}
+function drawItems(){for(const item of game.items){const s=worldToScreen(item.x,item.y);if(s.x<-60||s.y<-60||s.x>viewW+60||s.y>viewH+60)continue;ctx.save();let glow='#9ef3ff',label='S';if(item.type==='shield'){glow='#b5f5ff';label='S';}if(item.type==='magnet'){glow='#ffe590';label='M';}if(item.type==='blink'){glow='#d5a5ff';label='B';}if(item.type==='burst'){glow='#ffb58d';label='X';}ctx.shadowBlur=20;ctx.shadowColor=glow;ctx.fillStyle=glow;ctx.beginPath();ctx.arc(s.x,s.y,item.r*camera.zoom,0,Math.PI*2);ctx.fill();ctx.fillStyle='#07131f';ctx.font=`800 ${Math.max(11,12*camera.zoom)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,s.x,s.y+0.5);ctx.restore();}}
+function drawParticles(){ctx.save();for(const p of game.particles){const s=worldToScreen(p.x,p.y),alpha=clamp(p.life/p.maxLife,0,1);if(p.glow){const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,p.size*6*camera.zoom);g.addColorStop(0,p.color.replace('0.95',String(alpha)));g.addColorStop(1,p.color.includes('hsla')?p.color.replace(/,0\.95\)$/ ,',0)'):'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,p.size*6*camera.zoom,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=alpha;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(s.x,s.y,p.size*camera.zoom,0,Math.PI*2);ctx.fill();}ctx.restore();ctx.globalAlpha=1;}
+function drawMinimap(){mctx.clearRect(0,0,minimap.width,minimap.height);mctx.fillStyle='rgba(255,255,255,.04)';mctx.fillRect(0,0,minimap.width,minimap.height);const scale=minimap.width/WORLD;for(let i=0;i<game.foods.length;i+=2){const f=game.foods[i];mctx.fillStyle='hsla('+f.hue+',100%,70%,.65)';mctx.fillRect(f.x*scale,f.y*scale,2,2);}for(const s of game.snakes){if(!s.alive)continue;const head=getHead(s);mctx.fillStyle=s.isPlayer?'#ffffff':s.evolution.active>0?'#ffd86b':s.colorA;mctx.beginPath();mctx.arc(head.x*scale,head.y*scale,s.isPlayer?4:3,0,Math.PI*2);mctx.fill();}for(const p of game.projectiles){mctx.fillStyle=p.type==='plasma'?'#c67fff':'#ff8d7d';mctx.fillRect(p.x*scale,p.y*scale,3,3);}for(const item of game.items){mctx.fillStyle='#9ef3ff';mctx.fillRect(item.x*scale,item.y*scale,3,3);}const p=game.player;if(p){const vw=viewW/camera.zoom*scale,vh=viewH/camera.zoom*scale;mctx.strokeStyle='rgba(255,255,255,.4)';mctx.lineWidth=1;mctx.strokeRect(camera.x*scale-vw/2,camera.y*scale-vh/2,vw,vh);}}
+function render(){ctx.clearRect(0,0,viewW,viewH);drawGrid();drawBounds();drawFoods();drawItems();drawHazards();for(const s of game.snakes)drawSnake(s);for(const p of game.projectiles)drawProjectile(p);drawParticles();drawMinimap();}
+function tick(ts){
+  const dt=Math.min(.033,((ts-lastTime)||16)/1000);lastTime=ts;
+  if(running&&!paused&&!gameOver){updatePlayer(dt);for(const s of game.snakes)if(!s.isPlayer)updateBot(s,dt);rebuildGrid();for(const s of game.snakes)if(s.alive)checkCollision(s);updateProjectiles(dt);updateHazards(dt);consumeItems();checkProjectileCollisions();updateParticles(dt);updateCamera(dt);updateUI();}
+  else {updateParticles(dt);updateCamera(dt);}
+  if(toastTimer>0){toastTimer-=dt;ui.toast.classList.add('show');} else ui.toast.classList.remove('show');
+  render();requestAnimationFrame(tick);
+}
+const GAME_ID = "snake";
+const playerStatus = document.getElementById("playerStatus");
+const saveStatus = document.getElementById("saveStatus");
+const retrySaveBtn = document.getElementById("retrySaveBtn");
+const startButtons = [ui.startBtn, ui.restartBtn, ui.overlayStartBtn, ui.retryBtn];
+let session;
+let pendingScore = null;
+let saving = false;
+let resultRequest = 0;
+
+async function loadRankings(overlay) {
+  const area = overlay.querySelector(".shared-rank");
+  const status = area.querySelector(".rank-status");
+  const personal = area.querySelector(".rank-personal");
+  const list = area.querySelector(".rank-list");
+  const request = overlay === ui.gameOverOverlay ? ++resultRequest : null;
+  const current = () => request === null || request === resultRequest;
+  list.replaceChildren();
+  status.textContent = "공용 랭킹을 불러오고 있어요.";
+  personal.textContent = "내 기록을 불러오고 있어요.";
+
+  const { rankings } = session;
+  const boardRequest = rankings.getRanking(GAME_ID, 10).then(rows => {
+    if (!current()) return;
+    status.textContent = rows.length ? "" : "아직 기록이 없습니다.";
+    for (const row of rows) {
+      const item = document.createElement("li");
+      item.textContent = row.rank + "위 · " + row.nickname + " · " + row.score + "점";
+      list.append(item);
+    }
+  }).catch(error => {
+    console.error("스네이크 공용 랭킹 조회 실패", error);
+    if (current()) status.textContent = "공용 랭킹을 불러오지 못했어요.";
+  });
+  const personalRequest = Promise.all([rankings.getMyBest(GAME_ID), rankings.getMyRank(GAME_ID)])
+    .then(([best, rank]) => {
+      if (current()) personal.textContent = rank === null
+        ? "아직 내 기록이 없어요."
+        : "내 최고점 " + best + "점 · 내 순위 " + rank + "위";
+    }).catch(error => {
+      console.error("스네이크 개인 기록 조회 실패", error);
+      if (current()) personal.textContent = "내 기록을 불러오지 못했어요.";
+    });
+  await Promise.all([boardRequest, personalRequest]);
+}
+
+async function saveResult() {
+  if (!session || pendingScore === null || saving) return;
+  saving = true;
+  retrySaveBtn.hidden = true;
+  ui.closeOverBtn.disabled = true;
+  startButtons.forEach(button => { button.disabled = true; });
+  saveStatus.textContent = "점수를 저장하고 있어요.";
+  try {
+    const result = await session.rankings.saveScore(GAME_ID, pendingScore);
+    pendingScore = null;
+    saveStatus.textContent = result.updated ? "최고점이 저장됐어요." : "기존 최고점이 유지됐어요.";
+  } catch (error) {
+    console.error("스네이크 점수 저장 실패", error);
+    saveStatus.textContent = "점수를 저장하지 못했어요. 다시 시도해 주세요.";
+    retrySaveBtn.hidden = false;
+  } finally {
+    saving = false;
+    ui.closeOverBtn.disabled = false;
+    startButtons.forEach(button => { button.disabled = false; });
+  }
+  void loadRankings(ui.gameOverOverlay);
+}
+
+async function connectPlayer() {
+  startButtons.forEach(button => { button.disabled = true; });
+  try {
+    const [auth, rankings] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js")]);
+    const player = await auth.getPlayer();
+    if (!player) {
+      playerStatus.textContent = "오락실 메인에서 게임 ID를 먼저 등록해 주세요.";
+      return;
+    }
+    session = { rankings };
+    playerStatus.textContent = "게임 ID · " + player.nickname;
+    startButtons.forEach(button => { button.disabled = false; });
+    void loadRankings(ui.startOverlay);
+  } catch (error) {
+    console.error("스네이크 로그인 연결 실패", error);
+    playerStatus.textContent = "게임 ID를 확인하지 못했어요. 페이지를 새로고침해 주세요.";
+  }
+}
+
+function startGame() {
+  if (!session || saving) return;
+  ++resultRequest;
+  pendingScore = null;
+  retrySaveBtn.hidden = true;
+  const area = ui.gameOverOverlay.querySelector(".shared-rank");
+  area.querySelector(".rank-list").replaceChildren();
+  area.querySelector(".rank-status").textContent = "";
+  area.querySelector(".rank-personal").textContent = "";
+  ensureAudio();
+  playStart();
+  resetGame();
+}
+retrySaveBtn.addEventListener("click", saveResult);
+void connectPlayer();
+function togglePause(){if(gameOver||!game.player)return;paused=!paused;ui.pauseBtn.textContent=paused?'계속':'정지';}
+async function toggleFullscreen(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){}}
+
+ui.startBtn.addEventListener('click',startGame);
+ui.restartBtn.addEventListener('click',startGame);
+ui.overlayStartBtn.addEventListener('click',startGame);
+ui.retryBtn.addEventListener('click',startGame);
+ui.pauseBtn.addEventListener('click',togglePause);
+ui.fullscreenBtn.addEventListener('click',toggleFullscreen);
+ui.overlayHowBtn.addEventListener('click',function(){alert('PC: 마우스/방향키 이동\n스페이스: 부스트\n아이템 3개 먹으면 진화\n진화 상태에서 상대 뱀 처치 가능');});
+ui.closeOverBtn.addEventListener('click',function(){ui.gameOverOverlay.classList.add('hidden');});
+ui.soundBtn.addEventListener('click',function(){soundEnabled=!soundEnabled;ui.soundBtn.textContent=soundEnabled?'사운드 ON':'사운드 OFF';ui.soundBtn.className=soundEnabled?'sound-on':'secondary';if(soundEnabled){ensureAudio();playTone(660,.06,'triangle',.03);}});
+
+document.addEventListener('keydown',function(e){if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;if(e.code==='ArrowUp'||e.code==='KeyW')keys.up=true;if(e.code==='ArrowDown'||e.code==='KeyS')keys.down=true;if(e.code==='Space'){keys.boost=true;e.preventDefault();}if(e.code==='KeyP')togglePause();},{passive:false});
+document.addEventListener('keyup',function(e){if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;if(e.code==='ArrowUp'||e.code==='KeyW')keys.up=false;if(e.code==='ArrowDown'||e.code==='KeyS')keys.down=false;if(e.code==='Space')keys.boost=false;});
+canvas.addEventListener('mousemove',function(e){pointer.active=true;pointer.x=e.clientX;pointer.y=e.clientY;});
+canvas.addEventListener('mouseleave',function(){pointer.active=false;});
+canvas.addEventListener('touchstart',function(e){const t=e.touches[0];if(!t)return;pointer.active=true;pointer.x=t.clientX;pointer.y=t.clientY;},{passive:true});
+canvas.addEventListener('touchmove',function(e){const t=e.touches[0];if(!t)return;pointer.x=t.clientX;pointer.y=t.clientY;},{passive:true});
+ui.mobileBoostBtn.addEventListener('touchstart',function(e){boostTouchActive=true;e.preventDefault();},{passive:false});
+ui.mobileBoostBtn.addEventListener('touchend',function(){boostTouchActive=false;});
+ui.mobileBoostBtn.addEventListener('mousedown',function(){boostTouchActive=true;});
+window.addEventListener('mouseup',function(){boostTouchActive=false;});
+
+function setupJoystick(){
+  function setPoint(clientX,clientY){
+    const rect=joystick.base.getBoundingClientRect();joystick.center.x=rect.left+rect.width/2;joystick.center.y=rect.top+rect.height/2;
+    const dx=clientX-joystick.center.x,dy=clientY-joystick.center.y,len=Math.hypot(dx,dy)||1,lim=Math.min(joystick.radius,len),nx=dx/len*lim,ny=dy/len*lim;
+    joystick.vector.x=clamp(nx/joystick.radius,-1,1);joystick.vector.y=clamp(ny/joystick.radius,-1,1);
+    joystick.nub.style.transform='translate(calc(-50% + '+nx+'px), calc(-50% + '+ny+'px))';
+  }
+  function reset(){joystick.active=false;joystick.vector.x=0;joystick.vector.y=0;joystick.nub.style.transform='translate(-50%, -50%)';}
+  joystick.base.addEventListener('touchstart',function(e){const t=e.touches[0];if(!t)return;joystick.active=true;setPoint(t.clientX,t.clientY);e.preventDefault();},{passive:false});
+  joystick.base.addEventListener('touchmove',function(e){const t=e.touches[0];if(!t||!joystick.active)return;setPoint(t.clientX,t.clientY);e.preventDefault();},{passive:false});
+  joystick.base.addEventListener('touchend',reset);
+  joystick.base.addEventListener('mousedown',function(e){joystick.active=true;setPoint(e.clientX,e.clientY);});
+  window.addEventListener('mousemove',function(e){if(joystick.active)setPoint(e.clientX,e.clientY);});
+  window.addEventListener('mouseup',reset);
+}
+
+window.addEventListener('resize',resize);
+resize();
+setupJoystick();
+resetGame();
+ui.startOverlay.classList.remove('hidden');
+requestAnimationFrame(function(ts){lastTime=ts;tick(ts);});
+
+</script>
+</body>
+</html>
