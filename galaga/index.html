@@ -144,7 +144,7 @@
       margin-top: 16px;
     }
 
-    button {
+    button, .arcade-home {
       border: 0;
       border-radius: 12px;
       padding: 12px 16px;
@@ -154,7 +154,12 @@
       transition: transform .15s ease;
     }
 
-    button:hover { transform: translateY(-2px); }
+    .btn-row > button, .arcade-home {
+      display:inline-flex; align-items:center; justify-content:center;
+      min-height:44px; font-family:inherit; line-height:1.3;
+    }
+    .arcade-home { white-space:nowrap; }
+    button:hover, .arcade-home:hover { transform:translateY(-2px); }
 
     .start-btn {
       background: linear-gradient(180deg, #71f5ca, #22cf97);
@@ -400,7 +405,7 @@
     let connection;
 
     function connectRankings() {
-      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js")])
+      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=f34945d")])
         .then(async ([auth, rankings]) => ({ player: await auth.getPlayer(), rankings }))
         .catch(error => {
           connection = undefined;
@@ -818,7 +823,7 @@
         '<div class="btn-row">' +
         '<button class="start-btn" id="startBtn" disabled>게임 시작</button>' +
         '<button class="ghost-btn" id="rankBtn">점수판 보기</button>' +
-        '<a class="ghost-btn" href="../">오락실 메인</a></div>' +
+        '<a class="ghost-btn arcade-home" href="../">오락실 메인</a></div>' +
         rankingPanel(10);
 
       const start = document.getElementById("startBtn");
@@ -842,7 +847,7 @@
     function showScoreBoardScreen() {
       overlay.style.display = "flex";
       panelContent.innerHTML = '<h1>점수판</h1>' + rankingPanel(20) +
-        '<div class="btn-row"><button class="start-btn" id="goStartBtn">처음 화면</button></div>';
+        '<div class="btn-row"><button class="ghost-btn" id="goStartBtn">처음 화면</button><a class="ghost-btn arcade-home" href="../">오락실 메인</a></div>';
       document.getElementById("goStartBtn").addEventListener("click", showStartScreen);
       void showRankings(panelContent.querySelector(".rank-wrap"), 20);
     }
@@ -856,6 +861,7 @@
       playGameOverSound();
 
       const score = state.score;
+      const runId = crypto.randomUUID();
       overlay.style.display = "flex";
       panelContent.innerHTML = '<h1>GAME OVER</h1>' +
         '<p>최종 점수: ' + score + '점</p>' +
@@ -865,7 +871,7 @@
         rankingPanel(10) +
         '<div class="btn-row">' +
         '<button class="start-btn" id="restartBtn">다시 시작</button>' +
-        '<button class="ghost-btn" id="mainBtn">처음 화면</button></div>';
+        '<button class="ghost-btn" id="mainBtn">처음 화면</button><a class="ghost-btn arcade-home" href="../">오락실 메인</a></div>';
 
       const status = document.getElementById("save-status");
       const retry = document.getElementById("retrySave");
@@ -881,10 +887,10 @@
 
         try {
           const { rankings } = await connectRankings();
-          const result = await rankings.saveScore(GAME_ID, score);
+          const result = await rankings.saveScore(GAME_ID, score, runId);
           state.best = result.bestScore;
           updateHUD();
-          status.textContent = result.updated ? "최고점이 저장됐어요." : "기존 최고점이 유지됐어요.";
+          status.textContent = result.updated ? "새 최고점이 저장됐어요." : "이번 점수가 순위표에 저장됐어요.";
           if (result.updated) playSaveSound();
         } catch (error) {
           console.error("갤러그 점수 저장 실패", error);
