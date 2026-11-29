@@ -55,14 +55,14 @@
   ];
 
   const clone = bottles => bottles.map(bottle => [...bottle]);
-  const top = bottle => bottle[bottle.length - 1];
+  const topColor = bottle => bottle[bottle.length - 1];
   const complete = bottle => bottle.length === CAPACITY && bottle.every(color => color === bottle[0]);
   const solved = bottles => bottles.every(bottle => !bottle.length || complete(bottle));
 
   function pourAmount(from, to) {
-    if (!from.length || to.length === CAPACITY || (to.length && top(from) !== top(to))) return 0;
+    if (!from.length || to.length === CAPACITY || (to.length && topColor(from) !== topColor(to))) return 0;
     let count = 0;
-    for (let i = from.length - 1; i >= 0 && from[i] === top(from); i--) count++;
+    for (let i = from.length - 1; i >= 0 && from[i] === topColor(from); i--) count++;
     return Math.min(count, CAPACITY - to.length);
   }
 
@@ -85,7 +85,7 @@
         for (let i = 0; i < bottles.length; i++) {
           const from = bottles[i];
           if (!from.length) continue;
-          const color = top(from);
+          const color = topColor(from);
           for (let count = 1; count < from.length && from[from.length - count] === color; count++) {
             if (from[from.length - count - 1] !== color) break;
             for (let j = 0; j < bottles.length; j++) {
