@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컬러병 맞추기 · 달콤한 오락실</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --glass: #a1b5f7; --text: #f7f5ff; --muted: #c8badf; }
+  body { min-height: 100dvh; margin: 0; color: var(--text); background: radial-gradient(ellipse at top, #322155, #100e27 67%); font: 16px system-ui, sans-serif; }
+  main { width: min(720px, 100% - 28px); margin: auto; padding: 24px 0 36px; }
+  header, .stats, .actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  header { justify-content:space-between; }
+  h1 { margin:0; font-size:clamp(1.55rem,6vw,2.4rem); color:#ffd77d; }
+  p { color:var(--muted); line-height:1.5; }
+  button, .home { color:inherit; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; }
+  .home, .actions button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:7px 12px; border:1px solid #8073aa; border-radius:12px; background:#332852; }
+  button:focus-visible, a:focus-visible { outline:2px solid #75f4fd; outline-offset:4px; }
+  button:disabled { opacity:.5; cursor:default; }
+  .actions #next { background:#75f4fd; border-color:#75f4fd; color:#261b42; }
+  [hidden] { display:none !important; }
+  .stats { margin:18px 0; gap:10px 20px; font-variant-numeric:tabular-nums; }
+  .stats strong { color:#ffd77d; }
+  .board { display:grid; grid-template-columns:repeat(auto-fit, minmax(55px, 1fr)); gap:12px 6px; border-radius:20px; padding:18px 10px; background:#12102bcc; border:1px solid #57477c; }
+  .bottle { display:grid; justify-items:center; align-content:end; gap:7px; min-height:147px; padding:7px 2px; border-radius:12px; border:1px solid transparent; background:transparent; transition:background .15s,transform .15s; }
+  .bottle[aria-pressed="true"] { transform:translateY(-5px); background:#514179; border-color:#b397f8; }
+  .bottle.complete .tube { border-color:#99f5d3; box-shadow:0 0 14px #76ffc04d; }
+  .tube { display:flex; flex-direction:column-reverse; width:min(43px,90%); height:112px; border:2px solid var(--glass); border-top:0; border-radius:0 0 13px 13px; overflow:hidden; background:#181735; position:relative; }
+  .tube::after { content:""; position:absolute; inset:0 auto 4px 4px; width:5px; border-radius:5px; background:#fff2; pointer-events:none; }
+  .liquid { display:grid; place-items:center; flex:0 0 25%; border-top:1px solid #ffffff46; background:var(--color); color:#100e27; font-size:.75rem; font-weight:900; }
+  .bottle-number { color:#d1c0eb; font-size:.8rem; }
+  #status { min-height:2.8em; color:#ffe4a4; }
+  @media (prefers-reduced-motion: reduce) { .bottle { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>컬러병 맞추기</h1><a class="home" href="../">오락실 메인</a></header>
+  <p>병을 하나 고른 뒤, 비어 있거나 맨 위 색이 같은 병에 부으세요. 같은 색 네 칸씩 모으면 클리어예요.</p>
+  <div class="stats"><span>스테이지 <strong id="level">1</strong></span><span>이동 <strong id="moves">0</strong></span><span>이 단계 최소 이동 <strong id="best">—</strong></span></div>
+  <div id="board" class="board" role="group" aria-label="색 병"></div>
+  <p id="status" role="status">부을 병을 선택하세요.</p>
+  <div class="actions">
+    <button id="undo" type="button" disabled>되돌리기</button>
+    <button id="restart" type="button">이 단계 다시 시작</button>
+    <button id="next" type="button" hidden>다음 스테이지</button>
+  </div>
+</main>
+<script>
+  const CAPACITY = 4;
+  const COLORS = [
+    ["딸기", "#ff779f"], ["레몬", "#ffda63"], ["소다", "#65e9fb"], ["민트", "#83efad"],
+    ["포도", "#c3a5ff"], ["귤", "#ffad70"], ["체리", "#fb8078"], ["라임", "#c9ea70"],
+    ["바다", "#7ca9fb"], ["버블검", "#f9b2e0"]
+  ];
+
+  const clone = bottles => bottles.map(bottle => [...bottle]);
+  const top = bottle => bottle[bottle.length - 1];
+  const complete = bottle => bottle.length === CAPACITY && bottle.every(color => color === bottle[0]);
+  const solved = bottles => bottles.every(bottle => !bottle.length || complete(bottle));
+
+  function pourAmount(from, to) {
+    if (!from.length || to.length === CAPACITY || (to.length && top(from) !== top(to))) return 0;
+    let count = 0;
+    for (let i = from.length - 1; i >= 0 && from[i] === top(from); i--) count++;
+    return Math.min(count, CAPACITY - to.length);
+  }
+
+  function puzzle(level) {
+    let seed = (level * 2654435761) >>> 0;
+    function chooseIndex(length) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return Math.floor(seed / 4294967296 * length);
+    }
+    const colors = Math.min(COLORS.length, 3 + Math.floor((level - 1) / 2));
+    const attempts = Math.min(64, 12 + level * 3);
+    const targetMoves = Math.min(70, 7 + level * 3);
+    const initial = Array.from({ length: colors }, (_, index) => Array(CAPACITY).fill(index));
+    initial.push([], []);
+    let best = { bottles: initial, solution: [], quality: -1 };
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      const bottles = clone(initial), solution = [], seen = new Set([JSON.stringify(initial)]);
+      for (let move = 0; move < targetMoves; move++) {
+        const options = [];
+        for (let i = 0; i < bottles.length; i++) {
+          const from = bottles[i];
+          if (!from.length) continue;
+          const color = top(from);
+          for (let count = 1; count < from.length && from[from.length - count] === color; count++) {
+            if (from[from.length - count - 1] !== color) break;
+            for (let j = 0; j < bottles.length; j++) {
+              if (j === i || bottles[j].length + count > CAPACITY) continue;
+              const candidate = clone(bottles);
+              candidate[i].splice(-count);
+              candidate[j].push(...Array(count).fill(color));
+              if (pourAmount(candidate[j], candidate[i]) !== count) continue;
+              const key = JSON.stringify(candidate);
+              if (!seen.has(key)) options.push({ i, j, candidate, key });
+            }
+          }
+        }
+        if (!options.length) break;
+        const chosen = options[chooseIndex(options.length)];
+        bottles.splice(0, bottles.length, ...chosen.candidate);
+        seen.add(chosen.key);
+        solution.unshift([chosen.j, chosen.i]);
+        const mixed = bottles.filter(bottle => new Set(bottle).size > 1).length;
+        const quality = mixed * 8 + solution.length;
+        if (!solved(bottles) && quality > best.quality) {
+          best = { bottles: clone(bottles), solution: [...solution], quality };
+        }
+      }
+    }
+    return best;
+  }
+
+  const $ = id => document.getElementById(id);
+  const board = $("board");
+  const status = $("status");
+  let level = 1;
+  let initial, bottles, history, selected, won;
+  const bestMoves = new Map();
+
+  function savedBest() {
+    try {
+      const value = Number(localStorage.getItem("sweet-arcade-bottles-" + level));
+      if (value > 0) return Math.min(value, bestMoves.get(level) ?? Infinity);
+    } catch {}
+    return bestMoves.get(level) ?? Infinity;
+  }
+
+  function recordBest() {
+    if (history.length >= savedBest()) return;
+    bestMoves.set(level, history.length);
+    try { localStorage.setItem("sweet-arcade-bottles-" + level, String(history.length)); } catch {}
+  }
+
+  function render(focus) {
+    $("level").textContent = level;
+    $("moves").textContent = history.length;
+    const best = savedBest();
+    $("best").textContent = Number.isFinite(best) ? best + "회" : "—";
+    $("undo").disabled = !history.length || won;
+    $("next").hidden = !won;
+    const buttons = bottles.map((bottle, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = complete(bottle) ? "bottle complete" : "bottle";
+      button.setAttribute("aria-pressed", String(index === selected));
+      const description = bottle.length ? [...bottle].reverse().map(color => COLORS[color][0]).join(", ") : "빈 병";
+      button.setAttribute("aria-label", (index + 1) + "번 병, " + description);
+      const tube = document.createElement("span");
+      tube.className = "tube";
+      tube.setAttribute("aria-hidden", "true");
+      for (const color of bottle) {
+        const layer = document.createElement("span");
+        layer.className = "liquid";
+        layer.style.setProperty("--color", COLORS[color][1]);
+        layer.textContent = color + 1;
+        tube.append(layer);
+      }
+      const number = document.createElement("span");
+      number.className = "bottle-number";
+      number.textContent = index + 1;
+      button.append(tube, number);
+      button.addEventListener("click", () => choose(index));
+      return button;
+    });
+    board.replaceChildren(...buttons);
+    if (focus !== undefined) buttons[focus].focus();
+  }
+
+  function choose(index) {
+    if (won) return;
+    if (selected === index) { selected = null; status.textContent = "선택을 취소했어요."; }
+    else if (selected === null) {
+      if (!bottles[index].length) { status.textContent = "색이 들어 있는 병부터 선택하세요."; return; }
+      selected = index;
+      status.textContent = "옮겨 담을 병을 고르세요.";
+    } else {
+      const from = bottles[selected], to = bottles[index];
+      const count = pourAmount(from, to);
+      if (!count) { status.textContent = "빈 병이나 맨 위 색이 같은 병을 골라 주세요."; return; }
+      history.push(clone(bottles));
+      to.push(...from.splice(-count));
+      selected = null;
+      won = solved(bottles);
+      if (won) recordBest();
+      status.textContent = won ? level + "단계 클리어! " + history.length + "번 옮겼어요." : "다음 병을 선택하세요.";
+    }
+    render(index);
+    if (won) $("next").focus();
+  }
+
+  function reset() {
+    bottles = clone(initial);
+    history = [];
+    selected = null;
+    won = false;
+    status.textContent = "부을 병을 선택하세요.";
+    render();
+  }
+
+  function startLevel() {
+    initial = puzzle(level).bottles;
+    reset();
+  }
+
+  $("undo").addEventListener("click", () => {
+    if (!history.length || won) return;
+    bottles = history.pop();
+    selected = null;
+    status.textContent = "한 번 되돌렸어요.";
+    render(history.length ? undefined : 0);
+  });
+  $("restart").addEventListener("click", reset);
+  $("next").addEventListener("click", () => {
+    if (!won) return;
+    level++;
+    startLevel();
+    board.querySelector("button").focus();
+  });
+  startLevel();
+</script>
+</body>
+</html>
