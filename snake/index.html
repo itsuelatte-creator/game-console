@@ -27,7 +27,7 @@
     .stat{padding:10px 12px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.08)}
     .stat .label{font-size:10px;color:var(--sub);margin-bottom:5px;letter-spacing:.02em}.stat .value{font-size:18px;font-weight:800;letter-spacing:-.03em}
     .controls,.side{display:flex;gap:8px;align-items:flex-start}.controls{padding:8px;flex-wrap:wrap}
-    button{appearance:none;border:0;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:800;cursor:pointer;transition:.12s ease;pointer-events:auto}
+    button,.arcade-home{appearance:none;border:0;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:800;cursor:pointer;transition:.12s ease;pointer-events:auto}
     button:hover{transform:translateY(-1px)} button:active{transform:translateY(1px) scale(.99)}
     .primary{background:linear-gradient(180deg,#a8f8ff,#5fe7ff);color:#04111d;box-shadow:0 10px 24px rgba(95,231,255,.25)}
     .secondary{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.08)}
@@ -55,7 +55,8 @@
     .shared-rank h3{margin:0 0 8px}
     .shared-rank ol{margin:8px 0;padding-left:0;list-style:none}
     .shared-rank li{padding:4px 0;overflow-wrap:anywhere}
-    .arcade-home{color:inherit;align-self:center}
+    .arcade-home{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+    .cta-row > button,.arcade-home{min-height:44px;font-family:inherit;line-height:1.25}
     .rank-dialog{width:min(440px,90vw);max-height:85dvh;overflow:auto;border:1px solid #7293c4;border-radius:18px;background:#101b32;color:#f5fbff;padding:20px}
     .rank-dialog::backdrop{background:rgba(4,9,20,.76)}
     @media (max-width:980px){.row{flex-direction:column}.stats{min-width:0;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.brand{max-width:none;width:100%}}
@@ -113,7 +114,7 @@
           <button class="primary" id="overlayStartBtn" disabled>바로 시작</button>
           <button class="secondary" id="overlayHowBtn">조작 보기</button>
           <button class="secondary" id="startRankBtn">랭킹 보기</button>
-          <a class="arcade-home" href="../">오락실 메인</a>
+          <a class="secondary arcade-home" href="../">오락실 메인</a>
         </div>
         <p id="playerStatus" role="status">게임 ID를 확인하고 있어요.</p>
       </div>
@@ -147,7 +148,7 @@
         <p class="rank-status" role="status"></p>
         <ol class="rank-list"></ol>
       </div>
-      <form method="dialog"><button class="secondary" autofocus>닫기</button></form>
+      <form method="dialog" class="cta-row"><button class="secondary" autofocus>닫기</button><a class="secondary arcade-home" href="../">오락실 메인</a></form>
     </dialog>
 
     <div class="toast" id="toast">BOOST</div>
@@ -306,7 +307,7 @@ function killSnake(snake,reason){
   snake.alive=false;
   for(let i=0;i<snake.segments.length;i+=3){const seg=snake.segments[i];game.foods.push(makeFood(seg.x+rand(-10,10),seg.y+rand(-10,10),1.1+Math.random()*1.4));}
   spawnBurst(getHead(snake).x,getHead(snake).y,snake.colorA,30);spawnRing(getHead(snake).x,getHead(snake).y,rand(0,360));playDie();
-  if(snake.isPlayer){running=false;gameOver=true;ui.gameOverText.textContent='점수 '+Math.floor(snake.score)+' · 길이 '+snake.segments.length+' · '+reason;ui.gameOverOverlay.classList.remove('hidden');pendingScore=Math.floor(snake.score);void saveResult();}
+  if(snake.isPlayer){running=false;gameOver=true;ui.gameOverText.textContent='점수 '+Math.floor(snake.score)+' · 길이 '+snake.segments.length+' · '+reason;ui.gameOverOverlay.classList.remove('hidden');pendingScore={ score: Math.floor(snake.score), id: crypto.randomUUID() };void saveResult();}
   else {const idx=game.snakes.findIndex(s=>s.id===snake.id);if(idx>=0)game.snakes[idx]=createSnake({x:rand(300,WORLD-300),y:rand(300,WORLD-300),isPlayer:false,name:snake.name,palette:[snake.colorA,snake.colorB],initialLength:Math.floor(rand(28,48))});}
 }
 function checkCollision(snake){
@@ -560,9 +561,9 @@ async function saveResult() {
   startButtons.forEach(button => { button.disabled = true; });
   saveStatus.textContent = "점수를 저장하고 있어요.";
   try {
-    const result = await session.rankings.saveScore(GAME_ID, pendingScore);
+    const result = await session.rankings.saveScore(GAME_ID, pendingScore.score, pendingScore.id);
     pendingScore = null;
-    saveStatus.textContent = result.updated ? "최고점이 저장됐어요." : "기존 최고점이 유지됐어요.";
+    saveStatus.textContent = result.updated ? "새 최고점이 저장됐어요." : "이번 점수가 순위표에 저장됐어요.";
   } catch (error) {
     console.error("스네이크 점수 저장 실패", error);
     saveStatus.textContent = "점수를 저장하지 못했어요. 다시 시도해 주세요.";
@@ -578,7 +579,7 @@ async function saveResult() {
 async function connectPlayer() {
   startButtons.forEach(button => { button.disabled = true; });
   try {
-    const [auth, rankings] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js")]);
+    const [auth, rankings] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=f34945d")]);
     const player = await auth.getPlayer();
     if (!player) {
       playerStatus.textContent = "오락실 메인에서 게임 ID를 먼저 등록해 주세요.";
