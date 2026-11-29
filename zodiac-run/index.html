@@ -37,6 +37,12 @@
     z-index: 5;
     pointer-events: none;
   }
+  .stage-panel { text-align:center; }
+  @media(max-width:430px) {
+    .hud { gap:5px; left:6px; right:6px; top:6px; }
+    .hud .panel { min-width:0; padding:6px 8px; }
+    .hud .value { font-size:18px; }
+  }
   .panel {
     background: rgba(255,255,255,0.88);
     border: 2px solid rgba(0,0,0,0.08);
@@ -190,6 +196,10 @@
       <div class="label">점수</div>
       <div class="value" id="score">0</div>
     </div>
+    <div class="panel stage-panel">
+      <div class="label" id="stageTimer">다음 단계까지 18초</div>
+      <div class="value" id="runStage" role="status">1단계</div>
+    </div>
     <div class="panel" style="text-align:right;">
       <div class="label">최고기록</div>
       <div class="value" id="best">0</div>
@@ -208,7 +218,7 @@
         <button class="rank-btn" id="showRunRank" type="button">랭킹 보기</button>
         <a class="rank-btn" href="../">오락실 메인</a>
       </div>
-      <div class="sub">장애물을 피할수록 속도가 점점 빨라집니다.</div>
+      <div class="sub">18초를 버틸 때마다 다음 단계로 넘어가요. 장애물 간격은 매번 달라요.</div>
     </div>
   </div>
 
@@ -409,7 +419,32 @@
   let clouds = [];
   let particles = [];
   let obstacles = [];
-  let lastTime = 0;
+  const SIM_STEP = 1000 / 60;
+  const STAGE_SECONDS = 18;
+  const STAGE_TICKS = STAGE_SECONDS * 60;
+  const stageLabel = document.getElementById("runStage");
+  const stageTimer = document.getElementById("stageTimer");
+  let stage = 1;
+  let lastTime;
+  let accumulator = 0;
+
+  function stageSettings(level) {
+    const speed = Math.min(14, 7 + (level - 1) * .85);
+    const minimum = Math.max(44, 63 - (level - 1) * 4);
+    const maximum = Math.max(minimum + 23, 112 - (level - 1) * 7);
+    return { speed, minimum, maximum, tallChance: Math.min(.70, .30 + (level - 1) * .07) };
+  }
+  function nextObstacleDelay(level, random = Math.random()) {
+    const { minimum, maximum } = stageSettings(level);
+    return minimum + Math.floor(random * (maximum - minimum + 1));
+  }
+  function updateStageDisplay() {
+    const label = stage + "단계";
+    const remaining = STAGE_SECONDS - Math.floor((score % STAGE_TICKS) / 60);
+    const countdown = "다음 단계까지 " + remaining + "초";
+    if (stageLabel.textContent !== label) stageLabel.textContent = label;
+    if (stageTimer.textContent !== countdown) stageTimer.textContent = countdown;
+  }
 
   const player = {
     x: 120,
@@ -452,8 +487,12 @@
     running = true;
     gameOver = false;
     score = 0;
-    speed = 7;
-    spawnTimer = 70;
+    stage = 1;
+    speed = stageSettings(stage).speed;
+    spawnTimer = 55;
+    accumulator = 0;
+    lastTime = undefined;
+    updateStageDisplay();
     obstacles = [];
     particles = [];
     player.y = groundY - player.height;
@@ -477,7 +516,7 @@
       try { localStorage.setItem(bestKey, String(best)); } catch {}
       bestEl.textContent = best;
     }
-    resultText.innerHTML = '이번 점수 <b>' + score + '점</b><br>최고기록 <b>' + best + '점</b>';
+    resultText.innerHTML = '도달 단계 <b>' + stage + '단계</b><br>이번 점수 <b>' + score + '점</b><br>최고기록 <b>' + best + '점</b>';
     gameOverOverlay.classList.remove('hidden');
     pendingRun = { score, id: globalThis.crypto?.randomUUID?.() };
     void loadRankings(resultRanking);
@@ -504,7 +543,7 @@
   }
 
   function addObstacle() {
-    const tall = Math.random() < 0.45;
+    const tall = Math.random() < stageSettings(stage).tallChance;
     const width = tall ? 38 + Math.random() * 10 : 28 + Math.random() * 18;
     const height = tall ? 78 + Math.random() * 26 : 42 + Math.random() * 18;
     obstacles.push({
@@ -521,7 +560,12 @@
 
     score += 1;
     scoreEl.textContent = score;
-    speed += 0.0022;
+    const next = 1 + Math.floor(score / STAGE_TICKS);
+    if (next !== stage) {
+      stage = next;
+      speed = stageSettings(stage).speed;
+    }
+    updateStageDisplay();
 
     player.vy += player.gravity;
     player.y += player.vy;
@@ -539,7 +583,7 @@
     spawnTimer--;
     if (spawnTimer <= 0) {
       addObstacle();
-      spawnTimer = Math.max(42, 96 - Math.floor(speed * 4) - Math.floor(Math.random() * 20));
+      spawnTimer = nextObstacleDelay(stage);
     }
 
     for (const c of clouds) {
@@ -562,6 +606,7 @@
 
       if (px < o.x + o.width && px + pw > o.x && py < o.y + o.height && py + ph > o.y) {
         endGame();
+        return;
       }
     }
 
@@ -844,9 +889,13 @@
   }
 
   function loop(ts) {
-    if (!lastTime) lastTime = ts;
+    const elapsed = lastTime === undefined ? 0 : Math.min(ts - lastTime, 80);
     lastTime = ts;
-    update();
+    accumulator = running && !document.hidden ? accumulator + elapsed : 0;
+    while (running && accumulator >= SIM_STEP) {
+      update();
+      accumulator -= SIM_STEP;
+    }
     draw();
     requestAnimationFrame(loop);
   }
