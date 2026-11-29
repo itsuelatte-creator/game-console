@@ -22,6 +22,16 @@
   .mission { background:#291d43; border:1px solid #74579c; border-radius:14px; padding:12px 14px; }
   .mission strong { font-size:clamp(1rem,4vw,1.23rem); }
   .mission p { margin:5px 0 0; color:#e6d8f4; }
+  .mission.question {
+    display:grid; align-content:center; justify-items:center; text-align:center;
+    min-height:clamp(200px,48svh,410px); padding:24px 16px;
+    background:radial-gradient(ellipse at center,#513179,#251a43 75%);
+    border-color:#bd97fa;
+  }
+  .mission.question strong { max-width:18ch; color:#fff0a5; font-size:clamp(1.55rem,6.5vw,3rem); line-height:1.3; overflow-wrap:anywhere; }
+  .mission.answering { border:2px solid #d7adff; background:#40245c; }
+  .mission.answering strong { color:#fff0a5; font-size:clamp(1.12rem,5vw,1.55rem); }
+  main.question-view .actions { justify-content:center; }
   .clock { display:flex; align-items:center; gap:8px; margin:10px 0; }
   progress { width:100%; height:10px; accent-color:var(--mint); }
   #time { min-width:3.5em; text-align:right; font-variant-numeric:tabular-nums; }
@@ -40,7 +50,7 @@
 </style>
 </head>
 <body>
-<main>
+<main id="memory-game">
   <header><h1>카드 기억력 챌린지</h1><a class="button" href="../">오락실 메인</a></header>
   <div class="hud">
     <span>라운드 <strong id="round">1</strong></span>
@@ -48,11 +58,11 @@
     <span>점수 <strong id="score">0</strong></span>
     <span>콤보 <strong id="combo">0</strong></span>
   </div>
-  <section class="mission" aria-label="이번 미션">
+  <section class="mission" id="mission-panel" aria-label="이번 미션">
     <strong id="mission">카드 위치를 기억하세요</strong>
-    <p id="phase">미션을 읽고 카드가 보이는 동안 위치를 외우세요.</p>
+    <p id="phase">카드가 보이는 동안 위치를 외우세요. 질문은 그다음에 나와요.</p>
   </section>
-  <div class="clock"><progress id="clock" max="1" value="0" aria-label="남은 시간"></progress><span id="time">—</span></div>
+  <div class="clock" id="clock-row"><progress id="clock" max="1" value="0" aria-label="남은 시간"></progress><span id="time">—</span></div>
   <div id="board" role="group" aria-label="카드 위치"></div>
   <p id="feedback" role="status">오답은 목숨 1개와 20점, 시간 초과는 목숨 1개를 잃어요.</p>
   <div class="actions">
@@ -146,9 +156,15 @@
     board.replaceChildren(...buttons.map(entry=>entry.button));
   }
   function render(){
+    const question=phase==="question";
+    $("memory-game").classList.toggle("question-view",question);
+    $("mission-panel").classList.toggle("question",question);
+    $("mission-panel").classList.toggle("answering",phase==="choose");
+    board.hidden=question;
+    $("clock-row").hidden=question;
     buttons.forEach(({button},index)=>{
       const card=task.cards[index],found=picked.has(index),wrong=errors.has(index);
-      const revealed=phase!=="choose"||found||wrong;
+      const revealed=(phase!=="question"&&phase!=="choose")||found||wrong;
       button.classList.toggle("open",revealed);
       button.classList.toggle("hit",found);
       button.classList.toggle("error",wrong);
@@ -156,7 +172,7 @@
       button.setAttribute("aria-label",(index+1)+"번 카드, "+(revealed?nameOf(card):"뒤집힌 카드"));
     });
     action.hidden=phase==="preview"||phase==="choose";
-    action.textContent=phase==="over"?"다시 도전":phase==="between"?"다음 라운드":"게임 시작";
+    action.textContent=phase==="question"?"카드 고르기":phase==="over"?"다시 도전":phase==="between"?"다음 라운드":"게임 시작";
     $("reset").hidden=phase==="idle";
     hud();
   }
@@ -169,8 +185,8 @@
   function beginRound(){
     task=createRound(round);picked=new Set();errors=new Set();
     phase="preview";duration=config(round).preview;deadline=performance.now()+duration;
-    $("mission").textContent=task.text;
-    $("phase").textContent="카드를 외우세요. 잠시 후 모두 뒤집혀요.";
+    $("mission").textContent="카드 위치를 기억하세요";
+    $("phase").textContent="미리 보기 시간이 끝나면 질문이 나와요.";
     $("feedback").textContent="";
     makeBoard();render();setClock(performance.now());
   }
@@ -210,12 +226,18 @@
     }
     render();
   }
+  function beginAnswer(){
+    phase="choose";duration=config(round).limit;deadline=performance.now()+duration;
+    $("phase").textContent=task.ordered?"지시된 순서대로 카드를 고르세요.":"조건에 맞는 카드 "+task.targets.length+"장을 고르세요.";
+    render();setClock(performance.now());buttons[0].button.focus();
+  }
   function tick(){
     const now=performance.now();
     if(phase==="preview"&&now>=deadline){
-      phase="choose";duration=config(round).limit;deadline=now+duration;
-      $("phase").textContent=task.ordered?"카드를 지시된 순서대로 고르세요.":"조건에 맞는 카드 "+task.targets.length+"장을 고르세요.";
-      render();buttons[0].button.focus();
+      phase="question";
+      $("mission").textContent=task.text;
+      $("phase").textContent="질문을 읽은 뒤 카드 고르기를 누르세요.";
+      render();action.focus();
     }else if(phase==="choose"&&now>=deadline){
       lives--;combo=0;finish("시간 초과로 목숨 1개를 잃었어요.");
     }
@@ -226,6 +248,7 @@
   }
   action.addEventListener("click",()=>{
     if(phase==="idle"||phase==="over")fresh();
+    else if(phase==="question")beginAnswer();
     else if(phase==="between"){round++;beginRound();}
   });
   $("reset").addEventListener("click",fresh);
