@@ -12,7 +12,7 @@
   h1 { margin: 0; color: #ffe393; font-size: clamp(1.6rem, 5vw, 2.4rem); }
   a { color: #a4ffea; }
   .controls, .stats { margin-top: 16px; }
-  button, select { font: inherit; color: inherit; background: #33264e; border: 1px solid #8b70ac; border-radius: 8px; padding: 8px; }
+  button, select, .arcade-home { font: inherit; color: inherit; background: #33264e; border: 1px solid #8b70ac; border-radius: 8px; padding: 8px; }
   button { cursor: pointer; }
   button[aria-pressed="true"] { background: #ffe393; color: #231839; }
   :focus-visible { outline: 2px solid #a4ffea; outline-offset: 2px; }
@@ -28,6 +28,9 @@
   .cell[data-number="4"], .cell[data-number="5"] { color: #ffe393; }
   p { color: #e0d8f0; line-height: 1.55; }
   dialog { width: min(90vw, 440px); max-height: 85dvh; overflow: auto; color: inherit; background: #241934; border: 1px solid #8b70ac; border-radius: 14px; }
+  .rank-actions { display:flex; flex-wrap:wrap; gap:8px; }
+  .rank-actions > * { display:inline-flex; align-items:center; justify-content:center; min-height:44px; line-height:1.25; }
+  .arcade-home { text-decoration:none; white-space:nowrap; }
   dialog::backdrop { background: #080511c9; }
   dialog li { margin: 7px 0; overflow-wrap: anywhere; }
   #status { min-height: 1.55em; color: #ffe393; }
@@ -35,7 +38,7 @@
 </head>
 <body>
 <main>
-  <header><h1>별빛 지뢰찾기</h1><a href="../">오락실 메인</a></header>
+  <header><h1>별빛 지뢰찾기</h1><a class="arcade-home" href="../">오락실 메인</a></header>
   <div class="controls">
     <strong id="stage"></strong>
     <button id="flag-mode" type="button" aria-pressed="false">🚩 깃발 모드</button>
@@ -56,7 +59,7 @@
   <p id="rank-personal"></p>
   <p id="rank-save" role="status"></p>
   <button id="retry-rank" type="button" hidden>기록 저장 다시 시도</button>
-  <form method="dialog"><button autofocus>닫기</button></form>
+  <form method="dialog" class="rank-actions"><button autofocus>닫기</button><a class="arcade-home" href="../">오락실 메인</a></form>
 </dialog>
 <script type="module">
   function stageSettings(stage) {
@@ -134,13 +137,13 @@
   const ranking = $("ranking");
   const retryRank = $("retry-rank");
   let connection;
-  let pendingStage = 0;
+  const pendingRuns = [];
   let saving = false;
   let saveFailed = false;
   let rankRequest = 0;
 
   function connectRanking() {
-    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=157c893")])
+    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=f34945d")])
       .then(async ([auth, service]) => ({ player: await auth.getPlayer(), service }))
       .catch(error => { connection = undefined; throw error; });
     return connection;
@@ -186,7 +189,7 @@
   }
 
   async function saveClearedStage() {
-    if (saving || !pendingStage) return;
+    if (saving || !pendingRuns.length) return;
     saving = true;
     saveFailed = false;
     retryRank.hidden = true;
@@ -194,15 +197,15 @@
     try {
       const { player, service } = await connectRanking();
       if (!player) {
-        pendingStage = 0;
+        pendingRuns.length = 0;
         $("rank-save").textContent = "게임 ID를 등록하면 다음 클리어부터 기록돼요.";
         return;
       }
-      while (pendingStage) {
-        const cleared = pendingStage;
-        const result = await service.saveScore(GAME_ID, cleared);
-        if (pendingStage === cleared) pendingStage = 0;
-        $("rank-save").textContent = result.updated ? cleared + "단계 클리어 기록을 저장했어요." : "기존 최고 기록을 유지했어요.";
+      while (pendingRuns.length) {
+        const run = pendingRuns[0];
+        await service.saveScore(GAME_ID, run.stage, run.id);
+        pendingRuns.shift();
+        $("rank-save").textContent = run.stage + "단계 클리어 기록을 저장했어요.";
       }
       if (ranking.open) void loadRanking();
     } catch (error) {
@@ -276,8 +279,6 @@
       game.seconds = Math.floor((performance.now() - game.started) / 1000);
       if (game.phase === "won") {
         record(game.seconds);
-        pendingStage = Math.max(stage, pendingStage);
-        void saveClearedStage();
         nextStage.hidden = false;
       }
       $("status").textContent = game.phase === "won"
@@ -287,6 +288,10 @@
     render();
     if (game.phase === "lost") {
       const cleared = stage - 1;
+      if (cleared) {
+        pendingRuns.push({ stage: cleared, id: crypto.randomUUID() });
+        void saveClearedStage();
+      }
       showRanking(cleared ? cleared + "단계까지 클리어했어요." : "이번 도전에서는 클리어한 단계가 없어요.");
     }
   }
