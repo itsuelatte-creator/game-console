@@ -63,7 +63,8 @@
     <span>콤보 <strong id="combo">0</strong></span>
   </div>
   <section class="mission" id="mission-panel" aria-label="이번 미션">
-    <strong id="mission">카드 위치를 기억하세요</strong>
+    <strong id="memorize-guide">카드 위치를 외우세요</strong>
+    <strong id="mission" hidden></strong>
     <p id="phase">카드가 보이는 동안 위치를 외우세요. 질문은 그다음에 나와요.</p>
   </section>
   <div class="clock" id="clock-row"><progress id="clock" max="1" value="0" aria-label="남은 시간"></progress><span id="time">—</span></div>
@@ -241,6 +242,10 @@
   }
   function render(){
     const question=phase==="question";
+    const showMission=phase!=="idle"&&phase!=="preview";
+    $("memorize-guide").hidden=showMission;
+    $("mission").hidden=!showMission;
+    $("mission").textContent=showMission?task.text:"";
     $("memory-game").classList.toggle("question-view",question);
     $("mission-panel").classList.toggle("question",question);
     $("mission-panel").classList.toggle("answering",phase==="choose");
@@ -269,8 +274,7 @@
   function beginRound(){
     task=createRound(round);picked=new Set();errors=new Set();
     phase="preview";duration=config(round).preview;deadline=performance.now()+duration;
-    $("mission").textContent="카드 위치를 기억하세요";
-    $("phase").textContent="미리 보기 시간이 끝나면 질문이 나와요.";
+    $("phase").textContent="카드의 숫자, 문양과 위치를 기억해 두세요.";
     $("feedback").textContent="";
     makeBoard();render();setClock(performance.now());
   }
@@ -326,7 +330,6 @@
     const now=performance.now();
     if(phase==="preview"&&now>=deadline){
       phase="question";
-      $("mission").textContent=task.text;
       $("phase").textContent="질문을 읽은 뒤 카드 고르기를 누르세요.";
       render();action.focus();
     }else if(phase==="choose"&&now>=deadline){
