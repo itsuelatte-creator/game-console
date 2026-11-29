@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네온 벽돌깨기 · 달콤한 오락실</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; min-height:100dvh; background:radial-gradient(ellipse at top,#332452,#100d26 65%); color:#f6edff; font:16px system-ui,sans-serif }
+main { width:min(660px,100% - 24px); margin:auto; padding:16px 0 26px }
+header,.hud,.actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+header,.hud { justify-content:space-between }
+h1 { margin:0; color:#ffe18a; font-size:clamp(1.45rem,5vw,2rem) }
+.hud { margin:12px 0; color:#d9cbed; font-variant-numeric:tabular-nums }
+.hud strong { color:#ffe18a }
+canvas { display:block; width:min(100%,69svh); height:auto; margin:auto; border:1px solid #7360a1; border-radius:16px; background:#151330; touch-action:none }
+button,.button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 12px; border:1px solid #8874b6; border-radius:10px; background:#302450; color:inherit; font:inherit; font-weight:750; cursor:pointer; text-decoration:none }
+button:disabled { opacity:.5; cursor:default }
+:focus-visible { outline:2px solid #8affea; outline-offset:3px }
+.primary { background:#8affea; border-color:#8affea; color:#151c32 }
+.controls { justify-content:center; margin-top:9px }
+.controls button { touch-action:none }
+#status,p { color:#e1d4f3 }
+#status { min-height:1.4em }
+dialog { width:min(92vw,435px); max-height:88dvh; overflow:auto; color:inherit; background:#231837; border:1px solid #8874b6; border-radius:16px }
+dialog::backdrop { background:#080515cd }
+dialog ol { list-style:none; padding:0 }
+dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhere }
+[hidden] { display:none!important }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>네온 벽돌깨기</h1><a class="button" href="../">오락실 메인</a></header>
+  <div class="hud"><span>단계 <strong id="stage">1</strong></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><button id="show-rank" type="button">랭킹 보기</button></div>
+  <canvas id="game" width="480" height="580" aria-label="네온 벽돌깨기 게임판"></canvas>
