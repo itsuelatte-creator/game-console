@@ -44,42 +44,56 @@ async function requirePlayer() {
   return player;
 }
 
-// 게임별 최고점수 저장
-export async function saveScore(gameId, score) {
+/**
+ * The UID document holds the best run and is itself a ranking entry.
+ * Other runs use UID-prefixed document IDs in the same collection.
+ */
+export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
   validateGameId(gameId);
 
   if (!Number.isSafeInteger(score) || score < 0) {
     throw new Error("올바르지 않은 점수입니다.");
   }
+  if (typeof runId !== "string" || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(runId)) {
+    throw new Error("올바르지 않은 게임 기록 ID입니다.");
+  }
 
   const player = await requirePlayer();
-  const ref = doc(scoresRef(gameId), player.uid);
+  const scores = scoresRef(gameId);
+  const bestRef = doc(scores, player.uid);
+  const runRef = doc(scores, player.uid + "~" + runId);
 
   return runTransaction(db, async transaction => {
-    const snapshot = await transaction.get(ref);
+    const [bestSnapshot, runSnapshot] = await Promise.all([
+      transaction.get(bestRef),
+      transaction.get(runRef)
+    ]);
+    const previous = bestSnapshot.exists() ? bestSnapshot.data() : null;
+    const bestScore = previous?.score ?? 0;
 
-    const previousBest = snapshot.exists()
-      ? snapshot.data().score
-      : 0;
-
-    if (snapshot.exists() && score <= previousBest) {
-      return {
-        updated: false,
-        bestScore: previousBest
-      };
+    if (previous?.runId === runId || runSnapshot.exists()) {
+      return { recorded: false, updated: false, bestScore };
     }
 
-    transaction.set(ref, {
+    const entry = {
       uid: player.uid,
       nickname: player.nickname,
       score,
+      runId,
       updatedAt: serverTimestamp()
-    });
-
-    return {
-      updated: true,
-      bestScore: score
     };
+
+    if (!previous || score > bestScore) {
+      if (previous) {
+        const previousRef = doc(scores, player.uid + "~" + (previous.runId ?? "legacy"));
+        transaction.set(previousRef, previous);
+      }
+      transaction.set(bestRef, entry);
+      return { recorded: true, updated: true, bestScore: score };
+    }
+
+    transaction.set(runRef, entry);
+    return { recorded: true, updated: false, bestScore };
   });
 }
 
