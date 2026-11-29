@@ -23,7 +23,7 @@
   #plunger { width:100%; height:7px; accent-color:#77ffe1; }
   #mission { color:#ffd594; }
   canvas { display: block; width: min(100%, 51dvh); height: auto; margin: auto; border: 2px solid #706b81; border-radius: 14px; background: #15172e; box-shadow: 0 0 0 5px #33303a, 0 12px 30px #000b; transform: rotateX(25deg); transform-origin:center bottom; }
-  button { border: 1px solid #59628b; border-radius: 11px; color: inherit; background: #252945; font: inherit; padding: 10px 13px; cursor: pointer; }
+  button, .arcade-home { border: 1px solid #59628b; border-radius: 11px; color: inherit; background: #252945; font: inherit; padding: 10px 13px; cursor: pointer; }
   button:disabled { opacity: .55; cursor: default; }
   button:focus-visible, a:focus-visible { outline: 2px solid #90f9ee; outline-offset: 3px; }
   .controls { margin-top: 9px; }
@@ -32,13 +32,16 @@
   .table-stats { display:flex; justify-content:space-between; gap:8px; color:#ffd594; font-size:.82rem; padding:7px 0 2px; }
   p { margin: 8px 0; font-size: .88rem; color: #c5c9e0; }
   dialog { width: min(90vw, 360px); color: inherit; background: #191c34; border: 1px solid #59628b; border-radius: 16px; }
+  .rank-actions { display:flex; flex-wrap:wrap; gap:8px; }
+  .rank-actions > * { display:inline-flex; align-items:center; justify-content:center; min-height:44px; line-height:1.25; }
+  .arcade-home { text-decoration:none; white-space:nowrap; }
   dialog::backdrop { background: #060710bd; }
   li { margin-bottom: 8px; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
 <main>
-  <header><h1>네온 궤도 핀볼</h1><a href="../">오락실 메인</a></header>
+  <header><h1>네온 궤도 핀볼</h1><a class="arcade-home" href="../">오락실 메인</a></header>
   <div class="stats"><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="balls">3</strong></span><button id="rank">랭킹 보기</button></div>
   <div class="cabinet"><canvas id="table" width="360" height="580" aria-label="핀볼 테이블"></canvas></div>
   <div class="table-stats"><span id="combo">배수 ×1</span><span id="targets">타깃 0 / 3</span><span id="bonus">추가 공 대기</span></div>
@@ -55,7 +58,7 @@
 <dialog id="board" aria-labelledby="board-title">
   <h2 id="board-title">공용 랭킹 TOP 10</h2>
   <p id="personal"></p><p id="board-status" role="status"></p><ol id="rows"></ol>
-  <form method="dialog"><button autofocus>닫기</button></form>
+  <form method="dialog" class="rank-actions"><button autofocus>닫기</button><a class="arcade-home" href="../">오락실 메인</a></form>
 </dialog>
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -204,7 +207,7 @@ function physics(dt) {
     if (balls) $("status").textContent = "공을 놓쳤어요. 다음 공을 발사하세요.";
     else {
       $("status").textContent = "게임 종료 · " + score + "점";
-      if (rankings) { pending = score; void saveResult(); }
+      if (rankings) { pending = { score, id: crypto.randomUUID() }; void saveResult(); }
       else $("status").textContent += " · 연습 기록";
     }
     refresh();
@@ -353,9 +356,9 @@ async function saveResult() {
   refresh();
   $("status").textContent = "점수를 저장하고 있어요.";
   try {
-    const result = await rankings.saveScore("pinball", pending);
+    const result = await rankings.saveScore("pinball", pending.score, pending.id);
     pending = null;
-    $("status").textContent = result.updated ? "최고점이 저장됐어요." : "기존 최고점이 유지됐어요.";
+    $("status").textContent = result.updated ? "새 최고점이 저장됐어요." : "이번 점수가 순위표에 저장됐어요.";
   } catch (error) {
     console.error(error);
     $("status").textContent = "점수를 저장하지 못했어요.";
@@ -390,7 +393,7 @@ async function loadBoard() {
 }
 async function connect() {
   try {
-    const [auth, service] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js")]);
+    const [auth, service] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=f34945d")]);
     const player = await auth.getPlayer();
     if (player) {
       rankings = service;
