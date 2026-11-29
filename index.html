@@ -550,10 +550,26 @@
       place-items: center;
       overflow: auto;
       padding: 20px;
-      background: rgba(9, 0, 20, .84);
+      background: radial-gradient(ellipse at top, #311349, #090014 75%);
+    }
+
+    .intro-screen {
+      width: min(100%, 820px);
+      padding-block: 10px;
+    }
+
+    .intro-image {
+      display: block;
+      width: 100%;
+      max-height: 54svh;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      border-radius: 18px;
+      background: #160826;
     }
 
     .login-panel {
+      margin: 14px auto 0;
       width: min(100%, 420px);
       padding: 24px;
       border: 1px solid var(--neon-pink);
@@ -609,17 +625,22 @@
   </div>
 
   <section id="login-gate" class="login-gate" aria-labelledby="login-title">
-    <div class="login-panel">
+    <div class="intro-screen">
+      <img class="intro-image" width="1600" height="900"
+           src="https://game.itsueblog.com/wp-content/uploads/2026/11/달콤한-오락실-인트로.png" alt="">
+      <div class="login-panel">
       <h2 id="login-title">달콤한 오락실 입장</h2>
       <p id="login-status" role="status">게임 ID를 확인하고 있어요.</p>
       <form id="login-form" hidden>
-        <label for="game-id">게임 ID</label>
+        <label id="game-id-label" for="game-id">게임 ID</label>
+        <p id="confirmed-id" hidden></p>
         <input id="game-id" name="game-id" type="text" required minlength="2" maxlength="12"
                autocomplete="nickname" aria-describedby="login-status">
         <button id="login-submit" type="submit">입장하기</button>
       </form>
       <button id="login-retry" type="button" hidden>다시 연결</button>
       <noscript><p>오락실에 입장하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+      </div>
     </div>
   </section>
 
@@ -892,7 +913,10 @@
     const submit = document.querySelector("#login-submit");
     const retry = document.querySelector("#login-retry");
     const playerId = document.querySelector("#player-id");
+    const inputLabel = document.querySelector("#game-id-label");
+    const confirmedId = document.querySelector("#confirmed-id");
     let auth;
+    let returningPlayer;
 
     function enter(player) {
       const moveFocus = gate.contains(document.activeElement);
@@ -913,17 +937,19 @@
         await auth.initAuth();
         const player = await auth.getPlayer();
 
-        if (player) {
-          enter(player);
-          void auth.updateLastLogin().catch(error => {
-            console.warn("마지막 접속 시간을 저장하지 못했습니다.", error);
-          });
-          return;
-        }
+        returningPlayer = player;
+        input.hidden = Boolean(player);
+        input.disabled = Boolean(player);
+        inputLabel.hidden = Boolean(player);
+        confirmedId.hidden = !player;
 
-        status.textContent = "처음 입장하려면 게임 ID를 2~12자로 입력해 주세요.";
+        if (player) {
+          status.textContent = "저장된 게임 ID로 입장할 수 있어요.";
+          confirmedId.textContent = "게임 ID · " + player.nickname;
+        } else {
+          status.textContent = "처음 입장하려면 게임 ID를 2~12자로 입력해 주세요.";
+        }
         form.hidden = false;
-        input.focus();
       } catch (error) {
         console.error("오락실 로그인 연결 실패", error);
         status.textContent = "오락실에 연결하지 못했어요. 다시 연결해 주세요.";
@@ -935,6 +961,14 @@
     form.addEventListener("submit", async event => {
       event.preventDefault();
       if (submit.disabled || form.hidden) return;
+
+      if (returningPlayer) {
+        enter(returningPlayer);
+        void auth.updateLastLogin().catch(error => {
+          console.warn("마지막 접속 시간을 저장하지 못했습니다.", error);
+        });
+        return;
+      }
 
       const nickname = input.value.trim();
       if (nickname.length < 2 || nickname.length > 12) {
