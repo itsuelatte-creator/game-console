@@ -831,6 +831,9 @@
       gap:10px;
       background: linear-gradient(90deg, rgba(75,123,255,.12), rgba(46,229,157,.10));
     }
+    .rank-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .rank-actions .btn, a.btn { font-family:inherit; text-decoration:none; cursor:pointer; }
+    .rank-actions .btn { font-size:.85rem; white-space:nowrap; }
     .modalHead h2{
       margin:0;
       font-size: 16px;
@@ -1190,7 +1193,10 @@
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
           <div class="modalHead">
             <h2 id="rankTitle">공용 랭킹 TOP 10</h2>
-            <button class="btn" id="btnRankClose" type="button">닫기</button>
+            <div class="rank-actions">
+              <button class="btn" id="btnRankClose" type="button">닫기</button>
+              <a class="btn" href="../">오락실 메인</a>
+            </div>
           </div>
           <div class="modalBody">
             <div class="box">
@@ -1539,7 +1545,7 @@
     let rankRequest = 0;
 
     function connectRankings(){
-      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js")])
+      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=f34945d")])
         .then(async ([auth, rankings]) => ({ player: await auth.getPlayer(), rankings }))
         .catch(error => {
           connection = undefined;
@@ -2204,7 +2210,7 @@
       btnStart.textContent = "게임 시작";
       endSound();
 
-      pendingRun = { score };
+      pendingRun = { score, id: crypto.randomUUID() };
       endScoreEl.textContent = score;
       endMaxComboEl.textContent = maxCombo;
       endHitsEl.textContent = hits;
@@ -2232,11 +2238,11 @@
 
       try {
         const { rankings } = await connectRankings();
-        const result = await rankings.saveScore(GAME_ID, pendingRun.score);
+        const result = await rankings.saveScore(GAME_ID, pendingRun.score, pendingRun.id);
         pendingSaved = true;
         best = result.bestScore;
         renderStats();
-        saveStateText.textContent = result.updated ? "최고점이 저장됐어요." : "기존 최고점이 유지됐어요.";
+        saveStateText.textContent = result.updated ? "새 최고점이 저장됐어요." : "이번 점수가 순위표에 저장됐어요.";
         if (result.updated) hitSound("gold");
       } catch (error) {
         console.error("두더지 점수 저장 실패", error);
