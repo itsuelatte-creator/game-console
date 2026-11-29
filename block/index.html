@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네온 벽돌깨기 · 달콤한 오락실</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; min-height:100dvh; background:radial-gradient(ellipse at top,#332452,#100d26 65%); color:#f6edff; font:16px system-ui,sans-serif }
+main { width:min(660px,100% - 24px); margin:auto; padding:16px 0 26px }
+header,.hud,.actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+header,.hud { justify-content:space-between }
+h1 { margin:0; color:#ffe18a; font-size:clamp(1.45rem,5vw,2rem) }
+.hud { margin:12px 0; color:#d9cbed; font-variant-numeric:tabular-nums }
+.hud strong { color:#ffe18a }
+canvas { display:block; width:min(100%,69svh); height:auto; margin:auto; border:1px solid #7360a1; border-radius:16px; background:#151330; touch-action:none }
+button,.button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 12px; border:1px solid #8874b6; border-radius:10px; background:#302450; color:inherit; font:inherit; font-weight:750; cursor:pointer; text-decoration:none }
+button:disabled { opacity:.5; cursor:default }
+:focus-visible { outline:2px solid #8affea; outline-offset:3px }
+.primary { background:#8affea; border-color:#8affea; color:#151c32 }
+.controls { justify-content:center; margin-top:9px }
+.controls button { touch-action:none }
+#status,p { color:#e1d4f3 }
+#status { min-height:1.4em }
+dialog { width:min(92vw,435px); max-height:88dvh; overflow:auto; color:inherit; background:#231837; border:1px solid #8874b6; border-radius:16px }
+dialog::backdrop { background:#080515cd }
+dialog ol { list-style:none; padding:0 }
+dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhere }
+[hidden] { display:none!important }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>네온 벽돌깨기</h1><a class="button" href="../">오락실 메인</a></header>
+  <div class="hud"><span>단계 <strong id="stage">1</strong></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><button id="show-rank" type="button">랭킹 보기</button></div>
+  <canvas id="game" width="480" height="580" aria-label="네온 벽돌깨기 게임판"></canvas>
+  <div class="actions controls">
+    <button id="left" type="button" aria-label="왼쪽으로 이동">◀</button>
+    <button id="launch" type="button" class="primary">공 발사</button>
+    <button id="right" type="button" aria-label="오른쪽으로 이동">▶</button>
+  </div>
+  <p id="effects" hidden aria-label="활성 아이템"></p>
+  <p id="status" role="status">공을 발사하세요.</p>
+  <p>← / → 키 또는 화면을 드래그해 패들을 움직이세요. 스페이스로 공을 발사해요. 떨어지는 아이템을 패들로 받아 보세요.</p>
+</main>
+<dialog id="ranking" aria-labelledby="rank-title">
+  <h2 id="rank-title">공용 랭킹 TOP 10</h2>
+  <p id="result"></p><p id="rank-status" role="status"></p>
+  <ol id="rank-rows"></ol><p id="personal"></p>
+  <p id="save-status" role="status"></p>
+  <button id="retry" type="button" hidden>저장 다시 시도</button>
+  <form class="actions" method="dialog"><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
+</dialog>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const GAME_ID = "brick-breaker";
+  const W=480,H=580,R=7,PADDLE_Y=535,PADDLE_H=13;
+  const colors=["#ff81ae","#ffcf7b","#8af6df","#7dbbff","#b59aff","#fe9a81"];
+  const canvas=$("game"),ctx=canvas.getContext("2d"),dialog=$("ranking");
+  const launch=$("launch"),retry=$("retry");
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+  const itemTypes=[
+    {name:"패들 확장", icon:"↔", color:"#8affea"},
+    {name:"공 감속", icon:"↓", color:"#c9a0ff"},
+    {name:"추가 공", icon:"+", color:"#ffd27b"}
+  ];
+  let drops=[], wideTime=0, slowTime=0, sinceDrop=0;
+  const held=new Set(), pointerDirections=new Map();
+  let dragging=null, stage,score,lives,paddle,ball,bricks,remaining,phase;
+  let previous=0,accumulator=0,rankRequest=0,session,saving=false,pending;
+
+  function stageConfig(level){
+    return {
+      rows:Math.min(8,3+Math.floor((level-1)/2)),
+      speed:Math.min(700,275+(level-1)*38),
+      paddleWidth:Math.max(65,116-(level-1)*6),
+      armor:Math.min(.8,(level-1)*.12)
+    };
+  }
+  function createBricks(level){
+    const config=stageConfig(level), columns=8, gap=5, width=(W-32-gap*(columns-1))/columns;
+    const result=[];
+    for(let row=0;row<config.rows;row++){
+      for(let col=0;col<columns;col++){
+        const armor=((row*19+col*13)%29)/29;
+        result.push({x:16+col*(width+gap),y:44+row*27,w:width,h:20,hp:armor<config.armor?2:1,color:colors[row%colors.length]});
+      }
+    }
+    return result;
+  }
+  function updateHud(){
+    $("stage").textContent=stage;
+    $("score").textContent=score;
+    $("lives").textContent=lives;
+    launch.disabled=phase==="playing"||saving;
+    launch.textContent=phase==="clear"?"다음 단계":phase==="over"?"다시 시작":"공 발사";
+  }
+  function park(){
+    ball={x:paddle.x+paddle.width/2,y:PADDLE_Y-R-2,vx:0,vy:0};
+  }
+  function newStage(){
+    const {paddleWidth}=stageConfig(stage);
+    paddle={x:(W-paddleWidth)/2,width:paddleWidth};
+    drops=[];wideTime=0;slowTime=0;sinceDrop=0;updateEffects();bricks=createBricks(stage);
+    remaining=bricks.length;
+    park();phase="ready";updateHud();
+    $("status").textContent=stage+"단계 · 공을 발사하세요.";
+  }
+  function newGame(){
+    stage=1;score=0;lives=3;newStage();
+  }
+  function fire(){
+    if(dialog.open||launch.disabled)return;
+    if(phase==="over")newGame();
+    if(phase==="clear"){stage++;newStage();}
+    const speed=stageConfig(stage).speed;
+    ball.vx=speed*.37;
+    ball.vy=-Math.sqrt(speed*speed-ball.vx*ball.vx);
+    phase="playing";
+    $("status").textContent="패들로 공을 받아 벽돌을 깨세요.";
+    updateHud();
+  }
+  function overlap(b,r){
+    const x=b.x-clamp(b.x,r.x,r.x+r.w),y=b.y-clamp(b.y,r.y,r.y+r.h);
+    return x*x+y*y<R*R;
+  }
+  function hitBrick(brick,oldX,oldY){
+    if(oldY+R<=brick.y||oldY-R>=brick.y+brick.h){
+      ball.y=oldY;ball.vy=-ball.vy;
+    }else if(oldX+R<=brick.x||oldX-R>=brick.x+brick.w){
+      ball.x=oldX;ball.vx=-ball.vx;
+    }else{
+      ball.x=oldX;ball.y=oldY;ball.vy=-ball.vy;
+    }
+    brick.hp--;
+    score+=brick.hp?5:10;
+    if(!brick.hp){
+      remaining--;
+      if(remaining)maybeDrop(brick);
+    }
+    if(!remaining){
+      score+=stage*25;phase="clear";
+      $("status").textContent=stage+"단계 클리어! 다음 단계로 갈 수 있어요.";
+    }
+    updateHud();
+  }
+  function maybeDrop(brick){
+    sinceDrop++;
+    if(drops.length>=2 || (sinceDrop<6 && (sinceDrop<2 || Math.random()>=.22)))return;
+    sinceDrop=0;
+    const count=lives<5?itemTypes.length:itemTypes.length-1;
+    drops.push({x:brick.x+brick.w/2,y:brick.y+brick.h/2,type:Math.floor(Math.random()*count)});
+  }
+  function updateEffects(){
+    const active=[];
+    if(wideTime>0)active.push("패들 확장 "+Math.ceil(wideTime)+"초");
+    if(slowTime>0)active.push("공 감속 "+Math.ceil(slowTime)+"초");
+    const el=$("effects");
+    const text=active.join(" · ");
+    if(el.textContent!==text)el.textContent=text;
+    el.hidden=!text;
+  }
+  function resizePaddle(wide){
+    const center=paddle.x+paddle.width/2;
+    paddle.width=stageConfig(stage).paddleWidth*(wide?1.5:1);
+    movePaddle(center-paddle.width/2);
+  }
+  function applyItem(type){
+    if(type===0){wideTime=10;resizePaddle(true);}
+    if(type===1)slowTime=8;
+    if(type===2){lives=Math.min(5,lives+1);updateHud();}
+    $("status").textContent=itemTypes[type].name+" 아이템을 받았어요!";
+    updateEffects();
+  }
+  function updateItems(dt){
+    const wasWide=wideTime>0;
+    wideTime=Math.max(0,wideTime-dt);
+    slowTime=Math.max(0,slowTime-dt);
+    if(wasWide&&wideTime===0)resizePaddle(false);
+    updateEffects();
+    drops=drops.filter(item=>{
+      const before=item.y;
+      item.y+=150*dt;
+      const reachesPaddle=before+10<PADDLE_Y&&item.y+10>=PADDLE_Y;
+      if(reachesPaddle&&item.x+10>paddle.x&&item.x-10<paddle.x+paddle.width){
+        applyItem(item.type);
+        return false;
+      }
+      return item.y<H+12;
+    });
+  }
+  function finish(){
+    phase="over";
+    $("status").textContent="게임 종료 · "+score+"점";
+    pending={score,id:globalThis.crypto?.randomUUID?.()};
+    $("result").textContent="이번 점수 "+score+"점 · 도달 "+stage+"단계";
+    dialog.showModal();
+    void loadRank();
+    void saveRun();
+    updateHud();
+  }
+  function moveBall(dt){
+    const oldX=ball.x,oldY=ball.y;
+    const motion=slowTime>0?dt*.68:dt;
+    ball.x+=ball.vx*motion;ball.y+=ball.vy*motion;
+    if(ball.x<R){ball.x=R;ball.vx=Math.abs(ball.vx);}
+    if(ball.x>W-R){ball.x=W-R;ball.vx=-Math.abs(ball.vx);}
+    if(ball.y<R){ball.y=R;ball.vy=Math.abs(ball.vy);}
+    if(ball.vy>0&&oldY+R<=PADDLE_Y&&ball.y+R>=PADDLE_Y&&ball.x>paddle.x-R&&ball.x<paddle.x+paddle.width+R){
+      const offset=clamp((ball.x-paddle.x)/paddle.width*2-1,-1,1);
+      const angle=(Math.abs(offset)<.12?(offset<0?-.12:.12):offset)*1.07;
+      const speed=stageConfig(stage).speed;
+      ball.vx=Math.sin(angle)*speed;ball.vy=-Math.cos(angle)*speed;ball.y=PADDLE_Y-R;
+    }
+    for(const brick of bricks){
+      if(brick.hp&&overlap(ball,brick)){hitBrick(brick,oldX,oldY);break;}
+    }
+    if(ball.y>H+R){
+      lives--;
+      if(!lives){finish();return;}
+      park();phase="ready";updateHud();
+      $("status").textContent="공을 놓쳤어요. 다음 공을 발사하세요.";
+    }
+  }
+  function movePaddle(x){
+    paddle.x=clamp(x,0,W-paddle.width);
+    if(phase==="ready")park();
+  }
+  function step(dt){
+    const dirs=[...pointerDirections.values()];
+    const left=held.has("ArrowLeft")||dirs.includes(-1),right=held.has("ArrowRight")||dirs.includes(1);
+    movePaddle(paddle.x+(Number(right)-Number(left))*460*dt);
+    if(phase==="playing"){
+      updateItems(dt);
+      moveBall(dt);
+    }
+  }
+  function box(x,y,w,h,r,color){
+    ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+  }
+  function draw(){
+    ctx.fillStyle="#16132f";ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle="#292148";ctx.lineWidth=1;
+    for(let x=16;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=16;y<H;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    for(const brick of bricks){
+      if(!brick.hp)continue;
+      box(brick.x,brick.y,brick.w,brick.h,5,brick.color);
+      if(brick.hp>1)box(brick.x+4,brick.y+5,brick.w-8,3,1,"#382856");
+    }
+    for(const item of drops){
+      const type=itemTypes[item.type];
+      box(item.x-11,item.y-10,22,20,6,type.color);
+      ctx.fillStyle="#211834";ctx.font="bold 15px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(type.icon,item.x,item.y);
+    }
+    box(paddle.x,PADDLE_Y,paddle.width,PADDLE_H,6,"#8affea");
+    ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.fillStyle="#fff5c9";ctx.fill();
+  }
+  function frame(time){
+    const dt=previous?Math.min(.05,(time-previous)/1000):0;
+    previous=time;
+    accumulator=dialog.open?0:accumulator+dt;
+    while(!dialog.open&&accumulator>=1/240){step(1/240);accumulator-=1/240;}
+    draw();requestAnimationFrame(frame);
+  }
+
+  function connect(){
+    session??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=brick-breaker")])
+      .then(async ([auth,rankings])=>({player:await auth.getPlayer(),rankings}))
+      .catch(error=>{session=undefined;throw error;});
+    return session;
+  }
+  async function loadRank(){
+    const request=++rankRequest;
+    const current=()=>dialog.open&&request===rankRequest;
+    const status=$("rank-status"), list=$("rank-rows"), personal=$("personal");
+    status.textContent="공용 랭킹을 불러오고 있어요.";list.replaceChildren();personal.textContent="";
+    try{
+      const {player,rankings}=await connect();
+      if(!current())return;
+      if(!player){status.textContent="오락실 메인에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";return;}
+      const board=rankings.getRanking(GAME_ID,10).then(entries=>{
+        if(!current())return;
+        status.textContent=entries.length?"":"아직 저장된 점수가 없어요.";
+        for(const e of entries){
+          const item=document.createElement("li");item.textContent=e.rank+"위 · "+e.nickname+" · "+e.score+"점";
+          list.append(item);
+        }
+      }).catch(()=>{if(current())status.textContent="공용 랭킹을 불러오지 못했어요.";});
+      const own=Promise.all([rankings.getMyBest(GAME_ID),rankings.getMyRank(GAME_ID)]).then(([best,rank])=>{
+        if(current())personal.textContent=rank===null?"아직 내 기록이 없어요.":"내 최고점 "+best+"점 · 내 순위 "+rank+"위";
+      }).catch(()=>{if(current())personal.textContent="내 순위를 불러오지 못했어요.";});
+      await Promise.all([board,own]);
+    }catch(error){
+      console.error("벽돌깨기 랭킹 연결 실패",error);
+      if(current())status.textContent="공용 랭킹에 연결하지 못했어요.";
+    }
+  }
+  async function saveRun(){
+    if(!pending||saving)return;
+    retry.hidden=true;
+    if(!pending.id){
+      $("save-status").textContent="배포된 오락실에서 플레이하면 기록이 저장돼요.";
+      return;
+    }
+    saving=true;updateHud();$("save-status").textContent="이번 점수를 저장하고 있어요.";
+    try{
+      const {player,rankings}=await connect();
+      if(!player){
+        pending=undefined;
+        $("save-status").textContent="게임 ID를 등록하면 다음 판부터 저장돼요.";
+        return;
+      }
+      const result=await rankings.saveScore(GAME_ID,pending.score,pending.id);
+      pending=undefined;
+      $("save-status").textContent=result.updated?"새 최고점이 저장됐어요.":"이번 점수가 순위표에 저장됐어요.";
+      if(dialog.open)void loadRank();
+    }catch(error){
+      console.error("벽돌깨기 점수 저장 실패",error);
+      $("save-status").textContent="점수를 저장하지 못했어요.";
+      retry.hidden=false;
+    }finally{saving=false;updateHud();}
+  }
+
+  $("show-rank").addEventListener("click",()=>{
+    if(phase!=="over"){$("result").textContent="";}
+    dialog.showModal();void loadRank();
+  });
+  dialog.addEventListener("close",()=>{rankRequest++;});
+  retry.addEventListener("click",saveRun);
+  launch.addEventListener("click",fire);
+  for(const [id,direction] of [["left",-1],["right",1]]){
+    const button=$(id);
+    button.addEventListener("pointerdown",event=>{
+      if(event.button!==0)return;
+      button.setPointerCapture(event.pointerId);pointerDirections.set(event.pointerId,direction);
+    });
+    for(const type of ["pointerup","pointercancel","lostpointercapture"]){
+      button.addEventListener(type,event=>pointerDirections.delete(event.pointerId));
+    }
+  }
+  function pointerMove(event){
+    if(dialog.open)return;
+    const bounds=canvas.getBoundingClientRect();
+    movePaddle((event.clientX-bounds.left)*W/bounds.width-paddle.width/2);
+  }
+  canvas.addEventListener("pointerdown",event=>{
+    if(event.pointerType==="mouse"||dragging!==null)return;
+    dragging=event.pointerId;canvas.setPointerCapture(dragging);pointerMove(event);
+  });
+  canvas.addEventListener("pointermove",event=>{
+    if(event.pointerType==="mouse"||event.pointerId===dragging)pointerMove(event);
+  });
+  for(const type of ["pointerup","pointercancel","lostpointercapture"]){
+    canvas.addEventListener(type,event=>{if(event.pointerId===dragging)dragging=null;});
+  }
+  window.addEventListener("keydown",event=>{
+    if(dialog.open)return;
+    if(event.code==="ArrowLeft"||event.code==="ArrowRight"){event.preventDefault();held.add(event.code);}
+    if(event.code==="Space"&&!event.repeat&&!event.target.closest("button,a")){
+      event.preventDefault();fire();
+    }
+  });
+  window.addEventListener("keyup",event=>held.delete(event.code));
+  window.addEventListener("blur",()=>{held.clear();pointerDirections.clear();dragging=null;});
+  newGame();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
