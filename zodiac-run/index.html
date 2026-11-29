@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>12띠 동물 런게임</title>
+<title>장애물 달리기</title>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -198,7 +198,7 @@
 
   <div class="centerOverlay" id="startOverlay">
     <div class="card">
-      <h1 class="title">12띠 동물 런게임</h1>
+      <h1 class="title">장애물 달리기</h1>
       <p class="desc">12띠 동물 중 하나를 골라 장애물을 뛰어넘으세요.<br>화면 터치, 스페이스바, 마우스 클릭으로 점프합니다.</p>
 
       <div class="chars" id="characterPicker" aria-label="캐릭터 선택"></div>
@@ -872,7 +872,7 @@
   let saving = false;
 
   function connectRankings() {
-    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=zodiac-run")])
+    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=arcade-rank-3")])
       .then(async ([auth, rankings]) => ({ player: await auth.getPlayer(), rankings }))
       .catch(error => { connection = undefined; throw error; });
     return connection;
