@@ -542,6 +542,25 @@
       font-size: 12px;
     }
 
+    button.player-id {
+      padding: 9px 13px;
+      border: 1px solid #45f3ff70;
+      border-radius: 10px;
+      background: #160b2d;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.player-id:hover { border-color: var(--neon-cyan); }
+    button.player-id:focus-visible, #edit-player-dialog button:focus-visible,
+    #edit-player-dialog input:focus-visible { outline: 2px solid var(--neon-cyan); outline-offset: 3px; }
+
+    #edit-player-dialog { width: min(calc(100% - 32px), 420px); margin: auto; }
+    #edit-player-dialog::backdrop { background: #090014c9; }
+    .edit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    #edit-player-dialog .edit-cancel { background: var(--bg1); color: var(--text); }
+
     .login-gate {
       position: fixed;
       z-index: 100;
@@ -632,8 +651,7 @@
       <h2 id="login-title">달콤한 오락실 입장</h2>
       <p id="login-status" role="status">게임 ID를 확인하고 있어요.</p>
       <form id="login-form" hidden>
-        <label id="game-id-label" for="game-id">게임 ID</label>
-        <p id="confirmed-id" hidden></p>
+        <label for="game-id">게임 ID</label>
         <input id="game-id" name="game-id" type="text" required minlength="2" maxlength="12"
                autocomplete="nickname" aria-describedby="login-status">
         <button id="login-submit" type="submit">입장하기</button>
@@ -650,7 +668,7 @@
       <h1 class="title-3d">추억의 오락실 게임 모음</h1>
       <p>오락실 감성 가득한 미니 게임들입니다. 즐거운 시간 보내세요!</p>
 
-      <span id="player-id" class="player-id" tabindex="-1" hidden></span>
+      <button id="player-id" class="player-id" type="button" aria-haspopup="dialog" hidden></button>
 
       <div class="marquee">
         <div class="marquee-track">
@@ -822,7 +840,7 @@
         </div>
       </a>
 
-      <a class="game-card" href="https://game.itsueblog.com/colortest/" target="_blank" rel="noopener noreferrer">
+      <a class="game-card" href="./colorbottles/">
         <div class="thumb">
           <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" aria-label="컬러병 맞추기 이미지">
             <rect width="320" height="240" rx="24" fill="#151038"/>
@@ -848,7 +866,6 @@
         <div class="label">
           <span class="name">컬러병 맞추기</span>
           <span class="sub">색상 퍼즐 두뇌 게임</span>
-          <span class="ranking-status">랭킹 미연동</span>
         </div>
       </a>
 
@@ -904,6 +921,19 @@
     <circle cx="60" cy="22" r="16" fill="#ff4fd8"/>
     <rect x="18" y="78" width="84" height="18" rx="9" fill="#2a2a2a"/>
   </svg>
+  <dialog id="edit-player-dialog" class="login-panel" aria-labelledby="edit-player-title">
+    <h2 id="edit-player-title">게임 ID 수정</h2>
+    <form id="edit-player-form">
+      <label for="edit-game-id">새 게임 ID</label>
+      <input id="edit-game-id" name="edit-game-id" type="text" required minlength="2" maxlength="12"
+             autocomplete="nickname" aria-describedby="edit-player-status" autofocus>
+      <p id="edit-player-status" role="status">게임 ID를 2~12자로 입력해 주세요.</p>
+      <div class="edit-actions">
+        <button id="save-player-id" type="submit">저장</button>
+        <button id="cancel-player-id" class="edit-cancel" type="button">취소</button>
+      </div>
+    </form>
+  </dialog>
   <script type="module">
     const arcade = document.querySelector("main.wrap");
     const gate = document.querySelector("#login-gate");
@@ -913,18 +943,35 @@
     const submit = document.querySelector("#login-submit");
     const retry = document.querySelector("#login-retry");
     const playerId = document.querySelector("#player-id");
-    const inputLabel = document.querySelector("#game-id-label");
-    const confirmedId = document.querySelector("#confirmed-id");
+    const editDialog = document.querySelector("#edit-player-dialog");
+    const editForm = document.querySelector("#edit-player-form");
+    const editInput = document.querySelector("#edit-game-id");
+    const editStatus = document.querySelector("#edit-player-status");
+    const editSave = document.querySelector("#save-player-id");
+    const editCancel = document.querySelector("#cancel-player-id");
     let auth;
-    let returningPlayer;
+    let currentPlayer;
+
+    function showPlayer(player) {
+      currentPlayer = player;
+      playerId.textContent = "게임 ID · " + player.nickname + "  ✎";
+      playerId.setAttribute("aria-label", "게임 ID " + player.nickname + " 수정");
+      playerId.hidden = false;
+    }
 
     function enter(player) {
-      const moveFocus = gate.contains(document.activeElement);
-      playerId.textContent = "게임 ID · " + player.nickname;
-      playerId.hidden = false;
+      showPlayer(player);
       arcade.inert = false;
-      if (moveFocus) playerId.focus();
       gate.hidden = true;
+      playerId.focus();
+    }
+
+    function readNickname(field, feedback) {
+      const nickname = field.value.trim();
+      if (nickname.length >= 2 && nickname.length <= 12) return nickname;
+      feedback.textContent = "앞뒤 공백을 빼고 게임 ID를 2~12자로 입력해 주세요.";
+      field.focus();
+      return null;
     }
 
     async function connect() {
@@ -935,20 +982,11 @@
       try {
         auth = await import("./js/auth.js");
         await auth.initAuth();
-        const player = await auth.getPlayer();
-
-        returningPlayer = player;
-        input.hidden = Boolean(player);
-        input.disabled = Boolean(player);
-        inputLabel.hidden = Boolean(player);
-        confirmedId.hidden = !player;
-
-        if (player) {
-          status.textContent = "저장된 게임 ID로 입장할 수 있어요.";
-          confirmedId.textContent = "게임 ID · " + player.nickname;
-        } else {
-          status.textContent = "처음 입장하려면 게임 ID를 2~12자로 입력해 주세요.";
-        }
+        currentPlayer = await auth.getPlayer();
+        input.value = currentPlayer?.nickname ?? "";
+        status.textContent = currentPlayer
+          ? "게임 ID를 확인하거나 수정한 뒤 입장하세요."
+          : "처음 입장하려면 게임 ID를 2~12자로 입력해 주세요.";
         form.hidden = false;
       } catch (error) {
         console.error("오락실 로그인 연결 실패", error);
@@ -962,34 +1000,74 @@
       event.preventDefault();
       if (submit.disabled || form.hidden) return;
 
-      if (returningPlayer) {
-        enter(returningPlayer);
+      const nickname = readNickname(input, status);
+      if (nickname === null) return;
+
+      if (currentPlayer?.nickname === nickname) {
+        enter(currentPlayer);
         void auth.updateLastLogin().catch(error => {
           console.warn("마지막 접속 시간을 저장하지 못했습니다.", error);
         });
         return;
       }
 
-      const nickname = input.value.trim();
-      if (nickname.length < 2 || nickname.length > 12) {
-        status.textContent = "공백을 제외한 게임 ID를 2~12자로 입력해 주세요.";
-        input.focus();
-        return;
-      }
-
       submit.disabled = true;
       input.readOnly = true;
-      status.textContent = "게임 ID를 등록하고 있어요.";
+      status.textContent = "게임 ID를 저장하고 있어요.";
 
       try {
         enter(await auth.registerPlayer(nickname));
       } catch (error) {
-        console.error("게임 ID 등록 실패", error);
-        status.textContent = "게임 ID를 등록하지 못했어요. 다시 시도해 주세요.";
+        console.error("게임 ID 저장 실패", error);
+        status.textContent = "게임 ID를 저장하지 못했어요. 다시 시도해 주세요.";
         input.focus();
       } finally {
         submit.disabled = false;
         input.readOnly = false;
+      }
+    });
+
+    playerId.addEventListener("click", () => {
+      if (!currentPlayer || editDialog.open) return;
+      editInput.value = currentPlayer.nickname;
+      editStatus.textContent = "게임 ID를 2~12자로 입력해 주세요.";
+      editDialog.showModal();
+      editInput.select();
+    });
+
+    editCancel.addEventListener("click", () => editDialog.close());
+    editDialog.addEventListener("cancel", event => {
+      if (editSave.disabled) event.preventDefault();
+    });
+
+    editForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (editSave.disabled || !editDialog.open) return;
+
+      const nickname = readNickname(editInput, editStatus);
+      if (nickname === null) return;
+      if (nickname === currentPlayer.nickname) {
+        editDialog.close();
+        return;
+      }
+
+      editSave.disabled = true;
+      editCancel.disabled = true;
+      editInput.readOnly = true;
+      editStatus.textContent = "게임 ID를 저장하고 있어요.";
+
+      try {
+        showPlayer(await auth.registerPlayer(nickname));
+        editDialog.close();
+        playerId.focus();
+      } catch (error) {
+        console.error("게임 ID 수정 실패", error);
+        editStatus.textContent = "게임 ID를 저장하지 못했어요. 다시 시도해 주세요.";
+        editInput.focus();
+      } finally {
+        editSave.disabled = false;
+        editCancel.disabled = false;
+        editInput.readOnly = false;
       }
     });
 
