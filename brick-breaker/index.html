@@ -32,7 +32,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
 <body>
 <main>
   <header><h1>벽돌깨기</h1><a class="button" href="../">오락실 메인</a></header>
-  <div class="hud"><span>단계 <strong id="stage">1</strong></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><button id="show-rank" type="button">랭킹 보기</button></div>
+  <div class="hud"><span>단계 <strong id="stage">1</strong></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><span>플레이 중 <strong id="active-balls">0</strong></span><button id="show-rank" type="button">랭킹 보기</button></div>
   <canvas id="game" width="480" height="580" aria-label="벽돌깨기 게임판"></canvas>
   <div class="actions controls">
     <button id="left" type="button" aria-label="왼쪽으로 이동">◀</button>
@@ -64,9 +64,10 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   const itemTypes=[
     {name:"패들 확장", icon:"↔", color:"#8affea"},
     {name:"공 감속", icon:"↓", color:"#c9a0ff"},
-    {name:"추가 공", icon:"+", color:"#ffd27b"}
+    {name:"추가 공", icon:"+", color:"#ffd27b"},
+    {name:"멀티볼", icon:"×2", color:"#ff8ec5"}
   ];
-  let drops=[], wideTime=0, slowTime=0, sinceDrop=0;
+  let extraBalls=[], drops=[], wideTime=0, slowTime=0, sinceDrop=0;
   const held=new Set(), pointerDirections=new Map();
   let dragging=null, stage,score,lives,paddle,ball,bricks,remaining,phase;
   let previous=0,accumulator=0,rankRequest=0,session,saving=false,pending;
@@ -94,10 +95,12 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     $("stage").textContent=stage;
     $("score").textContent=score;
     $("lives").textContent=lives;
+    $("active-balls").textContent=phase==="playing"?1+extraBalls.length:0;
     launch.disabled=phase==="playing"||saving;
     launch.textContent=phase==="clear"?"다음 단계":phase==="over"?"다시 시작":"공 발사";
   }
   function park(){
+    extraBalls=[];
     ball={x:paddle.x+paddle.width/2,y:PADDLE_Y-R-2,vx:0,vy:0};
   }
   function newStage(){
@@ -126,13 +129,13 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     const x=b.x-clamp(b.x,r.x,r.x+r.w),y=b.y-clamp(b.y,r.y,r.y+r.h);
     return x*x+y*y<R*R;
   }
-  function hitBrick(brick,oldX,oldY){
+  function hitBrick(brick,oldX,oldY,active=ball){
     if(oldY+R<=brick.y||oldY-R>=brick.y+brick.h){
-      ball.y=oldY;ball.vy=-ball.vy;
+      active.y=oldY;active.vy=-active.vy;
     }else if(oldX+R<=brick.x||oldX-R>=brick.x+brick.w){
-      ball.x=oldX;ball.vx=-ball.vx;
+      active.x=oldX;active.vx=-active.vx;
     }else{
-      ball.x=oldX;ball.y=oldY;ball.vy=-ball.vy;
+      active.x=oldX;active.y=oldY;active.vy=-active.vy;
     }
     brick.hp--;
     score+=brick.hp?5:10;
@@ -150,8 +153,10 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     sinceDrop++;
     if(drops.length>=2 || (sinceDrop<6 && (sinceDrop<2 || Math.random()>=.22)))return;
     sinceDrop=0;
-    const count=lives<5?itemTypes.length:itemTypes.length-1;
-    drops.push({x:brick.x+brick.w/2,y:brick.y+brick.h/2,type:Math.floor(Math.random()*count)});
+    const available=[0,1];
+    if(lives<5)available.push(2);
+    if(extraBalls.length<2)available.push(3);
+    drops.push({x:brick.x+brick.w/2,y:brick.y+brick.h/2,type:available[Math.floor(Math.random()*available.length)]});
   }
   function updateEffects(){
     const active=[];
@@ -167,7 +172,22 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     paddle.width=stageConfig(stage).paddleWidth*(wide?1.5:1);
     movePaddle(center-paddle.width/2);
   }
+  function addBall(){
+    if(phase!=="playing"||extraBalls.length>=2)return false;
+    const speed=stageConfig(stage).speed;
+    const drift=ball.vx>0?-.46:.46;
+    extraBalls.push({
+      x:clamp(ball.x+drift*24,R,W-R),y:clamp(ball.y-12,R,PADDLE_Y-R-2),
+      vx:speed*drift,vy:-speed*Math.sqrt(1-drift*drift)
+    });
+    updateHud();
+    return true;
+  }
   function applyItem(type){
+    if(type===3&&!addBall()){
+      $("status").textContent="이미 공 3개가 움직이고 있어요.";
+      return;
+    }
     if(type===0){wideTime=10;resizePaddle(true);}
     if(type===1)slowTime=8;
     if(type===2){lives=Math.min(5,lives+1);updateHud();}
@@ -201,23 +221,33 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     void saveRun();
     updateHud();
   }
-  function moveBall(dt){
-    const oldX=ball.x,oldY=ball.y;
+  function moveBall(dt,active=ball){
+    const oldX=active.x,oldY=active.y;
     const motion=slowTime>0?dt*.68:dt;
-    ball.x+=ball.vx*motion;ball.y+=ball.vy*motion;
-    if(ball.x<R){ball.x=R;ball.vx=Math.abs(ball.vx);}
-    if(ball.x>W-R){ball.x=W-R;ball.vx=-Math.abs(ball.vx);}
-    if(ball.y<R){ball.y=R;ball.vy=Math.abs(ball.vy);}
-    if(ball.vy>0&&oldY+R<=PADDLE_Y&&ball.y+R>=PADDLE_Y&&ball.x>paddle.x-R&&ball.x<paddle.x+paddle.width+R){
-      const offset=clamp((ball.x-paddle.x)/paddle.width*2-1,-1,1);
+    active.x+=active.vx*motion;active.y+=active.vy*motion;
+    if(active.x<R){active.x=R;active.vx=Math.abs(active.vx);}
+    if(active.x>W-R){active.x=W-R;active.vx=-Math.abs(active.vx);}
+    if(active.y<R){active.y=R;active.vy=Math.abs(active.vy);}
+    if(active.vy>0&&oldY+R<=PADDLE_Y&&active.y+R>=PADDLE_Y&&active.x>paddle.x-R&&active.x<paddle.x+paddle.width+R){
+      const offset=clamp((active.x-paddle.x)/paddle.width*2-1,-1,1);
       const angle=(Math.abs(offset)<.12?(offset<0?-.12:.12):offset)*1.07;
       const speed=stageConfig(stage).speed;
-      ball.vx=Math.sin(angle)*speed;ball.vy=-Math.cos(angle)*speed;ball.y=PADDLE_Y-R;
+      active.vx=Math.sin(angle)*speed;active.vy=-Math.cos(angle)*speed;active.y=PADDLE_Y-R;
     }
     for(const brick of bricks){
-      if(brick.hp&&overlap(ball,brick)){hitBrick(brick,oldX,oldY);break;}
+      if(brick.hp&&overlap(active,brick)){hitBrick(brick,oldX,oldY,active);break;}
     }
-    if(ball.y>H+R){
+    if(active.y>H+R){
+      if(active!==ball){
+        extraBalls=extraBalls.filter(other=>other!==active);
+        updateHud();
+        return;
+      }
+      if(extraBalls.length){
+        ball=extraBalls.shift();
+        updateHud();
+        return;
+      }
       lives--;
       if(!lives){finish();return;}
       park();phase="ready";updateHud();
@@ -234,7 +264,10 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     movePaddle(paddle.x+(Number(right)-Number(left))*460*dt);
     if(phase==="playing"){
       updateItems(dt);
-      moveBall(dt);
+      for(const active of [ball,...extraBalls]){
+        if(phase!=="playing")break;
+        moveBall(dt,active);
+      }
     }
   }
   function box(x,y,w,h,r,color){
@@ -257,7 +290,10 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
       ctx.fillText(type.icon,item.x,item.y);
     }
     box(paddle.x,PADDLE_Y,paddle.width,PADDLE_H,6,"#8affea");
-    ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.fillStyle="#fff5c9";ctx.fill();
+    for(const active of phase==="playing"?[ball,...extraBalls]:[ball]){
+      ctx.beginPath();ctx.arc(active.x,active.y,R,0,Math.PI*2);
+      ctx.fillStyle=active===ball?"#fff5c9":"#ff9bd0";ctx.fill();
+    }
   }
   function frame(time){
     const dt=previous?Math.min(.05,(time-previous)/1000):0;
