@@ -1,36 +1,254 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>12띠 동물 런게임</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>네온 장애물 달리기 · 달콤한 오락실</title>
 <style>
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    background: linear-gradient(180deg, #8ed0ff 0%, #f8fbff 70%, #fff1cc 100%);
-    touch-action: manipulation;
+  * { box-sizing:border-box; }
+  :root { color-scheme:dark; }
+  body { margin:0; min-height:100dvh; background:radial-gradient(ellipse at top,#332253,#101023 68%); color:#f7f1ff; font:16px system-ui,sans-serif; }
+  main { width:min(920px,100% - 24px); margin:auto; padding:20px 0 32px; }
+  header,.stats,.controls,.actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+  header,.stats { justify-content:space-between; }
+  h1 { margin:0; font-size:clamp(1.5rem,5vw,2.35rem); color:#ffe18a; }
+  h2 { margin:0 0 12px; }
+  button,a { color:inherit; font:inherit; font-weight:800; }
+  button,.home { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 13px; border:1px solid #8775af; border-radius:12px; background:#2c2348; cursor:pointer; text-decoration:none; }
+  button:disabled { opacity:.45; cursor:default; }
+  :focus-visible { outline:2px solid #88f7e8; outline-offset:3px; }
+  .stats { margin:14px 0 9px; color:#d4c9ed; font-variant-numeric:tabular-nums; }
+  .stats strong { color:#ffe18a; }
+  canvas { display:block; width:100%; height:auto; border:1px solid #6e5d9d; border-radius:18px; background:#191732; }
+  .controls { margin:10px 0; }
+  .controls button { min-height:48px; flex:1; touch-action:none; }
+  #jump { background:#83f1df; color:#182031; }
+  .panel { margin-top:14px; padding:16px; border:1px solid #635087; border-radius:16px; background:#211a3c; }
+  .picks { display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:8px; }
+  .pick { flex-direction:column; gap:4px; font-size:.85rem; }
+  .pick[aria-pressed="true"] { border-color:var(--accent); background:#473962; box-shadow:0 0 0 1px var(--accent); }
+  .pick span:first-child { font-size:1.65rem; }
+  .actions { margin-top:14px; }
+  .primary { background:#ffd87d; color:#241a38; border-color:#ffd87d; }
+  p { margin:8px 0; line-height:1.5; color:#ddd1ee; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>네온 장애물 달리기</h1><a class="home" href="../">오락실 메인</a></header>
+  <div class="stats"><span>거리 <strong id="distance">0m</strong></span><span>내 최고 <strong id="best">0m</strong></span><span>속도 <strong id="speed">×1.0</strong></span></div>
+  <canvas id="track" width="800" height="360" aria-label="네온 도시의 장애물 달리기 코스"></canvas>
+  <div class="controls">
+    <button id="jump" type="button" disabled>↑ 점프</button>
+    <button id="duck" type="button" disabled>↓ 숙이기</button>
+    <button id="pause" type="button" disabled>일시 정지</button>
+  </div>
+  <p>낮은 장애물은 점프, 머리 위 장벽은 숙이기. PC에서는 스페이스·↑ / ↓를 사용하세요.</p>
+  <p id="status" role="status">캐릭터를 고르고 출발하세요.</p>
+  <section class="panel" id="selection" aria-labelledby="pick-title">
+    <h2 id="pick-title">캐릭터 선택</h2>
+    <div class="picks" id="picks"></div>
+    <div class="actions"><button id="start" class="primary" type="button">달리기 시작</button></div>
+  </section>
+  <section class="panel" id="result" hidden aria-labelledby="result-title">
+    <h2 id="result-title">달리기 종료</h2>
+    <p id="summary"></p>
+    <div class="actions"><button id="again" class="primary" type="button">다시 달리기</button><button id="change" type="button">캐릭터 바꾸기</button></div>
+  </section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const characters = [
+    { name:"번개 토끼", icon:"🐰", color:"#ffd97c", dark:"#b87048" },
+    { name:"네온 고양이", icon:"🐱", color:"#ff89c7", dark:"#b73b8c" },
+    { name:"우주 로봇", icon:"🤖", color:"#89efff", dark:"#4378c4" },
+    { name:"별빛 여우", icon:"🦊", color:"#ffac75", dark:"#b34a5e" },
+    { name:"민트 공룡", icon:"🦖", color:"#96f8b1", dark:"#358d79" }
+  ];
+  const GROUND=282, START_SPEED=300, MAX_SPEED=620, GRAVITY=1720, JUMP_SPEED=630;
+  const RUNNER_X=113, RUNNER_WIDTH=39, STANDING=54, CROUCHED=28;
+  const $ = id => document.getElementById(id);
+  const canvas=$("track"), ctx=canvas.getContext("2d");
+  let selected=0, state="ready", runner, obstacles, distance, speed, spaceToObstacle, travel;
+  let previous=0, accumulator=0, ducking=false, duckPointer=null;
+  let best=0;
+  try { best=Number(localStorage.getItem("sweet-arcade-neon-run-best")) || 0; } catch {}
+
+  const choices=characters.map((character,index)=>{
+    const button=document.createElement("button");
+    button.type="button"; button.className="pick"; button.style.setProperty("--accent",character.color);
+    const icon=document.createElement("span"), name=document.createElement("span");
+    icon.textContent=character.icon; icon.setAttribute("aria-hidden","true"); name.textContent=character.name;
+    button.append(icon,name);
+    button.addEventListener("click",()=>{ selected=index; selectCharacter(); });
+    return button;
+  });
+  $("picks").replaceChildren(...choices);
+  function selectCharacter() {
+    choices.forEach((button,index)=>button.setAttribute("aria-pressed",String(index===selected)));
   }
-  #gameWrap {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
+  function reset() {
+    runner={feet:GROUND, velocity:0, crouching:false};
+    obstacles=[]; distance=0; speed=START_SPEED; travel=0; spaceToObstacle=265;
+    ducking=false; duckPointer=null;
+    showStats();
   }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
+  function showStats() {
+    $("distance").textContent=Math.floor(distance)+"m";
+    $("best").textContent=best+"m";
+    $("speed").textContent="×"+(speed/START_SPEED).toFixed(1);
   }
-  .hud {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    right: 14px;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
+  function controls() {
+    $("jump").disabled=state!=="running";
+    $("duck").disabled=state!=="running";
+    $("pause").disabled=state!=="running"&&state!=="paused";
+    $("pause").textContent=state==="paused"?"계속 달리기":"일시 정지";
+  }
+  function start() {
+    reset(); state="running"; accumulator=0;
+    $("selection").hidden=true; $("result").hidden=true;
+    $("status").textContent=characters[selected].name+" 출발!";
+    controls();
+    $("jump").focus({preventScroll:true});
+  }
+  function jump() {
+    if(state!=="running"||runner.feet<GROUND||ducking)return;
+    runner.velocity=-JUMP_SPEED;
+  }
+  function intersects(a,b) {
+    return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+  }
+  function spawnObstacle() {
+    const overhead=distance>=45&&Math.random()<.35;
+    const height=overhead?22:29+Math.floor(Math.random()*20);
+    const width=overhead?64:30+Math.floor(Math.random()*15);
+    obstacles.push({x:820,y:overhead?GROUND-56:GROUND-height,w:width,h:height,overhead});
+    spaceToObstacle=speed*(1.10+Math.random()*.43);
+  }
+  function end() {
+    state="ended"; controls();
+    const finished=Math.floor(distance), record=finished>best;
+    if(record){
+      best=finished;
+      try { localStorage.setItem("sweet-arcade-neon-run-best",String(best)); } catch {}
+    }
+    showStats();
+    $("status").textContent=record?"새 최고 기록이에요!":"장애물에 부딪혔어요.";
+    $("summary").textContent=characters[selected].name+" · "+finished+"m 달렸어요.";
+    $("result").hidden=false;
+    $("again").focus({preventScroll:true});
+  }
+  function step(dt) {
+    speed=Math.min(MAX_SPEED,START_SPEED+distance*1.1);
+    const advance=speed*dt;
+    distance+=advance/25; travel+=advance;
+    runner.velocity+=GRAVITY*dt;
+    runner.feet=Math.min(GROUND,runner.feet+runner.velocity*dt);
+    if(runner.feet===GROUND)runner.velocity=0;
+    runner.crouching=ducking&&runner.feet===GROUND;
+    const height=runner.crouching?CROUCHED:STANDING;
+    const hitbox={x:RUNNER_X+5,y:runner.feet-height+4,w:RUNNER_WIDTH-10,h:height-7};
+    spaceToObstacle-=advance;
+    if(spaceToObstacle<=0)spawnObstacle();
+    for(const obstacle of obstacles){
+      obstacle.x-=advance;
+      const shape={x:obstacle.x+3,y:obstacle.y+3,w:obstacle.w-6,h:obstacle.h-3};
+      if(intersects(hitbox,shape)){end();return;}
+    }
+    obstacles=obstacles.filter(obstacle=>obstacle.x+obstacle.w>0);
+  }
+
+  function rect(x,y,w,h,color) { ctx.fillStyle=color; ctx.fillRect(x,y,w,h); }
+  function circle(x,y,r,color) {
+    ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  }
+  function drawCity() {
+    const sky=ctx.createLinearGradient(0,0,0,360);
+    sky.addColorStop(0,"#16142e"); sky.addColorStop(1,"#482656");
+    rect(0,0,800,360,sky);
+    circle(645,82,40,"#ed9dc4");
+    for(let i=0;i<28;i++) circle((i*123+30)%800,(i*37+9)%158,1.2,i%3?"#ceb1e4":"#83e4f3");
+    for(let i=0;i<13;i++){
+      const x=((i*77-travel*.18)%1001+1001)%1001-90, h=53+(i*17)%70;
+      rect(x,GROUND-h,54,h,i%2?"#282044":"#352651");
+      for(let row=0;row<Math.floor(h/16);row++) rect(x+10+(row%2)*20,GROUND-h+10+row*14,7,4,"#9b6299");
+    }
+    rect(0,GROUND,800,78,"#201937"); rect(0,GROUND,800,3,"#7ce7e7");
+    for(let x=-(travel%88);x<800;x+=88)rect(x,321,39,3,"#d68cda");
+  }
+  function drawRunner() {
+    const character=characters[selected], height=runner.crouching?CROUCHED:STANDING;
+    const x=RUNNER_X,y=runner.feet-height;
+    ctx.fillStyle=character.dark; ctx.beginPath(); ctx.roundRect(x,y+7,RUNNER_WIDTH,height-7,10);ctx.fill();
+    ctx.fillStyle=character.color; ctx.beginPath(); ctx.roundRect(x+2,y,RUNNER_WIDTH-4,height-8,9);ctx.fill();
+    ctx.font=runner.crouching?"18px system-ui":"28px system-ui";ctx.textAlign="center";
+    ctx.textBaseline="middle";ctx.fillText(character.icon,x+RUNNER_WIDTH/2,y+(height-6)/2);
+    const foot=state==="running"&&runner.feet===GROUND&&!runner.crouching?Math.sin(travel/14)*4:0;
+    rect(x+4+foot,runner.feet-6,12,6,character.dark);
+    rect(x+22-foot,runner.feet-6,12,6,character.dark);
+  }
+  function draw() {
+    drawCity();
+    for(const o of obstacles){
+      rect(o.x,o.y,o.w,o.h,o.overhead?"#f981c9":"#ffb973");
+      rect(o.x+3,o.y+4,o.w-6,o.h-7,o.overhead?"#a64191":"#a3555d");
+      for(let x=o.x+7;x<o.x+o.w-4;x+=13)rect(x,o.y+7,3,o.h-12,o.overhead?"#ffd9f0":"#ffe495");
+    }
+    drawRunner();
+    if(state==="paused"){
+      rect(0,0,800,360,"#17102bbc");
+      ctx.fillStyle="#fff0cb";ctx.font="bold 34px system-ui";ctx.textAlign="center";ctx.fillText("일시 정지",400,180);
+    }
+  }
+  function frame(time) {
+    const dt=previous?Math.min((time-previous)/1000,.06):0;
+    previous=time;
+    accumulator=state==="running"?accumulator+dt:0;
+    while(state==="running"&&accumulator>=1/120){step(1/120);accumulator-=1/120;}
+    if(state==="running")showStats();
+    draw();
+    requestAnimationFrame(frame);
+  }
+  function togglePause() {
+    if(state!=="running"&&state!=="paused")return;
+    state=state==="running"?"paused":"running";ducking=false;duckPointer=null;
+    $("status").textContent=state==="paused"?"달리기를 일시 정지했어요.":"다시 달리기 시작!";
+    controls();
+  }
+  $("jump").addEventListener("click",jump);
+  $("duck").addEventListener("pointerdown",event=>{
+    if(event.button!==0||duckPointer!==null)return;
+    duckPointer=event.pointerId;ducking=true;
+    $("duck").setPointerCapture(event.pointerId);
+  });
+  for(const type of ["pointerup","pointercancel","lostpointercapture"]){
+    $("duck").addEventListener(type,event=>{
+      if(event.pointerId===duckPointer){ducking=false;duckPointer=null;}
+    });
+  }
+  $("pause").addEventListener("click",togglePause);
+  $("start").addEventListener("click",start);
+  $("again").addEventListener("click",start);
+  $("change").addEventListener("click",()=>{
+    state="ready";reset();controls();
+    $("result").hidden=true;$("selection").hidden=false;
+    $("status").textContent="다음 캐릭터를 선택하세요.";
+    choices[selected].focus({preventScroll:true});
+  });
+  window.addEventListener("keydown",event=>{
+    if(state!=="running")return;
+    if(event.code==="ArrowDown") {event.preventDefault();ducking=true;}
+    if(event.code==="ArrowUp"||event.code==="Space"){
+      if(event.code==="Space"&&event.target.matches("button:not(#jump),a"))return;
+      event.preventDefault();if(!event.repeat)jump();
+    }
+  });
+  window.addEventListener("keyup",event=>{if(event.code==="ArrowDown")ducking=false;});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="running")togglePause();});
+  reset();selectCharacter();controls();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
