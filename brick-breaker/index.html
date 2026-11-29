@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>네온 벽돌깨기 · 달콤한 오락실</title>
+<title>벽돌깨기 · 달콤한 오락실</title>
 <style>
 * { box-sizing:border-box }
 body { margin:0; min-height:100dvh; background:radial-gradient(ellipse at top,#332452,#100d26 65%); color:#f6edff; font:16px system-ui,sans-serif }
@@ -31,9 +31,9 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
 </head>
 <body>
 <main>
-  <header><h1>네온 벽돌깨기</h1><a class="button" href="../">오락실 메인</a></header>
+  <header><h1>벽돌깨기</h1><a class="button" href="../">오락실 메인</a></header>
   <div class="hud"><span>단계 <strong id="stage">1</strong></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><button id="show-rank" type="button">랭킹 보기</button></div>
-  <canvas id="game" width="480" height="580" aria-label="네온 벽돌깨기 게임판"></canvas>
+  <canvas id="game" width="480" height="580" aria-label="벽돌깨기 게임판"></canvas>
   <div class="actions controls">
     <button id="left" type="button" aria-label="왼쪽으로 이동">◀</button>
     <button id="launch" type="button" class="primary">공 발사</button>
@@ -268,7 +268,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   }
 
   function connect(){
-    session??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=brick-breaker")])
+    session??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=arcade-rank-3")])
       .then(async ([auth,rankings])=>({player:await auth.getPlayer(),rankings}))
       .catch(error=>{session=undefined;throw error;});
     return session;
