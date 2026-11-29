@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>카드 기억력 챌린지 · 달콤한 오락실</title>
+<title>기억력 챌린지 · 달콤한 오락실</title>
 <style>
   * { box-sizing:border-box; }
   :root { color-scheme:dark; --ivory:#fff2d2; --mint:#8affdc; }
@@ -47,11 +47,15 @@
   .card .mark { font:bold clamp(14px,4.4vw,33px)/1 system-ui,sans-serif; white-space:nowrap; }
   #feedback { min-height:1.55em; color:#ffe18a; }
   .record { color:#d9c8ee; }
+  #ranking { width:min(92vw,435px); max-height:88dvh; overflow:auto; color:inherit; background:#281a3d; border:1px solid #9278be; border-radius:16px; }
+  #ranking::backdrop { background:#080515d9; }
+  #rank-rows { list-style:none; padding:0; }
+  #rank-rows li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhere; }
 </style>
 </head>
 <body>
 <main id="memory-game">
-  <header><h1>카드 기억력 챌린지</h1><a class="button" href="../">오락실 메인</a></header>
+  <header><h1>기억력 챌린지</h1><a class="button" href="../">오락실 메인</a></header>
   <div class="hud">
     <span>라운드 <strong id="round">1</strong></span>
     <span>목숨 <strong id="lives">3</strong></span>
@@ -67,10 +71,19 @@
   <p id="feedback" role="status">오답은 목숨 1개와 20점, 시간 초과는 목숨 1개를 잃어요.</p>
   <div class="actions">
     <button id="action" type="button" class="primary">게임 시작</button>
+    <button id="show-rank" type="button">랭킹 보기</button>
     <button id="reset" type="button" hidden>처음부터</button>
     <span class="record">이 브라우저 최고점 <strong id="best">0</strong></span>
   </div>
 </main>
+<dialog id="ranking" aria-labelledby="rank-title">
+  <h2 id="rank-title">공용 랭킹 TOP 10</h2>
+  <p id="rank-result"></p><p id="rank-status" role="status"></p>
+  <ol id="rank-rows"></ol><p id="rank-personal"></p>
+  <p id="rank-save" role="status"></p>
+  <button id="rank-retry" type="button" hidden>저장 다시 시도</button>
+  <form method="dialog" class="actions"><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
+</dialog>
 <script>
 (() => {
   "use strict";
@@ -132,6 +145,77 @@
   let phase="idle",round=1,lives=3,score=0,combo=0,best=0,task,deadline=0,duration=1;
   let picked=new Set(),errors=new Set(),buttons=[];
   try{best=Number(localStorage.getItem("sweet-arcade-card-memory-best"))||0;}catch{}
+  const GAME_ID="card-memory", ranking=$("ranking"), rankRetry=$("rank-retry");
+  const pendingRuns=[];
+  let rankingSession, rankRequest=0, saving=false;
+  function connectRankings(){
+    rankingSession??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=arcade-rank-3")])
+      .then(async ([auth,rankings])=>({player:await auth.getPlayer(),rankings}))
+      .catch(error=>{rankingSession=undefined;throw error;});
+    return rankingSession;
+  }
+  async function loadRank(){
+    const request=++rankRequest;
+    const current=()=>ranking.open&&request===rankRequest;
+    const status=$("rank-status"), rows=$("rank-rows"), personal=$("rank-personal");
+    status.textContent="공용 랭킹을 불러오고 있어요.";
+    rows.replaceChildren();personal.textContent="";
+    try{
+      const {player,rankings}=await connectRankings();
+      if(!current())return;
+      if(!player){status.textContent="오락실 메인에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";return;}
+      const shared=rankings.getRanking(GAME_ID,10).then(entries=>{
+        if(!current())return;
+        status.textContent=entries.length?"":"아직 저장된 점수가 없어요.";
+        for(const entry of entries){
+          const li=document.createElement("li");
+          li.textContent=entry.rank+"위 · "+entry.nickname+" · "+entry.score+"점";
+          rows.append(li);
+        }
+      }).catch(error=>{console.error(error);if(current())status.textContent="공용 랭킹을 불러오지 못했어요.";});
+      const own=Promise.all([rankings.getMyBest(GAME_ID),rankings.getMyRank(GAME_ID)])
+        .then(([highest,rank])=>{
+          if(current())personal.textContent=rank===null?"아직 내 기록이 없어요.":"내 최고점 "+highest+"점 · 내 순위 "+rank+"위";
+        }).catch(error=>{console.error(error);if(current())personal.textContent="내 순위를 불러오지 못했어요.";});
+      await Promise.all([shared,own]);
+    }catch(error){console.error(error);if(current())status.textContent="공용 랭킹에 연결하지 못했어요.";}
+  }
+  async function saveRuns(){
+    if(saving||!pendingRuns.length)return;
+    saving=true;rankRetry.hidden=true;
+    $("rank-save").textContent="점수를 저장하고 있어요.";
+    try{
+      const {player,rankings}=await connectRankings();
+      if(!player){
+        pendingRuns.length=0;
+        $("rank-save").textContent="게임 ID를 등록하면 다음 판부터 점수를 저장할 수 있어요.";
+        return;
+      }
+      while(pendingRuns.length){
+        const run=pendingRuns[0];
+        await rankings.saveScore(GAME_ID,run.score,run.id);
+        pendingRuns.shift();
+      }
+      $("rank-save").textContent="점수가 순위표에 저장됐어요.";
+      if(ranking.open)void loadRank();
+    }catch(error){console.error(error);$("rank-save").textContent="점수를 저장하지 못했어요.";rankRetry.hidden=false;}
+    finally{saving=false;}
+  }
+  function showRank(result=""){
+    $("rank-result").textContent=result;
+    if(!ranking.open)ranking.showModal();
+    void loadRank();
+  }
+  $("show-rank").addEventListener("click",()=>showRank());
+  rankRetry.addEventListener("click",saveRuns);
+  let rankOpenedAt=null;
+  $("show-rank").addEventListener("click",()=>{rankOpenedAt=performance.now();});
+  ranking.addEventListener("close",()=>{
+    rankRequest++;
+    if(rankOpenedAt!==null&&(phase==="preview"||phase==="choose"))deadline+=performance.now()-rankOpenedAt;
+    rankOpenedAt=null;
+  });
+
   function hud(){
     $("round").textContent=round;$("lives").textContent=lives;
     $("score").textContent=score;$("combo").textContent=combo;$("best").textContent=best;
@@ -203,7 +287,13 @@
       $("phase").textContent="카드 위치를 확인하고 다음 라운드로 넘어가세요.";
     }
     $("feedback").textContent=message;
-    render(); action.focus();
+    render();
+    if(phase==="over"){
+      const id=globalThis.crypto?.randomUUID?.();
+      if(id)pendingRuns.push({score,id});
+      showRank(round+"라운드 · 이번 점수 "+score+"점");
+      if(id)void saveRuns();
+    }else action.focus();
   }
   function choose(index){
     if(phase!=="choose"||picked.has(index))return;
@@ -232,6 +322,7 @@
     render();setClock(performance.now());buttons[0].button.focus();
   }
   function tick(){
+    if(ranking.open)return;
     const now=performance.now();
     if(phase==="preview"&&now>=deadline){
       phase="question";
