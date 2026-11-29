@@ -20,7 +20,8 @@ const GAME_IDS = [
   "whackamole",
   "snake",
   "pinball",
-  "minesweeper"
+  "minesweeper",
+  "zodiac-run"
 ];
 
 function validateGameId(gameId) {
