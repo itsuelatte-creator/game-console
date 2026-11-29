@@ -47,6 +47,21 @@
   .card .index { position:absolute; inset:4px auto auto 5px; font-size:clamp(9px,2.4vw,13px); }
   .card .mark { font:bold clamp(14px,4.4vw,33px)/1 system-ui,sans-serif; white-space:nowrap; }
   #feedback { min-height:1.55em; color:#ffe18a; }
+  .result-banner { margin:12px 0; padding:14px; border:2px solid #9576bb; border-radius:13px; text-align:center; background:#33234e; }
+  .result-banner strong { display:block; color:#fff1a7; font-size:clamp(1.6rem,6vw,2.4rem); line-height:1.2; }
+  .result-banner p { margin:6px 0 0; }
+  .result-banner[data-result="correct"] { border-color:#83f4bf; background:#183a36; }
+  .result-banner[data-result="correct"] strong { color:#a3ffcf; }
+  .result-banner[data-result="wrong"] { border-color:#ff91af; background:#4a253e; }
+  .result-banner[data-result="wrong"] strong { color:#ffb8cf; }
+  .result-banner[data-result="timeout"] { border-color:#ffe18a; }
+  .card.answer-key { outline:2px solid #8affdc; outline-offset:-3px; }
+  .card.answer-key.error { outline-color:#ff739b; }
+  .card-tags { position:absolute; z-index:1; inset:auto 2px 3px; display:flex; justify-content:center; flex-wrap:wrap; gap:2px; pointer-events:none; }
+  .card-tags span { border-radius:4px; padding:1px 3px; font:bold clamp(8px,2.4vw,11px)/1.35 system-ui,sans-serif; white-space:nowrap; }
+  .chosen-tag { color:#fff1d3; background:#513579; }
+  .answer-tag { color:#103e34; background:#a3ffcf; }
+  .error .chosen-tag { color:#fff4f6; background:#a42051; }
   .record { color:#d9c8ee; }
   #ranking { width:min(92vw,435px); max-height:88dvh; overflow:auto; color:inherit; background:#281a3d; border:1px solid #9278be; border-radius:16px; }
   #ranking::backdrop { background:#080515d9; }
@@ -69,6 +84,10 @@
     <p id="phase">카드가 보이는 동안 위치를 외우세요. 질문은 그다음에 나와요.</p>
   </section>
   <div class="clock" id="clock-row"><progress id="clock" max="1" value="0" aria-label="남은 시간"></progress><span id="time">—</span></div>
+  <section id="result-banner" class="result-banner" hidden aria-label="라운드 결과">
+    <strong id="result-heading" tabindex="-1"></strong>
+    <p id="result-detail"></p>
+  </section>
   <div id="board" role="group" aria-label="카드 위치"></div>
   <p id="feedback" role="status">오답은 목숨 1개와 20점, 시간 초과는 목숨 1개를 잃어요.</p>
   <div class="actions">
@@ -235,9 +254,13 @@
       face.setAttribute("aria-hidden","true");
       const column=ranks.indexOf(card.rank);
       face.style.backgroundPosition=(column/12*100)+"% "+(spriteRows[card.suit]/3*100)+"%";
-      button.append(number,mark,face);
+      const tags=document.createElement("span");tags.className="card-tags";tags.hidden=true;
+      const chosenTag=document.createElement("span");chosenTag.className="chosen-tag";
+      const answerTag=document.createElement("span");answerTag.className="answer-tag";
+      tags.append(chosenTag,answerTag);
+      button.append(number,mark,face,tags);
       button.addEventListener("click",()=>choose(index));
-      return {button,mark};
+      return {button,mark,tags,chosenTag,answerTag};
     });
     board.replaceChildren(...buttons.map(entry=>entry.button));
   }
@@ -252,17 +275,31 @@
     $("mission-panel").classList.toggle("answering",phase==="choose");
     board.hidden=question;
     $("clock-row").hidden=question;
-    buttons.forEach(({button,mark},index)=>{
+    const review=phase==="between"||phase==="over";
+    $("result-banner").hidden=!review;
+    buttons.forEach(({button,mark,tags,chosenTag,answerTag},index)=>{
       const card=task.cards[index],found=picked.has(index),wrong=errors.has(index);
       const revealed=(phase!=="question"&&phase!=="choose")||found||wrong;
       button.classList.toggle("open",revealed);
       button.classList.toggle("hit",found);
       const selection=answers.indexOf(index);
+      const expected=review?task.targets.indexOf(index):-1;
+      const chosen=review&&selection>=0;
+      tags.hidden=!review||(!chosen&&expected<0);
+      chosenTag.hidden=!chosen;
+      answerTag.hidden=expected<0;
+      chosenTag.textContent=task.ordered?"선택 "+(selection+1):"선택";
+      answerTag.textContent=task.ordered?"정답 "+(expected+1):"정답";
+      button.classList.toggle("answer-key",expected>=0);
       button.classList.toggle("selected",phase==="choose"&&selection>=0);
       mark.textContent=phase==="choose"&&selection>=0?String(selection+1):"✦";
       button.classList.toggle("error",wrong);
       button.setAttribute("aria-disabled",String(phase!=="choose"||selection>=0));
-      button.setAttribute("aria-label",(index+1)+"번 카드, "+(revealed?nameOf(card):"뒤집힌 카드")+(phase==="choose"&&selection>=0?", "+(selection+1)+"번째 선택":""));
+      const labels=[(index+1)+"번 카드",revealed?nameOf(card):"뒤집힌 카드"];
+      if(selection>=0&&(review||phase==="choose"))labels.push((selection+1)+"번째 선택");
+      if(expected>=0)labels.push(task.ordered?(expected+1)+"번째 정답":"정답 카드");
+      if(wrong)labels.push("오답");
+      button.setAttribute("aria-label",labels.join(", "));
     });
     action.hidden=phase==="preview"||phase==="choose";
     action.textContent=phase==="question"?"카드 고르기":phase==="over"?"다시 도전":phase==="between"?"다음 라운드":"게임 시작";
@@ -282,7 +319,11 @@
     $("feedback").textContent="";
     makeBoard();render();setClock(performance.now());
   }
-  function finish(message){
+  function finish(result,message){
+    const headings={correct:"정답!",wrong:"오답!",timeout:"시간 초과!"};
+    $("result-banner").dataset.result=result;
+    $("result-heading").textContent=headings[result];
+    $("result-detail").textContent=message;
     if(lives===0){
       phase="over";
       $("phase").textContent="게임 종료 · "+round+"라운드 · "+score+"점";
@@ -294,14 +335,14 @@
       phase="between";
       $("phase").textContent="카드 위치를 확인하고 다음 라운드로 넘어가세요.";
     }
-    $("feedback").textContent=message;
+    $("feedback").textContent="";
     render();
     if(phase==="over"){
       const id=globalThis.crypto?.randomUUID?.();
       if(id)pendingRuns.push({score,id});
-      showRank(round+"라운드 · 이번 점수 "+score+"점");
+      showRank(headings[result]+" · "+round+"라운드 · 이번 점수 "+score+"점");
       if(id)void saveRuns();
-    }else action.focus();
+    }else $("result-heading").focus();
   }
   function choose(index){
     if(phase!=="choose"||picked.has(index))return;
@@ -325,7 +366,7 @@
         score+=100+Math.min(10,combo-1)*15;
       }
       score+=round*25;
-      finish("미션 성공! 라운드 보너스 "+round*25+"점");
+      finish("correct","라운드 보너스 "+round*25+"점");
       return;
     }
 
@@ -333,7 +374,7 @@
       if(task.ordered?task.targets[position]!==card:!task.targets.includes(card))errors.add(card);
     });
     lives--;combo=0;score=Math.max(0,score-20);
-    finish(lives?"오답이에요. 목숨 1개를 잃고, 점수에서 최대 20점이 차감돼요.":"목숨을 모두 잃었어요.");
+    finish("wrong",lives?"목숨 1개와 최대 20점을 잃었어요.":"목숨을 모두 잃었어요.");
   }
   function beginAnswer(){
     phase="choose";duration=config(round).limit;deadline=performance.now()+duration;
@@ -348,7 +389,7 @@
       $("phase").textContent="질문을 읽은 뒤 카드 고르기를 누르세요.";
       render();action.focus();
     }else if(phase==="choose"&&now>=deadline){
-      lives--;combo=0;finish("시간 초과로 목숨 1개를 잃었어요.");
+      lives--;combo=0;finish("timeout","제한 시간 안에 고르지 못해 목숨 1개를 잃었어요.");
     }
     setClock(now);
   }
