@@ -1001,7 +1001,15 @@
       playerId.hidden = false;
     }
 
+    const entryKey = "sweet-arcade-entered-uid";
+
+    function alreadyEntered(player) {
+      try { return Boolean(player?.uid) && sessionStorage.getItem(entryKey) === player.uid; }
+      catch { return false; }
+    }
+
     function enter(player) {
+      try { if (player.uid) sessionStorage.setItem(entryKey, player.uid); } catch {}
       showPlayer(player);
       arcade.inert = false;
       gate.hidden = true;
@@ -1025,6 +1033,10 @@
         auth = await import("./js/auth.js");
         await auth.initAuth();
         currentPlayer = await auth.getPlayer();
+        if (alreadyEntered(currentPlayer)) {
+          enter(currentPlayer);
+          return;
+        }
         input.value = currentPlayer?.nickname ?? "";
         status.textContent = currentPlayer
           ? "게임 ID를 확인하거나 수정한 뒤 입장하세요."
