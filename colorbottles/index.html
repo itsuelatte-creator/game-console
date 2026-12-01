@@ -33,6 +33,7 @@
   @media (prefers-reduced-motion: reduce) { .bottle { transition:none; } }
 </style>
 <link rel="stylesheet" href="../js/game-theme.css">
+<script src="../js/arcade-clock.js"></script>
 </head>
 <body data-arcade-theme="glass">
 <main>
@@ -230,6 +231,7 @@
   $("next").addEventListener("click", () => {
     if (!won) return;
     level++;
+    document.body.dataset.arcadePhase="playing";
     startLevel();
     board.querySelector("button").focus();
   });
@@ -288,6 +290,7 @@
     void loadRank();
   }
   function showClear() {
+    document.body.dataset.arcadePhase="result";
     const id = globalThis.crypto?.randomUUID?.();
     if (id) pendingRuns.push({stage: level, id});
     showRanking(level + "단계 클리어 · " + history.length + "회 이동");
@@ -295,6 +298,7 @@
   }
   $("start-game").addEventListener("click", () => {
     level = 1; board.hidden = false;
+    document.body.dataset.arcadePhase="playing";
     $("restart").hidden = false;
     $("start-game").textContent = "다시 시작";
     startLevel();
@@ -308,8 +312,8 @@
   status.textContent = "게임 시작을 누르면 병 퍼즐이 열려요.";
 </script>
 <script type="module">
-  import { mountLikeButton } from "../js/game-like-button.js";
-  mountLikeButton("colorbottles");
+import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+installGameNavigation("colorbottles", {"likeAnchor":"#start-game","rankTarget":"show-ranking","restart":"start-game","results":[{"panel":"#color-ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
