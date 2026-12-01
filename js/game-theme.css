@@ -1,0 +1,61 @@
+body[data-arcade-theme]{
+  --deep:#100e24;--edge:#332652;--glow:#63468a;--mist:#384879;--accent:#bea5f2;
+  background-color:var(--deep);
+  background-image:radial-gradient(ellipse at 16% 7%,var(--glow),transparent 49%),radial-gradient(ellipse at 95% 90%,var(--mist),transparent 57%),linear-gradient(150deg,var(--edge),var(--deep) 62%);
+  background-attachment:fixed;
+}
+body[data-arcade-theme=space]{--deep:#070e20;--edge:#132344;--glow:#213c71;--mist:#321653;--accent:#8fdfff}
+body[data-arcade-theme=garden]{--deep:#11241c;--edge:#223e2c;--glow:#3d6746;--mist:#635124;--accent:#b1e998}
+body[data-arcade-theme=jungle]{--deep:#070f17;--edge:#122b21;--glow:#204437;--mist:#062f49;--accent:#83edbd}
+body[data-arcade-theme=chrome]{--deep:#100e25;--edge:#16294b;--glow:#284472;--mist:#57245a;--accent:#b3b7ff}
+body[data-arcade-theme=glass]{--deep:#11122e;--edge:#33274a;--glow:#513676;--mist:#174b5c;--accent:#ffc0e0}
+body[data-arcade-theme=stars]{--deep:#0a1024;--edge:#181e42;--glow:#313f7a;--mist:#3d1e61;--accent:#becbff}
+body[data-arcade-theme=sunset]{--deep:#17152e;--edge:#462953;--glow:#734367;--mist:#65352b;--accent:#ffd0a1}
+body[data-arcade-theme=prism]{--deep:#100e27;--edge:#183257;--glow:#374093;--mist:#602b5e;--accent:#a7e8ff}
+body[data-arcade-theme=velvet]{--deep:#1c0d24;--edge:#41203c;--glow:#633159;--mist:#462948;--accent:#f7c784}
+body[data-arcade-theme=stadium]{--deep:#151310;--edge:#3c2c23;--glow:#60402d;--mist:#274235;--accent:#ffd28d}
+body[data-arcade-theme=lotto]{--deep:#111929;--edge:#1b3850;--glow:#275067;--mist:#573d36;--accent:#ffe8a6}
+body:is([data-arcade-theme=space],[data-arcade-theme=stars]){
+  background-image:radial-gradient(circle,#d5e9ff60 1px,transparent 1.6px),radial-gradient(circle,#aab8ff55 1px,transparent 1.6px),radial-gradient(ellipse at 17% 9%,var(--glow),transparent 53%),linear-gradient(150deg,var(--mist),var(--deep) 72%);
+  background-size:61px 67px,97px 83px,auto,auto;
+  background-position:12px 18px,37px 49px,0 0,0 0;
+}
+body[data-arcade-theme=stadium]{
+  background-image:radial-gradient(ellipse at 50% 0%,#94684982,transparent 48%),repeating-linear-gradient(118deg,#ffffff0c 0 1px,transparent 1px 7px),linear-gradient(150deg,var(--mist),var(--deep) 70%);
+}
+body[data-arcade-theme=glass]{
+  background-image:radial-gradient(circle at 18% 20%,#9e49946b,transparent 30%),radial-gradient(circle at 94% 18%,#4c619e69,transparent 32%),radial-gradient(circle at 67% 93%,#258a8759,transparent 47%),linear-gradient(150deg,var(--edge),var(--deep));
+}
+
+body[data-arcade-theme] dialog:not(#secretDialog){
+  color:#f9f5ff;
+  border:1px solid color-mix(in srgb,var(--accent) 56%,transparent);
+  border-radius:20px;
+  background:linear-gradient(145deg,var(--edge),var(--deep));
+  box-shadow:0 20px 65px #000b,inset 0 1px #ffffff24;
+  max-height:calc(100dvh - 24px);
+  overflow:auto;
+}
+body[data-arcade-theme] dialog[open]:not(#secretDialog){animation:arcade-panel-in .24s ease-out both}
+body[data-arcade-theme] dialog::backdrop{background:#070814bd;backdrop-filter:blur(7px)}
+body[data-arcade-theme] .arcade-standard,
+body[data-arcade-theme] a[href="../"],
+body[data-arcade-theme] :is(#startBtn,#overlayStartBtn,#btnStart,#restartBtn,#retryBtn,#btnRestart,#launch,#start,#action,#start-game,#show-ranking,#rankBtn,#btnRank,#startRankBtn,#showRunRank,#show-rank,#rank){
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:8px 14px;border-radius:12px;
+  border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
+  background:linear-gradient(155deg,var(--edge),var(--deep));color:#fff6ff;
+  font:750 14px/1.25 system-ui,sans-serif;text-decoration:none;text-align:center;
+  box-shadow:inset 0 1px #ffffff30,0 3px 8px #0004;
+}
+body[data-arcade-theme] :is(.arcade-start,#startBtn,#overlayStartBtn,#btnStart,#restartBtn,#retryBtn,#btnRestart,#launch,#start,#action,#start-game){
+  background:linear-gradient(145deg,var(--accent),color-mix(in srgb,var(--accent) 70%,var(--glow)));
+  color:#141321;
+}
+body[data-arcade-theme] :is(button,a):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body[data-arcade-theme] button:disabled{opacity:.62;cursor:default}
+body[data-arcade-theme] .arcade-end-rank{flex-basis:100%;width:100%;max-height:200px;overflow:auto}
+body[data-arcade-theme] #color-ranking{width:min(460px,calc(100% - 24px));padding:20px}
+body[data-arcade-theme] [hidden]{display:none!important}
+@keyframes arcade-panel-in{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){body[data-arcade-theme] dialog[open]{animation:none!important}}
