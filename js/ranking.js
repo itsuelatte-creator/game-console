@@ -23,7 +23,8 @@ const GAME_IDS = [
   "minesweeper",
   "zodiac-run",
   "brick-breaker",
-  "card-memory"
+  "card-memory",
+  "number-baseball"
 ];
 
 function validateGameId(gameId) {
