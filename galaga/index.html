@@ -274,8 +274,9 @@
       }
     }
   </style>
+<link rel="stylesheet" href="../js/game-theme.css">
 </head>
-<body>
+<body data-arcade-theme="space">
   <div class="wrap">
     <div class="game-shell">
       <canvas id="game"></canvas>
@@ -822,7 +823,7 @@
         '<p id="player-status" role="status">게임 ID를 확인하고 있어요.</p>' +
         '<div class="btn-row">' +
         '<button class="start-btn" id="startBtn" disabled>게임 시작</button>' +
-        '<button class="ghost-btn" id="rankBtn">점수판 보기</button>' +
+        '<button class="ghost-btn" id="rankBtn">랭킹 보기</button>' +
         '<a class="ghost-btn arcade-home" href="../">오락실 메인</a></div>' +
         rankingPanel(10);
 
@@ -846,7 +847,7 @@
 
     function showScoreBoardScreen() {
       overlay.style.display = "flex";
-      panelContent.innerHTML = '<h1>점수판</h1>' + rankingPanel(20) +
+      panelContent.innerHTML = '<h1>공용 랭킹</h1>' + rankingPanel(20) +
         '<div class="btn-row"><button class="ghost-btn" id="goStartBtn">처음 화면</button><a class="ghost-btn arcade-home" href="../">오락실 메인</a></div>';
       document.getElementById("goStartBtn").addEventListener("click", showStartScreen);
       void showRankings(panelContent.querySelector(".rank-wrap"), 20);
@@ -1667,5 +1668,11 @@
     draw();
     requestAnimationFrame(loop);
   </script>
+<script type="module">
+  import { mountLikeButton } from "../js/game-like-button.js";
+  mountLikeButton("galaga");
+</script>
+<script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
