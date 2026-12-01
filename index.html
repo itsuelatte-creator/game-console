@@ -558,6 +558,10 @@
 
     #edit-player-dialog { width: min(calc(100% - 32px), 420px); margin: auto; }
     #edit-player-dialog::backdrop { background: #090014c9; }
+    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    button.install-app { background: var(--neon-cyan); color: #160b2d; }
+    #install-help { width: min(calc(100% - 32px), 420px); margin: auto; }
+    #install-help::backdrop { background: #090014c9; }
     .edit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     #edit-player-dialog .edit-cancel { background: var(--bg1); color: var(--text); }
 
@@ -671,7 +675,10 @@
       <h1 class="title-3d">추억의 오락실 게임 모음</h1>
       <p>오락실 감성 가득한 미니 게임들입니다. 즐거운 시간 보내세요!</p>
 
-      <button id="player-id" class="player-id" type="button" aria-haspopup="dialog" hidden></button>
+      <div class="hero-actions">
+        <button id="player-id" class="player-id" type="button" aria-haspopup="dialog" hidden></button>
+        <button id="install-app" class="player-id install-app" type="button" hidden>앱 설치</button>
+      </div>
 
       <div class="marquee">
         <div class="marquee-track">
@@ -992,6 +999,66 @@
       </div>
     </form>
   </dialog>
+  <dialog id="install-help" class="login-panel" aria-labelledby="install-title">
+    <h2 id="install-title">달콤한 오락실 설치</h2>
+    <p id="install-steps"></p>
+    <form method="dialog"><button type="submit">닫기</button></form>
+  </dialog>
+  <script>
+    (() => {
+      const button = document.querySelector("#install-app");
+      const help = document.querySelector("#install-help");
+      const steps = document.querySelector("#install-steps");
+      const standalone = matchMedia("(display-mode: standalone)");
+      let installPrompt;
+      let installed = false;
+
+      function updateButton() {
+        button.hidden = installed || standalone.matches || navigator.standalone === true;
+      }
+
+      window.addEventListener("beforeinstallprompt", event => {
+        event.preventDefault();
+        installPrompt = event;
+        updateButton();
+      });
+      window.addEventListener("appinstalled", () => {
+        installed = true;
+        installPrompt = undefined;
+        updateButton();
+      });
+      standalone.addEventListener("change", updateButton);
+      updateButton();
+
+      function showHelp() {
+        const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+          || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        steps.textContent = appleMobile
+          ? "Safari에서 오락실을 열고 공유 → 홈 화면에 추가 → 추가를 누르세요."
+          : "Chrome 또는 Edge에서 오락실을 열고 브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택하세요.";
+        help.showModal();
+      }
+
+      button.addEventListener("click", async () => {
+        if (!installPrompt) {
+          showHelp();
+          return;
+        }
+        const prompt = installPrompt;
+        installPrompt = undefined;
+        button.disabled = true;
+        try {
+          const { outcome } = await prompt.prompt();
+          if (outcome === "accepted") installed = true;
+        } catch {
+          showHelp();
+        } finally {
+          button.disabled = false;
+          updateButton();
+        }
+      });
+    })();
+  </script>
   <script type="module">
     const arcade = document.querySelector("main.wrap");
     const gate = document.querySelector("#login-gate");
