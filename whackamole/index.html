@@ -1013,6 +1013,7 @@
     }
   </style>
 <link rel="stylesheet" href="../js/game-theme.css">
+<script src="../js/arcade-clock.js"></script>
 </head>
 
 <body data-arcade-theme="garden">
@@ -1028,7 +1029,7 @@
 
           <div class="hud">
             <button class="btn primary" id="btnStart" type="button">게임 시작</button>
-            <button class="btn" id="btnHow" type="button">규칙/점수</button>
+            <button class="btn" id="btnHow" type="button">게임방법</button>
             <button class="btn" id="btnRank" type="button">랭킹 보기</button>
             <a class="btn" href="../">오락실 메인</a>
             <button class="btn" id="btnFullscreen" type="button">전체화면</button>
@@ -1135,7 +1136,7 @@
       <div class="overlay" id="overlayRules">
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
           <div class="modalHead">
-            <h2 id="rulesTitle">규칙/점수 · 확률/테이블</h2>
+            <h2 id="rulesTitle">게임방법</h2>
             <button class="btn" id="btnRulesClose" type="button">닫기</button>
           </div>
           <div class="modalBody">
@@ -1250,7 +1251,7 @@
     const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
     const rnd = (a, b) => Math.random() * (b - a) + a;
     const rndi = (a, b) => Math.floor(rnd(a, b + 1));
-    const now = () => performance.now();
+    const now = () => arcadeClock.time();
 
     const appShell = $("#appShell");
     const appScale = $("#appScale");
@@ -1935,8 +1936,8 @@
     }
 
     function clearAllTimers(){
-      if(spawnTimer){ clearTimeout(spawnTimer); spawnTimer = null; }
-      for(const [, t] of hideTimers.entries()) clearTimeout(t);
+      if(spawnTimer){ arcadeClock.cancel(spawnTimer); spawnTimer = null; }
+      for(const [, t] of hideTimers.entries()) arcadeClock.cancel(t);
       hideTimers.clear();
     }
 
@@ -1994,7 +1995,7 @@
       if(kind === "bomb") stay = Math.round(stay * 0.90);
       if(kind === "boss") stay = Math.round(stay * 1.40);
 
-      const tid = setTimeout(()=> hide(idx), stay);
+      const tid = arcadeClock.later(()=> hide(idx), stay);
       hideTimers.set(idx, tid);
     }
 
@@ -2002,7 +2003,7 @@
       upSet.delete(idx);
       holes[idx].classList.remove("up");
       if(hideTimers.has(idx)){
-        clearTimeout(hideTimers.get(idx));
+        arcadeClock.cancel(hideTimers.get(idx));
         hideTimers.delete(idx);
       }
       clearHoleKind(idx);
@@ -2037,7 +2038,7 @@
         }
       }
 
-      spawnTimer = setTimeout(spawnLoop, delay);
+      spawnTimer = arcadeClock.later(spawnLoop, delay);
     }
 
     function comboBonus(){
@@ -2090,12 +2091,12 @@
             hide(idx);
           }else{
             if(hideTimers.has(idx)){
-              clearTimeout(hideTimers.get(idx));
+              arcadeClock.cancel(hideTimers.get(idx));
               hideTimers.delete(idx);
             }
             const { upMin, upMax } = currentPace();
             const stay = rndi(Math.round(upMin*0.9), Math.round(upMax*1.3));
-            const tid = setTimeout(()=> hide(idx), stay);
+            const tid = arcadeClock.later(()=> hide(idx), stay);
             hideTimers.set(idx, tid);
             setToast(`보스 HP ${active[idx].bossHP}/3`);
           }
@@ -2161,6 +2162,7 @@
 
     function startGame(){
       if (!playerReady || saving) return;
+    document.body.dataset.arcadePhase="playing";
       running = true;
 
       score = 0; combo = 0; maxCombo = 0; hits = 0; miss = 0;
@@ -2221,6 +2223,7 @@
       endStageEl.textContent = currentStage;
 
       overlayEnd.classList.add("show");
+    document.body.dataset.arcadePhase="result";
       void renderRank(endRanking);
       setToast("게임 종료 · " + score + "점");
       void saveScoreToRanking();
@@ -2282,7 +2285,7 @@
     btnRankClose.addEventListener("click", ()=> closeModal(overlayRank));
     overlayRank.addEventListener("click", (e)=>{ if(e.target === overlayRank) closeModal(overlayRank); });
 
-    btnEndClose.addEventListener("click", ()=> closeModal(overlayEnd));
+    btnEndClose.addEventListener("click", ()=> { closeModal(overlayEnd); document.body.dataset.arcadePhase="start"; });
     overlayEnd.addEventListener("click", (e)=>{ if(e.target === overlayEnd && !saving) closeModal(overlayEnd); });
 
     btnEndRank.addEventListener("click", ()=>{
@@ -2335,8 +2338,8 @@
     });
   </script>
 <script type="module">
-  import { mountLikeButton } from "../js/game-like-button.js";
-  mountLikeButton("whackamole");
+import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+installGameNavigation("whackamole", {"likeAnchor":"#btnStart","how":"btnHow","rankTarget":"btnRank","restart":"btnStart","sound":"toggleSound","results":[{"panel":"#overlayRank","anchor":".rank-actions","close":"btnRankClose","restartByClose":true},{"panel":"#overlayEnd","anchor":"#btnRestart","close":"btnEndClose"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
