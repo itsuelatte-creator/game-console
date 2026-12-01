@@ -36,6 +36,7 @@
   #status { min-height: 1.55em; color: #ffe393; }
 </style>
 <link rel="stylesheet" href="../js/game-theme.css">
+<script src="../js/arcade-clock.js"></script>
 </head>
 <body data-arcade-theme="stars">
 <main>
@@ -99,7 +100,7 @@
     if (cell.flag || game.phase === "won" || game.phase === "lost") return;
     if (game.phase === "ready") {
       seedBoard(game.cells, game.size, game.mines, index);
-      game.started = performance.now();
+      game.started = arcadeClock.time();
       game.phase = "playing";
     }
     let queue = [index];
@@ -243,7 +244,7 @@
   }
 
   function updateTime() {
-    if (game.phase === "playing") game.seconds = Math.floor((performance.now() - game.started) / 1000);
+    if (game.phase === "playing") game.seconds = Math.floor((arcadeClock.time() - game.started) / 1000);
     $("time").textContent = game.seconds + "초";
   }
 
@@ -278,7 +279,7 @@
     } else if (!flag) uncover(game, index);
 
     if (game.phase === "won" || game.phase === "lost") {
-      game.seconds = Math.floor((performance.now() - game.started) / 1000);
+      game.seconds = Math.floor((arcadeClock.time() - game.started) / 1000);
       if (game.phase === "won") {
         record(game.seconds);
         nextStage.hidden = false;
@@ -289,6 +290,7 @@
     updateTime();
     render();
     if (game.phase === "lost") {
+    document.body.dataset.arcadePhase="result";
       const cleared = stage - 1;
       if (cleared) {
         pendingRuns.push({ stage: cleared, id: crypto.randomUUID() });
@@ -358,6 +360,7 @@
   $("restart").addEventListener("click", () => {
     stage = 1;
     started = true;
+    document.body.dataset.arcadePhase="playing";
     $("restart").textContent = "다시 시작";
     reset();
     board.inert = false;
@@ -369,8 +372,8 @@
   setInterval(updateTime, 200);
 </script>
 <script type="module">
-  import { mountLikeButton } from "../js/game-like-button.js";
-  mountLikeButton("minesweeper");
+import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+installGameNavigation("minesweeper", {"likeAnchor":"#show-ranking","rankTarget":"show-ranking","restart":"restart","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
