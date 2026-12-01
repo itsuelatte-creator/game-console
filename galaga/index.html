@@ -275,6 +275,7 @@
     }
   </style>
 <link rel="stylesheet" href="../js/game-theme.css">
+<script src="../js/arcade-clock.js"></script>
 </head>
 <body data-arcade-theme="space">
   <div class="wrap">
@@ -753,6 +754,7 @@
     }
 
     function resetGame() {
+    document.body.dataset.arcadePhase="playing";
       ensureAudioContext();
       state.running = true;
       state.gameOver = false;
@@ -813,6 +815,7 @@
     }
 
     function showStartScreen() {
+    document.body.dataset.arcadePhase="start";
       overlay.style.display = "flex";
       panelContent.innerHTML =
         '<h1>GALAGA STYLE</h1>' +
@@ -830,7 +833,7 @@
       const start = document.getElementById("startBtn");
       const status = document.getElementById("player-status");
       start.addEventListener("click", resetGame);
-      document.getElementById("rankBtn").addEventListener("click", showScoreBoardScreen);
+      document.getElementById("rankBtn").addEventListener("click", () => showScoreBoardScreen());
       void connectRankings().then(({ player }) => {
         if (!player) {
           status.textContent = "오락실 메인에서 게임 ID를 먼저 등록해 주세요.";
@@ -845,15 +848,36 @@
       void showRankings(panelContent.querySelector(".rank-wrap"), 10);
     }
 
-    function showScoreBoardScreen() {
+    document.addEventListener("arcade-galaga-rank", () => {
+      if (!state.running) return;
+      state.running = false;
+      state.keys = {};
+      document.body.dataset.arcadePhase="ranking";
+      showScoreBoardScreen(true);
+    });
+    document.addEventListener("arcade-galaga-close", showStartScreen);
+    document.addEventListener("arcade-restart", async () => {
+      try { const { player } = await connectRankings(); if (player) resetGame(); }
+      catch (error) { console.warn("게임을 다시 시작하지 못했습니다.", error); }
+    });
+    function showScoreBoardScreen(resume = false) {
+      document.body.dataset.arcadePhase = "ranking";
       overlay.style.display = "flex";
       panelContent.innerHTML = '<h1>공용 랭킹</h1>' + rankingPanel(20) +
         '<div class="btn-row"><button class="ghost-btn" id="goStartBtn">처음 화면</button><a class="ghost-btn arcade-home" href="../">오락실 메인</a></div>';
-      document.getElementById("goStartBtn").addEventListener("click", showStartScreen);
+      const back = document.getElementById("goStartBtn");
+      if (resume) back.textContent = "게임 계속";
+      back.addEventListener("click", () => {
+        if (!resume) return showStartScreen();
+        overlay.style.display = "none";
+        state.running = true;
+        document.body.dataset.arcadePhase="playing";
+      });
       void showRankings(panelContent.querySelector(".rank-wrap"), 20);
     }
 
     function endGame() {
+    document.body.dataset.arcadePhase="result";
       if (state.gameOver) return;
 
       state.running = false;
@@ -1585,6 +1609,7 @@
 
     let startStamp = 0;
     function loop(ts) {
+    ts = arcadeClock.time(ts);
       if (!startStamp) startStamp = ts;
       if (!state.lastTime) state.lastTime = ts;
 
@@ -1592,7 +1617,7 @@
       const elapsedSec = (ts - startStamp) / 1000;
       state.lastTime = ts;
 
-      update(deltaSec, elapsedSec);
+      if (!arcadeClock.paused) update(deltaSec, elapsedSec);
       draw();
       requestAnimationFrame(loop);
     }
@@ -1669,8 +1694,8 @@
     requestAnimationFrame(loop);
   </script>
 <script type="module">
-  import { mountLikeButton } from "../js/game-like-button.js";
-  mountLikeButton("galaga");
+import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+installGameNavigation("galaga", {"likeAnchor":"#rankBtn","dynamicPanel":"#panelContent","sound":"soundToggleBtn","restartEvent":true,"results":[{"panel":"#panelContent:has(#restartBtn)","anchor":".btn-row","closeEvent":"arcade-galaga-close"},{"panel":"#panelContent:has(#goStartBtn)","anchor":".btn-row","close":"goStartBtn","restartByClose":true}],onRank:()=>document.dispatchEvent(new Event("arcade-galaga-rank"))});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
