@@ -62,8 +62,9 @@
     @media (max-width:980px){.row{flex-direction:column}.stats{min-width:0;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.brand{max-width:none;width:100%}}
     @media (max-width:780px){.bullet-grid{grid-template-columns:1fr}.mobile-stick,.mobile-buttons{display:flex}.minimap-wrap{width:116px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
+<link rel="stylesheet" href="../js/game-theme.css">
 </head>
-<body>
+<body data-arcade-theme="jungle">
   <div id="app">
     <canvas id="game"></canvas>
     <div class="hud">
@@ -111,7 +112,7 @@
           <div class="bullet">YOU 배지 + 진화 오라 표시</div>
         </div>
         <div class="cta-row">
-          <button class="primary" id="overlayStartBtn" disabled>바로 시작</button>
+          <button class="primary" id="overlayStartBtn" disabled>게임 시작</button>
           <button class="secondary" id="overlayHowBtn">조작 보기</button>
           <button class="secondary" id="startRankBtn">랭킹 보기</button>
           <a class="secondary arcade-home" href="../">오락실 메인</a>
@@ -134,7 +135,7 @@
           <ol class="rank-list"></ol>
         </div>
         <div class="cta-row">
-          <button class="primary" id="retryBtn">다시 도전</button>
+          <button class="primary" id="retryBtn">다시 시작</button><a class="arcade-standard" href="../">오락실 메인</a>
           <button class="secondary" id="closeOverBtn">닫기</button>
           <button class="secondary" id="endRankBtn">랭킹 보기</button>
         </div>
@@ -148,7 +149,7 @@
         <p class="rank-status" role="status"></p>
         <ol class="rank-list"></ol>
       </div>
-      <form method="dialog" class="cta-row"><button class="secondary" autofocus>닫기</button><a class="secondary arcade-home" href="../">오락실 메인</a></form>
+      <form method="dialog" class="cta-row"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="retryBtn">다시 시작</button><button class="secondary" autofocus>닫기</button><a class="secondary arcade-home" href="../">오락실 메인</a></form>
     </dialog>
 
     <div class="toast" id="toast">BOOST</div>
@@ -307,7 +308,7 @@ function killSnake(snake,reason){
   snake.alive=false;
   for(let i=0;i<snake.segments.length;i+=3){const seg=snake.segments[i];game.foods.push(makeFood(seg.x+rand(-10,10),seg.y+rand(-10,10),1.1+Math.random()*1.4));}
   spawnBurst(getHead(snake).x,getHead(snake).y,snake.colorA,30);spawnRing(getHead(snake).x,getHead(snake).y,rand(0,360));playDie();
-  if(snake.isPlayer){running=false;gameOver=true;ui.gameOverText.textContent='점수 '+Math.floor(snake.score)+' · 길이 '+snake.segments.length+' · '+reason;ui.gameOverOverlay.classList.remove('hidden');pendingScore={ score: Math.floor(snake.score), id: crypto.randomUUID() };void saveResult();}
+  if(snake.isPlayer){running=false;gameOver=true;ui.gameOverText.textContent='점수 '+Math.floor(snake.score)+' · 길이 '+snake.segments.length+' · '+reason;ui.gameOverOverlay.classList.remove('hidden');pendingScore={ score: Math.floor(snake.score), id: crypto.randomUUID() };void loadRankings(ui.gameOverOverlay);void saveResult();}
   else {const idx=game.snakes.findIndex(s=>s.id===snake.id);if(idx>=0)game.snakes[idx]=createSnake({x:rand(300,WORLD-300),y:rand(300,WORLD-300),isPlayer:false,name:snake.name,palette:[snake.colorA,snake.colorB],initialLength:Math.floor(rand(28,48))});}
 }
 function checkCollision(snake){
@@ -677,5 +678,11 @@ ui.startOverlay.classList.remove('hidden');
 requestAnimationFrame(function(ts){lastTime=ts;tick(ts);});
 
 </script>
+<script type="module">
+  import { mountLikeButton } from "../js/game-like-button.js";
+  mountLikeButton("snake");
+</script>
+<script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
