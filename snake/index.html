@@ -63,6 +63,7 @@
     @media (max-width:780px){.bullet-grid{grid-template-columns:1fr}.mobile-stick,.mobile-buttons{display:flex}.minimap-wrap{width:116px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
 <link rel="stylesheet" href="../js/game-theme.css">
+<script src="../js/arcade-clock.js"></script>
 </head>
 <body data-arcade-theme="jungle">
   <div id="app">
@@ -113,7 +114,7 @@
         </div>
         <div class="cta-row">
           <button class="primary" id="overlayStartBtn" disabled>게임 시작</button>
-          <button class="secondary" id="overlayHowBtn">조작 보기</button>
+          <button class="secondary" id="overlayHowBtn">게임방법</button>
           <button class="secondary" id="startRankBtn">랭킹 보기</button>
           <a class="secondary arcade-home" href="../">오락실 메인</a>
         </div>
@@ -308,7 +309,8 @@ function killSnake(snake,reason){
   snake.alive=false;
   for(let i=0;i<snake.segments.length;i+=3){const seg=snake.segments[i];game.foods.push(makeFood(seg.x+rand(-10,10),seg.y+rand(-10,10),1.1+Math.random()*1.4));}
   spawnBurst(getHead(snake).x,getHead(snake).y,snake.colorA,30);spawnRing(getHead(snake).x,getHead(snake).y,rand(0,360));playDie();
-  if(snake.isPlayer){running=false;gameOver=true;ui.gameOverText.textContent='점수 '+Math.floor(snake.score)+' · 길이 '+snake.segments.length+' · '+reason;ui.gameOverOverlay.classList.remove('hidden');pendingScore={ score: Math.floor(snake.score), id: crypto.randomUUID() };void loadRankings(ui.gameOverOverlay);void saveResult();}
+  if(snake.isPlayer){running=false;gameOver=true;ui.gameOverText.textContent='점수 '+Math.floor(snake.score)+' · 길이 '+snake.segments.length+' · '+reason;ui.gameOverOverlay.classList.remove('hidden');
+    document.body.dataset.arcadePhase="result";pendingScore={ score: Math.floor(snake.score), id: crypto.randomUUID() };void loadRankings(ui.gameOverOverlay);void saveResult();}
   else {const idx=game.snakes.findIndex(s=>s.id===snake.id);if(idx>=0)game.snakes[idx]=createSnake({x:rand(300,WORLD-300),y:rand(300,WORLD-300),isPlayer:false,name:snake.name,palette:[snake.colorA,snake.colorB],initialLength:Math.floor(rand(28,48))});}
 }
 function checkCollision(snake){
@@ -498,8 +500,9 @@ function drawParticles(){ctx.save();for(const p of game.particles){const s=world
 function drawMinimap(){mctx.clearRect(0,0,minimap.width,minimap.height);mctx.fillStyle='rgba(255,255,255,.04)';mctx.fillRect(0,0,minimap.width,minimap.height);const scale=minimap.width/WORLD;for(let i=0;i<game.foods.length;i+=2){const f=game.foods[i];mctx.fillStyle='hsla('+f.hue+',100%,70%,.65)';mctx.fillRect(f.x*scale,f.y*scale,2,2);}for(const s of game.snakes){if(!s.alive)continue;const head=getHead(s);mctx.fillStyle=s.isPlayer?'#ffffff':s.evolution.active>0?'#ffd86b':s.colorA;mctx.beginPath();mctx.arc(head.x*scale,head.y*scale,s.isPlayer?4:3,0,Math.PI*2);mctx.fill();}for(const p of game.projectiles){mctx.fillStyle=p.type==='plasma'?'#c67fff':'#ff8d7d';mctx.fillRect(p.x*scale,p.y*scale,3,3);}for(const item of game.items){mctx.fillStyle='#9ef3ff';mctx.fillRect(item.x*scale,item.y*scale,3,3);}const p=game.player;if(p){const vw=viewW/camera.zoom*scale,vh=viewH/camera.zoom*scale;mctx.strokeStyle='rgba(255,255,255,.4)';mctx.lineWidth=1;mctx.strokeRect(camera.x*scale-vw/2,camera.y*scale-vh/2,vw,vh);}}
 function render(){ctx.clearRect(0,0,viewW,viewH);drawGrid();drawBounds();drawFoods();drawItems();drawHazards();for(const s of game.snakes)drawSnake(s);for(const p of game.projectiles)drawProjectile(p);drawParticles();drawMinimap();}
 function tick(ts){
+    ts = arcadeClock.time(ts);
   const dt=Math.min(.033,((ts-lastTime)||16)/1000);lastTime=ts;
-  if(running&&!paused&&!gameOver){updatePlayer(dt);for(const s of game.snakes)if(!s.isPlayer)updateBot(s,dt);rebuildGrid();for(const s of game.snakes)if(s.alive)checkCollision(s);updateProjectiles(dt);updateHazards(dt);consumeItems();checkProjectileCollisions();updateParticles(dt);updateCamera(dt);updateUI();}
+  if(running&&!paused&&!gameOver&&!arcadeClock.paused){updatePlayer(dt);for(const s of game.snakes)if(!s.isPlayer)updateBot(s,dt);rebuildGrid();for(const s of game.snakes)if(s.alive)checkCollision(s);updateProjectiles(dt);updateHazards(dt);consumeItems();checkProjectileCollisions();updateParticles(dt);updateCamera(dt);updateUI();}
   else {updateParticles(dt);updateCamera(dt);}
   if(toastTimer>0){toastTimer-=dt;ui.toast.classList.add('show');} else ui.toast.classList.remove('show');
   render();requestAnimationFrame(tick);
@@ -597,6 +600,7 @@ async function connectPlayer() {
 }
 
 function startGame() {
+    document.body.dataset.arcadePhase="playing";
   if (!session || saving) return;
   rankRequests.delete(ui.gameOverOverlay);
   pendingScore = null;
@@ -679,8 +683,8 @@ requestAnimationFrame(function(ts){lastTime=ts;tick(ts);});
 
 </script>
 <script type="module">
-  import { mountLikeButton } from "../js/game-like-button.js";
-  mountLikeButton("snake");
+import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+installGameNavigation("snake", {"likeAnchor":"#startRankBtn","how":"overlayHowBtn","rankTarget":"hudRankBtn","restart":"restartBtn","sound":"soundBtn","results":[{"panel":"#rankDialog"},{"panel":"#gameOverOverlay","anchor":".cta-row","close":"closeOverBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
