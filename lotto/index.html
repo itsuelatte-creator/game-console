@@ -414,8 +414,10 @@
       color:#fff;
     }
   </style>
+<link rel="stylesheet" href="../js/game-theme.css">
+<script src="../js/arcade-clock.js"></script>
 </head>
-<body>
+<body data-arcade-theme="lotto">
   <div class="wrap">
     <div class="card" role="application" aria-label="로또번호 생성기">
       <header>
@@ -430,7 +432,7 @@
           <div id="balls" class="balls" aria-live="polite" aria-label="추천번호 6개"></div>
 
           <div class="controls">
-            <button id="btnGen" class="btn-primary" type="button" aria-label="번호 생성">🎲 번호 생성</button>
+            <button id="btnGen" class="btn-primary" type="button" aria-label="게임 시작">게임 시작</button>
             <button id="btnCopy" class="btn-ghost" type="button" aria-label="번호 복사">📋 복사</button>
             <button id="btnReset" class="btn-ghost" type="button" aria-label="초기화">↺ 초기화</button>
           </div>
@@ -658,6 +660,26 @@
     });
 
     reset();
+  </script>
+<dialog id="lotto-rank" aria-labelledby="lotto-rank-title">
+    <h2 id="lotto-rank-title">랭킹 안내</h2>
+    <p>로또 번호 생성기는 점수 없이 번호를 뽑는 게임이에요.</p>
+    <form method="dialog"><button>닫기</button> <a class="arcade-standard" href="../">오락실 메인</a></form>
+  </dialog>
+  <script type="module">
+    import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+    const generator = document.querySelector("#btnGen");
+    const nav = document.createElement("div");
+    nav.className = "arcade-lotto-menu";
+    nav.innerHTML = '<button class="arcade-standard" type="button">랭킹 보기</button> <a class="arcade-standard" href="../">오락실 메인</a>';
+    generator.parentElement.before(nav);
+    nav.querySelector("button").id = "lotto-show-rank";
+    nav.querySelector("button").addEventListener("click", () => document.querySelector("#lotto-rank").showModal());
+    installGameNavigation("lotto", {"likeAnchor":".arcade-lotto-menu","rankTarget":"lotto-show-rank","restart":"btnReset","results":[{"panel":"#lotto-rank"}]});
+    document.addEventListener("click", event => {
+      if (event.target.closest("#btnGen")) { document.body.dataset.arcadePhase = "playing"; generator.textContent = "번호 생성"; generator.setAttribute("aria-label","번호 생성"); }
+      if (event.target.closest("#btnReset")) { document.body.dataset.arcadePhase = "start"; generator.textContent = "게임 시작"; generator.setAttribute("aria-label","게임 시작"); }
+    });
   </script>
 </body>
 </html>
