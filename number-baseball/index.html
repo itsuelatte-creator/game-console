@@ -23,6 +23,33 @@ li{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bo
 dialog{width:min(92vw,420px);max-height:88dvh;overflow:auto;background:#251c3c;color:inherit;border:1px solid #8f81b9;border-radius:15px}
 dialog::backdrop{background:#0b0818d9}
 [hidden]{display:none!important}
+body{background:radial-gradient(ellipse at top,#41312a,transparent 55%),#0d0c0a;color:#f6ebd5}
+main{width:min(calc(100% - 20px),520px);margin:clamp(10px,4vw,34px) auto;padding:clamp(12px,4vw,23px);border:3px solid #947251;border-radius:22px;background:repeating-linear-gradient(115deg,#30271f 0 2px,#2c241e 2px 4px);box-shadow:inset 0 0 0 3px #1b1410,inset 0 0 0 5px #594733,0 18px 50px #000a}
+header{padding:8px 10px;background:linear-gradient(#8d3824,#521b14 65%,#37140f);border:1px solid #bc8054;border-radius:12px;box-shadow:inset 0 2px #ffbd813d,0 4px 0 #170e0a}
+h1{color:#ffd28d;text-shadow:0 2px 2px #1b0800}
+p{color:#e4d3b8;font-size:.93rem}
+button,.button,input{background:linear-gradient(#534237,#2e221c);border-color:#9b7857;box-shadow:inset 0 1px #fff2,0 3px 0 #17100c}
+button:active,.button:active{transform:translateY(2px);box-shadow:none}
+.primary{background:linear-gradient(#ffdc91,#cf8a43);border-color:#f1ad67;color:#2c180e}
+.metrics,#guesses{background:#101512;border:1px solid #917553;box-shadow:inset 0 3px 10px #000b;border-radius:10px}
+.metrics strong{color:#f8d36c;text-shadow:0 0 9px #f5ae4159;font-family:ui-monospace,monospace}
+#status{min-height:2.9em;color:#b8f2a8;margin-bottom:0}
+#guesses{padding:5px 12px;max-height:250px;overflow:auto}
+#guesses:empty{display:none}
+li{border-bottom-color:#61503c}
+#guesses li{animation:score-in .28s ease-out both;align-items:center}
+.baseballs{display:flex;gap:5px}
+.baseball,.keypad button{display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 33% 25%,#fffdf3 12%,#d9d0ba 57%,#938574 100%);color:#211915;font-weight:900;box-shadow:inset 0 -2px #452a1750,0 3px 0 #1b100c}
+.baseball{width:27px;height:27px;font-size:.88rem}
+.hint{font:800 1rem ui-monospace,monospace;color:#ffe488;text-shadow:0 0 8px #fac64b55}
+.hint[data-result="out"]{color:#ff8c7d}.hint[data-result="win"]{color:#b8f2a8}
+#guess-form{margin-top:14px}
+#guess{background:#111511;color:#fce5aa}
+.keypad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;margin-bottom:5px}
+.keypad button{border-color:#d4bda0;min-width:0;padding:0;justify-self:center;width:min(100%,52px);height:48px;font:900 1.1rem system-ui,sans-serif;transition:transform .12s}
+dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
+@keyframes score-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -35,6 +62,14 @@ dialog::backdrop{background:#0b0818d9}
   <label for="guess">예상 숫자</label>
   <input id="guess" inputmode="numeric" maxlength="3" autocomplete="off">
   <button type="submit" class="primary">확인</button>
+  <button id="erase" type="button">지우기</button>
+  <div class="keypad" role="group" aria-label="숫자 키패드">
+    <button type="button" data-digit="0">0</button><button type="button" data-digit="1">1</button>
+    <button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
+    <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button>
+    <button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button>
+    <button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+  </div>
 </form>
 <p id="status" role="status">시작 버튼을 누르면 시간이 흐르기 시작해요.</p>
 <ol id="guesses" aria-label="추측 기록"></ol>
@@ -81,7 +116,9 @@ dialog::backdrop{background:#0b0818d9}
     $("attempts").textContent=MAX_GUESSES;$("guesses").replaceChildren();
     $("status").textContent="서로 다른 숫자 3개를 입력하세요.";
     $("result").textContent="";
-    start.hidden=true;form.hidden=false;guess.value="";guess.focus();update();
+    start.hidden=true;form.hidden=false;guess.value="";update();
+    if(matchMedia("(pointer: coarse)").matches)$("erase").focus();
+    else guess.focus();
   }
   function finish(won,reason){
     phase="ended";
@@ -98,6 +135,12 @@ dialog::backdrop{background:#0b0818d9}
       void saveRuns();
     }else start.focus();
   }
+  form.addEventListener("click",event=>{
+    if(phase!=="playing")return;
+    const digit=event.target.dataset.digit;
+    if(event.target.id==="erase")guess.value=guess.value.slice(0,-1);
+    else if(digit!==undefined&&guess.value.length<3)guess.value+=digit;
+  });
   form.addEventListener("submit",event=>{
     event.preventDefault();
     if(phase!=="playing"||dialog.open)return;
@@ -106,17 +149,28 @@ dialog::backdrop{background:#0b0818d9}
     const value=guess.value.trim();
     if(!/^[1-9][0-9]{2}$/.test(value)||new Set(value).size!==3){
       $("status").textContent="첫 자리는 0이 아닌, 서로 다른 숫자 3개를 입력하세요.";
-      guess.select();return;
+      if(!matchMedia("(pointer: coarse)").matches)guess.select();
+      return;
     }
     used++;$("attempts").textContent=MAX_GUESSES-used;
     const {strikes,balls}=evaluateGuess(secret,value);
     const line=document.createElement("li");
     const digits=document.createElement("strong"), hint=document.createElement("span");
-    digits.textContent=value;hint.textContent=strikes||balls?strikes+" S · "+balls+" B":"아웃";
+    digits.className="baseballs";
+    for(const digit of value){
+      const ball=document.createElement("span");
+      ball.className="baseball";ball.textContent=digit;digits.append(ball);
+    }
+    digits.setAttribute("aria-label",value);
+    hint.className="hint";hint.dataset.result=strikes===3?"win":strikes||balls?"hit":"out";
+    hint.textContent=strikes||balls?strikes+" S · "+balls+" B":"아웃";
     line.append(digits,hint);$("guesses").prepend(line);
     if(strikes===3)finish(true);
     else if(used===MAX_GUESSES)finish(false,"기회 소진");
-    else{$("status").textContent=value+" · "+hint.textContent;guess.value="";guess.focus();}
+    else{
+      $("status").textContent=value+" · "+hint.textContent;guess.value="";
+      if(!matchMedia("(pointer: coarse)").matches)guess.focus();
+    }
   });
 
   function connect(){
