@@ -25,7 +25,7 @@ const GAME_IDS = [
   "brick-breaker",
   "card-memory",
   "number-baseball",
-  "colorbottles"
+  "colorbottles", "thread-puzzle"
 ];
 
 function validateGameId(gameId) {
@@ -174,4 +174,5 @@ export async function getMyRank(gameId) {
 
   return result.data().count + 1;
 }
+
 

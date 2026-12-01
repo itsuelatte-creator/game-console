@@ -15,6 +15,7 @@ body[data-arcade-theme=prism]{--deep:#100e27;--edge:#183257;--glow:#374093;--mis
 body[data-arcade-theme=velvet]{--deep:#1c0d24;--edge:#41203c;--glow:#633159;--mist:#462948;--accent:#f7c784}
 body[data-arcade-theme=stadium]{--deep:#151310;--edge:#3c2c23;--glow:#60402d;--mist:#274235;--accent:#ffd28d}
 body[data-arcade-theme=lotto]{--deep:#111929;--edge:#1b3850;--glow:#275067;--mist:#573d36;--accent:#ffe8a6}
+body[data-arcade-theme=thread]{--deep:#332126;--edge:#583344;--glow:#9a5857;--mist:#724837;--accent:#ffdda9}
 body:is([data-arcade-theme=space],[data-arcade-theme=stars]){
   background-image:radial-gradient(circle,#d5e9ff60 1px,transparent 1.6px),radial-gradient(circle,#aab8ff55 1px,transparent 1.6px),radial-gradient(ellipse at 17% 9%,var(--glow),transparent 53%),linear-gradient(150deg,var(--mist),var(--deep) 72%);
   background-size:61px 67px,97px 83px,auto,auto;
