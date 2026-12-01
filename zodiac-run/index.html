@@ -187,6 +187,7 @@
   #runRankDialog::backdrop { background:#221337b3; }
 </style>
 <link rel="stylesheet" href="../js/game-theme.css">
+<script src="../js/arcade-clock.js"></script>
 </head>
 <body data-arcade-theme="sunset">
 <div id="gameWrap">
@@ -484,6 +485,7 @@
   }
 
   function resetGame() {
+    document.body.dataset.arcadePhase="playing";
     requests.delete(resultRanking);
     running = true;
     gameOver = false;
@@ -511,6 +513,7 @@
     if (gameOver) return;
     running = false;
     gameOver = true;
+    document.body.dataset.arcadePhase="result";
     tapHint.classList.add('hidden');
     if (score > best) {
       best = score;
@@ -890,9 +893,10 @@
   }
 
   function loop(ts) {
+    ts = arcadeClock.time(ts);
     const elapsed = lastTime === undefined ? 0 : Math.min(ts - lastTime, 80);
     lastTime = ts;
-    accumulator = running && !document.hidden ? accumulator + elapsed : 0;
+    accumulator = running && !document.hidden && !rankDialog.open && !arcadeClock.paused ? accumulator + elapsed : 0;
     while (running && accumulator >= SIM_STEP) {
       update();
       accumulator -= SIM_STEP;
@@ -1013,6 +1017,7 @@
   restartBtn.addEventListener('click', () => {
     gameOverOverlay.classList.add('hidden');
     startOverlay.classList.remove('hidden');
+    document.body.dataset.arcadePhase="start";
   });
 
   window.addEventListener('resize', resize);
@@ -1037,8 +1042,8 @@
 })();
 </script>
 <script type="module">
-  import { mountLikeButton } from "../js/game-like-button.js";
-  mountLikeButton("zodiac-run");
+import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+installGameNavigation("zodiac-run", {"likeAnchor":"#showRunRank","rankTarget":"showRunRank","restart":"startBtn","results":[{"panel":"#runRankDialog"},{"panel":"#gameOverOverlay","anchor":"#restartBtn","close":"restartBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
