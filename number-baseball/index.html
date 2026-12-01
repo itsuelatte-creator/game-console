@@ -51,8 +51,9 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
 @keyframes score-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="../js/game-theme.css">
 </head>
-<body>
+<body data-arcade-theme="stadium">
 <main>
 <header><h1>숫자 야구</h1><a class="button" href="../">오락실 메인</a></header>
 <p>서로 다른 숫자 3개를 맞히세요. 숫자와 자리가 모두 맞으면 스트라이크(S), 숫자만 맞으면 볼(B)이에요. 첫 숫자는 0이 아니에요. 10번 안에 맞히세요.</p>
@@ -79,7 +80,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
   <p id="result"></p><p id="rank-status" role="status"></p>
   <ol id="rank-rows"></ol><p id="personal"></p><p id="save-status" role="status"></p>
   <button id="retry" type="button" hidden>저장 다시 시도</button>
-  <form method="dialog" class="actions"><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
+  <form method="dialog" class="actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="start">다시 시작</button><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
 </dialog>
 <script>
 (() => {
@@ -133,7 +134,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
       else $("save-status").textContent="배포된 오락실에서 플레이하면 기록을 저장할 수 있어요.";
       showRank(result);
       void saveRuns();
-    }else start.focus();
+    }else showRank(result);
   }
   form.addEventListener("click",event=>{
     if(phase!=="playing")return;
@@ -238,5 +239,11 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
   setInterval(update,80);
 })();
 </script>
+<script type="module">
+  import { mountLikeButton } from "../js/game-like-button.js";
+  mountLikeButton("number-baseball");
+</script>
+<script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
