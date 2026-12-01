@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실타래 풀기 · 달콤한 오락실</title>
+<script src="../js/arcade-clock.js"></script>
+<link rel="stylesheet" href="../js/game-theme.css">
+<style>
+*{box-sizing:border-box}body[data-arcade-theme]{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 42% 13%,#fff1cf 0,#ecc793 48%,#9f6947 120%);color:#482d23;font:15px/1.5 system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background:repeating-linear-gradient(96deg,transparent 0 9px,#945f361a 10px 12px,transparent 14px 23px)}
+main{position:relative;width:min(690px,100% - 20px);margin:auto;padding:24px 0 100px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{margin:0;color:#673644;font-size:clamp(32px,8vw,53px);letter-spacing:-.075em;text-shadow:0 2px #fff1d0}
+button{font:inherit;font-weight:750;border:1px solid #b8784e;border-radius:12px;background:linear-gradient(#fff6dc,#f0c792);color:#4b2c22;min-height:44px;padding:7px 12px;cursor:pointer;box-shadow:0 3px #99644055}
+button:disabled{opacity:.55;cursor:default}button:active{transform:translateY(2px)}
+.actions,.stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{justify-content:center;margin:12px auto}.stats span{border:1px solid #a9684655;border-radius:999px;background:#fff4d9;padding:3px 11px}
+.board-frame{width:min(100%,500px);margin:auto;isolation:isolate;border-radius:50%;background:radial-gradient(circle,#ddbe8f 0 60%,#b97c4f 72%);box-shadow:0 18px 30px #61371955}
+svg{width:100%;display:block;touch-action:none;user-select:none}
+.hole{cursor:pointer}.hole .marker{stroke:#543729;stroke-width:2}.hole:focus .halo,.hole[data-hint] .halo{stroke:#693b7a;stroke-width:3;stroke-dasharray:4 3;opacity:1}
+.halo{fill:none;opacity:0}.rope{stroke-linecap:round;pointer-events:none}
+.rope .shine{stroke-dasharray:2 4;opacity:.42;animation:thread-flow .45s ease-out}
+@keyframes thread-flow{from{stroke-dashoffset:14;opacity:.8}to{stroke-dashoffset:0;opacity:.42}}
+.lift{filter:drop-shadow(0 3px 2px #5c392aaa)}.selected .marker{stroke:#531a64;stroke-width:4}
+#status{text-align:center;min-height:3em;font-weight:740}
+.tools{justify-content:center}dialog{width:min(430px,calc(100% - 24px));padding:20px}
+.arcade-start-extra{justify-content:flex-start}
+@media(prefers-reduced-motion:reduce){.rope .shine{animation:none}}
+</style>
+</head>
+<body data-arcade-theme="thread">
+<main>
+<header><h1>실타래 풀기</h1><a class="arcade-standard" href="../">오락실 메인</a></header>
+<p>실 끝을 빈 구멍으로 옮겨 서로 겹치지 않게 풀어 보세요.</p>
+<div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹 보기</button></div>
+<div class="stats"><span>단계 <b id="stage">1 / 24</b></span><span>이동 <b id="moves">0</b></span><span>교차 <b id="crossings">—</b></span></div>
+<div class="board-frame">
+<svg id="board" viewBox="0 0 440 440" aria-label="실타래 퍼즐판">
+  <defs>
+    <linearGradient id="rim" x2=".85" y2="1"><stop stop-color="#ffe0a5"/><stop offset=".54" stop-color="#d49159"/><stop offset="1" stop-color="#9a5439"/></linearGradient>
+    <pattern id="fabric" width="6" height="6" patternUnits="userSpaceOnUse"><path fill="#f8e6c2" d="M0 0h6v6H0z"/><path stroke="#a97654" opacity=".2" d="M0 1h6M0 4h6M1 0v6M4 0v6"/></pattern>
+  </defs>
+  <rect x="24" y="24" width="392" height="392" rx="173" fill="url(#rim)" stroke="#a16944" stroke-width="4"/>
+  <rect x="36" y="36" width="368" height="368" rx="162" fill="none" stroke="#fff3c7" stroke-dasharray="2 5"/>
+  <circle cx="220" cy="220" r="151" fill="url(#fabric)" stroke="#9c6546" stroke-width="6"/>
+  <g id="threads" aria-hidden="true"></g><g id="holes"></g>
+</svg>
+</div>
+<p id="status" role="status">게임 시작을 누르면 첫 번째 실타래가 나와요.</p>
+<div class="actions tools" id="tools" hidden>
+  <button id="undo" type="button">되돌리기</button><button id="reset" type="button">이 판 다시 풀기</button>
+  <button id="hint" type="button">힌트</button><button id="next" type="button" hidden>다음 단계</button>
+</div>
+</main>
+<dialog id="ranking" aria-labelledby="rank-title">
+<h2 id="rank-title">공용 랭킹 TOP 10</h2><p id="result"></p><p id="rank-status" role="status"></p>
+<ol id="rank-list"></ol><p id="personal"></p><p id="save-status" role="status"></p>
+<button id="retry" type="button" hidden>저장 다시 시도</button>
+<form method="dialog"><button autofocus>닫기</button></form>
+</dialog>
+<script type="module" src="../js/thread-game.js"></script>
+</body>
+</html>
