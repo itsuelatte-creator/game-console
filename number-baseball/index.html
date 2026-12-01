@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숫자 야구 · 달콤한 오락실</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at top,#323361,#111127 70%);color:#f7f3ff;font:16px system-ui,sans-serif}
+main{width:min(100% - 24px,600px);margin:auto;padding:20px 0 30px}
+header,.actions,.metrics{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header,.metrics{justify-content:space-between}
+h1{margin:0;color:#ffe196;font-size:clamp(1.6rem,6vw,2.5rem)}
+p{line-height:1.55;color:#dcd1f0}
+button,.button,input{border:1px solid #8f81b9;border-radius:11px;color:inherit;font:inherit;min-height:44px;padding:8px 12px;background:#31274d}
+button,.button{cursor:pointer;font-weight:750;text-decoration:none}
+button:disabled{opacity:.55;cursor:default}
+.primary{background:#89f4cd;border-color:#89f4cd;color:#171c32}
+:focus-visible{outline:2px solid #89f4cd;outline-offset:2px}
+.metrics{margin:14px 0;padding:10px 13px;border:1px solid #655887;border-radius:14px;background:#201d39;font-variant-numeric:tabular-nums}
+.metrics strong,#status{color:#ffe196}
+#guess{width:8ch;font-size:1.2rem;letter-spacing:.15em}
+ol{padding:0;list-style:none}
+li{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid #52456d;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+dialog{width:min(92vw,420px);max-height:88dvh;overflow:auto;background:#251c3c;color:inherit;border:1px solid #8f81b9;border-radius:15px}
+dialog::backdrop{background:#0b0818d9}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1>숫자 야구</h1><a class="button" href="../">오락실 메인</a></header>
+<p>서로 다른 숫자 3개를 맞히세요. 숫자와 자리가 모두 맞으면 스트라이크(S), 숫자만 맞으면 볼(B)이에요. 첫 숫자는 0이 아니에요. 10번 안에 맞히세요.</p>
+<div class="metrics"><span>기록 <strong id="time">0.000초</strong></span><span>남은 기회 <strong id="attempts">10</strong></span></div>
+<div class="actions"><button class="primary" id="start" type="button">게임 시작</button><button id="show-ranking" type="button">랭킹 보기</button></div>
+<form id="guess-form" class="actions" hidden>
+  <label for="guess">예상 숫자</label>
+  <input id="guess" inputmode="numeric" maxlength="3" autocomplete="off">
+  <button type="submit" class="primary">확인</button>
+</form>
+<p id="status" role="status">시작 버튼을 누르면 시간이 흐르기 시작해요.</p>
+<ol id="guesses" aria-label="추측 기록"></ol>
+</main>
+<dialog id="ranking" aria-labelledby="rank-title">
+  <h2 id="rank-title">최단 시간 TOP 10</h2>
+  <p id="result"></p><p id="rank-status" role="status"></p>
+  <ol id="rank-rows"></ol><p id="personal"></p><p id="save-status" role="status"></p>
+  <button id="retry" type="button" hidden>저장 다시 시도</button>
+  <form method="dialog" class="actions"><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
+</dialog>
+<script>
+(() => {
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const GAME_ID="number-baseball", LIMIT=600000, MAX_GUESSES=10;
+  const dialog=$("ranking"), start=$("start"), form=$("guess-form"), guess=$("guess"), retry=$("retry");
+  let secret="",phase="ready",started=0,elapsed=0,used=0,request=0,session,saving=false;
+  const pending=[];
+  const seconds=ms=>(ms/1000).toFixed(3)+"초";
+  function createSecret(){
+    const first=String(1+Math.floor(Math.random()*9));
+    const remaining="0123456789".split("").filter(digit=>digit!==first);
+    const second=remaining.splice(Math.floor(Math.random()*remaining.length),1)[0];
+    return first+second+remaining[Math.floor(Math.random()*remaining.length)];
+  }
+  function evaluateGuess(answer,value){
+    let strikes=0,balls=0;
+    for(let i=0;i<answer.length;i++){
+      if(answer[i]===value[i])strikes++;
+      else if(answer.includes(value[i]))balls++;
+    }
+    return {strikes,balls};
+  }
+  function update(){
+    if(phase==="playing"){
+      elapsed=Math.min(LIMIT,Math.floor(performance.now()-started));
+      if(elapsed>=LIMIT)finish(false,"시간 초과");
+    }
+    $("time").textContent=seconds(elapsed);
+  }
+  function reset(){
+    secret=createSecret();phase="playing";used=0;elapsed=0;started=performance.now();
+    $("attempts").textContent=MAX_GUESSES;$("guesses").replaceChildren();
+    $("status").textContent="서로 다른 숫자 3개를 입력하세요.";
+    $("result").textContent="";
+    start.hidden=true;form.hidden=false;guess.value="";guess.focus();update();
+  }
+  function finish(won,reason){
+    phase="ended";
+    form.hidden=true;start.hidden=false;start.textContent="다시 시작";
+    $("time").textContent=seconds(elapsed);
+    const result=won?"정답 "+secret+" · "+seconds(elapsed)+" · "+used+"번 만에 성공"
+      :reason+" · 정답은 "+secret+"였어요.";
+    $("status").textContent=result;
+    if(won){
+      const id=globalThis.crypto?.randomUUID?.();
+      if(id)pending.push({score:LIMIT-elapsed,id});
+      else $("save-status").textContent="배포된 오락실에서 플레이하면 기록을 저장할 수 있어요.";
+      showRank(result);
+      void saveRuns();
+    }else start.focus();
+  }
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    if(phase!=="playing"||dialog.open)return;
+    update();
+    if(phase!=="playing")return;
+    const value=guess.value.trim();
+    if(!/^[1-9][0-9]{2}$/.test(value)||new Set(value).size!==3){
+      $("status").textContent="첫 자리는 0이 아닌, 서로 다른 숫자 3개를 입력하세요.";
+      guess.select();return;
+    }
+    used++;$("attempts").textContent=MAX_GUESSES-used;
+    const {strikes,balls}=evaluateGuess(secret,value);
+    const line=document.createElement("li");
+    const digits=document.createElement("strong"), hint=document.createElement("span");
+    digits.textContent=value;hint.textContent=strikes||balls?strikes+" S · "+balls+" B":"아웃";
+    line.append(digits,hint);$("guesses").prepend(line);
+    if(strikes===3)finish(true);
+    else if(used===MAX_GUESSES)finish(false,"기회 소진");
+    else{$("status").textContent=value+" · "+hint.textContent;guess.value="";guess.focus();}
+  });
+
+  function connect(){
+    session??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=number-baseball")])
+      .then(async ([auth,ranks])=>({player:await auth.getPlayer(),ranks}))
+      .catch(error=>{session=undefined;throw error;});
+    return session;
+  }
+  async function loadRank(){
+    const version=++request;
+    const current=()=>dialog.open&&version===request;
+    const status=$("rank-status"), rows=$("rank-rows"), personal=$("personal");
+    status.textContent="랭킹을 불러오고 있어요.";rows.replaceChildren();personal.textContent="";
+    try{
+      const {player,ranks}=await connect();
+      if(!current())return;
+      if(!player){status.textContent="오락실 메인에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";return;}
+      const shared=ranks.getRanking(GAME_ID,10).then(records=>{
+        if(!current())return;
+        status.textContent=records.length?"":"아직 성공 기록이 없어요.";
+        for(const record of records){
+          const line=document.createElement("li"), name=document.createElement("span"), time=document.createElement("strong");
+          name.textContent=record.rank+"위 · "+record.nickname;time.textContent=seconds(LIMIT-record.score);
+          line.append(name,time);rows.append(line);
+        }
+      }).catch(error=>{console.error(error);if(current())status.textContent="랭킹을 불러오지 못했어요.";});
+      const own=Promise.all([ranks.getMyBest(GAME_ID),ranks.getMyRank(GAME_ID)]).then(([best,rank])=>{
+        if(current())personal.textContent=rank===null?"아직 내 성공 기록이 없어요.":"내 최단 기록 "+seconds(LIMIT-best)+" · "+rank+"위";
+      }).catch(error=>{console.error(error);if(current())personal.textContent="내 순위를 불러오지 못했어요.";});
+      await Promise.all([shared,own]);
+    }catch(error){console.error(error);if(current())status.textContent="공용 랭킹에 연결하지 못했어요.";}
+  }
+  function showRank(result=""){
+    $("result").textContent=result;
+    if(!dialog.open)dialog.showModal();
+    void loadRank();
+  }
+  async function saveRuns(){
+    if(saving||!pending.length)return;
+    saving=true;retry.hidden=true;$("save-status").textContent="성공 기록을 저장하고 있어요.";
+    try{
+      const {player,ranks}=await connect();
+      if(!player){
+        pending.length=0;$("save-status").textContent="게임 ID를 등록하면 다음 성공부터 기록이 저장돼요.";return;
+      }
+      while(pending.length){
+        const entry=pending[0];
+        await ranks.saveScore(GAME_ID,entry.score,entry.id);
+        pending.shift();
+      }
+      $("save-status").textContent="기록이 저장됐어요.";
+      if(dialog.open)void loadRank();
+    }catch(error){
+      console.error("숫자 야구 기록 저장 실패",error);
+      $("save-status").textContent=error?.code==="permission-denied"
+        ?"기록 저장 권한이 없어요. Firestore의 숫자 야구 규칙을 확인해 주세요."
+        :"기록을 저장하지 못했어요. 다시 시도해 주세요.";
+      retry.hidden=false;
+    }finally{saving=false;}
+  }
+  start.addEventListener("click",reset);
+  $("show-ranking").addEventListener("click",()=>showRank(phase==="ended"?$("status").textContent:""));
+  retry.addEventListener("click",saveRuns);
+  dialog.addEventListener("close",()=>{request++;});
+  setInterval(update,80);
+})();
+</script>
+</body>
+</html>
