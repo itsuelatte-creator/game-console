@@ -28,15 +28,16 @@ dialog ol { list-style:none; padding:0 }
 dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhere }
 [hidden] { display:none!important }
 </style>
+<link rel="stylesheet" href="../js/game-theme.css">
 </head>
-<body>
+<body data-arcade-theme="prism">
 <main>
   <header><h1>벽돌깨기</h1><a class="button" href="../">오락실 메인</a></header>
   <div class="hud"><span>단계 <strong id="stage">1</strong> <span id="layout">네온 통로</span></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><span>플레이 중 <strong id="active-balls">0</strong></span><button id="show-rank" type="button">랭킹 보기</button></div>
   <canvas id="game" width="480" height="580" aria-label="벽돌깨기 게임판"></canvas>
   <div class="actions controls">
     <button id="left" type="button" aria-label="왼쪽으로 이동">◀</button>
-    <button id="launch" type="button" class="primary">공 발사</button>
+    <button id="launch" type="button" class="primary">게임 시작</button>
     <button id="right" type="button" aria-label="오른쪽으로 이동">▶</button>
   </div>
   <p id="effects" hidden aria-label="활성 아이템"></p>
@@ -49,7 +50,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   <ol id="rank-rows"></ol><p id="personal"></p>
   <p id="save-status" role="status"></p>
   <button id="retry" type="button" hidden>저장 다시 시도</button>
-  <form class="actions" method="dialog"><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
+  <form class="actions" method="dialog"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart-all">다시 시작</button><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
 </dialog>
 <script>
 (() => {
@@ -162,7 +163,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     $("lives").textContent=lives;
     $("active-balls").textContent=phase==="playing"?1+extraBalls.length:0;
     launch.disabled=phase==="playing"||saving;
-    launch.textContent=phase==="clear"?"다음 단계":phase==="over"?"다시 시작":"공 발사";
+    launch.textContent=phase==="clear"?"다음 단계":phase==="over"?"다시 시작":(stage===1&&score===0&&lives===3?"게임 시작":"공 발사");
   }
   function park(){
     extraBalls=[];
@@ -339,7 +340,9 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
   }
   function draw(){
-    ctx.fillStyle="#16132f";ctx.fillRect(0,0,W,H);
+    const prism=ctx.createLinearGradient(0,0,W,H);
+    prism.addColorStop(0,"#152946");prism.addColorStop(.53,"#171931");prism.addColorStop(1,"#3c2350");
+    ctx.fillStyle=prism;ctx.fillRect(0,0,W,H);
     ctx.strokeStyle="#292148";ctx.lineWidth=1;
     for(let x=16;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
     for(let y=16;y<H;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
@@ -432,6 +435,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   });
   dialog.addEventListener("close",()=>{rankRequest++;});
   retry.addEventListener("click",saveRun);
+  document.addEventListener("arcade-restart",()=>{newGame();fire();});
   launch.addEventListener("click",fire);
   for(const [id,direction] of [["left",-1],["right",1]]){
     const button=$(id);
@@ -474,6 +478,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   import { mountLikeButton } from "../js/game-like-button.js";
   mountLikeButton("brick-breaker");
 </script>
+<script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
 
