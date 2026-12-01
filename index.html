@@ -635,6 +635,11 @@
       .game-card:hover .thumb svg, .game-card:focus-visible .thumb svg { transform: none; }
     }
   </style>
+  <style>
+    .console-stats{display:grid;justify-items:end;gap:3px;margin:0 2px 10px auto;text-align:right;width:max-content;max-width:100%;padding:7px 12px;border:1px solid #baaaff5e;border-radius:13px;background:#101531;color:#e8e8fc;box-shadow:0 4px 16px #0005;font:700 13px/1.4 system-ui,sans-serif}
+    .console-stats strong{color:#ffdfab;font-variant-numeric:tabular-nums}
+    .console-stats .subscribers strong{color:#a9e9ff}
+  </style>
   <meta name="theme-color" content="#080914" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/arcade-180.png" />
@@ -667,6 +672,10 @@
   </section>
 
   <main class="wrap" inert>
+    <aside class="console-stats" aria-label="오락실 방문 및 가입 통계">
+      <span>방문 번호 <strong id="console-visit">—</strong></span>
+      <span class="subscribers">가입자 <strong id="console-members">—</strong></span>
+    </aside>
     <section class="hero">
       <div class="badge">RETRO ARCADE GAME CENTER</div>
       <h1 class="title-3d">달콤한 오락실</h1>
@@ -1116,6 +1125,50 @@
     const editCancel = document.querySelector("#cancel-player-id");
     let auth;
     let currentPlayer;
+    let currentUid, statsModule, countedPage = false, stopMembers;
+    let visitRequest = 0;
+    const visitLabel = document.querySelector("#console-visit");
+    const memberLabel = document.querySelector("#console-members");
+    const countFormat = new Intl.NumberFormat("ko-KR");
+
+    function loadStats() {
+      statsModule ??= import("./js/console-stats.js").catch(error => {
+        statsModule = undefined;
+        throw error;
+      });
+      return statsModule;
+    }
+
+    function countPageVisit() {
+      if (countedPage || !currentUid) return;
+      countedPage = true;
+      const request = ++visitRequest;
+      void loadStats().then(module => module.recordConsoleVisit())
+        .then(number => {
+          if (request === visitRequest) visitLabel.textContent = countFormat.format(number) + "번째";
+        }).catch(error => console.warn("방문 번호를 집계하지 못했습니다.", error));
+    }
+
+    function watchMembers() {
+      if (stopMembers) return;
+      void loadStats().then(({ listenForRegistrations }) => {
+        if (stopMembers) return;
+        stopMembers = listenForRegistrations(number => {
+          memberLabel.textContent = countFormat.format(number) + "명";
+        }, error => {
+          stopMembers = undefined;
+          console.warn("가입자 수를 불러오지 못했습니다.", error);
+        });
+      }).catch(error => console.warn("가입자 수에 연결하지 못했습니다.", error));
+    }
+
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted) return;
+      countedPage = false;
+      visitLabel.textContent = "—";
+      countPageVisit();
+      watchMembers();
+    });
     let openingGame = false;
     const gameGrid = document.querySelector(".game-grid");
     const placeholder = gameGrid.querySelector(".add-card");
@@ -1275,7 +1328,9 @@
 
       try {
         auth = await import("./js/auth.js");
-        await auth.initAuth();
+        currentUid = (await auth.initAuth()).uid;
+        countPageVisit();
+        watchMembers();
         currentPlayer = await auth.getPlayer();
         if (alreadyEntered(currentPlayer)) {
           enter(currentPlayer);
@@ -1314,7 +1369,10 @@
       status.textContent = "게임 ID를 저장하고 있어요.";
 
       try {
-        enter(await auth.registerPlayer(nickname));
+        const player = currentPlayer
+          ? await auth.registerPlayer(nickname)
+          : await (await loadStats()).registerConsolePlayer(currentUid, nickname);
+        enter(player);
       } catch (error) {
         console.error("게임 ID 저장 실패", error);
         status.textContent = "게임 ID를 저장하지 못했어요. 다시 시도해 주세요.";
