@@ -35,15 +35,16 @@
   dialog li { margin: 7px 0; overflow-wrap: anywhere; }
   #status { min-height: 1.55em; color: #ffe393; }
 </style>
+<link rel="stylesheet" href="../js/game-theme.css">
 </head>
-<body>
+<body data-arcade-theme="stars">
 <main>
   <header><h1>별빛 지뢰찾기</h1><a class="arcade-home" href="../">오락실 메인</a></header>
   <div class="controls">
     <strong id="stage"></strong>
     <button id="flag-mode" type="button" aria-pressed="false">🚩 깃발 모드</button>
     <button id="show-ranking" type="button">랭킹 보기</button>
-    <button id="restart" type="button">처음부터</button>
+    <button id="restart" type="button">게임 시작</button>
     <button id="next" type="button" hidden>다음 스테이지</button>
   </div>
   <div class="stats"><span>남은 지뢰 <strong id="remaining"></strong></span><span>시간 <strong id="time">0초</strong></span><span>이 판 최단 기록 <strong id="best">—</strong></span></div>
@@ -59,7 +60,7 @@
   <p id="rank-personal"></p>
   <p id="rank-save" role="status"></p>
   <button id="retry-rank" type="button" hidden>기록 저장 다시 시도</button>
-  <form method="dialog" class="rank-actions"><button autofocus>닫기</button><a class="arcade-home" href="../">오락실 메인</a></form>
+  <form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart">다시 시작</button><button autofocus>닫기</button><a class="arcade-home" href="../">오락실 메인</a></form>
 </dialog>
 <script type="module">
   function stageSettings(stage) {
@@ -127,6 +128,7 @@
   const board = $("board");
   const nextStage = $("next");
   let stage = 1;
+  let started = false;
   const mode = $("flag-mode");
   const sessionBest = new Map();
   let game;
@@ -265,7 +267,7 @@
   }
 
   function act(index, flag) {
-    if (game.phase === "won" || game.phase === "lost") return;
+    if (!started || game.phase === "won" || game.phase === "lost") return;
     focusIndex = index;
     const cell = game.cells[index];
     if (flag && !cell.open) {
@@ -355,10 +357,22 @@
   });
   $("restart").addEventListener("click", () => {
     stage = 1;
+    started = true;
+    $("restart").textContent = "다시 시작";
     reset();
+    board.inert = false;
+    buttons[0].focus();
   });
   reset();
+  board.inert = true;
+  $("status").textContent = "게임 시작을 누른 뒤 첫 칸을 골라 보세요.";
   setInterval(updateTime, 200);
 </script>
+<script type="module">
+  import { mountLikeButton } from "../js/game-like-button.js";
+  mountLikeButton("minesweeper");
+</script>
+<script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
