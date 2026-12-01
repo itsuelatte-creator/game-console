@@ -1,13 +1,13 @@
-import { getPlayer, initAuth } from "./auth.js";
+import { getPlayer } from "./auth.js";
 import { getLikeState, setLike } from "./game-likes.js";
 
 let playerPromise;
+const gameStates = new Map();
+const observers = new Map();
 
-export function mountLikeButton(gameId, container = document.body, onChange) {
+export function mountLikeButton(gameId, container, { onChange, player, initialCount } = {}) {
   const host = document.createElement("div");
-  if (container === document.body) {
-    host.style.cssText = "position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:80";
-  }
+  host.className = "arcade-like";
   const root = host.attachShadow({ mode: "open" });
   for (const eventName of ["pointerdown", "pointerup", "click", "keydown", "keyup"]) {
     host.addEventListener(eventName, event => event.stopPropagation());
@@ -18,52 +18,72 @@ export function mountLikeButton(gameId, container = document.body, onChange) {
       button[aria-pressed="true"]{background:#9b1756;color:#fff;box-shadow:0 0 14px #f871b377}
       button:disabled{cursor:wait}
       button:focus-visible{outline:2px solid white;outline-offset:2px}
+      .count{color:#fff0f7;padding-inline:6px;font:700 14px system-ui;font-variant-numeric:tabular-nums}
       p{margin:3px 0;padding:5px 8px;background:#231329;color:white;border-radius:8px;font:13px system-ui}
       p:empty{display:none}
     </style>
-    <button type="button" aria-pressed="false" disabled>♡ 좋아요 · …</button>
+    <button type="button" aria-pressed="false" disabled><span aria-hidden="true">♡</span> 좋아요</button>
+    <span class="count" aria-label="누적 좋아요 수">—</span>
     <p role="status"></p>`;
   container.append(host);
   const button = root.querySelector("button"), status = root.querySelector("p");
+  const icon = button.querySelector("span"), count = root.querySelector(".count");
   let uid, state;
+  function updateCount(value) {
+    count.textContent = value == null ? "—" : value.toLocaleString("ko-KR");
+  }
+  updateCount(initialCount);
   function render(next) {
     state = next;
     button.setAttribute("aria-pressed", String(next.liked));
-    button.textContent = (next.liked ? "♥" : "♡") + " 좋아요 · " + next.count.toLocaleString("ko-KR");
+    icon.textContent = next.liked ? "♥" : "♡";
+    updateCount(next.count);
   }
+  function publish(next) {
+    gameStates.set(gameId, next);
+    for (const listener of observers.get(gameId) ?? []) listener(next);
+  }
+  if (!observers.has(gameId)) observers.set(gameId, new Set());
+  const listeners = observers.get(gameId);
+  const receive = next => {
+    if (host.isConnected) render(next);
+    else listeners.delete(receive);
+  };
+  listeners.add(receive);
   async function load() {
-    playerPromise ??= initAuth().then(() => getPlayer()).catch(error => {
-      playerPromise = undefined;
-      throw error;
-    });
-    const player = await playerPromise;
-    if (!player?.uid) {
-      playerPromise = undefined;
+    playerPromise ??= player ? Promise.resolve(player) : getPlayer().finally(() => { playerPromise = undefined; });
+    const profile = await playerPromise;
+    if (!profile?.uid) {
       status.textContent = "오락실 메인에서 게임 ID를 등록해 주세요.";
       return;
     }
-    uid = player.uid;
-    render(await getLikeState(gameId, uid));
+    uid = profile.uid;
+    const cached = gameStates.get(gameId);
+    if (cached) render(cached);
+    else publish(await getLikeState(gameId, uid));
   }
   async function act(toggle) {
     button.disabled = true;
     status.textContent = "";
     try {
       if (!state) await load();
-      else if (toggle) {
-        render(await setLike(gameId, uid, !state.liked));
-        onChange?.();
+      if (state && toggle) {
+        publish(await setLike(gameId, uid, !state.liked));
+        onChange?.(state.count);
         if (state.liked && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
           button.animate([{ transform: "scale(1)" }, { transform: "scale(1.13)" }, { transform: "scale(1)" }], 240);
         }
       }
-    } catch {
-      status.textContent = "좋아요를 연결하지 못했어요. 다시 눌러 주세요.";
+    } catch (error) {
+      console.warn("좋아요 요청 실패", gameId, error);
+      status.textContent = error?.code === "permission-denied"
+        ? "Firestore 좋아요 규칙을 게시해 주세요."
+        : "좋아요를 불러오지 못했어요. 다시 눌러 주세요.";
     } finally {
       button.disabled = false;
-      if (!state) button.textContent = "♡ 좋아요 확인";
     }
   }
   button.addEventListener("click", () => void act(true));
   void act(false);
+  return { updateCount };
 }
