@@ -52,6 +52,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="../js/game-theme.css">
+<script src="../js/arcade-clock.js"></script>
 </head>
 <body data-arcade-theme="stadium">
 <main>
@@ -106,13 +107,14 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
     return {strikes,balls};
   }
   function update(){
-    if(phase==="playing"){
+    if(phase==="playing"&&!arcadeClock.paused){
       elapsed=Math.min(LIMIT,Math.floor(performance.now()-started));
       if(elapsed>=LIMIT)finish(false,"시간 초과");
     }
     $("time").textContent=seconds(elapsed);
   }
   function reset(){
+    document.body.dataset.arcadePhase="playing";
     secret=createSecret();phase="playing";used=0;elapsed=0;started=performance.now();
     $("attempts").textContent=MAX_GUESSES;$("guesses").replaceChildren();
     $("status").textContent="서로 다른 숫자 3개를 입력하세요.";
@@ -122,6 +124,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
     else guess.focus();
   }
   function finish(won,reason){
+    document.body.dataset.arcadePhase="result";
     phase="ended";
     form.hidden=true;start.hidden=false;start.textContent="다시 시작";
     $("time").textContent=seconds(elapsed);
@@ -240,8 +243,8 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
 })();
 </script>
 <script type="module">
-  import { mountLikeButton } from "../js/game-like-button.js";
-  mountLikeButton("number-baseball");
+import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+installGameNavigation("number-baseball", {"likeAnchor":"#start","rankTarget":"show-ranking","restart":"start","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
