@@ -2,14 +2,17 @@ import { createColorPathPuzzle, extendColorPath, colorPathHint } from "./color-p
 import { installGameNavigation } from "./arcade-uniform-nav.js";
 
 const $=id=>document.getElementById(id);
-const gameId="color-path", stages=25, stride=3600000;
+// All continuous-run scores must sort above the legacy per-stage range.
+const gameId="color-path", stages=25, stride=100000000000;
 const board=$("board"), ranking=$("ranking");
 const colors=["#55e6d0","#ffc45f","#ec88e9","#83a6ff","#f88e88","#a9ef83","#d5a5ff"];
 const names=["민트","노랑","분홍","파랑","산호","연두","보라"];
 let stage=1, puzzle, paths=[], cells=[], active=-1, hint, pointer, history=[];
-let started=0, elapsed=0, cleared=false, rankRequest=0, saving=false;
+let runStart=null, completed=0, completedAt=0, advanceAt=null;
+let cleared=false, rankRequest=0, saving=false;
 const pending=[];
-const time=ms=>(ms/1000).toFixed(1)+"초";
+const time=ms=>(ms/1000).toFixed(3)+"초";
+const canPlay=()=>runStart!==null&&!cleared&&!arcadeClock.paused&&!ranking.open;
 
 function render(){
   const owners=new Map(), tips=new Set();
@@ -39,11 +42,12 @@ function render(){
   $("filled").textContent=owners.size+" / "+cells.length;
   $("undo").disabled=!history.length||cleared;
   $("hint").disabled=cleared;
+  $("reset").disabled=cleared;
 }
 function openStage(){
   puzzle=createColorPathPuzzle(stage);
   paths=puzzle.solution.map(path=>[path[0]]);
-  history=[];active=-1;hint=null;pointer=null;cleared=false;elapsed=0;
+  history=[];active=-1;hint=null;pointer=null;cleared=false;
   board.style.gridTemplateColumns="repeat("+puzzle.size+",minmax(0,1fr))";
   cells=Array.from({length:puzzle.size**2},(_,index)=>{
     const button=document.createElement("button");
@@ -57,14 +61,14 @@ function openStage(){
     return button;
   });
   board.replaceChildren(...cells);
-  $("frame").hidden=false;$("tools").hidden=false;$("next").hidden=true;$("start").hidden=true;
+  $("frame").hidden=false;$("tools").hidden=false;$("start").hidden=true;
   $("stage").textContent=stage+" / "+stages;
   $("status").textContent="색 시작점이나 그 색의 길을 눌러 빈칸으로 이으세요.";
   document.body.dataset.arcadePhase="playing";
-  started=performance.now();$("time").textContent=time(0);render();
+  render();
 }
 function choose(index, select){
-  if(!puzzle||cleared||arcadeClock.paused)return;
+  if(!canPlay())return;
   const owner=paths.findIndex(path=>path.includes(index));
   if(select && owner>=0)active=owner;
   if(active<0)return;
@@ -72,23 +76,43 @@ function choose(index, select){
   if(extendColorPath(paths,active,index,puzzle.size)){
     history.push(before);hint=null;
     if(paths.reduce((sum,path)=>sum+path.length,0)===cells.length){
-      elapsed=Math.min(stride-1,Math.floor(performance.now()-started));
+      const now=performance.now();
+      completed=stage;
+      completedAt=Math.min(stride-1,Math.floor(now-runStart));
       cleared=true;
-      document.body.dataset.arcadePhase="result";
-      $("next").hidden=stage===stages;
-      $("time").textContent=time(elapsed);
-      $("status").textContent="모든 칸을 채웠어요!";
-      const id=globalThis.crypto?.randomUUID?.();
-      if(id)pending.push({id,score:stage*stride+stride-1-elapsed});
-      showRank(stage+"단계 클리어 · "+time(elapsed));
-      if(id)void save();
+      if(stage===stages)finishRun("25단계 모두 클리어!");
+      else {
+        advanceAt=now+450;
+        $("status").textContent=stage+"단계 클리어! 다음 단계로 넘어가요.";
+      }
     }
   }
   render();
 }
+function finishRun(reason){
+  if(runStart===null)return;
+  runStart=null;advanceAt=null;cleared=true;pointer=null;
+  document.body.dataset.arcadePhase="result";
+  $("tools").hidden=true;$("start").hidden=false;$("start").textContent="다시 시작";
+  $("time").textContent=completed?time(completedAt):"—";
+  const summary=completed?completed+"단계 클리어 · 누적 "+time(completedAt):"클리어한 단계 없음";
+  const result=reason+" · "+summary;
+  $("status").textContent=result;
+  const id=completed&&globalThis.crypto?.randomUUID?.();
+  if(id)pending.push({id,score:completed*stride+stride-1-completedAt});
+  showRank(result);
+  if(id)void save();
+}
+function tick(now=performance.now()){
+  if(runStart===null)return;
+  $("time").textContent=time(now-runStart);
+  if(advanceAt!==null&&now>=advanceAt){
+    advanceAt=null;stage++;openStage();
+  }
+}
 board.addEventListener("pointerdown",event=>{
   const target=event.target.closest("[data-cell]");
-  if(!target||pointer!==null||cleared||arcadeClock.paused)return;
+  if(!target||pointer!==null||!canPlay())return;
   pointer=event.pointerId;
   board.setPointerCapture(pointer);
   choose(Number(target.dataset.cell),true);
@@ -111,21 +135,22 @@ board.addEventListener("keydown",event=>{
   if((delta===-1&&index%puzzle.size===0)||(delta===1&&index%puzzle.size===puzzle.size-1))return;
   cells[index+delta]?.focus();
 });
-$("undo").onclick=()=>{if(!history.length||cleared)return;paths=history.pop();hint=null;render();};
+$("undo").onclick=()=>{if(!canPlay()||!history.length)return;paths=history.pop();hint=null;render();};
 $("hint").onclick=()=>{
-  if(cleared)return;
+  if(!canPlay())return;
   hint=colorPathHint(paths,puzzle.solution);
   if(!hint)return;
   active=hint.color;
   $("status").textContent=hint.rewind?"표시된 칸까지 이 색의 길을 되돌려 보세요.":"표시된 칸으로 이 색의 길을 이어 보세요.";
   render();
 };
-$("reset").onclick=openStage;
-$("start").onclick=()=>{stage=1;openStage();};
-$("next").onclick=()=>{if(cleared&&stage<stages){stage++;openStage();}};
-setInterval(()=>{
-  if(started&&!cleared&&!arcadeClock.paused)$("time").textContent=time(Math.min(stride-1,performance.now()-started));
-},100);
+$("reset").onclick=()=>{if(canPlay())openStage();};
+$("start").onclick=()=>{
+  stage=1;completed=0;completedAt=0;advanceAt=null;runStart=performance.now();
+  openStage();tick();
+};
+$("end-run").onclick=()=>finishRun("게임 종료");
+setInterval(tick,80);
 
 const record=score=>Math.floor(score/stride)+"단계 · "+time(stride-1-score%stride);
 const api=()=>import("./ranking.js?v=color-path");
@@ -137,13 +162,14 @@ async function loadRank(){
     const ranks=await api();
     const [rows,best,rank]=await Promise.all([ranks.getRanking(gameId,10),ranks.getMyBest(gameId),ranks.getMyRank(gameId)]);
     if(!current())return;
-    status.textContent=rows.length?"":"아직 클리어 기록이 없어요.";
-    for(const row of rows){
+    const continuous=rows.filter(row=>row.score>=stride);
+    status.textContent=continuous.length?"":"아직 연속 도전 기록이 없어요.";
+    for(const row of continuous){
       const item=document.createElement("li");
       item.textContent=row.rank+"위 · "+row.nickname+" · "+record(row.score);
       list.append(item);
     }
-    $("personal").textContent=rank===null?"아직 내 기록이 없어요.":"내 최고 기록 "+record(best)+" · "+rank+"위";
+    $("personal").textContent=rank===null||best<stride?"아직 내 연속 도전 기록이 없어요.":"내 최고 기록 "+record(best)+" · "+rank+"위";
   }catch{if(current())status.textContent="랭킹에 연결하지 못했어요.";}
 }
 function showRank(result=""){
@@ -170,6 +196,6 @@ async function save(){
 }
 $("retry").onclick=save;
 $("show-rank").onclick=()=>showRank();
-ranking.addEventListener("close",()=>{if(!$("next").hidden)$("next").focus();});
+ranking.addEventListener("close",()=>{if(runStart===null&&!$("start").hidden)$("start").focus();});
 installGameNavigation(gameId,{likeAnchor:"#show-rank",rankTarget:"show-rank",restart:"start",
   results:[{panel:"#ranking",restartByClose:true}]});
