@@ -39,6 +39,7 @@
   li { margin-bottom: 8px; overflow-wrap: anywhere; }
 </style>
 <link rel="stylesheet" href="../js/game-theme.css">
+<script src="../js/arcade-clock.js"></script>
 </head>
 <body data-arcade-theme="chrome">
 <main>
@@ -152,6 +153,7 @@ function launchBall(power = .68) {
   if (launch.disabled) return;
   if (!balls) { balls = 3; score = 0; extraAwarded = false; missionHits.clear(); jackpots = 0; targets.forEach(t => { t.lit = false; }); park(); }
   hasStarted = true;
+    document.body.dataset.arcadePhase="playing";
   ball.live = true;
   ball.vy = -(765 + power * 125);
   $("status").textContent = "범퍼에 맞히면 점수가 올라가요.";
@@ -212,6 +214,7 @@ function physics(dt) {
     if (balls) $("status").textContent = "공을 놓쳤어요. 다음 공을 발사하세요.";
     else {
       $("status").textContent = "게임 종료 · " + score + "점";
+    document.body.dataset.arcadePhase="result";
       if (rankings) { pending = { score, id: crypto.randomUUID() }; void saveResult(); }
       else $("status").textContent += " · 연습 기록";
       $("rank").click();
@@ -347,9 +350,10 @@ function draw() {
   circle(ball.x - 2, ball.y - 2, 2, "#fff");
 }
 function frame(time) {
+    time = arcadeClock.time(time);
   const elapsed = previous ? Math.min((time - previous) / 1000, .05) : 0;
   previous = time;
-  accumulator = board.open ? 0 : accumulator + elapsed;
+  accumulator = board.open || arcadeClock.paused ? 0 : accumulator + elapsed;
   while (accumulator >= step) { physics(step); accumulator -= step; }
   if (charging) $("plunger").value = Math.round(charge(time) * 100);
   draw();
@@ -427,11 +431,11 @@ function charge(time) {
 function startCharge() {
   if (launch.disabled || board.open || charging) return;
   charging = true;
-  chargeStarted = performance.now();
+  chargeStarted = arcadeClock.time();
 }
 function releaseCharge() {
   if (!charging) return;
-  const power = charge(performance.now());
+  const power = charge(arcadeClock.time());
   charging = false;
   $("plunger").value = 0;
   launchBall(power);
@@ -482,8 +486,8 @@ requestAnimationFrame(frame);
 void connect();
 </script>
 <script type="module">
-  import { mountLikeButton } from "../js/game-like-button.js";
-  mountLikeButton("pinball");
+import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+installGameNavigation("pinball", {"likeAnchor":"#rank","rankTarget":"rank","restartEvent":true,"results":[{"panel":"#board"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
