@@ -1,0 +1,247 @@
+import { makeSudoku, makeStroke, makeBlankPath } from "./puzzle-boards.js";
+import { installGameNavigation } from "./arcade-uniform-nav.js";
+
+const $=id=>document.getElementById(id);
+const gameId=document.body.dataset.puzzle;
+const sudoku=gameId==="sudoku", stroke=gameId==="one-stroke";
+const stages=20,stride=3600000;
+const board=$("board"), ranking=$("ranking");
+let stage=1,puzzle,values,notes,selected,history,path,visited,used,marked,cleared,started,pointer,cells,segments;
+let noteMode=false,saving=false,rankRequest=0;
+const pending=[];
+const format=ms=>(ms/1000).toFixed(1)+"초";
+const edgeKey=(a,b)=>a<b?a+":"+b:b+":"+a;
+const svg=(name,attrs)=>{
+  const el=document.createElementNS("http://www.w3.org/2000/svg",name);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+  return el;
+};
+const cellButton=(index,label)=>{
+  const el=document.createElement("button");
+  el.className="puzzle-cell";el.type="button";el.dataset.cell=index;
+  el.setAttribute("aria-label",label);return el;
+};
+
+function openStage(){
+  document.body.dataset.arcadePhase="playing";
+  started=performance.now();cleared=false;pointer=null;marked=null;selected=-1;
+  noteMode=false;history=[];path=[];visited=new Set();used=new Set();segments=[];
+  board.replaceChildren();
+  if(sudoku){
+    puzzle=makeSudoku(stage);values=puzzle.cells.slice();
+    notes=Array.from({length:81},()=>new Set());
+    board.style.setProperty("--size",9);
+    cells=values.map((_,index)=>cellButton(index,""));
+    board.append(...cells);
+    selected=values.indexOf(0);
+  }else if(stroke){
+    puzzle=makeStroke(stage);
+    const canvas=svg("svg",{viewBox:"0 0 700 250",class:"stroke-board","aria-label":"한붓그리기 도형"});
+    const max=puzzle.points.at(-1).x;
+    const points=puzzle.points.map(({x,y})=>[28+x/max*644,125+y*45]);
+    for(const [a,b] of puzzle.edges){
+      const line=svg("line",{x1:points[a][0],y1:points[a][1],x2:points[b][0],y2:points[b][1]});
+      segments.push({key:edgeKey(a,b),line});canvas.append(line);
+    }
+    cells=points.map(([cx,cy],index)=>svg("circle",{cx,cy,r:16,tabindex:0,role:"button","data-cell":index,"aria-label":(index+1)+"번 점"}));
+    canvas.append(...cells);board.append(canvas);
+  }else{
+    puzzle=makeBlankPath(stage);
+    board.style.setProperty("--size",puzzle.size);
+    const walkable=new Set(puzzle.trail);
+    cells=Array.from({length:puzzle.size**2},(_,index)=>{
+      const label=(Math.floor(index/puzzle.size)+1)+"행 "+(index%puzzle.size+1)+"열";
+      const cell=cellButton(index,label);
+      if(!walkable.has(index)){cell.disabled=true;cell.classList.add("blocked");}
+      if(index===puzzle.trail[0])cell.classList.add("seed");
+      return cell;
+    });
+    board.append(...cells);
+  }
+  $("start").hidden=true;$("tools").hidden=false;$("next").hidden=true;board.hidden=false;
+  $("stage").textContent=stage+" / "+stages;
+  $("status").textContent=sudoku?"빈칸을 고른 뒤 숫자를 입력하세요.":stroke?"시작점을 골라 연결된 선을 따라가세요.":"빛나는 시작점에서 한 줄로 모든 빈칸을 지나가세요.";
+  render();
+}
+function render(){
+  let progress=0,total=0;
+  if(sudoku){
+    total=81;
+    cells.forEach((cell,i)=>{
+      if(values[i])progress++;
+      cell.textContent=values[i]||[...notes[i]].sort().join(" ");
+      cell.classList.toggle("given",Boolean(puzzle.cells[i]));
+      cell.classList.toggle("notes",!values[i]&&notes[i].size>0);
+      cell.classList.toggle("selected",i===selected);
+      cell.classList.toggle("hinted",marked===i);
+      cell.classList.toggle("wrong",Boolean(values[i]&&values[i]!==puzzle.solution[i]));
+      cell.setAttribute("aria-label",(Math.floor(i/9)+1)+"행 "+(i%9+1)+"열, "+(values[i]||"빈칸")+(puzzle.cells[i]?", 고정 숫자":""));
+    });
+    $("memo").setAttribute("aria-pressed",String(noteMode));
+  }else{
+    total=stroke?puzzle.edges.length:puzzle.trail.length;
+    progress=stroke?used.size:path.length;
+    cells.forEach((cell,i)=>{
+      cell.classList.toggle("filled",visited.has(i));
+      cell.classList.toggle("selected",path.at(-1)===i);
+      cell.classList.toggle("hinted",marked===i);
+    });
+    for(const {key,line} of segments)line.classList.toggle("filled",used.has(key));
+  }
+  $("progress").textContent=progress+" / "+total;
+  $("undo").disabled=cleared||(sudoku?!history.length:!path.length);
+  $("hint").disabled=cleared;
+}
+function enterNumber(value){
+  if(!puzzle||cleared||arcadeClock.paused||selected<0||puzzle.cells[selected])return;
+  const before=notes[selected];
+  history.push({index:selected,value:values[selected],notes:new Set(before)});
+  marked=null;
+  if(noteMode&&value){
+    values[selected]=0;
+    if(before.has(value))before.delete(value);else before.add(value);
+  }else{values[selected]=value;before.clear();}
+  if(values.every((n,i)=>n===puzzle.solution[i]))finish();
+  else $("status").textContent=value&&values[selected]!==0&&value!==puzzle.solution[selected]?"이 칸의 숫자를 다시 확인해 보세요.":"가로·세로·3×3 구역마다 1부터 9까지 한 번씩 들어가요.";
+  render();
+}
+function takeStep(index){
+  if(!puzzle||cleared||arcadeClock.paused)return;
+  if(sudoku){selected=index;render();return;}
+  const last=path.at(-1);
+  if(last===index)return;
+  if(stroke&&last!==undefined){
+    const key=edgeKey(last,index);
+    if(used.has(key)||!segments.some(edge=>edge.key===key))return;
+    used.add(key);
+  }else if(!stroke){
+    if(!puzzle.trail.includes(index)||visited.has(index))return;
+    if(last===undefined&&index!==puzzle.trail[0])return;
+    if(last!==undefined){
+      const distance=Math.abs(Math.floor(index/puzzle.size)-Math.floor(last/puzzle.size))+Math.abs(index%puzzle.size-last%puzzle.size);
+      if(distance!==1)return;
+    }
+  }
+  path.push(index);visited.add(index);marked=null;
+  if(stroke?used.size===segments.length:path.length===puzzle.trail.length)finish();
+  render();
+}
+function undo(){
+  if(cleared||arcadeClock.paused)return;
+  marked=null;
+  if(sudoku){
+    const previous=history.pop();
+    if(!previous)return;
+    selected=previous.index;values[selected]=previous.value;notes[selected]=previous.notes;
+  }else{
+    const last=path.pop(), current=path.at(-1);
+    if(stroke&&current!==undefined)used.delete(edgeKey(current,last));
+    visited=new Set(path);
+  }
+  $("status").textContent="한 단계 되돌렸어요.";render();
+}
+function showHint(){
+  if(cleared||arcadeClock.paused)return;
+  if(sudoku){
+    marked=(selected>=0&&!puzzle.cells[selected]&&values[selected]!==puzzle.solution[selected])
+      ?selected:values.findIndex((value,index)=>value!==puzzle.solution[index]);
+    selected=marked;
+    $("status").textContent="표시된 칸의 숫자는 "+puzzle.solution[marked]+"이에요.";
+  }else{
+    const guide=stroke?(path[0]===puzzle.route.at(-1)?puzzle.route.slice().reverse():puzzle.route):puzzle.trail;
+    const diverged=path.some((value,index)=>value!==guide[index]);
+    marked=diverged?null:guide[path.length];
+    $("status").textContent=diverged?"안내 경로와 다른 곳에 있어요. 되돌리면 다음 점을 안내할 수 있어요.":"빛나는 칸이나 점으로 이어 보세요.";
+  }
+  render();
+}
+board.addEventListener("pointerdown",event=>{
+  const cell=event.target.closest("[data-cell]");
+  if(!cell||cell.disabled||pointer!==null||event.button!==0)return;
+  takeStep(Number(cell.dataset.cell));
+  if(!sudoku){pointer=event.pointerId;board.setPointerCapture(pointer);}
+});
+board.addEventListener("pointermove",event=>{
+  if(pointer!==event.pointerId)return;
+  const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-cell]");
+  if(cell&&board.contains(cell)&&!cell.disabled)takeStep(Number(cell.dataset.cell));
+});
+for(const name of ["pointerup","pointercancel","lostpointercapture"])
+  board.addEventListener(name,event=>{if(pointer===event.pointerId)pointer=null;});
+board.addEventListener("keydown",event=>{
+  const index=Number(event.target.dataset.cell);
+  if(!Number.isInteger(index))return;
+  if(event.key==="Enter"||event.key===" "){event.preventDefault();takeStep(index);}
+  if(sudoku && /^[1-9]$/.test(event.key)){event.preventDefault();selected=index;enterNumber(Number(event.key));}
+  if(sudoku && ["Delete","Backspace"].includes(event.key)){event.preventDefault();selected=index;enterNumber(0);}
+  const width=sudoku?9:puzzle.size||1;
+  const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-width,ArrowDown:width}[event.key];
+  if(delta!==undefined){event.preventDefault();cells[index+delta]?.focus();}
+});
+if(sudoku){
+  for(let value=1;value<=9;value++){
+    const button=cellButton(value,String(value));button.textContent=value;
+    button.onclick=()=>enterNumber(value);$("numbers").append(button);
+  }
+  $("erase").onclick=()=>enterNumber(0);
+  $("memo").onclick=()=>{noteMode=!noteMode;render();};
+}
+$("start").onclick=()=>{stage=1;openStage();};
+$("reset").onclick=openStage;
+$("undo").onclick=undo;
+$("hint").onclick=showHint;
+$("next").onclick=()=>{if(cleared&&stage<stages){stage++;openStage();}};
+setInterval(()=>{
+  if(puzzle&&!cleared&&!arcadeClock.paused)$("time").textContent=format(Math.min(stride-1,performance.now()-started));
+},120);
+
+function finish(){
+  const time=Math.min(stride-1,Math.floor(performance.now()-started));
+  cleared=true;document.body.dataset.arcadePhase="result";
+  $("next").hidden=stage===stages;$("time").textContent=format(time);
+  $("status").textContent=stage===stages?"모든 단계를 완료했어요!":"단계를 완료했어요!";
+  const id=globalThis.crypto?.randomUUID?.();
+  if(id)pending.push({id,score:stage*stride+stride-1-time});
+  showRanking(stage+"단계 클리어 · "+format(time));
+  if(id)void save();
+}
+const record=score=>Math.floor(score/stride)+"단계 · "+format(stride-1-score%stride);
+const api=()=>import("./ranking.js?v=puzzle-collection");
+async function loadRank(){
+  const request=++rankRequest, current=()=>ranking.open&&rankRequest===request;
+  const list=$("rank-list"),status=$("rank-status");
+  list.replaceChildren();$("personal").textContent="";status.textContent="랭킹을 불러오고 있어요.";
+  try{
+    const ranks=await api();
+    const [rows,best,rank]=await Promise.all([ranks.getRanking(gameId,10),ranks.getMyBest(gameId),ranks.getMyRank(gameId)]);
+    if(!current())return;
+    status.textContent=rows.length?"":"아직 클리어 기록이 없어요.";
+    for(const row of rows){
+      const item=document.createElement("li");
+      item.textContent=row.rank+"위 · "+row.nickname+" · "+record(row.score);list.append(item);
+    }
+    if(rank!==null)$("personal").textContent="내 최고 기록 "+record(best)+" · "+rank+"위";
+  }catch{if(current())status.textContent="공용 랭킹에 연결하지 못했어요.";}
+}
+function showRanking(result=""){
+  $("result").textContent=result;if(!ranking.open)ranking.showModal();void loadRank();
+}
+async function save(){
+  if(saving||!pending.length)return;
+  saving=true;$("retry").hidden=true;$("save-status").textContent="기록을 저장하고 있어요.";
+  try{
+    const ranks=await api();
+    while(pending.length){
+      const {id,score}=pending[0];await ranks.saveScore(gameId,score,id);pending.shift();
+    }
+    $("save-status").textContent="기록을 저장했어요.";
+    if(ranking.open)void loadRank();
+  }catch(error){
+    $("save-status").textContent=error?.code==="permission-denied"?"Firestore 규칙에서 이 게임을 허용해 주세요.":"기록을 저장하지 못했어요.";
+    $("retry").hidden=false;
+  }finally{saving=false;}
+}
+$("show-rank").onclick=()=>showRanking();
+$("retry").onclick=save;
+ranking.addEventListener("close",()=>{if(!$("next").hidden)$("next").focus();});
+installGameNavigation(gameId,{likeAnchor:"#show-rank",rankTarget:"show-rank",restart:"start",results:[{panel:"#ranking",restartByClose:true}]});
