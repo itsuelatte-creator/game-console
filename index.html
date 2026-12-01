@@ -559,6 +559,9 @@
     #edit-player-dialog { width: min(calc(100% - 32px), 420px); margin: auto; }
     #edit-player-dialog::backdrop { background: #090014c9; }
     .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .game-tile { display: flex; flex-direction: column; min-width: 0; gap: 6px; }
+    .game-tile .game-card { flex: 1; }
+    .game-like-count { color: #ffbad8; font: 700 13px system-ui; }
     button.install-app { background: var(--neon-cyan); color: #160b2d; }
     #install-help { width: min(calc(100% - 32px), 420px); margin: auto; }
     #install-help::backdrop { background: #090014c9; }
@@ -1079,29 +1082,41 @@
     let openingGame = false;
     const gameGrid = document.querySelector(".game-grid");
     const placeholder = gameGrid.querySelector(".add-card");
-    const gameCards = Array.from(gameGrid.querySelectorAll("a.game-card"), link => ({
-      link,
-      id: link.getAttribute("href").split("/")[1],
-      title: link.querySelector(".name").textContent.trim()
-    }));
+    const gameCards = Array.from(gameGrid.querySelectorAll("a.game-card"), link => {
+      const tile = document.createElement("div");
+      tile.className = "game-tile";
+      const counter = document.createElement("span");
+      counter.className = "game-like-count";
+      counter.textContent = "♡ 좋아요 · …";
+      link.before(tile);
+      tile.append(link, counter);
+      return { link, tile, counter, id: link.getAttribute("href").split("/")[1],
+        title: link.querySelector(".name").textContent.trim() };
+    });
     const titleOrder = new Intl.Collator("ko");
     let activityModule;
+    let likesModule;
+    let playCounts = new Map();
+    let likeCounts = new Map();
+    let orderRequest = 0;
+    let lottoButtonAdded = false;
 
     function loadActivity() {
       activityModule ??= import("./js/game-popularity.js");
       return activityModule;
     }
 
-    function sortGames(counts = new Map()) {
+    function sortGames() {
       gameCards.sort((a, b) =>
-        (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) ||
+        (likeCounts.get(b.id) ?? 0) - (likeCounts.get(a.id) ?? 0) ||
+        (playCounts.get(b.id) ?? 0) - (playCounts.get(a.id) ?? 0) ||
         titleOrder.compare(a.title, b.title)
       );
       const focused = document.activeElement;
       let next = placeholder;
-      for (const { link } of [...gameCards].reverse()) {
-        if (link.nextElementSibling !== next) gameGrid.insertBefore(link, next);
-        next = link;
+      for (const { tile } of [...gameCards].reverse()) {
+        if (tile.nextElementSibling !== next) gameGrid.insertBefore(tile, next);
+        next = tile;
       }
       if (focused?.matches("a.game-card") && document.activeElement !== focused) {
         focused.focus({ preventScroll: true });
@@ -1109,12 +1124,23 @@
     }
 
     async function refreshGameOrder() {
-      try {
-        const { getPlayCounts } = await loadActivity();
-        sortGames(await getPlayCounts());
-      } catch (error) {
-        console.warn("게임 이용 횟수를 불러오지 못했습니다.", error);
+      const version = ++orderRequest;
+      likesModule ??= import("./js/game-likes.js");
+      const [plays, likes] = await Promise.allSettled([
+        loadActivity().then(module => module.getPlayCounts()),
+        likesModule.then(module => module.getLikeCounts())
+      ]);
+      if (version !== orderRequest) return;
+      if (plays.status === "fulfilled") playCounts = plays.value;
+      if (likes.status === "fulfilled") likeCounts = likes.value;
+      for (const { id, counter } of gameCards) {
+        if (likes.status === "fulfilled") {
+          counter.textContent = "♡ 좋아요 · " + (likeCounts.get(id) ?? 0).toLocaleString("ko-KR");
+        } else if (counter.textContent.endsWith("…")) {
+          counter.textContent = "♡ 좋아요 · 집계 확인 불가";
+        }
       }
+      sortGames();
     }
 
     sortGames();
@@ -1172,6 +1198,16 @@
       gate.hidden = true;
       playerId.focus();
       void refreshGameOrder();
+      if (!lottoButtonAdded) {
+        const lotto = gameCards.find(card => card.id === "lotto");
+        if (lotto) {
+          lottoButtonAdded = true;
+          void import("./js/game-like-button.js").then(({ mountLikeButton }) => {
+            mountLikeButton(lotto.id, lotto.tile, refreshGameOrder);
+            lotto.counter.hidden = true;
+          }).catch(() => { lottoButtonAdded = false; });
+        }
+      }
     }
 
     function readNickname(field, feedback) {
