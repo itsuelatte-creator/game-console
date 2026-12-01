@@ -32,7 +32,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
 <body>
 <main>
   <header><h1>벽돌깨기</h1><a class="button" href="../">오락실 메인</a></header>
-  <div class="hud"><span>단계 <strong id="stage">1</strong></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><span>플레이 중 <strong id="active-balls">0</strong></span><button id="show-rank" type="button">랭킹 보기</button></div>
+  <div class="hud"><span>단계 <strong id="stage">1</strong> <span id="layout">네온 통로</span></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><span>플레이 중 <strong id="active-balls">0</strong></span><button id="show-rank" type="button">랭킹 보기</button></div>
   <canvas id="game" width="480" height="580" aria-label="벽돌깨기 게임판"></canvas>
   <div class="actions controls">
     <button id="left" type="button" aria-label="왼쪽으로 이동">◀</button>
@@ -72,27 +72,92 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   let dragging=null, stage,score,lives,paddle,ball,bricks,remaining,phase;
   let previous=0,accumulator=0,rankRequest=0,session,saving=false,pending;
 
+  const layouts=[
+    {name:"네온 통로",map:[
+      "111112211111",
+      "22222..22222",
+      "............",
+      "33333..33333",
+      ".4444..4444.",
+      "..555..555.."
+    ]},
+    {name:"하트",map:[
+      "..11....11..",
+      ".1111..1111.",
+      "111111111111",
+      "111111111111",
+      ".1111111111.",
+      "..11111111..",
+      "....1111....",
+      ".....11....."
+    ]},
+    {name:"빛나는 별",map:[
+      ".....22.....",
+      ".....22.....",
+      "....2222....",
+      "222222222222",
+      ".2222222222.",
+      "...222222...",
+      "..222..222..",
+      "..22....22.."
+    ]},
+    {name:"이중 터널",map:[
+      "55666..66655",
+      "55...22...55",
+      "5566....6655",
+      "............",
+      "66..1111..66",
+      "55..2222..55",
+      "55..3333..55"
+    ]},
+    {name:"스페이스 로켓",map:[
+      ".....22.....",
+      "....2222....",
+      "....4334....",
+      "....4334....",
+      "....4444....",
+      "...144441...",
+      "..11444411..",
+      ".....66....."
+    ]},
+    {name:"파도",map:[
+      "33........44",
+      "333......444",
+      ".333....444.",
+      "..333..444..",
+      "...333444...",
+      "66..3333..55",
+      "666......555",
+      "..66655555.."
+    ]}
+  ];
+
+  function layoutFor(level){return layouts[(level-1)%layouts.length];}
   function stageConfig(level){
     return {
-      rows:Math.min(8,3+Math.floor((level-1)/2)),
       speed:Math.min(700,275+(level-1)*38),
       paddleWidth:Math.max(65,116-(level-1)*6),
       armor:Math.min(.8,(level-1)*.12)
     };
   }
   function createBricks(level){
-    const config=stageConfig(level), columns=8, gap=5, width=(W-32-gap*(columns-1))/columns;
+    const config=stageConfig(level), columns=12, gap=4, width=(W-32-gap*(columns-1))/columns;
     const result=[];
-    for(let row=0;row<config.rows;row++){
-      for(let col=0;col<columns;col++){
-        const armor=((row*19+col*13)%29)/29;
-        result.push({x:16+col*(width+gap),y:44+row*27,w:width,h:20,hp:armor<config.armor?2:1,color:colors[row%colors.length]});
-      }
-    }
+    layoutFor(level).map.forEach((line,row)=>{
+      [...line].forEach((tile,col)=>{
+        if(tile===".")return;
+        const armor=((row*19+col*13+Math.floor((level-1)/layouts.length)*7)%29)/29;
+        result.push({
+          x:16+col*(width+gap),y:44+row*22,w:width,h:17,
+          hp:armor<config.armor?2:1,color:colors[Number(tile)-1]
+        });
+      });
+    });
     return result;
   }
   function updateHud(){
     $("stage").textContent=stage;
+    $("layout").textContent=layoutFor(stage).name;
     $("score").textContent=score;
     $("lives").textContent=lives;
     $("active-balls").textContent=phase==="playing"?1+extraBalls.length:0;
@@ -109,7 +174,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     drops=[];wideTime=0;slowTime=0;sinceDrop=0;updateEffects();bricks=createBricks(stage);
     remaining=bricks.length;
     park();phase="ready";updateHud();
-    $("status").textContent=stage+"단계 · 공을 발사하세요.";
+    $("status").textContent=stage+"단계 · "+layoutFor(stage).name+" · 공을 발사하세요.";
   }
   function newGame(){
     stage=1;score=0;lives=3;newStage();
