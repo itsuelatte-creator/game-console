@@ -68,8 +68,9 @@
   #rank-rows { list-style:none; padding:0; }
   #rank-rows li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhere; }
 </style>
+<link rel="stylesheet" href="../js/game-theme.css">
 </head>
-<body>
+<body data-arcade-theme="velvet">
 <main id="memory-game">
   <header><h1>기억력 챌린지</h1><a class="button" href="../">오락실 메인</a></header>
   <div class="hud">
@@ -103,7 +104,7 @@
   <ol id="rank-rows"></ol><p id="rank-personal"></p>
   <p id="rank-save" role="status"></p>
   <button id="rank-retry" type="button" hidden>저장 다시 시도</button>
-  <form method="dialog" class="actions"><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
+  <form method="dialog" class="actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="reset">다시 시작</button><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
 </dialog>
 <script>
 (() => {
@@ -302,7 +303,7 @@
       button.setAttribute("aria-label",labels.join(", "));
     });
     action.hidden=phase==="preview"||phase==="choose";
-    action.textContent=phase==="question"?"카드 고르기":phase==="over"?"다시 도전":phase==="between"?"다음 라운드":"게임 시작";
+    action.textContent=phase==="question"?"카드 고르기":phase==="over"?"다시 시작":phase==="between"?"다음 라운드":"게임 시작";
     $("reset").hidden=phase==="idle";
     hud();
   }
@@ -405,5 +406,11 @@
   hud();setInterval(tick,100);
 })();
 </script>
+<script type="module">
+  import { mountLikeButton } from "../js/game-like-button.js";
+  mountLikeButton("card-memory");
+</script>
+<script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
