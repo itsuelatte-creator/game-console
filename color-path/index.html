@@ -34,11 +34,11 @@ button{color:#f2efff;background:linear-gradient(#32365c,#1b2343);border:1px soli
 <header><h1>색길 채우기</h1><a href="../" class="arcade-standard">오락실 메인</a></header>
 <p>색 블록에서 길을 이어 모든 칸을 채워 보세요. 다른 색의 길은 서로 겹칠 수 없어요.</p>
 <div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹 보기</button></div>
-<div class="stats"><span>단계 <b id="stage">1 / 25</b></span><span>채운 칸 <b id="filled">—</b></span><span>시간 <b id="time">0.0초</b></span></div>
+<div class="stats"><span>단계 <b id="stage">1 / 25</b></span><span>채운 칸 <b id="filled">—</b></span><span>누적 시간 <b id="time">0.000초</b></span></div>
 <div id="frame" class="frame" hidden><div id="board" class="board" role="group" aria-label="색길 퍼즐판"></div></div>
 <p id="status" role="status">게임 시작을 눌러 첫 번째 퍼즐을 열어 보세요.</p>
 <div id="tools" class="actions tools" hidden>
-  <button id="undo" type="button">되돌리기</button><button id="reset" type="button">이 판 초기화</button><button id="hint" type="button">힌트</button><button id="next" type="button" hidden>다음 단계</button>
+  <button id="undo" type="button">되돌리기</button><button id="reset" type="button">이 판 초기화</button><button id="hint" type="button">힌트</button><button class="arcade-standard" id="end-run" type="button">게임 종료하기</button>
 </div>
 </main>
 <dialog id="ranking" aria-labelledby="rank-title">
@@ -47,6 +47,6 @@ button{color:#f2efff;background:linear-gradient(#32365c,#1b2343);border:1px soli
 <button id="retry" type="button" hidden>저장 다시 시도</button>
 <form method="dialog"><button autofocus>닫기</button></form>
 </dialog>
-<script type="module" src="../js/color-path-game.js"></script>
+<script type="module" src="../js/color-path-game.js?v=continuous"></script>
 </body>
 </html>
