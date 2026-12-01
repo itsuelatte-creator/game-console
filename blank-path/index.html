@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빈칸 채우기 · 달콤한 오락실</title>
+<script src="../js/arcade-clock.js"></script>
+<link rel="stylesheet" href="../js/game-theme.css"><link rel="stylesheet" href="../js/puzzle-collection.css">
+</head>
+<body data-arcade-theme="jungle" data-puzzle="blank-path">
+<main>
+  <header><h1>빈칸 채우기</h1><a href="../" class="arcade-standard">오락실 메인</a></header>
+  <p>한 줄로 모든 빈칸을 한 번씩 방문해 보세요.</p>
+  <div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹 보기</button></div>
+  <div class="stats"><span>단계 <b id="stage">1 / 20</b></span><span>진행 <b id="progress">—</b></span><span>시간 <b id="time">0.0초</b></span></div>
+  <div id="board" class="puzzle-board blank" role="group" aria-label="빈칸 채우기 퍼즐판" hidden></div>
+  <p id="status" role="status">게임 시작을 눌러 첫 퍼즐을 열어 보세요.</p>
+  <div id="tools" hidden>
+    
+    <div class="actions tools"><button id="undo" type="button">되돌리기</button>
+      <button id="hint" type="button">힌트</button><button id="reset" type="button">이 판 초기화</button><button id="next" type="button" hidden>다음 단계</button>
+    </div>
+  </div>
+</main>
+<dialog id="ranking" aria-labelledby="rank-title">
+  <h2 id="rank-title">공용 랭킹 TOP 10</h2><p id="result"></p><p id="rank-status" role="status"></p>
+  <ol id="rank-list"></ol><p id="personal"></p><p id="save-status" role="status"></p>
+  <button id="retry" type="button" hidden>저장 다시 시도</button>
+  <form method="dialog"><button autofocus>닫기</button></form>
+</dialog>
+<script type="module" src="../js/puzzle-collection.js"></script>
+</body>
+</html>
