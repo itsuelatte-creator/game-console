@@ -690,7 +690,7 @@
 
     <div class="section-head">
       <h2>PLAY LIST</h2>
-      <span>지금은 10개의 게임이 준비되어 있어요</span>
+      <span>지금은 11개의 게임이 준비되어 있어요</span>
     </div>
 
     <section class="game-grid">
@@ -949,6 +949,19 @@
         </div>
       </a>
 
+      <a class="game-card" href="./number-baseball/">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="240" rx="24" fill="#181540"/>
+            <path d="M160 30l108 90-108 90-108-90z" fill="#282664" stroke="#8affdc" stroke-width="4"/>
+            <circle cx="160" cy="120" r="56" fill="#fff1d5"/>
+            <path d="M124 77q36 42 0 86m72-86q-36 42 0 86" fill="none" stroke="#d65272" stroke-dasharray="5 5" stroke-width="4"/>
+            <text x="160" y="130" text-anchor="middle" font-family="monospace" font-size="30" font-weight="900" fill="#3e2c65">1 2 3</text>
+          </svg>
+        </div>
+        <div class="label"><span class="name">숫자 야구</span></div>
+      </a>
+
       <div class="game-card add-card" aria-label="새로운 게임 준비중">
         <div class="plus">+</div>
         <span class="name">새로운 게임 준비중</span>
@@ -993,6 +1006,80 @@
     const editCancel = document.querySelector("#cancel-player-id");
     let auth;
     let currentPlayer;
+    let openingGame = false;
+    const gameGrid = document.querySelector(".game-grid");
+    const placeholder = gameGrid.querySelector(".add-card");
+    const gameCards = Array.from(gameGrid.querySelectorAll("a.game-card"), link => ({
+      link,
+      id: link.getAttribute("href").split("/")[1],
+      title: link.querySelector(".name").textContent.trim()
+    }));
+    const titleOrder = new Intl.Collator("ko");
+    let activityModule;
+
+    function loadActivity() {
+      activityModule ??= import("./js/game-popularity.js");
+      return activityModule;
+    }
+
+    function sortGames(counts = new Map()) {
+      gameCards.sort((a, b) =>
+        (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) ||
+        titleOrder.compare(a.title, b.title)
+      );
+      const focused = document.activeElement;
+      let next = placeholder;
+      for (const { link } of [...gameCards].reverse()) {
+        if (link.nextElementSibling !== next) gameGrid.insertBefore(link, next);
+        next = link;
+      }
+      if (focused?.matches("a.game-card") && document.activeElement !== focused) {
+        focused.focus({ preventScroll: true });
+      }
+    }
+
+    async function refreshGameOrder() {
+      try {
+        const { getPlayCounts } = await loadActivity();
+        sortGames(await getPlayCounts());
+      } catch (error) {
+        console.warn("게임 이용 횟수를 불러오지 못했습니다.", error);
+      }
+    }
+
+    sortGames();
+    window.addEventListener("pageshow", event => {
+      if (event.persisted && !arcade.inert) {
+        openingGame = false;
+        void refreshGameOrder();
+      }
+    });
+
+    for (const { link, id } of gameCards) {
+      const record = () => loadActivity()
+        .then(({ recordPlay }) => recordPlay(id))
+        .catch(error => console.warn("게임 입장을 집계하지 못했습니다.", error));
+      link.addEventListener("auxclick", event => {
+        if (event.button === 1 && !event.defaultPrevented) void record();
+      });
+      link.addEventListener("click", async event => {
+        if (event.defaultPrevented) return;
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+          void record();
+          return;
+        }
+        event.preventDefault();
+        if (openingGame) return;
+        openingGame = true;
+        let deadline;
+        await Promise.race([
+          record(),
+          new Promise(resolve => { deadline = setTimeout(resolve, 800); })
+        ]);
+        clearTimeout(deadline);
+        window.location.assign(link.href);
+      });
+    }
 
     function showPlayer(player) {
       currentPlayer = player;
@@ -1014,6 +1101,7 @@
       arcade.inert = false;
       gate.hidden = true;
       playerId.focus();
+      void refreshGameOrder();
     }
 
     function readNickname(field, feedback) {
