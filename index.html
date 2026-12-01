@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>추억의 오락실 게임 모음</title>
+  <title>달콤한 오락실</title>
   <style>
     :root {
       --bg1: #090014;
@@ -45,138 +45,12 @@
       position: relative;
     }
 
-    /* 배경 격자 */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background:
-        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
-      background-size: 34px 34px;
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.25));
-      animation: gridMove 18s linear infinite;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    @keyframes gridMove {
-      from { transform: translateY(0); }
-      to { transform: translateY(34px); }
-    }
-
-    /* 화려한 배경 애니메이션 */
     .arcade-bg {
       position: fixed;
       inset: 0;
       overflow: hidden;
       pointer-events: none;
       z-index: 0;
-    }
-
-    .arcade-bg .beam {
-      position: absolute;
-      width: 260px;
-      height: 4px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, transparent, rgba(69,243,255,0.9), transparent);
-      box-shadow: 0 0 18px rgba(69,243,255,0.7);
-      animation: beamMove linear infinite;
-      opacity: 0.65;
-    }
-
-    .arcade-bg .beam:nth-child(1) {
-      top: 12%;
-      left: -280px;
-      animation-duration: 11s;
-      animation-delay: 0s;
-    }
-
-    .arcade-bg .beam:nth-child(2) {
-      top: 28%;
-      left: -320px;
-      animation-duration: 14s;
-      animation-delay: 1.5s;
-      background: linear-gradient(90deg, transparent, rgba(255,79,216,0.9), transparent);
-      box-shadow: 0 0 18px rgba(255,79,216,0.7);
-    }
-
-    .arcade-bg .beam:nth-child(3) {
-      top: 64%;
-      left: -260px;
-      animation-duration: 13s;
-      animation-delay: 2.5s;
-      background: linear-gradient(90deg, transparent, rgba(255,228,94,0.95), transparent);
-      box-shadow: 0 0 18px rgba(255,228,94,0.8);
-    }
-
-    @keyframes beamMove {
-      0% { transform: translateX(0) translateY(0) rotate(-8deg); opacity: 0; }
-      10% { opacity: 0.7; }
-      100% { transform: translateX(calc(100vw + 500px)) translateY(30px) rotate(-8deg); opacity: 0; }
-    }
-
-    .float-emoji {
-      position: absolute;
-      font-size: 36px;
-      filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));
-      animation: floatGame linear infinite;
-      opacity: 0.85;
-    }
-
-    .float-emoji:nth-child(4)  { left: 4%;  top: 88%; animation-duration: 16s; animation-delay: 0s; }
-    .float-emoji:nth-child(5)  { left: 18%; top: 102%; animation-duration: 13s; animation-delay: 2s; }
-    .float-emoji:nth-child(6)  { left: 30%; top: 94%; animation-duration: 15s; animation-delay: 1s; }
-    .float-emoji:nth-child(7)  { left: 42%; top: 104%; animation-duration: 12s; animation-delay: 3s; }
-    .float-emoji:nth-child(8)  { left: 56%; top: 97%; animation-duration: 17s; animation-delay: 2.3s; }
-    .float-emoji:nth-child(9)  { left: 68%; top: 108%; animation-duration: 14s; animation-delay: 0.5s; }
-    .float-emoji:nth-child(10) { left: 80%; top: 98%; animation-duration: 16s; animation-delay: 2.6s; }
-    .float-emoji:nth-child(11) { left: 91%; top: 102%; animation-duration: 11s; animation-delay: 1.8s; }
-
-    @keyframes floatGame {
-      0% {
-        transform: translateY(0) rotate(0deg) scale(0.7);
-        opacity: 0;
-      }
-      12% {
-        opacity: 0.85;
-      }
-      100% {
-        transform: translateY(-125vh) rotate(360deg) scale(1.1);
-        opacity: 0;
-      }
-    }
-
-    .spark {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      animation: sparkUp linear infinite;
-      opacity: 0.8;
-      box-shadow: 0 0 12px currentColor;
-    }
-
-    .spark:nth-child(12) { left: 10%; top: 100%; color: #45f3ff; animation-duration: 10s; animation-delay: 0s; }
-    .spark:nth-child(13) { left: 22%; top: 100%; color: #ff4fd8; animation-duration: 12s; animation-delay: 1.5s; }
-    .spark:nth-child(14) { left: 36%; top: 100%; color: #ffe45e; animation-duration: 9s; animation-delay: 2.3s; }
-    .spark:nth-child(15) { left: 49%; top: 100%; color: #75ff8f; animation-duration: 11s; animation-delay: 0.6s; }
-    .spark:nth-child(16) { left: 61%; top: 100%; color: #45f3ff; animation-duration: 13s; animation-delay: 2s; }
-    .spark:nth-child(17) { left: 76%; top: 100%; color: #ff4fd8; animation-duration: 10s; animation-delay: 3s; }
-    .spark:nth-child(18) { left: 89%; top: 100%; color: #ffe45e; animation-duration: 12s; animation-delay: 1s; }
-
-    @keyframes sparkUp {
-      0% {
-        transform: translateY(0) scale(0.5);
-        opacity: 0;
-      }
-      10% {
-        opacity: 0.8;
-      }
-      100% {
-        transform: translateY(-115vh) scale(1.6);
-        opacity: 0;
-      }
     }
 
     .wrap {
@@ -625,32 +499,138 @@
 
     .login-panel button:disabled { opacity: .65; }
   </style>
-  <meta name="theme-color" content="#160e28" />
+  <style>
+    body {
+      background: linear-gradient(170deg, #080914 0%, #0c0a1c 55%, #120d23 100%);
+    }
+    .arcade-bg {
+      background: radial-gradient(ellipse at 50% 84%, #33236955, transparent 66%);
+    }
+    .arcade-floor {
+      position: absolute;
+      inset: 43% -55% -38%;
+      background-image: linear-gradient(#ac91ff37 1px, transparent 1px),
+                        linear-gradient(90deg, #ac91ff37 1px, transparent 1px);
+      background-size: 72px 72px;
+      transform: perspective(430px) rotateX(58deg);
+      transform-origin: center top;
+      mask-image: linear-gradient(transparent 6%, #000 48%, transparent 93%);
+      animation: arcade-floor 18s linear infinite;
+    }
+    @keyframes arcade-floor { to { background-position: 0 72px; } }
+    .arcade-light {
+      position: absolute;
+      width: min(76vw, 780px);
+      aspect-ratio: 1;
+      background: radial-gradient(circle, var(--light), transparent 69%);
+      animation: arcade-drift 16s ease-in-out infinite alternate;
+    }
+    .arcade-light:first-child { --light: #217eac66; left: -20%; top: -32%; }
+    .arcade-light:nth-child(2) { --light: #9d36986b; right: -19%; top: -23%; animation-delay: -7s; }
+    .arcade-light:nth-child(3) { --light: #513de54d; right: 12%; bottom: -57%; animation-delay: -11s; }
+    @keyframes arcade-drift {
+      from { transform: translate3d(-4%, 0, 0); opacity: .65; }
+      to { transform: translate3d(11%, 13%, 0); opacity: 1; }
+    }
+    .hero {
+      isolation: isolate;
+      overflow: hidden;
+      margin-bottom: 34px;
+      padding: clamp(32px, 5.8vw, 70px) 18px 22px;
+      border: 1px solid #c1b3ff39;
+      border-radius: clamp(22px, 4vw, 34px);
+      background:
+        radial-gradient(ellipse at 50% 0%, #754ab43b, transparent 67%),
+        linear-gradient(150deg, #1b1831f0, #0b1024fa 55%, #26122df0);
+      box-shadow: 0 26px 65px #0007, inset 0 1px #f8e6ff27;
+    }
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .hero::before {
+      inset: 0;
+      background: radial-gradient(ellipse at 12% 24%, #61d7ff34, transparent 49%),
+                  radial-gradient(ellipse at 90% 85%, #ef59c132, transparent 46%);
+      animation: arcade-drift 12s ease-in-out infinite alternate;
+    }
+    .hero::after {
+      inset: 0 11% auto;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #82e7ff, #ede2ff 50%, #ff81bd, transparent);
+      box-shadow: 0 0 18px #c096ffb0;
+      animation: arcade-trim 8s ease-in-out infinite alternate;
+    }
+    @keyframes arcade-trim { from { opacity: .42; } to { opacity: 1; } }
+    .badge {
+      padding: 5px 11px;
+      border: 1px solid #b7adff50;
+      background: #0c1238a6;
+      color: #cbd7ff;
+      font: 700 11px/1.4 system-ui, sans-serif;
+      letter-spacing: .2em;
+      box-shadow: none;
+      animation: none;
+    }
+    .title-3d {
+      color: #fff5e3;
+      background: linear-gradient(180deg, #fff9ea 20%, #f6d9a0 60%, #edaa83 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      font-size: clamp(38px, 8vw, 86px);
+      letter-spacing: -.065em;
+      text-shadow: none;
+      filter: drop-shadow(0 4px 0 #683759) drop-shadow(0 8px 20px #f992a35c);
+      animation: none;
+    }
+    .hero p { color: #cbd2eb; font-size: clamp(13px, 2vw, 16px); }
+    .marquee { background: #0a1022; border: 1px solid #9991db36; box-shadow: inset 0 2px 9px #0008; }
+    .marquee::before { background: linear-gradient(90deg, #0a1022, #0a102200); }
+    .marquee::after { background: linear-gradient(270deg, #0a1022, #0a102200); }
+    .section-head { border-bottom: 1px solid #a39ce134; }
+    .section-head h2 { color: #f0efff; }
+    .section-head span { color: #b5b8d8; }
+    .game-card {
+      background: linear-gradient(155deg, #22223a, #0e1426 70%);
+      border: 1px solid #c7c7fa39;
+      box-shadow: 0 10px 25px #0006, inset 0 1px #ffffff21;
+    }
+    .game-card:hover, .game-card:focus-visible {
+      border-color: #b7bbffba;
+      box-shadow: 0 14px 32px #0008, 0 0 22px #8b7ff741;
+    }
+    .game-card .thumb { overflow: hidden; }
+    .game-card .thumb svg { transition: transform .45s ease; }
+    .game-card:hover .thumb svg, .game-card:focus-visible .thumb svg { transform: scale(1.055); }
+    .game-like-count { color: #ffbddf; padding-inline: 7px; }
+    button.player-id { color: #d5efff; background: #0b152d; border-color: #8fd3ff6b; }
+    button.install-app { color: #081728; background: linear-gradient(135deg, #a1f2ff, #c3b6ff); }
+    @media (max-width: 480px) {
+      .hero { margin-bottom: 25px; padding-inline: 12px; }
+      .arcade-light { width: 105vw; }
+      .marquee::before, .marquee::after { width: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .arcade-bg *, .hero *, .hero::before, .hero::after, .game-tile *, .add-card * {
+        animation: none !important;
+        transition: none !important;
+      }
+      .game-card:hover, .game-card:focus-visible { transform: none; }
+      .game-card:hover .thumb svg, .game-card:focus-visible .thumb svg { transform: none; }
+    }
+  </style>
+  <meta name="theme-color" content="#080914" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/arcade-180.png" />
 </head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
-    <span class="beam"></span>
-    <span class="beam"></span>
-    <span class="beam"></span>
-
-    <span class="float-emoji">🚀</span>
-    <span class="float-emoji">👾</span>
-    <span class="float-emoji">🐹</span>
-    <span class="float-emoji">🐍</span>
-    <span class="float-emoji">🎰</span>
-    <span class="float-emoji">🕹️</span>
-    <span class="float-emoji">🎮</span>
-    <span class="float-emoji">🎨</span>
-
-    <span class="spark"></span>
-    <span class="spark"></span>
-    <span class="spark"></span>
-    <span class="spark"></span>
-    <span class="spark"></span>
-    <span class="spark"></span>
-    <span class="spark"></span>
+    <span class="arcade-light"></span>
+    <span class="arcade-light"></span>
+    <span class="arcade-light"></span>
+    <span class="arcade-floor"></span>
   </div>
 
   <section id="login-gate" class="login-gate" aria-labelledby="login-title">
@@ -675,8 +655,7 @@
   <main class="wrap" inert>
     <section class="hero">
       <div class="badge">RETRO ARCADE GAME CENTER</div>
-      <h1 class="title-3d">추억의 오락실 게임 모음</h1>
-      <p>오락실 감성 가득한 미니 게임들입니다. 즐거운 시간 보내세요!</p>
+      <h1 class="title-3d">달콤한 오락실</h1>
 
       <div class="hero-actions">
         <button id="player-id" class="player-id" type="button" aria-haspopup="dialog" hidden></button>
