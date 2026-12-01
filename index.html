@@ -602,6 +602,20 @@
       box-shadow: 0 14px 32px #0008, 0 0 22px #8b7ff741;
     }
     .game-card .thumb { overflow: hidden; }
+    .game-tile, .add-card { aspect-ratio: 1 / 1; min-height: 0; }
+    .game-tile {
+      gap: 0;
+      border: 1px solid #c7c7fa39;
+      border-radius: clamp(14px, 3vw, 24px);
+      background: linear-gradient(155deg,#22223a,#0e1426 70%);
+      box-shadow: 0 10px 25px #0006;
+    }
+    .game-tile .game-card { min-height: 0; border: 0; border-radius: inherit; box-shadow: none; }
+    .game-tile .thumb { aspect-ratio: auto; flex: 1 1 auto; min-height: 0; padding: clamp(5px, 1.1vw, 14px); }
+    .game-tile .label { padding: 3px 6px; }
+    .game-tile .label .name { margin: 0; font-size: clamp(12px, 2.4vw, 18px); line-height: 1.25; }
+    .game-tile .arcade-like { text-align: center; padding: 1px 3px 4px; }
+    @media(max-width:330px) { .game-grid { grid-template-columns: minmax(0,1fr); } }
     .game-card .thumb svg { transition: transform .45s ease; }
     .game-card:hover .thumb svg, .game-card:focus-visible .thumb svg { transform: scale(1.055); }
     .game-like-count { color: #ffbddf; padding-inline: 7px; }
@@ -1078,7 +1092,7 @@
     let playCounts = new Map();
     let likeCounts = new Map();
     let orderRequest = 0;
-    let lottoButtonAdded = false;
+    let likeButtonsMounted = false;
 
     function loadActivity() {
       activityModule ??= import("./js/game-popularity.js");
@@ -1091,13 +1105,13 @@
         (playCounts.get(b.id) ?? 0) - (playCounts.get(a.id) ?? 0) ||
         titleOrder.compare(a.title, b.title)
       );
-      const focused = document.activeElement;
+      const focused = document.activeElement?.shadowRoot?.activeElement ?? document.activeElement;
       let next = placeholder;
       for (const { tile } of [...gameCards].reverse()) {
         if (tile.nextElementSibling !== next) gameGrid.insertBefore(tile, next);
         next = tile;
       }
-      if (focused?.matches("a.game-card") && document.activeElement !== focused) {
+      if (focused && (focused.matches("a.game-card") || focused.getRootNode().host?.classList.contains("arcade-like"))) {
         focused.focus({ preventScroll: true });
       }
     }
@@ -1112,11 +1126,13 @@
       if (version !== orderRequest) return;
       if (plays.status === "fulfilled") playCounts = plays.value;
       if (likes.status === "fulfilled") likeCounts = likes.value;
-      for (const { id, counter } of gameCards) {
+      for (const { id, counter, likeButton } of gameCards) {
         if (likes.status === "fulfilled") {
-          counter.textContent = "♡ 좋아요 · " + (likeCounts.get(id) ?? 0).toLocaleString("ko-KR");
-        } else if (counter.textContent.endsWith("…")) {
-          counter.textContent = "♡ 좋아요 · 집계 확인 불가";
+          const count = likeCounts.get(id) ?? 0;
+          counter.textContent = "♡ 좋아요 · " + count.toLocaleString("ko-KR");
+          likeButton?.updateCount(count);
+        } else if (!likeButton) {
+          counter.textContent = "♡ 좋아요 · —";
         }
       }
       sortGames();
@@ -1177,15 +1193,26 @@
       gate.hidden = true;
       playerId.focus();
       void refreshGameOrder();
-      if (!lottoButtonAdded) {
-        const lotto = gameCards.find(card => card.id === "lotto");
-        if (lotto) {
-          lottoButtonAdded = true;
-          void import("./js/game-like-button.js").then(({ mountLikeButton }) => {
-            mountLikeButton(lotto.id, lotto.tile, refreshGameOrder);
-            lotto.counter.hidden = true;
-          }).catch(() => { lottoButtonAdded = false; });
-        }
+      if (!likeButtonsMounted) {
+        likeButtonsMounted = true;
+        void import("./js/game-like-button.js?v=2").then(({ mountLikeButton }) => {
+          for (const card of gameCards) {
+            card.likeButton = mountLikeButton(card.id, card.tile, {
+              player,
+              initialCount: likeCounts.get(card.id),
+              onChange: count => {
+                ++orderRequest;
+                likeCounts.set(card.id, count);
+                sortGames();
+                void refreshGameOrder();
+              }
+            });
+            card.counter.hidden = true;
+          }
+        }).catch(error => {
+          likeButtonsMounted = false;
+          console.warn("좋아요 모듈을 열 수 없어요.", error);
+        });
       }
     }
 
