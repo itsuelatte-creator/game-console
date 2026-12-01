@@ -38,15 +38,16 @@
   dialog::backdrop { background: #060710bd; }
   li { margin-bottom: 8px; overflow-wrap: anywhere; }
 </style>
+<link rel="stylesheet" href="../js/game-theme.css">
 </head>
-<body>
+<body data-arcade-theme="chrome">
 <main>
   <header><h1>네온 궤도 핀볼</h1><a class="arcade-home" href="../">오락실 메인</a></header>
   <div class="stats"><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="balls">3</strong></span><button id="rank">랭킹 보기</button></div>
   <div class="cabinet"><canvas id="table" width="360" height="580" aria-label="핀볼 테이블"></canvas></div>
   <div class="table-stats"><span id="combo">배수 ×1</span><span id="targets">타깃 0 / 3</span><span id="bonus">추가 공 대기</span></div>
   <div class="controls">
-    <button id="left">◀ 왼쪽</button><button id="launch">발사</button><button id="right">오른쪽 ▶</button>
+    <button id="left">◀ 왼쪽</button><button id="launch">게임 시작</button><button id="right">오른쪽 ▶</button>
   </div>
   <progress id="plunger" max="100" value="0" aria-label="발사 강도"></progress>
   <p>← / → 플리퍼 · 발사 버튼 또는 스페이스를 길게 눌렀다 놓으면 강하게 발사</p>
@@ -56,9 +57,9 @@
   <button id="retry" hidden>저장 다시 시도</button>
 </main>
 <dialog id="board" aria-labelledby="board-title">
-  <h2 id="board-title">공용 랭킹 TOP 10</h2>
+  <p id="pinball-result" role="status"></p><h2 id="board-title">공용 랭킹 TOP 10</h2>
   <p id="personal"></p><p id="board-status" role="status"></p><ol id="rows"></ol>
-  <form method="dialog" class="rank-actions"><button autofocus>닫기</button><a class="arcade-home" href="../">오락실 메인</a></form>
+  <button id="pinball-rank-retry" type="button" hidden>저장 다시 시도</button><form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart-all">다시 시작</button><button autofocus>닫기</button><a class="arcade-home" href="../">오락실 메인</a></form>
 </dialog>
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -104,6 +105,7 @@ const step = 1 / 240;
 function park() {
   ball = { x: 326, y: 530, vx: 0, vy: 0, live: false };
 }
+let hasStarted = false;
 function refresh() {
   $("score").textContent = score.toLocaleString("ko-KR");
   $("balls").textContent = balls;
@@ -115,7 +117,9 @@ function refresh() {
     : "잭팟 미션 · 서로 다른 범퍼 " + missionHits.size + " / " + bumpers.length +
       (jackpots ? " · 성공 " + jackpots + "회" : "");
   launch.disabled = ball.live || saving || pending !== null;
-  launch.textContent = balls ? "발사" : "다시 시작";
+  board.querySelector("[data-arcade-restart]").disabled = saving || pending !== null;
+  $("pinball-rank-retry").hidden = retry.hidden;
+  launch.textContent = !balls ? "다시 시작" : (hasStarted ? "공 발사" : "게임 시작");
 }
 function multiplier() { return Math.min(4, 1 + Math.floor(chain / 3)); }
 function hitBumper(bumper) {
@@ -147,6 +151,7 @@ function hitTarget(target) {
 function launchBall(power = .68) {
   if (launch.disabled) return;
   if (!balls) { balls = 3; score = 0; extraAwarded = false; missionHits.clear(); jackpots = 0; targets.forEach(t => { t.lit = false; }); park(); }
+  hasStarted = true;
   ball.live = true;
   ball.vy = -(765 + power * 125);
   $("status").textContent = "범퍼에 맞히면 점수가 올라가요.";
@@ -209,6 +214,7 @@ function physics(dt) {
       $("status").textContent = "게임 종료 · " + score + "점";
       if (rankings) { pending = { score, id: crypto.randomUUID() }; void saveResult(); }
       else $("status").textContent += " · 연습 기록";
+      $("rank").click();
     }
     refresh();
   }
@@ -456,11 +462,17 @@ window.addEventListener("keyup", event => {
   if (event.key in keyIndex) flippers[keyIndex[event.key]].held = false;
 });
 window.addEventListener("blur", () => { cancelCharge(); flippers.forEach(f => { f.held = false; }); });
+$("pinball-rank-retry").addEventListener("click", saveResult);
+document.addEventListener("arcade-restart", () => {
+  if (saving || pending !== null) return;
+  balls = 0; chain = 0; chainTimer = 0; cancelCharge(); park(); refresh(); launchBall();
+});
 launch.addEventListener("click", event => { if (event.detail === 0) launchBall(); });
 retry.addEventListener("click", saveResult);
 $("rank").addEventListener("click", () => {
   flippers.forEach(f => { f.held = false; });
   cancelCharge();
+  $("pinball-result").textContent = balls ? "" : "이번 점수 " + score + "점";
   board.showModal();
   void loadBoard();
 });
@@ -469,5 +481,11 @@ refresh();
 requestAnimationFrame(frame);
 void connect();
 </script>
+<script type="module">
+  import { mountLikeButton } from "../js/game-like-button.js";
+  mountLikeButton("pinball");
+</script>
+<script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
