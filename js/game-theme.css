@@ -100,3 +100,18 @@ body[data-arcade-phase=playing] .arcade-running-duplicate{display:none!important
 body[data-arcade-theme=jungle]:not([data-arcade-phase=playing]) :is(.mobile-stick,.mobile-buttons,.panel.controls){display:none!important}
 body[data-arcade-theme=jungle][data-arcade-phase=playing] :is(.mobile-stick,.mobile-buttons){bottom:58px}
 body[data-arcade-theme=lotto] .lotto-extra-actions{display:none!important}
+
+.arcade-start-extra{display:inline-flex;flex:0 0 auto;margin:0}
+.arcade-start-ranks{flex-basis:100%;width:100%;margin:12px auto 0;color:#f7f2ff}
+body:is([data-arcade-phase=playing],[data-arcade-phase=result],[data-arcade-phase=ranking]) .arcade-start-ranks{display:none}
+.arcade-inline-ranking{width:min(100%,570px);margin:0 auto;padding:10px 12px;background:#0d1426e8;color:#f7f2ff;border:1px solid #a28ec95b;border-radius:14px}
+.arcade-inline-ranking h2{margin:0 0 5px;font:800 14px system-ui}
+.arcade-inline-ranking p{margin:4px 0;color:#e6dafa;font:13px system-ui}
+.arcade-inline-ranking ol{padding:0;margin:0;max-height:166px;overflow:auto;list-style:none}
+.arcade-inline-ranking li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #a28ec931;font:13px system-ui}
+.arcade-inline-ranking strong{color:#ffdf9b;white-space:nowrap}
+body[data-arcade-theme] .arcade-playing-home{display:none!important}
+body[data-arcade-theme][data-arcade-phase=playing] .arcade-playing-home,
+body[data-arcade-theme] .arcade-corner-home{display:inline-flex!important;position:fixed;z-index:84;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right))}
+.arcade-one-row{display:flex;flex-wrap:nowrap;gap:5px;align-items:center}
+.arcade-one-row>.arcade-standard{white-space:nowrap}

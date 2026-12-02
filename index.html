@@ -751,6 +751,18 @@
       .game-tile { transition:none; }
     }
   </style>
+<style>.arcade-rank-link{padding:9px 13px;border:1px solid #c5a4ff80;border-radius:10px;text-decoration:none;color:#eee2ff;background:#292147;font-weight:750}</style>
+<style>
+    .leader-marquee .marquee-track{gap:0;padding:0;animation-duration:var(--leader-speed,24s)}
+    .leader-group{display:flex;align-items:center;min-width:var(--leader-width,0px);justify-content:space-around;gap:22px;padding:10px 12px}
+    .leader-entry::before{content:"★";margin-right:.4em;color:#ffd581}
+    .leader-entry b{color:#fff2d6;text-shadow:none}
+    @media(prefers-reduced-motion:reduce){
+      .leader-marquee .marquee-track{width:100%;white-space:normal;animation:none;transform:none}
+      .leader-group{display:flex;flex-wrap:wrap;min-width:0}
+      .leader-group[aria-hidden=true]{display:none}
+    }
+  </style>
 </head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
@@ -793,23 +805,11 @@
         <button id="player-id" class="player-id" type="button" aria-haspopup="dialog" hidden></button>
         <button id="install-app" class="player-id install-app" type="button" hidden>앱 설치</button>
         <button id="share-app" class="player-id" type="button">앱 공유</button>
+        <a class="player-id arcade-rank-link" href="./rankings/">게임 랭킹</a>
       </div>
 
-      <div class="marquee">
-        <div class="marquee-track">
-          <span>추억의 갤러그</span>
-          <span>두더지를 잡아라</span>
-          <span>스네이크</span>
-          <span>로또 번호 생성기</span>
-          <span>핀볼</span>
-          <span>컬러병 맞추기</span>
-          <span>추억의 갤러그</span>
-          <span>두더지를 잡아라</span>
-          <span>스네이크</span>
-          <span>로또 번호 생성기</span>
-          <span>핀볼</span>
-          <span>컬러병 맞추기</span>
-        </div>
+      <div class="marquee leader-marquee" aria-label="게임별 현재 1위" hidden>
+        <div class="marquee-track" id="leader-track"></div>
       </div>
     </section>
 
@@ -1306,6 +1306,46 @@
       return { link, tile, counter, id: link.getAttribute("href").split("/")[1],
         title: link.querySelector(".name").textContent.trim() };
     });
+    const leaderTrack=document.querySelector("#leader-track");
+    const leaderMarquee=leaderTrack.parentElement;
+    let leaderVersion=0;
+    if(typeof ResizeObserver==="function"){
+      new ResizeObserver(([entry])=>{
+        leaderTrack.style.setProperty("--leader-width",entry.contentRect.width+"px");
+      }).observe(leaderMarquee);
+    }
+    async function refreshLeaders(){
+      const version=++leaderVersion;
+      try{
+        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=leader");
+        const cards=gameCards.filter(card=>card.id!=="lotto")
+          .sort((a,b)=>titleOrder.compare(a.title,b.title));
+        const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));
+        if(version!==leaderVersion)return;
+        const group=document.createElement("div");
+        group.className="leader-group";
+        results.forEach((result,index)=>{
+          if(result.status!=="fulfilled"||!result.value)return;
+          const entry=document.createElement("span"), id=document.createElement("b");
+          entry.className="leader-entry";
+          entry.append(cards[index].title+" · 1위 ");
+          id.textContent=result.value;
+          entry.append(id);
+          group.append(entry);
+        });
+        if(!group.childElementCount){
+          leaderTrack.replaceChildren();
+          leaderMarquee.hidden=true;
+          return;
+        }
+        const repeat=group.cloneNode(true);
+        repeat.setAttribute("aria-hidden","true");
+        leaderTrack.replaceChildren(group,repeat);
+        leaderTrack.style.setProperty("--leader-speed",Math.max(16,group.childElementCount*4)+"s");
+        leaderMarquee.hidden=false;
+        leaderTrack.style.setProperty("--leader-width",leaderMarquee.clientWidth+"px");
+      }catch(error){console.warn("게임별 1위 목록을 불러오지 못했습니다.",error);}
+    }
     const flightLayer = document.querySelector(".flight-layer");
     const motionSetting = matchMedia("(prefers-reduced-motion: reduce)");
     const flightPaths = [
@@ -1386,7 +1426,7 @@
       for (const { id, counter, likeButton } of gameCards) {
         if (likes.status === "fulfilled") {
           const count = likeCounts.get(id) ?? 0;
-          counter.textContent = "♡ 좋아요 · " + count.toLocaleString("ko-KR");
+          counter.textContent = "♡ " + (count > 99 ? "99+" : String(count));
           likeButton?.updateCount(count);
         } else if (!likeButton) {
           counter.textContent = "♡ 좋아요 · —";
@@ -1400,6 +1440,7 @@
       if (event.persisted && !arcade.inert) {
         openingGame = false;
         void refreshGameOrder();
+        void refreshLeaders();
       }
     });
 
@@ -1450,9 +1491,10 @@
       gate.hidden = true;
       playerId.focus();
       void refreshGameOrder();
+      void refreshLeaders();
       if (!likeButtonsMounted) {
         likeButtonsMounted = true;
-        void import("./js/game-like-button.js?v=3").then(({ mountLikeButton }) => {
+        void import("./js/game-like-button.js?v=counts").then(({ mountLikeButton }) => {
           for (const card of gameCards) {
             card.likeButton = mountLikeButton(card.id, card.tile, {
               player,

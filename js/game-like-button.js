@@ -21,19 +21,23 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
       .count{color:#fff0f7;padding-inline:6px;font:700 14px system-ui;font-variant-numeric:tabular-nums}
       p{margin:3px 0;padding:5px 8px;background:#231329;color:white;border-radius:8px;font:13px system-ui}
       p:empty{display:none}
-      .compact button{min-width:44px;padding:0;border:0;background:none;box-shadow:none;color:#f9b2d7;font-size:23px}
+      button{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+      .heart{color:#ffabd5;font-size:19px;line-height:1}
+      button[aria-pressed="true"] .heart{color:#ffe0f0}
+      .compact button{min-width:44px;padding:4px 8px;border-color:#ff92c444;background:#35193580;box-shadow:none;color:#f9b2d7}
       .compact button[aria-pressed="true"]{color:#ff69ad}
       .compact .count{padding:0 3px;font-size:12px}
     </style>
-    <div class="${compact ? "compact" : ""}"><button type="button" aria-label="좋아요" aria-pressed="false" disabled><span aria-hidden="true">♡</span>${compact ? "" : " 좋아요"}</button>
-    <span class="count" aria-label="누적 좋아요 수">—</span>
+    <div class="${compact ? "compact" : ""}"><button type="button" aria-label="좋아요" aria-pressed="false" disabled><span class="heart" aria-hidden="true">♡</span><span class="count">—</span></button>
+
     <p role="status"></p></div>`;
   container.append(host);
   const button = root.querySelector("button"), status = root.querySelector("p");
-  const icon = button.querySelector("span"), count = root.querySelector(".count");
+  const icon = button.querySelector(".heart"), count = root.querySelector(".count");
   let uid, state;
   function updateCount(value) {
-    count.textContent = value == null ? "—" : value.toLocaleString("ko-KR");
+    count.textContent = value == null ? "—" : value > 99 ? "99+" : String(value);
+    button.setAttribute("aria-label", value == null ? "좋아요" : "좋아요 "+value+"개");
   }
   updateCount(initialCount);
   function render(next) {

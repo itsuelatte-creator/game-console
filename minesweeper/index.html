@@ -35,7 +35,7 @@
   dialog li { margin: 7px 0; overflow-wrap: anywhere; }
   #status { min-height: 1.55em; color: #ffe393; }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css">
+<link rel="stylesheet" href="../js/game-theme.css?v=rank-ui">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,#restart,header a[href="../"]){display:none!important}</style>
 </head>
@@ -45,8 +45,7 @@
   <div class="controls">
     <strong id="stage"></strong>
     <button id="flag-mode" type="button" aria-pressed="false">🚩 깃발 모드</button>
-    <button id="show-ranking" type="button">랭킹</button>
-    <button id="restart" type="button">게임 시작</button>
+    <div class="actions arcade-one-row"><button id="restart" type="button">게임 시작</button><button id="show-ranking" type="button">랭킹</button></div>
     <button id="next" type="button" hidden>다음 스테이지</button>
   </div>
   <div class="stats"><span>남은 지뢰 <strong id="remaining"></strong></span><span>시간 <strong id="time">0초</strong></span><span>이 판 최단 기록 <strong id="best">—</strong></span></div>
@@ -373,7 +372,7 @@
   setInterval(updateTime, 200);
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=rank-ui";
 installGameNavigation("minesweeper", {"likeAnchor":"#show-ranking","rankTarget":"show-ranking","restart":"restart","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

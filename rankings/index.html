@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>게임 랭킹 · 달콤한 오락실</title>
+<link rel="stylesheet" href="../js/game-theme.css?v=rank-ui">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;color:#fff;font:15px system-ui,sans-serif}
+main{width:min(100% - 22px,650px);margin:auto;padding:22px 0 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(25px,6vw,40px);letter-spacing:-.04em}
+#tabs{display:flex;overflow-x:auto;gap:6px;padding:6px 3px 12px}
+[role=tab]{white-space:nowrap;cursor:pointer}
+[role=tab][aria-selected=true]{background:#d8ceff;color:#231532}
+#panel{margin-top:8px}
+#panel .arcade-inline-ranking ol{max-height:none}
+</style>
+</head>
+<body data-arcade-theme="stars">
+<main>
+<header><h1>게임 랭킹</h1><a class="arcade-standard" href="../">오락실</a></header>
+<div id="tabs" role="tablist" aria-label="랭킹을 확인할 게임"></div>
+<div id="panel" role="tabpanel"></div>
+</main>
+<script type="module">
+import { makeRankingPanel } from "../js/arcade-ranking-panel.js";
+const games=[["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","별빛 지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
+const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel");
+const views=new Map();
+const buttons=games.map(([id,title],index)=>{
+  const button=document.createElement("button");
+  button.type="button";button.className="arcade-standard";button.id="tab-"+id;
+  button.setAttribute("role","tab");button.setAttribute("aria-controls","panel");button.textContent=title;
+  button.addEventListener("click",()=>select(index));
+  tabs.append(button);return button;
+});
+function select(index, focus=false){
+  const [id]=games[index], button=buttons[index];
+  buttons.forEach((tab,i)=>{tab.setAttribute("aria-selected",String(i===index));tab.tabIndex=i===index?0:-1;});
+  panel.setAttribute("aria-labelledby",button.id);
+  if(!views.has(id))views.set(id,makeRankingPanel(id));
+  const view=views.get(id);
+  panel.replaceChildren(view.panel);void view.refresh();
+  if(focus)button.focus();
+}
+tabs.addEventListener("keydown",event=>{
+  const index=buttons.indexOf(event.target);
+  if(index<0)return;
+  const next={ArrowLeft:(index+games.length-1)%games.length,ArrowRight:(index+1)%games.length,Home:0,End:games.length-1}[event.key];
+  if(next!==undefined){event.preventDefault();select(next,true);}
+});
+select(0);
+</script>
+</body>
+</html>

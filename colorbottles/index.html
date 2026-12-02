@@ -32,7 +32,7 @@
   #status { min-height:2.8em; color:#ffe4a4; }
   @media (prefers-reduced-motion: reduce) { .bottle { transition:none; } }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css">
+<link rel="stylesheet" href="../js/game-theme.css?v=rank-ui">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,#start-game,header a[href="../"]){display:none!important}</style>
 </head>
@@ -45,7 +45,7 @@
   <div id="board" hidden class="board" role="group" aria-label="색 병"></div>
   <p id="status" role="status">부을 병을 선택하세요.</p>
   <div class="actions">
-    <button id="undo" type="button" disabled>되돌리기</button>
+    <button id="undo" type="button" disabled hidden>되돌리기</button>
     <button id="restart" type="button" hidden>이 단계 다시 시작</button>
     <button id="next" type="button" hidden>다음 스테이지</button>
   </div>
@@ -155,6 +155,7 @@
     $("moves").textContent = history.length;
     const best = savedBest();
     $("best").textContent = Number.isFinite(best) ? best + "회" : "—";
+    $("undo").hidden = false;
     $("undo").disabled = !history.length || won;
     $("next").hidden = !won;
     const buttons = bottles.map((bottle, index) => {
@@ -313,7 +314,7 @@
   status.textContent = "게임 시작을 누르면 병 퍼즐이 열려요.";
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=rank-ui";
 installGameNavigation("colorbottles", {"likeAnchor":"#start-game","rankTarget":"show-ranking","restart":"start-game","results":[{"panel":"#color-ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

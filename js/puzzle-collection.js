@@ -1,14 +1,14 @@
 import { makeSudoku, makeStroke, makeBlankPath } from "./puzzle-boards.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=rank-ui";
 
 const $=id=>document.getElementById(id);
 const gameId=document.body.dataset.puzzle;
-const sudoku=gameId==="sudoku", stroke=gameId==="one-stroke";
+const sudoku=gameId==="sudoku", stroke=gameId==="one-stroke", timed=gameId==="blank-path";
 // This range sorts continuous runs above the earlier single-stage records.
 const stages=20,stride=100000000000;
 const board=$("board"), ranking=$("ranking");
 let stage=1,puzzle,values,notes,selected,history,path,visited,used,marked,cleared,pointer,cells,segments;
-let runStart=null,completed=0,completedAt=0,advanceAt=null;
+let runStart=null,completed=0,completedAt=0,advanceAt=null,deadline=null;
 let noteMode=false,saving=false,rankRequest=0;
 const pending=[];
 const format=ms=>(ms/1000).toFixed(3)+"초";
@@ -25,7 +25,8 @@ const cellButton=(index,label)=>{
   el.setAttribute("aria-label",label);return el;
 };
 
-function openStage(){
+function openStage(resetDeadline=true){
+  if(timed&&resetDeadline){deadline=arcadeClock.time()+10000;$("stage-time").textContent="10.0초";}
   document.body.dataset.arcadePhase="playing";
   cleared=false;pointer=null;marked=null;selected=-1;
   noteMode=false;history=[];path=[];visited=new Set();used=new Set();segments=[];
@@ -113,6 +114,7 @@ function enterNumber(value){
 }
 function takeStep(index){
   if(!canPlay())return;
+  if(timed&&arcadeClock.time()>=deadline){finishRun("제한시간 종료");return;}
   if(sudoku){selected=index;render();return;}
   const last=path.at(-1);
   if(last===index)return;
@@ -196,7 +198,7 @@ $("start").onclick=()=>{
   stage=1;completed=0;completedAt=0;advanceAt=null;runStart=performance.now();
   openStage();tick();
 };
-$("reset").onclick=()=>{if(canPlay())openStage();};
+$("reset").onclick=()=>{if(canPlay())openStage(false);};
 $("undo").onclick=undo;
 $("hint").onclick=showHint;
 $("end-run").onclick=()=>finishRun("게임 종료");
@@ -214,6 +216,11 @@ function finish(){
 function tick(now=performance.now()){
   if(runStart===null)return;
   $("time").textContent=format(now-runStart);
+  if(timed&&!cleared){
+    const left=Math.max(0,deadline-arcadeClock.time());
+    $("stage-time").textContent=(Math.ceil(left/100)/10).toFixed(1)+"초";
+    if(!left){finishRun("제한시간 종료");return;}
+  }
   if(advanceAt!==null&&now>=advanceAt){
     advanceAt=null;
     const refocus=board.contains(document.activeElement)&&!ranking.open;

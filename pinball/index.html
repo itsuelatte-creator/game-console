@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>네온 궤도 핀볼</title>
+<title>핀볼</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: radial-gradient(ellipse at top,#23254a,#080911 68%); color: #edfaff; font: 16px system-ui, sans-serif; }
@@ -38,14 +38,14 @@
   dialog::backdrop { background: #060710bd; }
   li { margin-bottom: 8px; overflow-wrap: anywhere; }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css">
+<link rel="stylesheet" href="../js/game-theme.css?v=rank-ui">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#rank,header a[href="../"]){display:none!important}</style>
 </head>
 <body data-arcade-theme="chrome">
 <main>
-  <header><h1>네온 궤도 핀볼</h1><a class="arcade-home" href="../">오락실</a></header>
-  <div class="stats"><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="balls">3</strong></span><button id="rank">랭킹</button></div>
+  <header><h1>핀볼</h1><a class="arcade-home" href="../">오락실</a></header>
+  <div class="stats"><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="balls">3</strong></span></div><div class="actions arcade-one-row"><button id="rank">랭킹</button></div>
   <div class="cabinet"><canvas id="table" width="360" height="580" aria-label="핀볼 테이블"></canvas></div>
   <div class="table-stats"><span id="combo">배수 ×1</span><span id="targets">타깃 0 / 3</span><span id="bonus">추가 공 대기</span></div>
   <div class="controls">
@@ -487,7 +487,7 @@ requestAnimationFrame(frame);
 void connect();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=rank-ui";
 installGameNavigation("pinball", {"likeAnchor":"#rank","rankTarget":"rank","restartEvent":true,"results":[{"panel":"#board"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
