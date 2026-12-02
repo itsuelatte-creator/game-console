@@ -3,10 +3,10 @@ import {
   doc, onSnapshot, runTransaction, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-const visits = doc(db, "consoleStats", "visitsV2");
+const visits = doc(db, "consoleStats", "visitsV3");
 const registrations = doc(db, "consoleStats", "registrationsV2");
-const visitOffset = 4999;
-const registrationOffset = 500;
+const visitOffset = 5499;
+const registrationOffset = 520;
 
 export function recordConsoleVisit() {
   return runTransaction(db, async transaction => {
@@ -54,3 +54,4 @@ export function registerConsolePlayer(uid, nickname) {
     return { uid, nickname };
   });
 }
+

@@ -759,7 +759,7 @@
     .leader-marquee{display:block;text-decoration:none;color:#cdd5f2}
     .leader-marquee:focus-visible{outline:2px solid #ffb7eb;outline-offset:3px}
     .leader-entry{color:#ccd5f2!important;text-shadow:none!important}
-    .leader-entry b{color:#ffb9e6;text-shadow:0 0 9px #ff5dcb63}
+    .leader-entry b{color:#a9eaff;text-shadow:0 0 9px #56cbff80}
     #leader-empty{display:block;padding:10px}
     @media(prefers-reduced-motion:reduce){
       .leader-marquee .marquee-track{width:100%;white-space:normal;animation:none;transform:none}
@@ -1258,7 +1258,7 @@
     const countFormat = new Intl.NumberFormat("ko-KR");
 
     function loadStats() {
-      statsModule ??= import("./js/console-stats.js?v=gameplay-refresh").catch(error => {
+      statsModule ??= import("./js/console-stats.js?v=5500").catch(error => {
         statsModule = undefined;
         throw error;
       });
@@ -1636,4 +1636,5 @@
   </script>
 </body>
 </html>
+
 

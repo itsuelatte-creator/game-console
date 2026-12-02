@@ -291,15 +291,35 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     void saveRun();
     updateHud();
   }
-  function moveBall(dt,active=ball){
+  function paddleContact(oldX,oldY,newX,newY,oldPaddleX,newPaddleX,width){
+    const drop=newY-oldY;
+    if(drop<=0)return null;
+    // Catch glancing hits while the ball overlaps the top edge, including while the paddle moves.
+    const top=PADDLE_Y-R;
+    const bottom=top+Math.min(R,5);
+    const from=Math.max(0,(top-oldY)/drop);
+    const to=Math.min(1,(bottom-oldY)/drop);
+    if(from>to)return null;
+    const relativeStart=oldX-oldPaddleX;
+    const relativeSpeed=(newX-newPaddleX)-relativeStart;
+    const left=-R,right=width+R;
+    const atEntry=relativeStart+relativeSpeed*from;
+    if(atEntry>=left&&atEntry<=right)return atEntry;
+    if(!relativeSpeed)return null;
+    const edge=atEntry<left?left:right;
+    const contact=(edge-relativeStart)/relativeSpeed;
+    return contact>=from&&contact<=to?edge:null;
+  }
+  function moveBall(dt,active=ball,oldPaddleX=paddle.x){
     const oldX=active.x,oldY=active.y;
     const motion=slowTime>0?dt*.68:dt;
     active.x+=active.vx*motion;active.y+=active.vy*motion;
     if(active.x<R){active.x=R;active.vx=Math.abs(active.vx);}
     if(active.x>W-R){active.x=W-R;active.vx=-Math.abs(active.vx);}
     if(active.y<R){active.y=R;active.vy=Math.abs(active.vy);}
-    if(active.vy>0&&oldY+R<=PADDLE_Y&&active.y+R>=PADDLE_Y&&active.x>paddle.x-R&&active.x<paddle.x+paddle.width+R){
-      const offset=clamp((active.x-paddle.x)/paddle.width*2-1,-1,1);
+    const contact=active.vy>0?paddleContact(oldX,oldY,active.x,active.y,oldPaddleX,paddle.x,paddle.width):null;
+    if(contact!==null){
+      const offset=clamp(contact/paddle.width*2-1,-1,1);
       const angle=(Math.abs(offset)<.12?(offset<0?-.12:.12):offset)*1.07;
       const speed=stageConfig(stage).speed;
       active.vx=Math.sin(angle)*speed;active.vy=-Math.cos(angle)*speed;active.y=PADDLE_Y-R;
@@ -331,12 +351,13 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   function step(dt){
     const dirs=[...pointerDirections.values()];
     const left=held.has("ArrowLeft")||dirs.includes(-1),right=held.has("ArrowRight")||dirs.includes(1);
+    const oldPaddleX=paddle.x;
     movePaddle(paddle.x+(Number(right)-Number(left))*460*dt);
     if(phase==="playing"){
       updateItems(dt);
       for(const active of [ball,...extraBalls]){
         if(phase!=="playing")break;
-        moveBall(dt,active);
+        moveBall(dt,active,oldPaddleX);
       }
     }
   }
