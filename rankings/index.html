@@ -24,20 +24,27 @@ h1{font-size:clamp(25px,6vw,40px);letter-spacing:-.04em}
 <div id="panel" role="tabpanel"></div>
 </main>
 <script type="module">
-import { makeRankingPanel } from "../js/arcade-ranking-panel.js?v=gameplay-refresh";
+import { makeRankingPanel, getGameRankingCount } from "../js/arcade-ranking-panel.js?v=rank-count";
 const games=[["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","별빛 지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
 const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel");
-const views=new Map();
-const buttons=games.map(([id,title],index)=>{
+const views=new Map(), buttons=new Map(), counts=new Map();
+const alphabet=new Intl.Collator("ko");
+let activeId;
+games.sort((a,b)=>alphabet.compare(a[1],b[1]));
+for(const [id,title] of games){
   const button=document.createElement("button");
   button.type="button";button.className="arcade-standard";button.id="tab-"+id;
   button.setAttribute("role","tab");button.setAttribute("aria-controls","panel");button.textContent=title;
-  button.addEventListener("click",()=>select(index));
-  tabs.append(button);return button;
-});
-function select(index, focus=false){
-  const [id]=games[index], button=buttons[index];
-  buttons.forEach((tab,i)=>{tab.setAttribute("aria-selected",String(i===index));tab.tabIndex=i===index?0:-1;});
+  button.setAttribute("aria-selected","false");button.tabIndex=-1;
+  button.addEventListener("click",()=>select(id));
+  buttons.set(id,button);tabs.append(button);
+}
+function select(id, focus=false){
+  activeId=id;
+  const button=buttons.get(id);
+  for(const [game,tab] of buttons){
+    tab.setAttribute("aria-selected",String(game===id));tab.tabIndex=game===id?0:-1;
+  }
   panel.setAttribute("aria-labelledby",button.id);
   if(!views.has(id))views.set(id,makeRankingPanel(id));
   const view=views.get(id);
@@ -45,12 +52,24 @@ function select(index, focus=false){
   if(focus)button.focus();
 }
 tabs.addEventListener("keydown",event=>{
-  const index=buttons.indexOf(event.target);
+  const index=games.findIndex(([id])=>buttons.get(id)===event.target);
   if(index<0)return;
   const next={ArrowLeft:(index+games.length-1)%games.length,ArrowRight:(index+1)%games.length,Home:0,End:games.length-1}[event.key];
-  if(next!==undefined){event.preventDefault();select(next,true);}
+  if(next!==undefined){event.preventDefault();select(games[next][0],true);}
 });
-select(0);
+async function orderByRecords(){
+  tabs.setAttribute("aria-busy","true");
+  const results=await Promise.allSettled(games.map(async ([id])=>[id,await getGameRankingCount(id)]));
+  for(const result of results)if(result.status==="fulfilled")counts.set(...result.value);
+  games.sort((a,b)=>(counts.get(b[0])??-1)-(counts.get(a[0])??-1)||alphabet.compare(a[1],b[1]));
+  const focused=document.activeElement;
+  tabs.append(...games.map(([id])=>buttons.get(id)));
+  tabs.removeAttribute("aria-busy");
+  if(tabs.contains(focused))focused.focus({preventScroll:true});
+  if(!activeId)select(games[0][0]);
+}
+buttons.get(games[0][0]).tabIndex=0;
+void orderByRecords();
 </script>
 </body>
 </html>

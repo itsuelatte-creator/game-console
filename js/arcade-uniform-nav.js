@@ -35,7 +35,7 @@ export function installGameNavigation(gameId, options = {}) {
     if(group.nextElementSibling!==startRanks)group.after(startRanks);
     const phase=document.body.dataset.arcadePhase;
     if((!phase||phase==="start")&&!rankPreview){
-      rankPreview=import("./arcade-ranking-panel.js?v=gameplay-refresh").then(({makeRankingPanel})=>{
+      rankPreview=import("./arcade-ranking-panel.js?v=snake-points").then(({makeRankingPanel})=>{
         const view=makeRankingPanel(gameId);
         startRanks.append(view.panel);
         return view.refresh();

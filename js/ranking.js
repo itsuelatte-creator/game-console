@@ -18,7 +18,7 @@ import {
 const GAME_IDS = [
   "galaga",
   "whackamole",
-  "snake",
+  "snake", "snake-points",
   "pinball",
   "minesweeper",
   "zodiac-run",
@@ -177,3 +177,9 @@ export async function getMyRank(gameId) {
 
 
 
+
+export async function countRankingRecords(gameId, minimumScore = 0) {
+  await requirePlayer();
+  const records = query(scoresRef(gameId), where("score", ">=", minimumScore));
+  return (await getCountFromServer(records)).data().count;
+}

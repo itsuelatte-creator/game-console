@@ -1,6 +1,7 @@
-import { getRanking } from "./ranking.js";
+import { getRanking, countRankingRecords } from "./ranking.js?v=rank-count";
 
-const continuous=new Set(["sudoku","one-stroke","blank-path","snake"]);
+const continuous=new Set(["sudoku","one-stroke","blank-path"]);
+const rankingId=game=>game==="snake"?"snake-points":game;
 const seconds=ms=>(ms/1000).toFixed(3)+"초";
 function displayScore(game,score){
   if(game==="number-baseball")return seconds(600000-score);
@@ -31,7 +32,7 @@ export function makeRankingPanel(game){
     status.textContent="랭킹을 불러오는 중이에요.";
     list.replaceChildren();
     try{
-      const rows=await getRanking(game,10);
+      const rows=await getRanking(rankingId(game),10);
       if(version!==request)return;
       for(const row of rows){
         const score=displayScore(game,row.score);
@@ -49,6 +50,12 @@ export function makeRankingPanel(game){
 }
 
 export async function getGameLeader(game){
-  const [leader]=await getRanking(game,1);
+  const [leader]=await getRanking(rankingId(game),1);
   return leader&&displayScore(game,leader.score)!==null?leader.nickname:null;
+}
+
+export function getGameRankingCount(game) {
+  const minimum = game === "thread-puzzle" ? 300001 :
+    game === "color-path" ? 4000000000000 : continuous.has(game) ? 100000000000 : 0;
+  return countRankingRecords(rankingId(game),minimum);
 }

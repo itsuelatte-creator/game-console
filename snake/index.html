@@ -78,7 +78,7 @@
         <div class="panel stats">
           <div class="stat"><div class="label">LENGTH</div><div class="value" id="lengthValue">0</div></div>
           <div class="stat"><div class="label">SCORE</div><div class="value" id="scoreValue">0</div></div>
-          <div class="stat"><div class="label">단계 · 남은 시간</div><div class="value" id="snake-stage">1 · 20.0초</div></div><div class="stat"><div class="label">누적 시간</div><div class="value" id="snake-time">0.0초</div></div><div class="stat"><div class="label">경기 내 순위</div><div class="value" id="rankValue">-</div></div>
+          <div class="stat"><div class="label">단계 · 남은 시간</div><div class="value" id="snake-stage">1 · 20.0초</div></div><div class="stat"><div class="label">경기 내 순위</div><div class="value" id="rankValue">-</div></div>
           <div class="stat"><div class="label">BOOST</div><div class="value" id="boostValue">100%</div></div>
           <div class="stat"><div class="label">THREAT</div><div class="value" id="missileValue">SAFE</div></div>
           <div class="stat"><div class="label">FORM</div><div class="value" id="itemValue">NORMAL</div></div>
@@ -297,30 +297,26 @@ function shrinkSnake(snake,amount,reason){
   snake.desiredSegments=Math.max(10,snake.desiredSegments-cut);while(snake.segments.length>Math.floor(snake.desiredSegments)&&snake.segments.length>10)snake.segments.pop();
   snake.score=Math.max(0,snake.score-cut*6);const head=getHead(snake);spawnBurst(head.x,head.y,'hsla(5,100%,70%,0.95)',16);if(snake.isPlayer){toastTimer=.5;ui.toast.textContent=reason||'HIT';}
 }
-const snakeStride=100000000000, snakeLimit=20000, stageQuota=150;
-let snakeStage=1,snakeRunStart=null,snakeDeadline=0,snakeCompletedAt=0;
-const snakeSeconds=ms=>(ms/1000).toFixed(3)+"초";
-const snakeRecord=score=>Math.floor(score/snakeStride)+"단계 · "+snakeSeconds(snakeStride-1-score%snakeStride);
+const snakeLimit=20000, stageQuota=150;
+let snakeStage=1,snakeDeadline=0;
+const snakeRecord=score=>score.toLocaleString("ko-KR")+"점";
 function endSnakeRun(reason){
   if(!running||gameOver)return;
-  const elapsed=Math.floor(performance.now()-snakeRunStart), completed=snakeStage-1;
+  const score=Math.max(0,Math.floor(game.player.score));
   running=false;gameOver=true;
-  ui.gameOverText.textContent=reason+" · "+completed+"단계 클리어 · 누적 "+snakeSeconds(elapsed);
+  ui.gameOverText.textContent=reason+" · "+snakeRecord(score);
   ui.gameOverOverlay.classList.remove("hidden");
   document.body.dataset.arcadePhase="result";
-  const id=completed&&globalThis.crypto?.randomUUID?.();
-  if(id)pendingScore={score:completed*snakeStride+snakeStride-1-Math.min(snakeStride-1,snakeCompletedAt),id};
+  const id=score>0&&globalThis.crypto?.randomUUID?.();
+  if(id)pendingScore={score,id};
   void loadRankings(ui.gameOverOverlay);
   if(id)void saveResult();
 }
 function updateSnakeStage(){
-  if(!running||gameOver||snakeRunStart===null)return;
+  if(!running||gameOver||!snakeDeadline)return;
   const left=Math.max(0,snakeDeadline-arcadeClock.time());
-  const elapsed=performance.now()-snakeRunStart;
-  document.getElementById("snake-time").textContent=(elapsed/1000).toFixed(1)+"초";
   if(!left){document.getElementById("snake-stage").textContent=snakeStage+" · 0.0초";endSnakeRun("제한시간 종료");return;}
   if(game.player.score>=snakeStage*stageQuota){
-    snakeCompletedAt=Math.floor(elapsed);
     snakeStage++;
     snakeDeadline=arcadeClock.time()+snakeLimit;
   }
@@ -530,7 +526,7 @@ function tick(ts){
   updateSnakeStage();
   render();requestAnimationFrame(tick);
 }
-const GAME_ID = "snake";
+const GAME_ID = "snake-points";
 const playerStatus = document.getElementById("playerStatus");
 const saveStatus = document.getElementById("saveStatus");
 const retrySaveBtn = document.getElementById("retrySaveBtn");
@@ -558,9 +554,8 @@ async function loadRankings(overlay) {
   const { rankings } = session;
   const boardRequest = rankings.getRanking(GAME_ID, 10).then(rows => {
     if (!current()) return;
-    const timed=rows.filter(row=>row.score>=snakeStride);
-    status.textContent = timed.length ? "" : "아직 시간제 기록이 없습니다.";
-    for (const row of timed) {
+    status.textContent = rows.length ? "" : "아직 점수 기록이 없습니다.";
+    for (const row of rows) {
       const item = document.createElement("li");
       item.textContent = row.rank + "위 · " + row.nickname + " · " + snakeRecord(row.score);
       list.append(item);
@@ -571,7 +566,7 @@ async function loadRankings(overlay) {
   });
   const personalRequest = Promise.all([rankings.getMyBest(GAME_ID), rankings.getMyRank(GAME_ID)])
     .then(([best, rank]) => {
-      if (current()) personal.textContent = rank === null || best < snakeStride
+      if (current()) personal.textContent = rank === null
         ? "아직 내 기록이 없어요."
         :  "내 최고 기록 " + snakeRecord(best) + " · 내 순위 " + rank + "위";
     }).catch(error => {
@@ -607,7 +602,7 @@ async function saveResult() {
 async function connectPlayer() {
   startButtons.forEach(button => { button.disabled = true; });
   try {
-    const [auth, rankings] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=f34945d")]);
+    const [auth, rankings] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=snake-points")]);
     const player = await auth.getPlayer();
     if (!player) {
       playerStatus.textContent = "오락실 메인에서 게임 ID를 먼저 등록해 주세요.";
@@ -626,7 +621,7 @@ async function connectPlayer() {
 function startGame() {
   if (!session || saving) return;
   document.body.dataset.arcadePhase="playing";
-  snakeStage=1;snakeRunStart=performance.now();snakeDeadline=arcadeClock.time()+snakeLimit;snakeCompletedAt=0;
+  snakeStage=1;snakeDeadline=arcadeClock.time()+snakeLimit;
   rankRequests.delete(ui.gameOverOverlay);
   pendingScore = null;
   retrySaveBtn.hidden = true;
@@ -708,7 +703,7 @@ requestAnimationFrame(function(ts){lastTime=ts;tick(ts);});
 
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=gameplay-refresh";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=snake-points";
 installGameNavigation("snake", {"likeAnchor":"#startRankBtn","how":"overlayHowBtn","rankTarget":"hudRankBtn","restart":"restartBtn","sound":"soundBtn","results":[{"panel":"#rankDialog"},{"panel":"#gameOverOverlay","anchor":".cta-row","close":"closeOverBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
