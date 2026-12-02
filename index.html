@@ -756,7 +756,11 @@
     .leader-marquee .marquee-track{gap:0;padding:0;animation-duration:var(--leader-speed,24s)}
     .leader-group{display:flex;align-items:center;min-width:var(--leader-width,0px);justify-content:space-around;gap:22px;padding:10px 12px}
     .leader-entry::before{content:"★";margin-right:.4em;color:#ffd581}
-    .leader-entry b{color:#fff2d6;text-shadow:none}
+    .leader-marquee{display:block;text-decoration:none;color:#cdd5f2}
+    .leader-marquee:focus-visible{outline:2px solid #ffb7eb;outline-offset:3px}
+    .leader-entry{color:#ccd5f2!important;text-shadow:none!important}
+    .leader-entry b{color:#ffb9e6;text-shadow:0 0 9px #ff5dcb63}
+    #leader-empty{display:block;padding:10px}
     @media(prefers-reduced-motion:reduce){
       .leader-marquee .marquee-track{width:100%;white-space:normal;animation:none;transform:none}
       .leader-group{display:flex;flex-wrap:wrap;min-width:0}
@@ -805,12 +809,11 @@
         <button id="player-id" class="player-id" type="button" aria-haspopup="dialog" hidden></button>
         <button id="install-app" class="player-id install-app" type="button" hidden>앱 설치</button>
         <button id="share-app" class="player-id" type="button">앱 공유</button>
-        <a class="player-id arcade-rank-link" href="./rankings/">게임 랭킹</a>
       </div>
 
-      <div class="marquee leader-marquee" aria-label="게임별 현재 1위" hidden>
-        <div class="marquee-track" id="leader-track"></div>
-      </div>
+      <a class="marquee leader-marquee" href="./rankings/" aria-label="게임별 현재 1위와 전체 랭킹 열기">
+        <div class="marquee-track" id="leader-track"></div><span id="leader-empty">게임별 랭킹</span>
+      </a>
     </section>
 
     <div class="section-head">
@@ -1255,7 +1258,7 @@
     const countFormat = new Intl.NumberFormat("ko-KR");
 
     function loadStats() {
-      statsModule ??= import("./js/console-stats.js").catch(error => {
+      statsModule ??= import("./js/console-stats.js?v=gameplay-refresh").catch(error => {
         statsModule = undefined;
         throw error;
       });
@@ -1317,7 +1320,7 @@
     async function refreshLeaders(){
       const version=++leaderVersion;
       try{
-        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=leader");
+        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=gameplay-refresh");
         const cards=gameCards.filter(card=>card.id!=="lotto")
           .sort((a,b)=>titleOrder.compare(a.title,b.title));
         const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));
@@ -1335,14 +1338,14 @@
         });
         if(!group.childElementCount){
           leaderTrack.replaceChildren();
-          leaderMarquee.hidden=true;
+          document.querySelector("#leader-empty").hidden=false;
           return;
         }
         const repeat=group.cloneNode(true);
         repeat.setAttribute("aria-hidden","true");
         leaderTrack.replaceChildren(group,repeat);
         leaderTrack.style.setProperty("--leader-speed",Math.max(16,group.childElementCount*4)+"s");
-        leaderMarquee.hidden=false;
+        document.querySelector("#leader-empty").hidden=true;
         leaderTrack.style.setProperty("--leader-width",leaderMarquee.clientWidth+"px");
       }catch(error){console.warn("게임별 1위 목록을 불러오지 못했습니다.",error);}
     }
@@ -1494,12 +1497,12 @@
       void refreshLeaders();
       if (!likeButtonsMounted) {
         likeButtonsMounted = true;
-        void import("./js/game-like-button.js?v=counts").then(({ mountLikeButton }) => {
+        void import("./js/game-like-button.js?v=gameplay-refresh").then(({ mountLikeButton }) => {
           for (const card of gameCards) {
             card.likeButton = mountLikeButton(card.id, card.tile, {
               player,
               initialCount: likeCounts.get(card.id),
-              compact: true,
+              compact: false,
               onChange: count => {
                 ++orderRequest;
                 likeCounts.set(card.id, count);

@@ -1,11 +1,12 @@
 import { makeSudoku, makeStroke, makeBlankPath } from "./puzzle-boards.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=rank-ui";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=gameplay-refresh";
 
 const $=id=>document.getElementById(id);
 const gameId=document.body.dataset.puzzle;
-const sudoku=gameId==="sudoku", stroke=gameId==="one-stroke", timed=gameId==="blank-path";
+const sudoku=gameId==="sudoku", stroke=gameId==="one-stroke", timed=stroke||gameId==="blank-path";
 // This range sorts continuous runs above the earlier single-stage records.
-const stages=20,stride=100000000000;
+const stages=stroke?60:20,stride=100000000000;
+const stageLimit=stroke?30000:10000;
 const board=$("board"), ranking=$("ranking");
 let stage=1,puzzle,values,notes,selected,history,path,visited,used,marked,cleared,pointer,cells,segments;
 let runStart=null,completed=0,completedAt=0,advanceAt=null,deadline=null;
@@ -26,10 +27,10 @@ const cellButton=(index,label)=>{
 };
 
 function openStage(resetDeadline=true){
-  if(timed&&resetDeadline){deadline=arcadeClock.time()+10000;$("stage-time").textContent="10.0초";}
+  if(timed&&resetDeadline){deadline=arcadeClock.time()+stageLimit;$("stage-time").textContent=(stageLimit/1000).toFixed(1)+"초";}
   document.body.dataset.arcadePhase="playing";
   cleared=false;pointer=null;marked=null;selected=-1;
-  noteMode=false;history=[];path=[];visited=new Set();used=new Set();segments=[];
+  noteMode=false;history=[];path=[];visited=new Set();used=new Map();segments=[];
   board.replaceChildren();
   if(sudoku){
     puzzle=makeSudoku(stage);values=puzzle.cells.slice();
@@ -44,12 +45,32 @@ function openStage(resetDeadline=true){
     const xs=puzzle.points.map(point=>point.x),ys=puzzle.points.map(point=>point.y);
     const minX=Math.min(...xs),minY=Math.min(...ys),spanX=Math.max(...xs)-minX,spanY=Math.max(...ys)-minY;
     const points=puzzle.points.map(({x,y})=>[28+(x-minX)/spanX*644,32+(y-minY)/spanY*186]);
-    for(const [a,b] of puzzle.edges){
+    for(const rule of puzzle.edges){
+      const {from:a,to:b}=rule;
       const line=svg("line",{x1:points[a][0],y1:points[a][1],x2:points[b][0],y2:points[b][1]});
-      segments.push({key:edgeKey(a,b),line});canvas.append(line);
+      segments.push({...rule,key:edgeKey(a,b),line});canvas.append(line);
+      line.classList.toggle("double",rule.uses>1);
+      if(rule.uses>1||rule.directed){
+        const x=(points[a][0]+points[b][0])/2,y=(points[a][1]+points[b][1])/2;
+        const angle=Math.atan2(points[b][1]-points[a][1],points[b][0]-points[a][0])*180/Math.PI;
+        const marker=svg("text",{x,y,"text-anchor":"middle","dominant-baseline":"middle"});
+        if(rule.directed)marker.setAttribute("transform","rotate("+angle+" "+x+" "+y+")");
+        marker.textContent=rule.directed?"➜":"×"+rule.uses;
+        canvas.append(marker);
+      }
     }
     cells=points.map(([cx,cy],index)=>svg("circle",{cx,cy,r:16,tabindex:0,role:"button","data-cell":index,"aria-label":(index+1)+"번 점"}));
-    canvas.append(...cells);board.append(canvas);
+    cells.forEach((cell,i)=>{
+      cell.classList.toggle("starting",puzzle.start===i);
+      cell.classList.toggle("checkpoint",puzzle.checkpoints.includes(i));
+    });
+    canvas.append(...cells);
+    for(const checkpoint of puzzle.checkpoints){
+      const label=svg("text",{x:points[checkpoint][0],y:points[checkpoint][1]-18,"text-anchor":"middle"});
+      label.textContent=checkpoint+1;canvas.append(label);
+    }
+    board.append(canvas);
+    $("pattern").textContent=puzzle.title;
   }else{
     puzzle=makeBlankPath(stage);
     board.style.setProperty("--size",puzzle.size);
@@ -65,8 +86,24 @@ function openStage(resetDeadline=true){
   }
   $("start").hidden=true;$("tools").hidden=false;board.hidden=false;
   $("stage").textContent=stage+" / "+stages;
-  $("status").textContent=sudoku?"빈칸을 고른 뒤 숫자를 입력하세요.":stroke?"시작점을 골라 연결된 선을 따라가세요.":"빛나는 시작점에서 한 줄로 모든 빈칸을 지나가세요.";
+  $("status").textContent=sudoku?"빈칸을 고른 뒤 숫자를 입력하세요.":stroke?strokeGuide():"빛나는 시작점에서 한 줄로 모든 빈칸을 지나가세요.";
   render();
+}
+function strokeGuide(){
+  const rules=[];
+  if(puzzle.edges.some(edge=>edge.directed))rules.push("화살표 방향으로 이동");
+  if(puzzle.edges.some(edge=>edge.uses>1))rules.push("×2 선은 두 번 통과");
+  if(puzzle.checkpoints.length)rules.push("금색 별은 "+puzzle.checkpoints.map(i=>i+1+"번").join(" → ")+" 순으로 경유");
+  return rules.length?rules.join(" · "):puzzle.start===null?"시작 별을 골라 모든 선을 이으세요.":"반짝이는 별에서 시작하세요.";
+}
+function strokeUseCount(){return [...used.values()].reduce((n,value)=>n+value,0);}
+function possibleStroke(index){
+  const last=path.at(-1);
+  const checkpoint=puzzle.checkpoints.find(id=>!visited.has(id));
+  if(puzzle.checkpoints.includes(index)&&!visited.has(index)&&index!==checkpoint)return false;
+  if(last===undefined)return puzzle.start===null||puzzle.start===index;
+  const edge=segments.find(candidate=>candidate.key===edgeKey(last,index));
+  return Boolean(edge&&(used.get(edge.key)??0)<edge.uses&&(!edge.directed||edge.from===last));
 }
 function render(){
   let progress=0,total=0;
@@ -84,14 +121,23 @@ function render(){
     });
     $("memo").setAttribute("aria-pressed",String(noteMode));
   }else{
-    total=stroke?puzzle.edges.length:puzzle.trail.length;
-    progress=stroke?used.size:path.length;
+    total=stroke?puzzle.required:puzzle.trail.length;
+    progress=stroke?strokeUseCount():path.length;
     cells.forEach((cell,i)=>{
       cell.classList.toggle("filled",visited.has(i));
       cell.classList.toggle("selected",path.at(-1)===i);
       cell.classList.toggle("hinted",marked===i);
     });
-    for(const {key,line} of segments)line.classList.toggle("filled",used.has(key));
+    for(const edge of segments){
+      const count=used.get(edge.key)??0;
+      edge.line.classList.toggle("filled",count>=edge.uses);
+      edge.line.classList.toggle("partial",count>0&&count<edge.uses);
+    }
+    if(stroke){
+      const stuck=path.length&&!cleared&&!cells.some((_,i)=>possibleStroke(i));
+      board.querySelector("svg").classList.toggle("stuck",Boolean(stuck));
+      if(stuck)$("status").textContent="막다른 길이에요. 되돌리거나 이 판을 다시 그려 보세요.";
+    }
   }
   $("progress").textContent=progress+" / "+total;
   $("undo").disabled=cleared||(sudoku?!history.length:!path.length);
@@ -118,11 +164,10 @@ function takeStep(index){
   if(sudoku){selected=index;render();return;}
   const last=path.at(-1);
   if(last===index)return;
-  if(stroke&&last!==undefined){
-    const key=edgeKey(last,index);
-    if(used.has(key)||!segments.some(edge=>edge.key===key))return;
-    used.add(key);
-  }else if(!stroke){
+  if(stroke){
+    if(!possibleStroke(index))return;
+    if(last!==undefined){const key=edgeKey(last,index);used.set(key,(used.get(key)??0)+1);}
+  }else{
     if(!puzzle.trail.includes(index)||visited.has(index))return;
     if(last===undefined&&index!==puzzle.trail[0])return;
     if(last!==undefined){
@@ -131,7 +176,7 @@ function takeStep(index){
     }
   }
   path.push(index);visited.add(index);marked=null;
-  if(stroke?used.size===segments.length:path.length===puzzle.trail.length)finish();
+  if(stroke?strokeUseCount()===puzzle.required:path.length===puzzle.trail.length)finish();
   render();
 }
 function undo(){
@@ -143,7 +188,7 @@ function undo(){
     selected=previous.index;values[selected]=previous.value;notes[selected]=previous.notes;
   }else{
     const last=path.pop(), current=path.at(-1);
-    if(stroke&&current!==undefined)used.delete(edgeKey(current,last));
+    if(stroke&&current!==undefined){const key=edgeKey(current,last);used.set(key,used.get(key)-1);}
     visited=new Set(path);
   }
   $("status").textContent="한 단계 되돌렸어요.";render();

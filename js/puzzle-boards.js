@@ -56,33 +56,68 @@ export function makeSudoku(stage){
 
 export function makeStroke(stage){
   const pick=randomFor(Math.imul(stage,0x85ebca6b));
-  const separation=3+Math.floor((stage-1)/5);
-  const points=[], edges=[], route=[];
-  function point(x,y){points.push({x,y});return points.length-1;}
-  function visit(node){if(route.length)edges.push([route.at(-1),node]);route.push(node);}
-  visit(point(0,0));
-  for(let i=1;i<=separation;i++){
-    const x=i*2, sign=pick(2)?-1:1, height=1+pick(2)*.45;
-    const hub=point(x,0);
-    visit(hub);
-    visit(point(x-.65,sign*height));
-    if(stage>=6&&pick(2))visit(point(x,sign*(height+.55)));
-    visit(point(x+.65,sign*height));visit(hub);
-    if(stage>=11&&pick(2)){
-      visit(point(x-.55,-sign*height));visit(point(x+.55,-sign*height));visit(hub);
+  const rest=stage%4===0, boss=stage%10===0, intro=[31,41,46,51].includes(stage);
+  const points=[], route=[];
+  const add=(x,y)=>{points.push({x,y});return points.length-1;};
+  let title="";
+  if(stage<=5){
+    const labels=["삼각돛","다이아몬드","초승별","오각별","육각 등불"];
+    const n=[4,4,5,5,6][stage-1], stride=stage===4?2:1;
+    title=labels[stage-1];
+    for(let i=0;i<n;i++){
+      const angle=2*Math.PI*i/n-Math.PI/2;
+      const radius=stage===3&&i%2?.69:1;
+      add(Math.cos(angle)*radius,Math.sin(angle)*radius);
     }
+    for(let i=0;i<=n;i++)route.push(i*stride%n);
+  }else{
+    const n=stage<=15?(boss?8:rest?6:7):stage<=30?(boss?12:rest?8:10):
+      stage<=50?(intro?8:boss?14:rest?9:11):(boss?19:rest?15:16);
+    const motif=(stage-6)%6;
+    const labels=["북두칠성","오리온","카시오페이아","백조","나선 은하","독수리"];
+    title=labels[motif]+" "+String(stage).padStart(2,"0");
+    const hubs=Math.floor((n-2)/3);
+    route.push(add(0,0));
+    for(let i=1;i<=hubs;i++){
+      const x=i*2, sign=(i+motif)%2?-1:1;
+      const y=motif===1?0:motif===2?Math.sin(i*2.1)*.65:
+        motif===3?Math.sin(i*.9):motif===4?Math.sin(i*1.8)*.85:Math.sin(i*1.2)*.48;
+      const hub=add(x,y);
+      route.push(hub,add(x-.65,y+sign*(1+pick(3)*.12)),add(x+.65,y+sign*1.15),hub);
+    }
+    while(points.length<n){
+      const j=points.length-hubs*3;
+      route.push(add(hubs*2+j*.8,(j%2?1:-1)*(.25+motif*.14)));
+    }
+    if(stage>=16&&stage%3===1)route.push(route[0]);
   }
-  visit(point((separation+1)*2,0));
-  const extent=(separation+1)*2;
-  const mode=(stage-1)%4;
-  const shaped=points.map(({x,y})=>{
-    if(mode===1)return {x,y:y+1.5*Math.sin(x/extent*Math.PI)};
-    if(mode===2)return {x:x+y*.3,y:y+x/extent*2.4};
-    if(mode===3)return {x,y:y+1.05*Math.sin(x/extent*2*Math.PI)};
-    return {x,y};
-  });
-  return {points:shaped,edges,route};
+  const steps=route.slice(1).map((to,index)=>({from:route[index],to}));
+  const rules=new Map();
+  const repeated=new Set();
+  const key=(a,b)=>a<b?a+":"+b:b+":"+a;
+  if(stage>=41&&(stage<46||stage>=51)){
+    const edge=steps[0];
+    steps.unshift({from:edge.to,to:edge.from});
+    repeated.add(key(edge.from,edge.to));
+  }
+  for(const {from,to} of steps){
+    const id=key(from,to);
+    const rule=rules.get(id)??{from,to,uses:0,directed:false};
+    rule.uses++;
+    rules.set(id,rule);
+  }
+  const edges=[...rules.values()];
+  if(stage>=31&&(stage<41||stage>=51)){
+    for(const rule of edges.filter(rule=>!repeated.has(key(rule.from,rule.to))).slice(1,stage>=51?4:2))rule.directed=true;
+  }
+  const checkpoints=stage>=46 ? [...new Set(steps.slice(2).filter((_,i)=>i%4===0).map(step=>step.to))].slice(0,stage>=51?3:2) : [];
+  // Order checkpoints by their first appearance in the verified route.
+  const solved=[steps[0].from,...steps.map(step=>step.to)];
+  checkpoints.sort((a,b)=>solved.indexOf(a)-solved.indexOf(b));
+  return {points,edges,route:solved,required:steps.length,checkpoints,
+    start:stage<=15?solved[0]:null,title:(boss?"보스 · ":rest?"휴식 · ":"")+title};
 }
+
 
 export function makeBlankPath(stage){
   const size=4+Math.floor((stage-1)/5),pick=randomFor(Math.imul(stage,0xc2b2ae35));

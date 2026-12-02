@@ -1,4 +1,4 @@
-import { mountLikeButton } from "./game-like-button.js?v=counts";
+import { mountLikeButton } from "./game-like-button.js?v=gameplay-refresh";
 
 export function installGameNavigation(gameId, options = {}) {
   const clock = window.arcadeClock;
@@ -35,7 +35,7 @@ export function installGameNavigation(gameId, options = {}) {
     if(group.nextElementSibling!==startRanks)group.after(startRanks);
     const phase=document.body.dataset.arcadePhase;
     if((!phase||phase==="start")&&!rankPreview){
-      rankPreview=import("./arcade-ranking-panel.js").then(({makeRankingPanel})=>{
+      rankPreview=import("./arcade-ranking-panel.js?v=gameplay-refresh").then(({makeRankingPanel})=>{
         const view=makeRankingPanel(gameId);
         startRanks.append(view.panel);
         return view.refresh();
@@ -69,6 +69,7 @@ export function installGameNavigation(gameId, options = {}) {
 
   const running = document.createElement("nav");
   running.className = "arcade-uniform-running";
+  if(gameId==="galaga")running.classList.add("arcade-hide-in-fullscreen");
   running.setAttribute("aria-label","게임 실행 메뉴");
   function restart() {
     clock.resume();
@@ -104,7 +105,7 @@ export function installGameNavigation(gameId, options = {}) {
   notice.setAttribute("role","status");
   const home=make("a","오락실");
   running.append(resume,pause,fullscreen,sound,rank,notice);
-  if(["brick-breaker","colorbottles","blank-path","sudoku"].includes(gameId)){
+  if(["brick-breaker","colorbottles","blank-path","sudoku","card-memory","color-path"].includes(gameId)){
     home.classList.add("arcade-playing-home");
     document.body.append(home);
   }else if(gameId!=="whackamole")running.insertBefore(home,notice);
@@ -136,9 +137,13 @@ export function installGameNavigation(gameId, options = {}) {
         restart();
       } else restart();
     });
-    row.append(restartButton,make("a","오락실"));
+    row.append(restartButton);
+    const endOverlay=panel.id==="gameOverOverlay"||panel.id==="overlayEnd";
+    if(!(endOverlay&&["zodiac-run","whackamole"].includes(gameId)))row.append(make("a","오락실"));
     mountLikeButton(gameId,row);
-    row.append(make("button","닫기",close));
+    const closeButton=make("button","닫기",close);
+    if(gameId==="brick-breaker")closeButton.classList.add("arcade-brick-close");
+    if(!(gameId==="zodiac-run"&&endOverlay))row.append(closeButton);
     silenceEvents(row);
     anchor.after(row);
     anchor.classList.add("arcade-original-control");

@@ -115,3 +115,14 @@ body[data-arcade-theme][data-arcade-phase=playing] .arcade-playing-home,
 body[data-arcade-theme] .arcade-corner-home{display:inline-flex!important;position:fixed;z-index:84;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right))}
 .arcade-one-row{display:flex;flex-wrap:nowrap;gap:5px;align-items:center}
 .arcade-one-row>.arcade-standard{white-space:nowrap}
+
+body[data-arcade-phase=result] .arcade-brick-close{display:none!important}
+:fullscreen .arcade-hide-in-fullscreen{display:none!important}
+.stroke-board line.partial{stroke:#f8d58c}
+.stroke-board line.double{stroke-dasharray:7 5}
+.stroke-board text{fill:#f8e6a2;font:700 16px system-ui;pointer-events:none;paint-order:stroke;stroke:#14132b;stroke-width:4px}
+.stroke-board .starting{animation:arcade-star-start 1s ease-in-out infinite alternate}
+.stroke-board .checkpoint{stroke:#f5ce67;stroke-width:4px}
+.stroke-board.stuck .filled{opacity:.4}
+@keyframes arcade-star-start{to{fill:#fff;filter:drop-shadow(0 0 9px #ffe8a1)}}
+@media(prefers-reduced-motion:reduce){.stroke-board .starting{animation:none}}

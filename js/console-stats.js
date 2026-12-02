@@ -18,10 +18,19 @@ export function recordConsoleVisit() {
 }
 
 export function listenForRegistrations(onTotal, onError) {
-  return onSnapshot(registrations, { includeMetadataChanges: true }, snapshot => {
-    if (snapshot.metadata.fromCache) return;
-    onTotal(registrationOffset + (snapshot.data()?.count ?? 0));
-  }, onError);
+  const legacy = doc(db, "consoleStats", "legacyIds");
+  let current, historical;
+  const publish = () => {
+    if(current!==undefined&&historical!==undefined)onTotal(registrationOffset+current+historical);
+  };
+  const watch = (ref, set) => onSnapshot(ref,{includeMetadataChanges:true},snapshot=>{
+    if(snapshot.metadata.fromCache)return;
+    set(snapshot.data()?.count??0);
+    publish();
+  },onError);
+  const stopCurrent=watch(registrations,value=>{current=value;});
+  const stopLegacy=watch(legacy,value=>{historical=value;});
+  return ()=>{stopCurrent();stopLegacy();};
 }
 
 export function registerConsolePlayer(uid, nickname) {

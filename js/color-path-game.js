@@ -1,17 +1,16 @@
 import { createColorPathPuzzle, extendColorPath, colorPathHint } from "./color-path-puzzle.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=rank-ui";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=gameplay-refresh";
 
 const $=id=>document.getElementById(id);
 // All continuous-run scores must sort above the legacy per-stage range.
-const gameId="color-path", stages=25, stride=100000000000;
+const gameId="color-path", stages=25, cohort=4000000000000, stageLimit=30000;
 const board=$("board"), ranking=$("ranking");
 const colors=["#55e6d0","#ffc45f","#ec88e9","#83a6ff","#f88e88","#a9ef83","#d5a5ff"];
 const names=["민트","노랑","분홍","파랑","산호","연두","보라"];
 let stage=1, puzzle, paths=[], cells=[], active=-1, hint, pointer, history=[];
-let runStart=null, completed=0, completedAt=0, advanceAt=null;
+let runStart=null, completed=0, advanceAt=null, deadline=null;
 let cleared=false, rankRequest=0, saving=false;
 const pending=[];
-const time=ms=>(ms/1000).toFixed(3)+"초";
 const canPlay=()=>runStart!==null&&!cleared&&!arcadeClock.paused&&!ranking.open;
 
 function render(){
@@ -44,7 +43,8 @@ function render(){
   $("hint").disabled=cleared;
   $("reset").disabled=cleared;
 }
-function openStage(){
+function openStage(resetDeadline=true){
+  if(resetDeadline){deadline=arcadeClock.time()+stageLimit;$("time").textContent="30.0초";}
   puzzle=createColorPathPuzzle(stage);
   paths=puzzle.solution.map(path=>[path[0]]);
   history=[];active=-1;hint=null;pointer=null;cleared=false;
@@ -71,6 +71,7 @@ function openStage(){
 }
 function choose(index, select){
   if(!canPlay()||cells[index]?.disabled)return;
+  if(arcadeClock.time()>=deadline){finishRun("제한시간 종료");return;}
   const owner=paths.findIndex(path=>path.includes(index));
   if(select && owner>=0)active=owner;
   if(active<0)return;
@@ -80,7 +81,6 @@ function choose(index, select){
     if(paths.reduce((sum,path)=>sum+path.length,0)===puzzle.openCells.length){
       const now=performance.now();
       completed=stage;
-      completedAt=Math.min(stride-1,Math.floor(now-runStart));
       cleared=true;
       if(stage===stages)finishRun("25단계 모두 클리어!");
       else {
@@ -96,18 +96,22 @@ function finishRun(reason){
   runStart=null;advanceAt=null;cleared=true;pointer=null;
   document.body.dataset.arcadePhase="result";
   $("tools").hidden=true;$("start").hidden=false;$("start").textContent="다시 시작";
-  $("time").textContent=completed?time(completedAt):"—";
-  const summary=completed?completed+"단계 클리어 · 누적 "+time(completedAt):"클리어한 단계 없음";
+  $("time").textContent="—";
+  const summary=completed?completed+"단계 클리어":"클리어한 단계 없음";
   const result=reason+" · "+summary;
   $("status").textContent=result;
   const id=completed&&globalThis.crypto?.randomUUID?.();
-  if(id)pending.push({id,score:completed*stride+stride-1-completedAt});
+  if(id)pending.push({id,score:cohort+completed});
   showRank(result);
   if(id)void save();
 }
 function tick(now=performance.now()){
   if(runStart===null)return;
-  $("time").textContent=time(now-runStart);
+  if(!cleared){
+    const left=Math.max(0,deadline-arcadeClock.time());
+    $("time").textContent=(Math.ceil(left/100)/10).toFixed(1)+"초";
+    if(!left){finishRun("제한시간 종료");return;}
+  }
   if(advanceAt!==null&&now>=advanceAt){
     advanceAt=null;stage++;openStage();
   }
@@ -146,15 +150,15 @@ $("hint").onclick=()=>{
   $("status").textContent=hint.rewind?"표시된 칸까지 이 색의 길을 되돌려 보세요.":"표시된 칸으로 이 색의 길을 이어 보세요.";
   render();
 };
-$("reset").onclick=()=>{if(canPlay())openStage();};
+$("reset").onclick=()=>{if(canPlay())openStage(false);};
 $("start").onclick=()=>{
-  stage=1;completed=0;completedAt=0;advanceAt=null;runStart=performance.now();
+  stage=1;completed=0;advanceAt=null;runStart=performance.now();
   openStage();tick();
 };
 $("end-run").onclick=()=>finishRun("게임 종료");
 setInterval(tick,80);
 
-const record=score=>Math.floor(score/stride)+"단계 · "+time(stride-1-score%stride);
+const record=score=>(score-cohort)+"단계";
 const api=()=>import("./ranking.js?v=color-path");
 async function loadRank(){
   const request=++rankRequest, current=()=>ranking.open&&request===rankRequest;
@@ -164,14 +168,14 @@ async function loadRank(){
     const ranks=await api();
     const [rows,best,rank]=await Promise.all([ranks.getRanking(gameId,10),ranks.getMyBest(gameId),ranks.getMyRank(gameId)]);
     if(!current())return;
-    const continuous=rows.filter(row=>row.score>=stride);
+    const continuous=rows.filter(row=>row.score>=cohort);
     status.textContent=continuous.length?"":"아직 연속 도전 기록이 없어요.";
     for(const row of continuous){
       const item=document.createElement("li");
       item.textContent=row.rank+"위 · "+row.nickname+" · "+record(row.score);
       list.append(item);
     }
-    $("personal").textContent=rank===null||best<stride?"아직 내 연속 도전 기록이 없어요.":"내 최고 기록 "+record(best)+" · "+rank+"위";
+    $("personal").textContent=rank===null||best<cohort?"아직 내 연속 도전 기록이 없어요.":"내 최고 기록 "+record(best)+" · "+rank+"위";
   }catch{if(current())status.textContent="랭킹에 연결하지 못했어요.";}
 }
 function showRank(result=""){

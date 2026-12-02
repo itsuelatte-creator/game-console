@@ -187,7 +187,7 @@
   #runRankDialog { color:#29213b; background:#fff; width:min(92vw,430px); max-height:88dvh; border:1px solid #d1c4e9; border-radius:20px; padding:20px; }
   #runRankDialog::backdrop { background:#221337b3; }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=rank-ui">
+<link rel="stylesheet" href="../js/game-theme.css?v=gameplay-refresh">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(header a[href="../"]){display:none!important}</style>
 </head>
@@ -1076,7 +1076,7 @@
 })();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=rank-ui";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=gameplay-refresh";
 installGameNavigation("zodiac-run", {"likeAnchor":"#showRunRank","rankTarget":"showRunRank","restart":"startBtn","results":[{"panel":"#runRankDialog"},{"panel":"#gameOverOverlay","anchor":"#restartBtn","close":"restartBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

@@ -62,7 +62,7 @@
     @media (max-width:980px){.row{flex-direction:column}.stats{min-width:0;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.brand{max-width:none;width:100%}}
     @media (max-width:780px){.bullet-grid{grid-template-columns:1fr}.mobile-stick,.mobile-buttons{display:flex}.minimap-wrap{width:116px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=rank-ui">
+<link rel="stylesheet" href="../js/game-theme.css?v=gameplay-refresh">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#startBtn,#pauseBtn,#restartBtn,#fullscreenBtn,#soundBtn,#hudRankBtn,header a[href="../"]){display:none!important}</style>
 </head>
@@ -72,13 +72,13 @@
     <div class="hud">
       <div class="row">
         <div class="panel brand">
-          <h1>Neon Snake Evolution</h1>
+          <h1>Snake Evolution</h1>
           <p>아이템을 먹고 진화하면 상대 뱀을 처치할 수 있습니다</p>
         </div>
         <div class="panel stats">
           <div class="stat"><div class="label">LENGTH</div><div class="value" id="lengthValue">0</div></div>
           <div class="stat"><div class="label">SCORE</div><div class="value" id="scoreValue">0</div></div>
-          <div class="stat"><div class="label">경기 내 순위</div><div class="value" id="rankValue">-</div></div>
+          <div class="stat"><div class="label">단계 · 남은 시간</div><div class="value" id="snake-stage">1 · 20.0초</div></div><div class="stat"><div class="label">누적 시간</div><div class="value" id="snake-time">0.0초</div></div><div class="stat"><div class="label">경기 내 순위</div><div class="value" id="rankValue">-</div></div>
           <div class="stat"><div class="label">BOOST</div><div class="value" id="boostValue">100%</div></div>
           <div class="stat"><div class="label">THREAT</div><div class="value" id="missileValue">SAFE</div></div>
           <div class="stat"><div class="label">FORM</div><div class="value" id="itemValue">NORMAL</div></div>
@@ -106,13 +106,6 @@
       <div class="card">
         <div class="eyebrow">EVOLUTION MODE · BRIGHT HUD</div>
         <h2>진화해서<br>상대를 잡아라</h2>
-        <p>아이템을 먹으면 보호막, 자석, 점멸, 버스트를 얻고, 일정 수 이상 먹으면 진화 상태에 들어갑니다. 진화 상태에서는 머리 충돌로 상대 뱀을 처치할 수 있습니다.</p>
-        <div class="bullet-grid">
-          <div class="bullet">아이템 획득 → 진화 게이지 상승</div>
-          <div class="bullet">진화 상태 → 머리 충돌 우세</div>
-          <div class="bullet">처음/다시도전 화면 글씨 밝게 개선</div>
-          <div class="bullet">YOU 배지 + 진화 오라 표시</div>
-        </div>
         <div class="cta-row">
           <button class="primary" id="overlayStartBtn" disabled>게임 시작</button>
           <button class="secondary" id="overlayHowBtn" hidden>게임방법</button>
@@ -304,14 +297,42 @@ function shrinkSnake(snake,amount,reason){
   snake.desiredSegments=Math.max(10,snake.desiredSegments-cut);while(snake.segments.length>Math.floor(snake.desiredSegments)&&snake.segments.length>10)snake.segments.pop();
   snake.score=Math.max(0,snake.score-cut*6);const head=getHead(snake);spawnBurst(head.x,head.y,'hsla(5,100%,70%,0.95)',16);if(snake.isPlayer){toastTimer=.5;ui.toast.textContent=reason||'HIT';}
 }
+const snakeStride=100000000000, snakeLimit=20000, stageQuota=150;
+let snakeStage=1,snakeRunStart=null,snakeDeadline=0,snakeCompletedAt=0;
+const snakeSeconds=ms=>(ms/1000).toFixed(3)+"초";
+const snakeRecord=score=>Math.floor(score/snakeStride)+"단계 · "+snakeSeconds(snakeStride-1-score%snakeStride);
+function endSnakeRun(reason){
+  if(!running||gameOver)return;
+  const elapsed=Math.floor(performance.now()-snakeRunStart), completed=snakeStage-1;
+  running=false;gameOver=true;
+  ui.gameOverText.textContent=reason+" · "+completed+"단계 클리어 · 누적 "+snakeSeconds(elapsed);
+  ui.gameOverOverlay.classList.remove("hidden");
+  document.body.dataset.arcadePhase="result";
+  const id=completed&&globalThis.crypto?.randomUUID?.();
+  if(id)pendingScore={score:completed*snakeStride+snakeStride-1-Math.min(snakeStride-1,snakeCompletedAt),id};
+  void loadRankings(ui.gameOverOverlay);
+  if(id)void saveResult();
+}
+function updateSnakeStage(){
+  if(!running||gameOver||snakeRunStart===null)return;
+  const left=Math.max(0,snakeDeadline-arcadeClock.time());
+  const elapsed=performance.now()-snakeRunStart;
+  document.getElementById("snake-time").textContent=(elapsed/1000).toFixed(1)+"초";
+  if(!left){document.getElementById("snake-stage").textContent=snakeStage+" · 0.0초";endSnakeRun("제한시간 종료");return;}
+  if(game.player.score>=snakeStage*stageQuota){
+    snakeCompletedAt=Math.floor(elapsed);
+    snakeStage++;
+    snakeDeadline=arcadeClock.time()+snakeLimit;
+  }
+  document.getElementById("snake-stage").textContent=snakeStage+" · "+(Math.ceil(Math.max(0,snakeDeadline-arcadeClock.time())/100)/10).toFixed(1)+"초";
+}
 function killSnake(snake,reason){
   if(!snake.alive)return;
   if(snake.effects.shield>0){snake.effects.shield=0;shrinkSnake(snake,16,'SHIELD BREAK');return;}
   snake.alive=false;
   for(let i=0;i<snake.segments.length;i+=3){const seg=snake.segments[i];game.foods.push(makeFood(seg.x+rand(-10,10),seg.y+rand(-10,10),1.1+Math.random()*1.4));}
   spawnBurst(getHead(snake).x,getHead(snake).y,snake.colorA,30);spawnRing(getHead(snake).x,getHead(snake).y,rand(0,360));playDie();
-  if(snake.isPlayer){running=false;gameOver=true;ui.gameOverText.textContent='점수 '+Math.floor(snake.score)+' · 길이 '+snake.segments.length+' · '+reason;ui.gameOverOverlay.classList.remove('hidden');
-    document.body.dataset.arcadePhase="result";pendingScore={ score: Math.floor(snake.score), id: crypto.randomUUID() };void loadRankings(ui.gameOverOverlay);void saveResult();}
+  if(snake.isPlayer)endSnakeRun(reason);
   else {const idx=game.snakes.findIndex(s=>s.id===snake.id);if(idx>=0)game.snakes[idx]=createSnake({x:rand(300,WORLD-300),y:rand(300,WORLD-300),isPlayer:false,name:snake.name,palette:[snake.colorA,snake.colorB],initialLength:Math.floor(rand(28,48))});}
 }
 function checkCollision(snake){
@@ -506,6 +527,7 @@ function tick(ts){
   if(running&&!paused&&!gameOver&&!arcadeClock.paused){updatePlayer(dt);for(const s of game.snakes)if(!s.isPlayer)updateBot(s,dt);rebuildGrid();for(const s of game.snakes)if(s.alive)checkCollision(s);updateProjectiles(dt);updateHazards(dt);consumeItems();checkProjectileCollisions();updateParticles(dt);updateCamera(dt);updateUI();}
   else {updateParticles(dt);updateCamera(dt);}
   if(toastTimer>0){toastTimer-=dt;ui.toast.classList.add('show');} else ui.toast.classList.remove('show');
+  updateSnakeStage();
   render();requestAnimationFrame(tick);
 }
 const GAME_ID = "snake";
@@ -536,10 +558,11 @@ async function loadRankings(overlay) {
   const { rankings } = session;
   const boardRequest = rankings.getRanking(GAME_ID, 10).then(rows => {
     if (!current()) return;
-    status.textContent = rows.length ? "" : "아직 기록이 없습니다.";
-    for (const row of rows) {
+    const timed=rows.filter(row=>row.score>=snakeStride);
+    status.textContent = timed.length ? "" : "아직 시간제 기록이 없습니다.";
+    for (const row of timed) {
       const item = document.createElement("li");
-      item.textContent = row.rank + "위 · " + row.nickname + " · " + row.score + "점";
+      item.textContent = row.rank + "위 · " + row.nickname + " · " + snakeRecord(row.score);
       list.append(item);
     }
   }).catch(error => {
@@ -548,9 +571,9 @@ async function loadRankings(overlay) {
   });
   const personalRequest = Promise.all([rankings.getMyBest(GAME_ID), rankings.getMyRank(GAME_ID)])
     .then(([best, rank]) => {
-      if (current()) personal.textContent = rank === null
+      if (current()) personal.textContent = rank === null || best < snakeStride
         ? "아직 내 기록이 없어요."
-        : "내 최고점 " + best + "점 · 내 순위 " + rank + "위";
+        :  "내 최고 기록 " + snakeRecord(best) + " · 내 순위 " + rank + "위";
     }).catch(error => {
       console.error("스네이크 개인 기록 조회 실패", error);
       if (current()) personal.textContent = "내 기록을 불러오지 못했어요.";
@@ -601,8 +624,9 @@ async function connectPlayer() {
 }
 
 function startGame() {
-    document.body.dataset.arcadePhase="playing";
   if (!session || saving) return;
+  document.body.dataset.arcadePhase="playing";
+  snakeStage=1;snakeRunStart=performance.now();snakeDeadline=arcadeClock.time()+snakeLimit;snakeCompletedAt=0;
   rankRequests.delete(ui.gameOverOverlay);
   pendingScore = null;
   retrySaveBtn.hidden = true;
@@ -684,7 +708,7 @@ requestAnimationFrame(function(ts){lastTime=ts;tick(ts);});
 
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=rank-ui";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=gameplay-refresh";
 installGameNavigation("snake", {"likeAnchor":"#startRankBtn","how":"overlayHowBtn","rankTarget":"hudRankBtn","restart":"restartBtn","sound":"soundBtn","results":[{"panel":"#rankDialog"},{"panel":"#gameOverOverlay","anchor":".cta-row","close":"closeOverBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

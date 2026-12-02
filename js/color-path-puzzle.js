@@ -4,8 +4,8 @@ export function neighbors(cell, size) {
 }
 
 export function createColorPathPuzzle(stage) {
-  const size = Math.min(8, 4 + Math.floor((stage-1)/5));
-  const colorCount = Math.min(7, 3 + Math.floor((stage-1)/5));
+  const size = Math.min(8, 4 + Math.floor((stage-1)/3));
+  const colorCount = Math.min(7, 3 + Math.floor((stage-1)/3));
   let seed = Math.imul(stage, 0x9e3779b1) >>> 0;
   const pick = limit => {
     seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
@@ -23,7 +23,7 @@ export function createColorPathPuzzle(stage) {
     const index=trail.indexOf(choices[pick(choices.length)]);
     trail=trail.slice(0,index).reverse().concat(trail.slice(index));
   }
-  const openCount = stage <= 2 ? 9 + stage * 2 : Math.min(trail.length, 12 + stage * 2);
+  const openCount = stage <= 2 ? 9 + stage * 2 : Math.min(trail.length, 13 + stage * 3);
   const crop = pick(trail.length-openCount+1);
   trail=trail.slice(crop,crop+openCount);
   const solution=[];

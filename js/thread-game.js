@@ -1,5 +1,5 @@
 import { createPuzzle, intersections, suggestedMove } from "./thread-puzzle.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=rank-ui";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=gameplay-refresh";
 
 const $ = id => document.getElementById(id);
 const gameId = "thread-puzzle", stages = 24, limit = 300000, stride = limit + 1;
@@ -175,7 +175,7 @@ $("start").onclick=()=>{
 setInterval(tick,80);
 
 const format=ms=>(ms/1000).toFixed(3)+"초";
-const record=score=>Math.floor(score/stride)+"단계 · "+format(limit-score%stride);
+const record=score=>format(limit-score%stride);
 const api=()=>import("./ranking.js?v=thread-puzzle");
 async function loadRank(){
   const request=++rankRequest, current=()=>ranking.open&&rankRequest===request;

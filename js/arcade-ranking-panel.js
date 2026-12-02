@@ -1,17 +1,18 @@
 import { getRanking } from "./ranking.js";
 
-const continuous=new Set(["sudoku","one-stroke","blank-path","color-path"]);
+const continuous=new Set(["sudoku","one-stroke","blank-path","snake"]);
 const seconds=ms=>(ms/1000).toFixed(3)+"초";
 function displayScore(game,score){
   if(game==="number-baseball")return seconds(600000-score);
   if(game==="thread-puzzle"){
     const stride=300001;
-    return score<stride?null:Math.floor(score/stride)+"단계 · "+seconds(300000-score%stride);
+    return score<stride?null:seconds(300000-score%stride);
   }
   if(continuous.has(game)){
     const stride=100000000000;
     return score<stride?null:Math.floor(score/stride)+"단계 · "+seconds(stride-1-score%stride);
   }
+  if(game==="color-path")return score<4000000000000?null:(score-4000000000000)+"단계";
   if(game==="minesweeper"||game==="colorbottles")return score+"단계";
   return score.toLocaleString("ko-KR")+"점";
 }
