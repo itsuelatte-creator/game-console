@@ -57,7 +57,10 @@ function openStage() {
   puzzle=createPuzzle(stage);pins=puzzle.pins.slice();
   points=Array.from({length:puzzle.holes},(_,index)=>{
     const angle=index/puzzle.holes*2*Math.PI-Math.PI/2;
-    return {x:220+Math.cos(angle)*178,y:220+Math.sin(angle)*178};
+    const shapes=[[178,178,0],[180,159,.26],[158,181,-.28],[179,167,.52]];
+    const [rx,ry,rotation]=shapes[Math.floor((stage-1)/2)%shapes.length];
+    const x=Math.cos(angle)*rx,y=Math.sin(angle)*ry;
+    return {x:220+x*Math.cos(rotation)-y*Math.sin(rotation),y:220+x*Math.sin(rotation)+y*Math.cos(rotation)};
   });
   history=[];selected=-1;pointer=null;marked=null;moves=0;cleared=false;
   $("tools").hidden=false;

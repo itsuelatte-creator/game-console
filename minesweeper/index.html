@@ -37,14 +37,15 @@
 </style>
 <link rel="stylesheet" href="../js/game-theme.css">
 <script src="../js/arcade-clock.js"></script>
+<style>body[data-arcade-phase=playing] :is(#show-ranking,#restart,header a[href="../"]){display:none!important}</style>
 </head>
 <body data-arcade-theme="stars">
 <main>
-  <header><h1>별빛 지뢰찾기</h1><a class="arcade-home" href="../">오락실 메인</a></header>
+  <header><h1>별빛 지뢰찾기</h1><a class="arcade-home" href="../">오락실</a></header>
   <div class="controls">
     <strong id="stage"></strong>
     <button id="flag-mode" type="button" aria-pressed="false">🚩 깃발 모드</button>
-    <button id="show-ranking" type="button">랭킹 보기</button>
+    <button id="show-ranking" type="button">랭킹</button>
     <button id="restart" type="button">게임 시작</button>
     <button id="next" type="button" hidden>다음 스테이지</button>
   </div>
@@ -61,7 +62,7 @@
   <p id="rank-personal"></p>
   <p id="rank-save" role="status"></p>
   <button id="retry-rank" type="button" hidden>기록 저장 다시 시도</button>
-  <form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart">다시 시작</button><button autofocus>닫기</button><a class="arcade-home" href="../">오락실 메인</a></form>
+  <form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart">재시작</button><button autofocus>닫기</button><a class="arcade-home" href="../">오락실</a></form>
 </dialog>
 <script type="module">
   function stageSettings(stage) {
@@ -361,7 +362,7 @@
     stage = 1;
     started = true;
     document.body.dataset.arcadePhase="playing";
-    $("restart").textContent = "다시 시작";
+    $("restart").textContent = "재시작";
     reset();
     board.inert = false;
     buttons[0].focus();

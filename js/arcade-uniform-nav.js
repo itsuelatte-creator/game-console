@@ -115,14 +115,14 @@ export function installGameNavigation(gameId, options = {}) {
     }
     sync();
   });
-  const rank = make("button","랭킹 보기",() => {
+  const rank = make("button","랭킹",() => {
     if (options.onRank) options.onRank();
     else byId(options.rankTarget)?.click();
   });
   const notice = document.createElement("span");
   notice.className = "arcade-control-notice";
   notice.setAttribute("role","status");
-  running.append(resume,pause,make("button","재시작",restart),fullscreen,sound,rank,make("a","오락실 메인"),notice);
+  running.append(resume,pause,fullscreen,sound,rank,make("a","오락실"),notice);
   silenceEvents(running);
   document.body.prepend(running);
   document.addEventListener("fullscreenchange",() => {
@@ -142,7 +142,7 @@ export function installGameNavigation(gameId, options = {}) {
       else if (originalClose) originalClose.click();
       else document.dispatchEvent(new Event(config.closeEvent || "arcade-result-close"));
     };
-    const restartButton = make("button","다시 시작",() => {
+    const restartButton = make("button","재시작",() => {
       if (originalRestart) {
         clock.resume();
         originalRestart.click();
@@ -151,7 +151,7 @@ export function installGameNavigation(gameId, options = {}) {
         restart();
       } else restart();
     });
-    row.append(restartButton,make("a","오락실 메인"));
+    row.append(restartButton,make("a","오락실"));
     mountLikeButton(gameId,row);
     row.append(make("button","닫기",close));
     silenceEvents(row);

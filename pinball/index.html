@@ -40,11 +40,12 @@
 </style>
 <link rel="stylesheet" href="../js/game-theme.css">
 <script src="../js/arcade-clock.js"></script>
+<style>body[data-arcade-phase=playing] :is(#rank,header a[href="../"]){display:none!important}</style>
 </head>
 <body data-arcade-theme="chrome">
 <main>
-  <header><h1>네온 궤도 핀볼</h1><a class="arcade-home" href="../">오락실 메인</a></header>
-  <div class="stats"><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="balls">3</strong></span><button id="rank">랭킹 보기</button></div>
+  <header><h1>네온 궤도 핀볼</h1><a class="arcade-home" href="../">오락실</a></header>
+  <div class="stats"><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="balls">3</strong></span><button id="rank">랭킹</button></div>
   <div class="cabinet"><canvas id="table" width="360" height="580" aria-label="핀볼 테이블"></canvas></div>
   <div class="table-stats"><span id="combo">배수 ×1</span><span id="targets">타깃 0 / 3</span><span id="bonus">추가 공 대기</span></div>
   <div class="controls">
@@ -60,7 +61,7 @@
 <dialog id="board" aria-labelledby="board-title">
   <p id="pinball-result" role="status"></p><h2 id="board-title">공용 랭킹 TOP 10</h2>
   <p id="personal"></p><p id="board-status" role="status"></p><ol id="rows"></ol>
-  <button id="pinball-rank-retry" type="button" hidden>저장 다시 시도</button><form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart-all">다시 시작</button><button autofocus>닫기</button><a class="arcade-home" href="../">오락실 메인</a></form>
+  <button id="pinball-rank-retry" type="button" hidden>저장 다시 시도</button><form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart-all">재시작</button><button autofocus>닫기</button><a class="arcade-home" href="../">오락실</a></form>
 </dialog>
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -120,7 +121,7 @@ function refresh() {
   launch.disabled = ball.live || saving || pending !== null;
   board.querySelector("[data-arcade-restart]").disabled = saving || pending !== null;
   $("pinball-rank-retry").hidden = retry.hidden;
-  launch.textContent = !balls ? "다시 시작" : (hasStarted ? "공 발사" : "게임 시작");
+  launch.textContent = !balls ? "재시작" : (hasStarted ? "공 발사" : "게임 시작");
 }
 function multiplier() { return Math.min(4, 1 + Math.floor(chain / 3)); }
 function hitBumper(bumper) {

@@ -22,6 +22,7 @@
     height: 100vh;
   }
   canvas {
+  touch-action: none;
     display: block;
     width: 100%;
     height: 100%;
@@ -188,6 +189,7 @@
 </style>
 <link rel="stylesheet" href="../js/game-theme.css">
 <script src="../js/arcade-clock.js"></script>
+<style>body[data-arcade-phase=playing] :is(header a[href="../"]){display:none!important}</style>
 </head>
 <body data-arcade-theme="sunset">
 <div id="gameWrap">
@@ -217,8 +219,8 @@
 
       <div class="rank-actions">
         <button class="startBtn" id="startBtn" type="button">게임 시작</button>
-        <button class="rank-btn" id="showRunRank" type="button">랭킹 보기</button>
-        <a class="rank-btn" href="../">오락실 메인</a>
+        <button class="rank-btn" id="showRunRank" type="button">랭킹</button>
+        <a class="rank-btn" href="../">오락실</a>
       </div>
       <div class="sub">18초를 버틸 때마다 다음 단계로 넘어가요. 장애물 간격은 매번 달라요.</div>
     </div>
@@ -237,8 +239,8 @@
         <p class="rank-personal"></p>
       </section>
       <div class="rank-actions">
-        <button class="restartBtn" id="restartBtn" type="button">다시 시작</button>
-        <a class="rank-btn" href="../">오락실 메인</a>
+        <button class="restartBtn" id="restartBtn" type="button">재시작</button>
+        <a class="rank-btn" href="../">오락실</a>
       </div>
       <div class="sub">캐릭터 선택은 처음 화면에서 바꿀 수 있어요.</div>
     </div>
@@ -263,7 +265,7 @@
     <ol class="rank-rows"></ol>
     <p class="rank-personal"></p>
   </section>
-  <form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="startBtn">다시 시작</button><button class="rank-btn" autofocus>닫기</button><a class="rank-btn" href="../">오락실 메인</a></form>
+  <form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="startBtn">재시작</button><button class="rank-btn" autofocus>닫기</button><a class="rank-btn" href="../">오락실</a></form>
 </dialog>
 <script>
 (() => {
@@ -485,6 +487,7 @@
   }
 
   function resetGame() {
+    jumpHeld=false; jumpTicks=0;
     document.body.dataset.arcadePhase="playing";
     requests.delete(resultRanking);
     running = true;
@@ -527,10 +530,12 @@
     void saveRun();
   }
 
+  let jumpHeld=false, jumpTicks=0;
   function jump() {
     if (!running) return;
     if (player.onGround) {
-      player.vy = -player.jumpPower;
+      jumpTicks=10;
+      player.vy = -player.jumpPower * .83;
       player.onGround = false;
       player.squash = 0.88;
       for (let i = 0; i < 10; i++) {
@@ -555,7 +560,7 @@
       y: groundY - height,
       width,
       height,
-      type: tall ? 'block' : 'cone',
+      type: (tall ? ['block','barrel','fence'] : ['cone','rock','crate'])[Math.floor(Math.random()*3)],
     });
   }
 
@@ -571,12 +576,15 @@
     }
     updateStageDisplay();
 
-    player.vy += player.gravity;
+    const risingHold=jumpHeld&&jumpTicks>0&&player.vy<0;
+    if(jumpTicks>0)jumpTicks--;
+    player.vy += player.gravity * (risingHold?.43:1);
     player.y += player.vy;
     if (player.y >= groundY - player.height) {
       player.y = groundY - player.height;
       player.vy = 0;
       player.onGround = true;
+      jumpTicks=0;
       player.rotation *= 0.75;
       player.squash += (1 - player.squash) * 0.18;
     } else {
@@ -714,6 +722,26 @@
         ctx.fill();
         ctx.fillStyle = '#fff7ed';
         ctx.fillRect(o.x + o.width * 0.2, o.y + o.height * 0.45, o.width * 0.6, 5);
+      } else if(o.type==='rock'){
+        ctx.fillStyle='#73818d';
+        ctx.beginPath();
+        ctx.moveTo(o.x,o.y+o.height);
+        ctx.lineTo(o.x+o.width*.16,o.y+o.height*.4);
+        ctx.lineTo(o.x+o.width*.47,o.y);
+        ctx.lineTo(o.x+o.width*.78,o.y+o.height*.12);
+        ctx.lineTo(o.x+o.width,o.y+o.height);
+        ctx.fill();
+      } else if(o.type==='fence'){
+        ctx.fillStyle='#814f45';
+        ctx.fillRect(o.x,o.y+o.height*.2,o.width,7);
+        ctx.fillRect(o.x,o.y+o.height*.64,o.width,7);
+        for(const shift of [0,.72])ctx.fillRect(o.x+o.width*shift,o.y,o.width*.28,o.height);
+      } else if(o.type==='barrel'||o.type==='crate'){
+        ctx.fillStyle=o.type==='barrel'?'#a15a62':'#b17746';
+        roundRect(ctx,o.x,o.y,o.width,o.height,o.type==='barrel'?12:3,true,false);
+        ctx.fillStyle='#f2c782';
+        ctx.fillRect(o.x,o.y+o.height*.24,o.width,4);
+        ctx.fillRect(o.x,o.y+o.height*.72,o.width,4);
       } else {
         const g = ctx.createLinearGradient(o.x, o.y, o.x, o.y + o.height);
         g.addColorStop(0, '#8b5cf6');
@@ -1023,18 +1051,24 @@
   window.addEventListener('resize', resize);
   window.addEventListener('keydown', (e) => {
     if (running && !secretDialog.open && !rankDialog.open && (e.code === 'Space' || e.code === 'ArrowUp')) {
+      if(e.repeat || e.target.closest('button,a,input,dialog') || arcadeClock.paused) return;
       e.preventDefault();
+      jumpHeld=true;
       if (startOverlay.classList.contains('hidden') && gameOverOverlay.classList.contains('hidden')) jump();
     }
   });
 
-  ['pointerdown', 'touchstart', 'mousedown'].forEach(type => {
-    window.addEventListener(type, (e) => {
-      if (!startOverlay.classList.contains('hidden') || !gameOverOverlay.classList.contains('hidden')) return;
-      e.preventDefault();
-      jump();
-    }, { passive: false });
+  window.addEventListener('keyup', event => { if (event.code==='Space'||event.code==='ArrowUp') releaseJump(); });
+  canvas.addEventListener('pointerdown',event=>{
+    if(!running||rankDialog.open||arcadeClock.paused||event.button!==0)return;
+    event.preventDefault();jumpHeld=true;canvas.setPointerCapture(event.pointerId);jump();
   });
+  function releaseJump(){
+    jumpHeld=false;
+    if(player.vy < -10)player.vy=-10;
+  }
+  for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,releaseJump);
+
 
   resize();
   draw();

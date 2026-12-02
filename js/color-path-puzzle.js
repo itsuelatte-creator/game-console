@@ -23,6 +23,9 @@ export function createColorPathPuzzle(stage) {
     const index=trail.indexOf(choices[pick(choices.length)]);
     trail=trail.slice(0,index).reverse().concat(trail.slice(index));
   }
+  const openCount = stage <= 2 ? 9 + stage * 2 : Math.min(trail.length, 12 + stage * 2);
+  const crop = pick(trail.length-openCount+1);
+  trail=trail.slice(crop,crop+openCount);
   const solution=[];
   for(let color=0, offset=0;color<colorCount;color++){
     const groups=colorCount-color;
@@ -34,7 +37,7 @@ export function createColorPathPuzzle(stage) {
     solution.push(path);
     offset+=length;
   }
-  return {size,solution};
+  return {size,solution,openCells:trail};
 }
 
 export function extendColorPath(paths, active, cell, size) {

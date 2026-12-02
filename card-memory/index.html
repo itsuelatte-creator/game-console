@@ -70,10 +70,11 @@
 </style>
 <link rel="stylesheet" href="../js/game-theme.css">
 <script src="../js/arcade-clock.js"></script>
+<style>body[data-arcade-phase=playing] :is(#show-rank,#reset,header a[href="../"]){display:none!important}</style>
 </head>
 <body data-arcade-theme="velvet">
 <main id="memory-game">
-  <header><h1>기억력 챌린지</h1><a class="button" href="../">오락실 메인</a></header>
+  <header><h1>기억력 챌린지</h1><a class="button" href="../">오락실</a></header>
   <div class="hud">
     <span>라운드 <strong id="round">1</strong></span>
     <span>목숨 <strong id="lives">3</strong></span>
@@ -94,7 +95,7 @@
   <p id="feedback" role="status">오답은 목숨 1개와 20점, 시간 초과는 목숨 1개를 잃어요.</p>
   <div class="actions">
     <button id="action" type="button" class="primary">게임 시작</button>
-    <button id="show-rank" type="button">랭킹 보기</button>
+    <button id="show-rank" type="button">랭킹</button>
     <button id="reset" type="button" hidden>처음부터</button>
     <span class="record">이 브라우저 최고점 <strong id="best">0</strong></span>
   </div>
@@ -105,7 +106,7 @@
   <ol id="rank-rows"></ol><p id="rank-personal"></p>
   <p id="rank-save" role="status"></p>
   <button id="rank-retry" type="button" hidden>저장 다시 시도</button>
-  <form method="dialog" class="actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="reset">다시 시작</button><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
+  <form method="dialog" class="actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="reset">재시작</button><button autofocus>닫기</button><a class="button" href="../">오락실</a></form>
 </dialog>
 <script>
 (() => {
@@ -304,7 +305,7 @@
       button.setAttribute("aria-label",labels.join(", "));
     });
     action.hidden=phase==="preview"||phase==="choose";
-    action.textContent=phase==="question"?"카드 고르기":phase==="over"?"다시 시작":phase==="between"?"다음 라운드":"게임 시작";
+    action.textContent=phase==="question"?"카드 고르기":phase==="over"?"재시작":phase==="between"?"다음 라운드":"게임 시작";
     $("reset").hidden=phase==="idle";
     hud();
   }

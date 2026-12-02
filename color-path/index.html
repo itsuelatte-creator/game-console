@@ -22,18 +22,20 @@ button{color:#f2efff;background:linear-gradient(#32365c,#1b2343);border:1px soli
 .cell[data-east] .east{display:block;left:100%;top:24%;height:52%;width:3px}
 .cell[data-south] .south{display:block;top:100%;left:24%;width:52%;height:3px}
 .cell[data-hint]{outline:3px solid #fff;outline-offset:-4px;animation:signal .8s ease-in-out 2 alternate}
+.cell.blocked{background:#11172e;border:0;box-shadow:none;visibility:hidden}
 .cell:focus-visible{z-index:1}
 @keyframes signal{to{filter:brightness(1.5)}}
 #status{text-align:center;min-height:3em}.tools{justify-content:center}
 .arcade-start-extra{justify-content:flex-start}dialog{width:min(450px,calc(100% - 24px));padding:20px}
 @media(prefers-reduced-motion:reduce){.cell[data-hint]{animation:none}}
 </style>
+<style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
 </head>
 <body data-arcade-theme="color-path">
 <main>
-<header><h1>색길 채우기</h1><a href="../" class="arcade-standard">오락실 메인</a></header>
+<header><h1>색길 채우기</h1><a href="../" class="arcade-standard">오락실</a></header>
 <p>색 블록에서 길을 이어 모든 칸을 채워 보세요. 다른 색의 길은 서로 겹칠 수 없어요.</p>
-<div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹 보기</button></div>
+<div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹</button></div>
 <div class="stats"><span>단계 <b id="stage">1 / 25</b></span><span>채운 칸 <b id="filled">—</b></span><span>누적 시간 <b id="time">0.000초</b></span></div>
 <div id="frame" class="frame" hidden><div id="board" class="board" role="group" aria-label="색길 퍼즐판"></div></div>
 <p id="status" role="status">게임 시작을 눌러 첫 번째 퍼즐을 열어 보세요.</p>

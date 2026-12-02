@@ -87,3 +87,16 @@ body[data-arcade-theme] .arcade-uniform-running .arcade-standard{
 .arcade-original-control{display:none!important}
 .arcade-method{width:min(450px,calc(100% - 24px));padding:20px;margin:auto}
 .arcade-method :is(h2,p){margin:0 0 12px}
+
+body[data-arcade-phase=playing] .arcade-uniform-running{
+  z-index:75;gap:3px;padding:3px;bottom:max(4px,env(safe-area-inset-bottom));
+  max-width:100%;width:max-content;
+}
+body[data-arcade-theme] .arcade-uniform-running .arcade-standard{
+  min-height:44px;padding:4px clamp(4px,1.4vw,10px);font-size:clamp(10px,2.55vw,14px);
+}
+body[data-arcade-theme] .arcade-uniform-running .arcade-standard:disabled{opacity:.65}
+body[data-arcade-phase=playing] .arcade-running-duplicate{display:none!important}
+body[data-arcade-theme=jungle]:not([data-arcade-phase=playing]) :is(.mobile-stick,.mobile-buttons,.panel.controls){display:none!important}
+body[data-arcade-theme=jungle][data-arcade-phase=playing] :is(.mobile-stick,.mobile-buttons){bottom:58px}
+body[data-arcade-theme=lotto] .lotto-extra-actions{display:none!important}

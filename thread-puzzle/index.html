@@ -27,12 +27,13 @@ svg{width:100%;display:block;touch-action:none;user-select:none}
 .arcade-start-extra{justify-content:flex-start}
 @media(prefers-reduced-motion:reduce){.rope .shine{animation:none}}
 </style>
+<style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
 </head>
 <body data-arcade-theme="thread">
 <main>
-<header><h1>실타래 풀기</h1><a class="arcade-standard" href="../">오락실 메인</a></header>
+<header><h1>실타래 풀기</h1><a class="arcade-standard" href="../">오락실</a></header>
 <p>실 끝을 빈 구멍으로 옮겨 겹치지 않게 풀어 보세요. 5분 동안 최대한 많은 단계를 클리어하세요.</p>
-<div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹 보기</button></div>
+<div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹</button></div>
 <div class="stats"><span>단계 <b id="stage">1 / 24</b></span><span>남은 시간 <b id="time">5:00</b></span><span>이동 <b id="moves">0</b></span><span>교차 <b id="crossings">—</b></span></div>
 <div class="board-frame">
 <svg id="board" viewBox="0 0 440 440" aria-label="실타래 퍼즐판">

@@ -53,13 +53,14 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
 </style>
 <link rel="stylesheet" href="../js/game-theme.css">
 <script src="../js/arcade-clock.js"></script>
+<style>body[data-arcade-phase=playing] :is(#show-ranking,header a[href="../"]){display:none!important}</style>
 </head>
 <body data-arcade-theme="stadium">
 <main>
-<header><h1>숫자 야구</h1><a class="button" href="../">오락실 메인</a></header>
+<header><h1>숫자 야구</h1><a class="button" href="../">오락실</a></header>
 <p>서로 다른 숫자 3개를 맞히세요. 숫자와 자리가 모두 맞으면 스트라이크(S), 숫자만 맞으면 볼(B)이에요. 첫 숫자는 0이 아니에요. 10번 안에 맞히세요.</p>
 <div class="metrics"><span>기록 <strong id="time">0.000초</strong></span><span>남은 기회 <strong id="attempts">10</strong></span></div>
-<div class="actions"><button class="primary" id="start" type="button">게임 시작</button><button id="show-ranking" type="button">랭킹 보기</button></div>
+<div class="actions"><button class="primary" id="start" type="button">게임 시작</button><button id="show-ranking" type="button">랭킹</button></div>
 <form id="guess-form" class="actions" hidden>
   <label for="guess">예상 숫자</label>
   <input id="guess" inputmode="numeric" maxlength="3" autocomplete="off">
@@ -81,7 +82,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
   <p id="result"></p><p id="rank-status" role="status"></p>
   <ol id="rank-rows"></ol><p id="personal"></p><p id="save-status" role="status"></p>
   <button id="retry" type="button" hidden>저장 다시 시도</button>
-  <form method="dialog" class="actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="start">다시 시작</button><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
+  <form method="dialog" class="actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="start">재시작</button><button autofocus>닫기</button><a class="button" href="../">오락실</a></form>
 </dialog>
 <script>
 (() => {
@@ -126,7 +127,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
   function finish(won,reason){
     document.body.dataset.arcadePhase="result";
     phase="ended";
-    form.hidden=true;start.hidden=false;start.textContent="다시 시작";
+    form.hidden=true;start.hidden=false;start.textContent="재시작";
     $("time").textContent=seconds(elapsed);
     const result=won?"정답 "+secret+" · "+seconds(elapsed)+" · "+used+"번 만에 성공"
       :reason+" · 정답은 "+secret+"였어요.";

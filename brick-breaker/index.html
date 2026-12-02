@@ -30,11 +30,12 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
 </style>
 <link rel="stylesheet" href="../js/game-theme.css">
 <script src="../js/arcade-clock.js"></script>
+<style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
 </head>
 <body data-arcade-theme="prism">
 <main>
-  <header><h1>벽돌깨기</h1><a class="button" href="../">오락실 메인</a></header>
-  <div class="hud"><span>단계 <strong id="stage">1</strong> <span id="layout">네온 통로</span></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><span>플레이 중 <strong id="active-balls">0</strong></span><button id="show-rank" type="button">랭킹 보기</button></div>
+  <header><h1>벽돌깨기</h1><a class="button" href="../">오락실</a></header>
+  <div class="hud"><span>단계 <strong id="stage">1</strong> <span id="layout">네온 통로</span></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><span>플레이 중 <strong id="active-balls">0</strong></span><button id="show-rank" type="button">랭킹</button></div>
   <canvas id="game" width="480" height="580" aria-label="벽돌깨기 게임판"></canvas>
   <div class="actions controls">
     <button id="left" type="button" aria-label="왼쪽으로 이동">◀</button>
@@ -51,7 +52,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   <ol id="rank-rows"></ol><p id="personal"></p>
   <p id="save-status" role="status"></p>
   <button id="retry" type="button" hidden>저장 다시 시도</button>
-  <form class="actions" method="dialog"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart-all">다시 시작</button><button autofocus>닫기</button><a class="button" href="../">오락실 메인</a></form>
+  <form class="actions" method="dialog"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart-all">재시작</button><button autofocus>닫기</button><a class="button" href="../">오락실</a></form>
 </dialog>
 <script>
 (() => {
@@ -164,7 +165,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     $("lives").textContent=lives;
     $("active-balls").textContent=phase==="playing"?1+extraBalls.length:0;
     launch.disabled=phase==="playing"||saving;
-    launch.textContent=phase==="clear"?"다음 단계":phase==="over"?"다시 시작":(stage===1&&score===0&&lives===3?"게임 시작":"공 발사");
+    launch.textContent=phase==="clear"?"다음 단계":phase==="over"?"재시작":(stage===1&&score===0&&lives===3?"게임 시작":"공 발사");
   }
   function park(){
     extraBalls=[];

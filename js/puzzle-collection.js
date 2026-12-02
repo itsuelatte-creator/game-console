@@ -40,8 +40,9 @@ function openStage(){
   }else if(stroke){
     puzzle=makeStroke(stage);
     const canvas=svg("svg",{viewBox:"0 0 700 250",class:"stroke-board","aria-label":"한붓그리기 도형"});
-    const max=puzzle.points.at(-1).x;
-    const points=puzzle.points.map(({x,y})=>[28+x/max*644,125+y*45]);
+    const xs=puzzle.points.map(point=>point.x),ys=puzzle.points.map(point=>point.y);
+    const minX=Math.min(...xs),minY=Math.min(...ys),spanX=Math.max(...xs)-minX,spanY=Math.max(...ys)-minY;
+    const points=puzzle.points.map(({x,y})=>[28+(x-minX)/spanX*644,32+(y-minY)/spanY*186]);
     for(const [a,b] of puzzle.edges){
       const line=svg("line",{x1:points[a][0],y1:points[a][1],x2:points[b][0],y2:points[b][1]});
       segments.push({key:edgeKey(a,b),line});canvas.append(line);

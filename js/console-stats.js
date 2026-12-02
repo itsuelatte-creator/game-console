@@ -3,10 +3,10 @@ import {
   doc, onSnapshot, runTransaction, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-const visits = doc(db, "consoleStats", "visits");
-const registrations = doc(db, "consoleStats", "registrations");
-const visitOffset = 9999;
-const registrationOffset = 1000;
+const visits = doc(db, "consoleStats", "visitsV2");
+const registrations = doc(db, "consoleStats", "registrationsV2");
+const visitOffset = 4999;
+const registrationOffset = 500;
 
 export function recordConsoleVisit() {
   return runTransaction(db, async transaction => {
@@ -26,16 +26,21 @@ export function listenForRegistrations(onTotal, onError) {
 
 export function registerConsolePlayer(uid, nickname) {
   const profile = doc(db, "users", uid);
+  const registry = doc(db, "consoleGameIds", uid);
   return runTransaction(db, async transaction => {
-    const existing = await transaction.get(profile);
+    const [existing, ids] = await Promise.all([transaction.get(profile),transaction.get(registry)]);
+    const names = ids.data()?.names ?? {};
+    const newId = !Object.prototype.hasOwnProperty.call(names,nickname);
+    const snapshot = newId ? await transaction.get(registrations) : null;
     const now = serverTimestamp();
     if (existing.exists()) {
       transaction.update(profile, { nickname, lastLoginAt: now });
     } else {
-      const snapshot = await transaction.get(registrations);
-      const count = (snapshot.data()?.count ?? 0) + 1;
       transaction.set(profile, { nickname, createdAt: now, lastLoginAt: now });
-      transaction.set(registrations, { count });
+    }
+    if (newId) {
+      transaction.set(registry, { names: { ...names, [nickname]: true } });
+      transaction.set(registrations, { count: (snapshot.data()?.count ?? 0) + 1 });
     }
     return { uid, nickname };
   });

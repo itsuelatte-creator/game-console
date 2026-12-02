@@ -39,7 +39,7 @@ function render(){
     if(owner!==undefined)button.style.setProperty("--ink",colors[owner]);
     button.setAttribute("aria-label",(Math.floor(index/puzzle.size)+1)+"행 "+(index%puzzle.size+1)+"열, "+(owner===undefined?"빈칸":names[owner]+(seed?" 시작점":" 길")));
   });
-  $("filled").textContent=owners.size+" / "+cells.length;
+  $("filled").textContent=owners.size+" / "+puzzle.openCells.length;
   $("undo").disabled=!history.length||cleared;
   $("hint").disabled=cleared;
   $("reset").disabled=cleared;
@@ -49,9 +49,11 @@ function openStage(){
   paths=puzzle.solution.map(path=>[path[0]]);
   history=[];active=-1;hint=null;pointer=null;cleared=false;
   board.style.gridTemplateColumns="repeat("+puzzle.size+",minmax(0,1fr))";
+  const openCells=new Set(puzzle.openCells);
   cells=Array.from({length:puzzle.size**2},(_,index)=>{
     const button=document.createElement("button");
     button.className="cell";button.type="button";button.dataset.cell=index;
+    if(!openCells.has(index)){button.disabled=true;button.classList.add("blocked");}
     for(const direction of ["east","south"]){
       const bridge=document.createElement("span");
       bridge.className="bridge "+direction;
@@ -68,14 +70,14 @@ function openStage(){
   render();
 }
 function choose(index, select){
-  if(!canPlay())return;
+  if(!canPlay()||cells[index]?.disabled)return;
   const owner=paths.findIndex(path=>path.includes(index));
   if(select && owner>=0)active=owner;
   if(active<0)return;
   const before=paths.map(path=>path.slice());
   if(extendColorPath(paths,active,index,puzzle.size)){
     history.push(before);hint=null;
-    if(paths.reduce((sum,path)=>sum+path.length,0)===cells.length){
+    if(paths.reduce((sum,path)=>sum+path.length,0)===puzzle.openCells.length){
       const now=performance.now();
       completed=stage;
       completedAt=Math.min(stride-1,Math.floor(now-runStart));

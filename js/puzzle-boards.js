@@ -73,7 +73,15 @@ export function makeStroke(stage){
     }
   }
   visit(point((separation+1)*2,0));
-  return {points,edges,route};
+  const extent=(separation+1)*2;
+  const mode=(stage-1)%4;
+  const shaped=points.map(({x,y})=>{
+    if(mode===1)return {x,y:y+1.5*Math.sin(x/extent*Math.PI)};
+    if(mode===2)return {x:x+y*.3,y:y+x/extent*2.4};
+    if(mode===3)return {x,y:y+1.05*Math.sin(x/extent*2*Math.PI)};
+    return {x,y};
+  });
+  return {points:shaped,edges,route};
 }
 
 export function makeBlankPath(stage){
@@ -91,7 +99,7 @@ export function makeBlankPath(stage){
     const index=trail.indexOf(choices[pick(choices.length)]);
     trail=trail.slice(0,index).reverse().concat(trail.slice(index));
   }
-  const length=stage===1?10:Math.max(10,trail.length-(2+pick(size)));
+  const length=Math.min(trail.length,9+stage*2+pick(Math.min(4,stage)));
   const offset=pick(trail.length-length+1);
   return {size,trail:trail.slice(offset,offset+length)};
 }

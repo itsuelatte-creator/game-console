@@ -64,6 +64,7 @@
   </style>
 <link rel="stylesheet" href="../js/game-theme.css">
 <script src="../js/arcade-clock.js"></script>
+<style>body[data-arcade-phase=playing] :is(#startBtn,#pauseBtn,#restartBtn,#fullscreenBtn,#soundBtn,#hudRankBtn,header a[href="../"]){display:none!important}</style>
 </head>
 <body data-arcade-theme="jungle">
   <div id="app">
@@ -95,7 +96,7 @@
             <button class="gold" id="restartBtn">재시작</button>
             <button class="secondary" id="fullscreenBtn">전체화면</button>
             <button class="sound-on" id="soundBtn">사운드 ON</button>
-            <button class="secondary" id="hudRankBtn">랭킹 보기</button>
+            <button class="secondary" id="hudRankBtn">랭킹</button>
           </div>
         </div>
       </div>
@@ -115,8 +116,8 @@
         <div class="cta-row">
           <button class="primary" id="overlayStartBtn" disabled>게임 시작</button>
           <button class="secondary" id="overlayHowBtn">게임방법</button>
-          <button class="secondary" id="startRankBtn">랭킹 보기</button>
-          <a class="secondary arcade-home" href="../">오락실 메인</a>
+          <button class="secondary" id="startRankBtn">랭킹</button>
+          <a class="secondary arcade-home" href="../">오락실</a>
         </div>
         <p id="playerStatus" role="status">게임 ID를 확인하고 있어요.</p>
       </div>
@@ -136,9 +137,9 @@
           <ol class="rank-list"></ol>
         </div>
         <div class="cta-row">
-          <button class="primary" id="retryBtn">다시 시작</button><a class="arcade-standard" href="../">오락실 메인</a>
+          <button class="primary" id="retryBtn">재시작</button><a class="arcade-standard" href="../">오락실</a>
           <button class="secondary" id="closeOverBtn">닫기</button>
-          <button class="secondary" id="endRankBtn">랭킹 보기</button>
+          <button class="secondary" id="endRankBtn">랭킹</button>
         </div>
       </div>
     </div>
@@ -150,7 +151,7 @@
         <p class="rank-status" role="status"></p>
         <ol class="rank-list"></ol>
       </div>
-      <form method="dialog" class="cta-row"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="retryBtn">다시 시작</button><button class="secondary" autofocus>닫기</button><a class="secondary arcade-home" href="../">오락실 메인</a></form>
+      <form method="dialog" class="cta-row"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="retryBtn">재시작</button><button class="secondary" autofocus>닫기</button><a class="secondary arcade-home" href="../">오락실</a></form>
     </dialog>
 
     <div class="toast" id="toast">BOOST</div>

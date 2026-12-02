@@ -642,7 +642,115 @@
   </style>
   <meta name="theme-color" content="#080914" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/arcade-180.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/arcade-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="달콤한 오락실">
+  <style>
+    body {
+      background:
+        radial-gradient(ellipse at 50% -10%, #302650 0, transparent 50%),
+        linear-gradient(160deg, #070913 15%, #120e24 71%, #0a1020 100%);
+    }
+    .arcade-bg {
+      background:
+        radial-gradient(ellipse at 10% 20%, #396fbd28, transparent 51%),
+        radial-gradient(ellipse at 95% 33%, #b24e9a25, transparent 53%),
+        radial-gradient(ellipse at 52% 100%, #35246e64, transparent 70%);
+    }
+    .arcade-floor { opacity: .6; }
+    .flight-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; contain: strict; }
+    .flight-icon {
+      position: absolute;
+      left: 0;
+      top: var(--lane);
+      width: clamp(69px, var(--scale), 168px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      padding: 7px;
+      border: 1px solid #d7d3ff85;
+      border-radius: 25%;
+      color: #e4f4ff;
+      background: linear-gradient(150deg, #7b83d761, #1c21438c 58%, #a249a345);
+      box-shadow: 0 0 25px #9293f04a, inset 0 1px #fffb;
+      animation: arcade-flight var(--duration) var(--delay) linear infinite;
+      opacity: 0;
+    }
+    .flight-icon::before {
+      content: "";
+      position: absolute;
+      left: calc(-65% - 9px);
+      width: 65%;
+      height: 1px;
+      transform: rotate(-5deg);
+      background: linear-gradient(90deg, transparent, #bcadffbb);
+      box-shadow: 0 0 8px #bbb2ff66;
+    }
+    .flight-icon:nth-child(even) { animation-name: arcade-return; }
+    .flight-icon:nth-child(even)::before {
+      left: auto;
+      right: calc(-65% - 9px);
+      background: linear-gradient(270deg, transparent, #a3e6ffbb);
+    }
+    .flight-icon img { width: 100%; height: 100%; object-fit: contain; filter: saturate(1.22) drop-shadow(0 3px 5px #171029); }
+    .flight-icon span { font: 800 clamp(32px, 6vw, 64px)/1 system-ui; color: #d9c7ff; text-shadow: 0 0 15px #8b7cfa; }
+    @keyframes arcade-flight {
+      0% { transform: translate3d(-240px, 11vh, 0) rotate(-22deg) scale(.78); opacity: 0; }
+      13%, 85% { opacity: .58; }
+      48% { transform: translate3d(45vw, -3vh, 0) rotate(7deg) scale(1.05); opacity: .4; }
+      100% { transform: translate3d(calc(100vw + 240px), -15vh, 0) rotate(24deg) scale(.93); opacity: 0; }
+    }
+    @keyframes arcade-return {
+      0% { transform: translate3d(calc(100vw + 240px), -10vh, 0) rotate(23deg) scale(.94); opacity: 0; }
+      14%, 85% { opacity: .54; }
+      53% { transform: translate3d(47vw, 4vh, 0) rotate(-7deg) scale(1.04); opacity: .34; }
+      100% { transform: translate3d(-240px, 16vh, 0) rotate(-24deg) scale(.75); opacity: 0; }
+    }
+    .console-stats {
+      border-color: #8f9be74d;
+      background: linear-gradient(140deg,#22233de6,#101632ed);
+      box-shadow: inset 0 1px #fff3,0 8px 24px #05050b8c;
+      padding: 8px 14px;
+    }
+    .hero {
+      background:
+        radial-gradient(ellipse at 50% 17%, #4b367084, transparent 62%),
+        linear-gradient(128deg, #242140db, #0d132ada 58%, #3c1d3ccc);
+      border-color: #c6b5ff5e;
+      box-shadow: 0 24px 54px #05050baa,inset 0 1px #ffffff3d;
+    }
+    .hero::before {
+      background: radial-gradient(ellipse at 11% 15%, #65d6ff3a, transparent 45%),
+                  radial-gradient(ellipse at 92% 80%, #ff81c438, transparent 50%);
+    }
+    .title-3d { color:#fff2dd; filter:drop-shadow(0 4px 0 #6d3f68) drop-shadow(0 7px 22px #f993a477); }
+    .section-head { border-image:linear-gradient(90deg,#cdb0ff9c,#77c8ed75,transparent) 1; }
+    .game-tile {
+      border-color: #b8b1f546;
+      background: linear-gradient(145deg,#242641db,#11172dea 67%);
+      box-shadow: 0 13px 26px #05061189,inset 0 1px #ffffff1e;
+      transition: border-color .22s,box-shadow .22s;
+    }
+    .game-tile .game-card { background: transparent; }
+    .game-tile:hover,.game-tile:focus-within {
+      border-color:#baacffba;
+      box-shadow:0 15px 32px #050611aa,0 0 22px #9d85ff47,inset 0 1px #fff3;
+    }
+    .game-tile .game-card:hover,.game-tile .game-card:focus-visible { transform: none;box-shadow:none; }
+    .game-tile .game-card:focus-visible { outline:2px solid #b7eeff;outline-offset:-3px; }
+    .game-tile .thumb {
+      background: radial-gradient(ellipse at 50% 58%,#aea3ff23,transparent 68%);
+    }
+    @media(max-width:700px) {
+      .flight-icon:nth-child(n+6) { display:none; }
+      .game-tile { background:linear-gradient(145deg,#242641ed,#11172df2 67%); }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .flight-layer { display:none; }
+      .game-tile { transition:none; }
+    }
+  </style>
 </head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
@@ -650,6 +758,7 @@
     <span class="arcade-light"></span>
     <span class="arcade-light"></span>
     <span class="arcade-floor"></span>
+    <div class="flight-layer"></div>
   </div>
 
   <section id="login-gate" class="login-gate" aria-labelledby="login-title">
@@ -673,8 +782,8 @@
 
   <main class="wrap" inert>
     <aside class="console-stats" aria-label="오락실 방문 및 가입 통계">
-      <span>방문 번호 <strong id="console-visit">—</strong></span>
-      <span class="subscribers">가입자 <strong id="console-members">—</strong></span>
+      <span><strong id="console-visit">—</strong> 방문자</span>
+      <span class="subscribers"><strong id="console-members">—</strong> 가입자</span>
     </aside>
     <section class="hero">
       <div class="badge">RETRO ARCADE GAME CENTER</div>
@@ -683,6 +792,7 @@
       <div class="hero-actions">
         <button id="player-id" class="player-id" type="button" aria-haspopup="dialog" hidden></button>
         <button id="install-app" class="player-id install-app" type="button" hidden>앱 설치</button>
+        <button id="share-app" class="player-id" type="button">앱 공유</button>
       </div>
 
       <div class="marquee">
@@ -1083,7 +1193,7 @@
         const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent)
           || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
         steps.textContent = appleMobile
-          ? "Safari에서 오락실을 열고 공유 → 홈 화면에 추가 → 추가를 누르세요."
+          ? "Safari의 공유 → 홈 화면에 추가를 누르세요. ‘웹 앱으로 열기’가 보이면 켠 뒤 추가하세요. 홈 화면에 추가가 안 보이면 공유 메뉴 하단의 동작 편집에서 추가할 수 있어요."
           : "Chrome 또는 Edge에서 오락실을 열고 브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택하세요.";
         help.showModal();
       }
@@ -1110,6 +1220,19 @@
   </script>
   <script type="module">
     const arcade = document.querySelector("main.wrap");
+    document.querySelector("#share-app").addEventListener("click", async () => {
+      const url = location.protocol === "file:" ? "https://itsuelatte-creator.github.io/game-console/" : new URL("./",location.href).href;
+      if(navigator.share){
+        try { await navigator.share({title:"달콤한 오락실",url});return; }
+        catch(error) { if(error.name==="AbortError")return; }
+      }
+      try{
+        await navigator.clipboard.writeText(url);
+        const button=document.querySelector("#share-app");
+        button.textContent="링크 복사됨";
+        setTimeout(()=>{button.textContent="앱 공유";},1800);
+      }catch{window.prompt("달콤한 오락실 링크",url);}
+    });
     const gate = document.querySelector("#login-gate");
     const status = document.querySelector("#login-status");
     const form = document.querySelector("#login-form");
@@ -1183,6 +1306,43 @@
       return { link, tile, counter, id: link.getAttribute("href").split("/")[1],
         title: link.querySelector(".name").textContent.trim() };
     });
+    const flightLayer = document.querySelector(".flight-layer");
+    const motionSetting = matchMedia("(prefers-reduced-motion: reduce)");
+    const flightPaths = [
+      ["galaga", 16, 9, 28, -13], ["item:🪙", 30, 8, 35, -8], ["pinball", 36, 13, 38, -29],
+      ["thread-puzzle", 73, 10, 33, -9], ["color-path", 59, 11, 43, -19],
+      ["number-baseball", 10, 8, 35, -25], ["one-stroke", 82, 8, 39, -31],
+      ["item:🕹️", 46, 8, 47, -11], ["item:🎲", 24, 8, 52, -4], ["item:🪙", 68, 8, 44, -34], ["item:⚡", 35, 8, 36, -20]
+    ];
+    function updateFlights() {
+      flightLayer.replaceChildren();
+      if (motionSetting.matches) return;
+      const serializer = new XMLSerializer();
+      for (const [game, lane, size, duration, delay] of flightPaths) {
+        const art = gameCards.find(card => card.id === game)?.link.querySelector(".thumb");
+        if (!art && !game.startsWith("item:")) continue;
+        const icon = document.createElement("div");
+        icon.className = "flight-icon";
+        icon.style.setProperty("--lane", lane + "%");
+        icon.style.setProperty("--scale", size + "vw");
+        icon.style.setProperty("--duration", duration + "s");
+        icon.style.setProperty("--delay", delay + "s");
+        const drawing = art?.querySelector("svg");
+        if (drawing) {
+          const picture = document.createElement("img");
+          picture.alt = "";
+          picture.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(serializer.serializeToString(drawing));
+          icon.append(picture);
+        } else {
+          const symbol = document.createElement("span");
+          symbol.textContent = art?.textContent.trim() ?? game.slice(5);
+          icon.append(symbol);
+        }
+        flightLayer.append(icon);
+      }
+    }
+    motionSetting.addEventListener("change", updateFlights);
+    updateFlights();
     const titleOrder = new Intl.Collator("ko");
     let activityModule;
     let likesModule;
@@ -1292,11 +1452,12 @@
       void refreshGameOrder();
       if (!likeButtonsMounted) {
         likeButtonsMounted = true;
-        void import("./js/game-like-button.js?v=2").then(({ mountLikeButton }) => {
+        void import("./js/game-like-button.js?v=3").then(({ mountLikeButton }) => {
           for (const card of gameCards) {
             card.likeButton = mountLikeButton(card.id, card.tile, {
               player,
               initialCount: likeCounts.get(card.id),
+              compact: true,
               onChange: count => {
                 ++orderRequest;
                 likeCounts.set(card.id, count);
@@ -1369,9 +1530,7 @@
       status.textContent = "게임 ID를 저장하고 있어요.";
 
       try {
-        const player = currentPlayer
-          ? await auth.registerPlayer(nickname)
-          : await (await loadStats()).registerConsolePlayer(currentUid, nickname);
+        const player = await (await loadStats()).registerConsolePlayer(currentUid, nickname);
         enter(player);
       } catch (error) {
         console.error("게임 ID 저장 실패", error);
@@ -1413,7 +1572,7 @@
       editStatus.textContent = "게임 ID를 저장하고 있어요.";
 
       try {
-        showPlayer(await auth.registerPlayer(nickname));
+        showPlayer(await (await loadStats()).registerConsolePlayer(currentUid, nickname));
         editDialog.close();
         playerId.focus();
       } catch (error) {

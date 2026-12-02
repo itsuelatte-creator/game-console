@@ -5,7 +5,7 @@ let playerPromise;
 const gameStates = new Map();
 const observers = new Map();
 
-export function mountLikeButton(gameId, container, { onChange, player, initialCount } = {}) {
+export function mountLikeButton(gameId, container, { onChange, player, initialCount, compact = false } = {}) {
   const host = document.createElement("div");
   host.className = "arcade-like";
   const root = host.attachShadow({ mode: "open" });
@@ -21,10 +21,13 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
       .count{color:#fff0f7;padding-inline:6px;font:700 14px system-ui;font-variant-numeric:tabular-nums}
       p{margin:3px 0;padding:5px 8px;background:#231329;color:white;border-radius:8px;font:13px system-ui}
       p:empty{display:none}
+      .compact button{min-width:44px;padding:0;border:0;background:none;box-shadow:none;color:#f9b2d7;font-size:23px}
+      .compact button[aria-pressed="true"]{color:#ff69ad}
+      .compact .count{padding:0 3px;font-size:12px}
     </style>
-    <button type="button" aria-pressed="false" disabled><span aria-hidden="true">♡</span> 좋아요</button>
+    <div class="${compact ? "compact" : ""}"><button type="button" aria-label="좋아요" aria-pressed="false" disabled><span aria-hidden="true">♡</span>${compact ? "" : " 좋아요"}</button>
     <span class="count" aria-label="누적 좋아요 수">—</span>
-    <p role="status"></p>`;
+    <p role="status"></p></div>`;
   container.append(host);
   const button = root.querySelector("button"), status = root.querySelector("p");
   const icon = button.querySelector("span"), count = root.querySelector(".count");

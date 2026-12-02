@@ -276,6 +276,7 @@
   </style>
 <link rel="stylesheet" href="../js/game-theme.css">
 <script src="../js/arcade-clock.js"></script>
+<style>body[data-arcade-phase=playing] :is(#soundToggleBtn,header a[href="../"]){display:none!important}</style>
 </head>
 <body data-arcade-theme="space">
   <div class="wrap">
@@ -826,8 +827,8 @@
         '<p id="player-status" role="status">게임 ID를 확인하고 있어요.</p>' +
         '<div class="btn-row">' +
         '<button class="start-btn" id="startBtn" disabled>게임 시작</button>' +
-        '<button class="ghost-btn" id="rankBtn">랭킹 보기</button>' +
-        '<a class="ghost-btn arcade-home" href="../">오락실 메인</a></div>' +
+        '<button class="ghost-btn" id="rankBtn">랭킹</button>' +
+        '<a class="ghost-btn arcade-home" href="../">오락실</a></div>' +
         rankingPanel(10);
 
       const start = document.getElementById("startBtn");
@@ -864,7 +865,7 @@
       document.body.dataset.arcadePhase = "ranking";
       overlay.style.display = "flex";
       panelContent.innerHTML = '<h1>공용 랭킹</h1>' + rankingPanel(20) +
-        '<div class="btn-row"><button class="ghost-btn" id="goStartBtn">처음 화면</button><a class="ghost-btn arcade-home" href="../">오락실 메인</a></div>';
+        '<div class="btn-row"><button class="ghost-btn" id="goStartBtn">처음 화면</button><a class="ghost-btn arcade-home" href="../">오락실</a></div>';
       const back = document.getElementById("goStartBtn");
       if (resume) back.textContent = "게임 계속";
       back.addEventListener("click", () => {
@@ -895,8 +896,8 @@
         '<button class="start-btn" id="retrySave" hidden>저장 다시 시도</button></div>' +
         rankingPanel(10) +
         '<div class="btn-row">' +
-        '<button class="start-btn" id="restartBtn">다시 시작</button>' +
-        '<button class="ghost-btn" id="mainBtn">처음 화면</button><a class="ghost-btn arcade-home" href="../">오락실 메인</a></div>';
+        '<button class="start-btn" id="restartBtn">재시작</button>' +
+        '<button class="ghost-btn" id="mainBtn">처음 화면</button><a class="ghost-btn arcade-home" href="../">오락실</a></div>';
 
       const status = document.getElementById("save-status");
       const retry = document.getElementById("retrySave");
