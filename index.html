@@ -341,22 +341,7 @@
       display: block;
     }
 
-    .joystick {
-      position: fixed;
-      right: 20px;
-      bottom: 18px;
-      width: 90px;
-      height: 90px;
-      z-index: 1;
-      opacity: 0.88;
-      animation: joystickBounce 2.5s ease-in-out infinite;
-      pointer-events: none;
-    }
 
-    @keyframes joystickBounce {
-      0%, 100% { transform: translateY(0) rotate(-6deg); }
-      50% { transform: translateY(-8px) rotate(6deg); }
-    }
 
     @media (max-width: 768px) {
       .wrap {
@@ -378,22 +363,7 @@
         font-size: 16px;
       }
 
-      .joystick {
-        width: 70px;
-        height: 70px;
-        right: 12px;
-        bottom: 10px;
-      }
-
-      .marquee-track {
-        gap: 22px;
-      }
-
-      .marquee-track span {
-        font-size: 13px;
-      }
-    }
-
+  
     @media (max-width: 420px) {
       .game-grid {
         grid-template-columns: 1fr 1fr;
@@ -767,6 +737,78 @@
       .leader-group[aria-hidden=true]{display:none}
     }
   </style>
+<style>
+  .game-tile .label .name{font-size:clamp(15px,3vw,23px);font-weight:850}
+  .admin-settings-button{position:fixed;z-index:30;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+  .admin-settings-dialog{margin:auto;width:min(430px,calc(100% - 24px))}
+  .admin-settings-dialog::backdrop{background:#100821b8}
+  .admin-settings-dialog label{display:flex;align-items:center;gap:9px;margin:12px 0}
+  .admin-settings-dialog input{width:auto}
+  #admin-status{min-height:1.4em}
+</style>
+<style>
+    .wrap{width:min(1084px,calc(100% - 40px));padding-top:25px}
+    body{background:radial-gradient(ellipse at 95% 5%,#42255a88,transparent 47%),radial-gradient(ellipse at 0 93%,#4c245a85,transparent 56%),#0d132b}
+    .arcade-floor{inset:-12% -30% 57%;transform:perspective(450px) rotateX(-42deg);transform-origin:center bottom;opacity:.65;mask-image:linear-gradient(#000,transparent 96%)}
+    .console-stats{display:flex;align-items:center;gap:8px;margin:0 0 12px auto;background:linear-gradient(140deg,#51526a,#24243e);box-shadow:inset 0 1px #fff5,0 6px 15px #0008}
+    .console-stats span+span::before{content:"·";margin-right:8px;color:#cdd0ed}
+    .hero{padding:0 0 0;margin:0 auto 16px;border:0;background:none;box-shadow:none;overflow:visible}
+    .hero::before,.hero::after{content:none}
+    .badge{margin-bottom:10px;color:#dae0ff;background:#252c4ba6}
+    .title-3d{font-size:clamp(37px,8vw,86px);margin-bottom:13px;line-height:1.1;letter-spacing:-.085em;background:linear-gradient(100deg,#fda6d8 12%,#fbdbed 26%,#a8ffdd 45%,#b6e7ff 62%,#f0b7ff 83%);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #643f74) drop-shadow(0 0 17px #f1a5ed77)}
+    .hero-actions .player-id{margin-top:0;background:linear-gradient(#545a72,#222940);border:1px solid #d5deff72;color:#f6f8ff;box-shadow:inset 0 1px #fff6,0 4px 10px #0008}
+    .hero-actions .install-app{color:#eefaff}
+    .leader-marquee{margin-top:15px;background:transparent;border:0;box-shadow:none}
+    .leader-entry{padding:4px 8px;border:1px solid #a4b3db55;border-radius:8px;background:#1b2447cc}
+    .leader-group{gap:7px;padding:4px}
+    .section-head{display:flex;justify-content:flex-start;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding-bottom:5px}
+    .section-head h2{font:850 clamp(18px,3vw,25px)/1 system-ui;color:#d7ddf3;white-space:nowrap}
+    #visible-games{margin-left:auto;white-space:nowrap}
+    .game-filters{display:flex;gap:3px;overflow-x:auto;max-width:100%;scrollbar-width:thin}
+    .game-filters button{appearance:none;border:0;border-bottom:2px solid transparent;background:transparent;color:#c0c7e3;font:700 14px system-ui;white-space:nowrap;padding:6px 8px;cursor:pointer}
+    .game-filters button[aria-pressed=true]{color:white;border-color:#d8efff}
+    .game-filters button:focus-visible{outline:2px solid #a9eaff;outline-offset:-2px}
+    .game-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+    .game-tile,.game-card.add-card{position:relative;aspect-ratio:1.09;min-height:0;border:1px solid #b4bfd16f;border-radius:17px;background:linear-gradient(140deg,#35394fda,#1c253eea);box-shadow:inset 0 1px #fff3,0 7px 20px #0005}
+    .game-tile .game-card{min-height:0}
+    .game-tile .thumb{flex:1;min-height:0;padding:9px 21%;margin-top:9px}
+    .game-tile .thumb svg{height:100%;width:100%}
+    .game-tile .label .name{font-size:clamp(13px,1.65vw,18px);letter-spacing:-.035em;margin:0}
+    .game-tile .arcade-like{padding:0 3px 3px}
+    .game-tag{position:absolute;left:7px;top:7px;z-index:2;border-radius:6px;padding:2px 5px;font:750 10px/1.2 system-ui;color:#ffd6fc;background:#57355ee8;border:1px solid #d391d17a;pointer-events:none}
+    .game-tag[data-category=arcade]{color:#aff5ff;background:#194652ed;border-color:#7ed7e780}
+    .game-tag[data-category=draw]{color:#e1d6ff;background:#403970ed;border-color:#ad9de780}
+    .game-card.add-card{border-style:dashed;display:flex;justify-content:center}
+    .game-card.add-card .plus{animation:none}
+    @media(max-width:950px){.game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:600px){.wrap{width:calc(100% - 22px);padding-top:12px}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.section-head{gap:5px 10px}#visible-games{margin-left:0;width:100%;font-size:12px}.console-stats{font-size:11px}.game-tile .label .name{font-size:clamp(12px,4vw,17px)}}
+</style>
+<style>
+#login-gate{
+  padding:max(12px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 50% 14%,#322052,#100d25 64%,#090a1c);align-items:safe center
+}
+#login-gate .intro-screen{width:min(100%,750px);padding:0}
+.intro-art{position:relative;isolation:isolate;overflow:hidden;border-radius:24px 24px 0 0;background:radial-gradient(ellipse at center,#462261,#100d25 73%);min-height:150px}
+.intro-art::after{content:"";position:absolute;inset:58% 0 0;pointer-events:none;background:linear-gradient(transparent,#111025)}
+#login-gate .intro-image{width:100%;max-height:none;aspect-ratio:16/9;object-fit:cover;border-radius:0;background:transparent}
+#login-gate .intro-art .intro-image[hidden]{display:none!important}
+.intro-fallback{display:grid;min-height:clamp(150px,38vw,380px);place-items:center;color:#baf8ff;font:900 clamp(28px,7vw,64px) system-ui;text-shadow:0 0 18px #53dbff,0 0 36px #ed66ca}
+#login-gate .login-panel{position:relative;width:min(100% - 12px,565px);margin:-9px auto 0;padding:clamp(19px,4vw,33px);border:1px solid #c6c8ed85;border-radius:22px;background:linear-gradient(145deg,#30304a,#1a1830 63%);box-shadow:0 15px 42px #0404159c,inset 0 1px #ffffff3b}
+#login-title{font:900 clamp(23px,5.6vw,41px)/1.13 system-ui,sans-serif;letter-spacing:-.06em;color:#ffe5fa;background:linear-gradient(100deg,#ff78df,#ffb9ca 37%,#b7ffd6 61%,#48e9ff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#login-status{color:#e3dff2;line-height:1.5;min-height:1.5em}
+#login-wait{display:none;align-items:center;justify-content:center;gap:10px;min-height:49px;margin-top:14px;border:1px solid transparent;border-radius:13px;color:#e5feff;font-weight:850;background:linear-gradient(#201831,#201831) padding-box,linear-gradient(90deg,#ff65d2,#57f3ff) border-box;box-shadow:0 0 18px #c871ff38}
+#login-gate[data-state=loading] #login-wait{display:flex}
+.intro-spinner{width:15px;height:15px;border:2px solid #b9a2d4;border-top-color:#66f6ff;border-radius:50%;animation:intro-spin .85s linear infinite}
+@keyframes intro-spin{to{transform:rotate(360deg)}}
+#login-form label{color:#eee7fb;font-weight:750}
+#login-gate #game-id{min-height:48px;border-color:#9c8cbf;background:#141226;border-radius:12px;font-size:16px}
+#login-gate :is(#login-submit,#login-retry){min-height:47px;border:1px solid #abfaff;border-radius:12px;background:linear-gradient(105deg,#f8a4e4,#8ef3ff);color:#20142f;box-shadow:0 0 18px #89d5ff36}
+#login-gate #login-retry{width:100%}
+#login-gate :is(input,button):focus-visible{outline:2px solid #a9faff;outline-offset:3px}
+@media(max-width:600px) and (orientation:portrait){#login-gate .intro-image{aspect-ratio:1.12;object-position:center}#login-gate .intro-screen{width:min(100%,520px)}}
+@media(prefers-reduced-motion:reduce){.intro-spinner{animation:none}}
+</style>
 </head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
@@ -777,13 +819,17 @@
     <div class="flight-layer"></div>
   </div>
 
-  <section id="login-gate" class="login-gate" aria-labelledby="login-title">
+  <section id="login-gate" class="login-gate" data-state="loading" aria-labelledby="login-title">
     <div class="intro-screen">
-      <img class="intro-image" width="1600" height="900"
-           src="https://game.itsueblog.com/wp-content/uploads/2026/11/달콤한-오락실-인트로.png" alt="">
+      <div class="intro-art">
+        <div class="intro-fallback" hidden aria-hidden="true">달콤한 오락실</div>
+        <img class="intro-image" width="1600" height="900"
+           src="https://game.itsueblog.com/wp-content/uploads/2026/11/달콤한-오락실-인트로.png" alt="" fetchpriority="high">
+      </div>
       <div class="login-panel">
       <h2 id="login-title">달콤한 오락실 입장</h2>
       <p id="login-status" role="status">게임 ID를 확인하고 있어요.</p>
+      <div id="login-wait" aria-hidden="true"><span class="intro-spinner"></span>잠시만 기다려 주세요</div>
       <form id="login-form" hidden>
         <label for="game-id">게임 ID</label>
         <input id="game-id" name="game-id" type="text" required minlength="2" maxlength="12"
@@ -791,7 +837,7 @@
         <button id="login-submit" type="submit">입장하기</button>
       </form>
       <button id="login-retry" type="button" hidden>다시 연결</button>
-      <noscript><p>오락실에 입장하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+      <noscript><style>#login-gate #login-wait{display:none}</style><p>오락실에 입장하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
       </div>
     </div>
   </section>
@@ -801,6 +847,7 @@
       <span><strong id="console-visit">—</strong> 방문자</span>
       <span class="subscribers"><strong id="console-members">—</strong> 가입자</span>
     </aside>
+    <button id="admin-settings" class="player-id admin-settings-button" type="button" hidden>설정</button>
     <section class="hero">
       <div class="badge">RETRO ARCADE GAME CENTER</div>
       <h1 class="title-3d">달콤한 오락실</h1>
@@ -818,7 +865,13 @@
 
     <div class="section-head">
       <h2>PLAY LIST</h2>
-      <span>지금은 16개의 게임이 준비되어 있어요</span>
+      <div class="game-filters" role="group" aria-label="게임 분류">
+        <button type="button" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" data-filter="puzzle" aria-pressed="false">두뇌·퍼즐</button>
+        <button type="button" data-filter="arcade" aria-pressed="false">아케이드</button>
+        <button type="button" data-filter="draw" aria-pressed="false">운세·추첨</button>
+      </div>
+      <span id="visible-games" role="status">지금은 16개의 게임이 준비되어 있어요</span>
     </div>
 
     <section class="game-grid">
@@ -1142,13 +1195,7 @@
 
   </main>
 
-  <svg class="joystick" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <circle cx="60" cy="96" r="18" fill="#121212"/>
-    <rect x="53" y="26" width="14" height="52" rx="7" fill="#d9d9d9"/>
-    <circle cx="60" cy="22" r="16" fill="#ff4fd8"/>
-    <rect x="18" y="78" width="84" height="18" rx="9" fill="#2a2a2a"/>
-  </svg>
-  <dialog id="edit-player-dialog" class="login-panel" aria-labelledby="edit-player-title">
+<dialog id="edit-player-dialog" class="login-panel" aria-labelledby="edit-player-title">
     <h2 id="edit-player-title">게임 ID 수정</h2>
     <form id="edit-player-form">
       <label for="edit-game-id">새 게임 ID</label>
@@ -1160,6 +1207,13 @@
         <button id="cancel-player-id" class="edit-cancel" type="button">취소</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="admin-dialog" class="login-panel admin-settings-dialog" aria-labelledby="admin-title">
+    <h2 id="admin-title">오락실 설정</h2>
+    <label><input id="admin-repeat-likes" type="checkbox"> 관리자 좋아요를 누를 때마다 누적</label>
+    <p id="admin-status" role="status"></p>
+    <div class="edit-actions"><button id="admin-save" type="button">저장</button>
+      <form method="dialog"><button type="submit">닫기</button></form></div>
   </dialog>
   <dialog id="install-help" class="login-panel" aria-labelledby="install-title">
     <h2 id="install-title">달콤한 오락실 설치</h2>
@@ -1237,6 +1291,13 @@
       }catch{window.prompt("달콤한 오락실 링크",url);}
     });
     const gate = document.querySelector("#login-gate");
+    const introImage=gate.querySelector(".intro-image");
+    const showIntroFallback=()=>{
+      introImage.hidden=true;
+      gate.querySelector(".intro-fallback").hidden=false;
+    };
+    introImage.addEventListener("error",showIntroFallback);
+    if(introImage.complete&&!introImage.naturalWidth)showIntroFallback();
     const status = document.querySelector("#login-status");
     const form = document.querySelector("#login-form");
     const input = document.querySelector("#game-id");
@@ -1349,6 +1410,30 @@
         leaderTrack.style.setProperty("--leader-width",leaderMarquee.clientWidth+"px");
       }catch(error){console.warn("게임별 1위 목록을 불러오지 못했습니다.",error);}
     }
+    const categories = {
+      arcade: new Set(["galaga","whackamole","snake","pinball","zodiac-run","brick-breaker"]),
+      draw: new Set(["lotto"])
+    };
+    const filters=[...document.querySelectorAll(".game-filters button")];
+    for(const card of gameCards){
+      card.category=categories.arcade.has(card.id)?"arcade":categories.draw.has(card.id)?"draw":"puzzle";
+      const label=document.createElement("span");
+      label.className="game-tag";label.dataset.category=card.category;
+      label.textContent={arcade:"아케이드",draw:"추첨",puzzle:"퍼즐"}[card.category];
+      card.link.prepend(label);
+    }
+    function filterGames(category){
+      let visible=0;
+      for(const card of gameCards){
+        card.tile.hidden=category!=="all"&&card.category!==category;
+        if(!card.tile.hidden)visible++;
+      }
+      placeholder.hidden=category!=="all";
+      for(const button of filters)button.setAttribute("aria-pressed",String(button.dataset.filter===category));
+      document.querySelector("#visible-games").textContent=category==="all"
+        ?"지금은 "+visible+"개의 게임이 준비되어 있어요":visible+"개의 게임";
+    }
+    for(const button of filters)button.addEventListener("click",()=>filterGames(button.dataset.filter));
     const flightLayer = document.querySelector(".flight-layer");
     const motionSetting = matchMedia("(prefers-reduced-motion: reduce)");
     const flightPaths = [
@@ -1418,7 +1503,7 @@
 
     async function refreshGameOrder() {
       const version = ++orderRequest;
-      likesModule ??= import("./js/game-likes.js");
+      likesModule ??= import("./js/game-likes.js?v=game-id");
       const [plays, likes] = await Promise.allSettled([
         loadActivity().then(module => module.getPlayCounts()),
         likesModule.then(module => module.getLikeCounts())
@@ -1473,11 +1558,50 @@
       });
     }
 
+    const adminButton=document.querySelector("#admin-settings");
+    const adminDialog=document.querySelector("#admin-dialog");
+    const adminRepeat=document.querySelector("#admin-repeat-likes");
+    const adminStatus=document.querySelector("#admin-status");
+    const adminSave=document.querySelector("#admin-save");
+    const adminApi=()=>import("./js/game-likes.js?v=game-id");
+    async function updateAdmin(player){
+      adminButton.hidden=true;
+      if(player.nickname!=="gjslfkEp")return;
+      try{
+        const settings=await (await adminApi()).readAdminSettings(player);
+        if(currentPlayer===player&&settings)adminButton.hidden=false;
+      }catch(error){console.warn("관리자 권한을 확인하지 못했어요.",error);}
+    }
+    adminButton.addEventListener("click",async()=>{
+      if(adminButton.hidden||adminDialog.open)return;
+      adminStatus.textContent="설정을 불러오는 중이에요.";
+      adminSave.disabled=true;
+      adminDialog.showModal();
+      try{
+        const settings=await (await adminApi()).readAdminSettings(currentPlayer);
+        if(!settings){adminStatus.textContent="관리자 권한을 확인해 주세요.";return;}
+        adminRepeat.checked=settings.repeatLikes;
+        adminStatus.textContent="";
+        adminSave.disabled=false;
+      }catch{adminStatus.textContent="설정을 불러오지 못했어요.";}
+    });
+    adminSave.addEventListener("click",async()=>{
+      adminSave.disabled=true;
+      try{
+        await (await adminApi()).saveAdminSettings(adminRepeat.checked);
+        adminStatus.textContent="저장했어요.";
+      }catch{adminStatus.textContent="설정을 저장하지 못했어요.";}
+      finally{adminSave.disabled=false;}
+    });
+
     function showPlayer(player) {
+      const changed=currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname;
       currentPlayer = player;
       playerId.textContent = "게임 ID · " + player.nickname + "  ✎";
       playerId.setAttribute("aria-label", "게임 ID " + player.nickname + " 수정");
       playerId.hidden = false;
+      void updateAdmin(player);
+      if(changed && likeButtonsMounted)mountConsoleLikes(player);
     }
 
     const entryKey = "sweet-arcade-entered-uid";
@@ -1495,32 +1619,35 @@
       playerId.focus();
       void refreshGameOrder();
       void refreshLeaders();
-      if (!likeButtonsMounted) {
-        likeButtonsMounted = true;
-        void import("./js/game-like-button.js?v=gameplay-refresh").then(({ mountLikeButton }) => {
-          for (const card of gameCards) {
-            card.likeButton = mountLikeButton(card.id, card.tile, {
-              player,
-              initialCount: likeCounts.get(card.id),
-              compact: false,
-              onChange: count => {
-                ++orderRequest;
-                likeCounts.set(card.id, count);
-                sortGames();
-                void refreshGameOrder();
-              }
-            });
-            card.counter.hidden = true;
-          }
-        }).catch(error => {
-          likeButtonsMounted = false;
-          console.warn("좋아요 모듈을 열 수 없어요.", error);
-        });
-      }
+      if(!likeButtonsMounted)mountConsoleLikes(player);
+    }
+
+    function mountConsoleLikes(player){
+      likeButtonsMounted=true;
+      void import("./js/game-like-button.js?v=game-id").then(({mountLikeButton})=>{
+        if(currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname)return;
+        for(const card of gameCards){
+          card.likeButton?.dispose();
+          card.likeButton=mountLikeButton(card.id,card.tile,{
+            player, initialCount:likeCounts.get(card.id), compact:false,
+            onChange:count=>{
+              ++orderRequest;
+              likeCounts.set(card.id,count);
+              sortGames();
+              void refreshGameOrder();
+            }
+          });
+          card.counter.hidden=true;
+        }
+      }).catch(error=>{
+        likeButtonsMounted=false;
+        console.warn("좋아요 모듈을 열 수 없어요.",error);
+      });
     }
 
     function readNickname(field, feedback) {
       const nickname = field.value.trim();
+      if(nickname.includes("/")){feedback.textContent="게임 ID에는 / 문자를 넣을 수 없어요.";field.focus();return null;}
       if (nickname.length >= 2 && nickname.length <= 12) return nickname;
       feedback.textContent = "앞뒤 공백을 빼고 게임 ID를 2~12자로 입력해 주세요.";
       field.focus();
@@ -1528,6 +1655,7 @@
     }
 
     async function connect() {
+      gate.dataset.state="loading";
       retry.hidden = true;
       form.hidden = true;
       status.textContent = "게임 ID를 확인하고 있어요.";
@@ -1546,10 +1674,12 @@
         status.textContent = currentPlayer
           ? "게임 ID를 확인하거나 수정한 뒤 입장하세요."
           : "처음 입장하려면 게임 ID를 2~12자로 입력해 주세요.";
+        gate.dataset.state="entry";
         form.hidden = false;
       } catch (error) {
         console.error("오락실 로그인 연결 실패", error);
         status.textContent = "오락실에 연결하지 못했어요. 다시 연결해 주세요.";
+        gate.dataset.state="error";
         retry.hidden = false;
         retry.focus();
       }
@@ -1571,6 +1701,8 @@
       }
 
       submit.disabled = true;
+      const submitLabel=submit.textContent;
+      submit.textContent="입장 중…";
       input.readOnly = true;
       status.textContent = "게임 ID를 저장하고 있어요.";
 
@@ -1583,6 +1715,7 @@
         input.focus();
       } finally {
         submit.disabled = false;
+        submit.textContent=submitLabel;
         input.readOnly = false;
       }
     });

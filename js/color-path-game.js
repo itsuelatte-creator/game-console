@@ -1,5 +1,5 @@
 import { createColorPathPuzzle, extendColorPath, colorPathHint } from "./color-path-puzzle.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=gameplay-refresh";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=game-id";
 
 const $=id=>document.getElementById(id);
 // All continuous-run scores must sort above the legacy per-stage range.

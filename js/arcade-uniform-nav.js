@@ -1,4 +1,4 @@
-import { mountLikeButton } from "./game-like-button.js?v=gameplay-refresh";
+import { mountLikeButton } from "./game-like-button.js?v=game-id";
 
 export function installGameNavigation(gameId, options = {}) {
   const clock = window.arcadeClock;

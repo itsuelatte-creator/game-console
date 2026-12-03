@@ -1,5 +1,5 @@
 import { makeSudoku, makeStroke, makeBlankPath } from "./puzzle-boards.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=gameplay-refresh";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=game-id";
 
 const $=id=>document.getElementById(id);
 const gameId=document.body.dataset.puzzle;

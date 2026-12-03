@@ -1,5 +1,5 @@
 import { getPlayer } from "./auth.js";
-import { getLikeState, setLike } from "./game-likes.js";
+import { getLikeState, setLike, readAdminSettings } from "./game-likes.js?v=game-id";
 
 let playerPromise;
 const gameStates = new Map();
@@ -34,7 +34,7 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
   container.append(host);
   const button = root.querySelector("button"), status = root.querySelector("p");
   const icon = button.querySelector(".heart"), count = root.querySelector(".count");
-  let uid, state;
+  let profile, state, key;
   function updateCount(value) {
     count.textContent = value == null ? "—" : value > 99 ? "99+" : String(value);
     button.setAttribute("aria-label", value == null ? "좋아요" : "좋아요 "+value+"개");
@@ -47,27 +47,32 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
     updateCount(next.count);
   }
   function publish(next) {
-    gameStates.set(gameId, next);
-    for (const listener of observers.get(gameId) ?? []) listener(next);
+    gameStates.set(key, next);
+    for (const listener of observers.get(key) ?? []) listener(next);
   }
-  if (!observers.has(gameId)) observers.set(gameId, new Set());
-  const listeners = observers.get(gameId);
+  let listeners;
   const receive = next => {
     if (host.isConnected) render(next);
     else listeners.delete(receive);
   };
-  listeners.add(receive);
   async function load() {
-    playerPromise ??= player ? Promise.resolve(player) : getPlayer().finally(() => { playerPromise = undefined; });
-    const profile = await playerPromise;
+    if(!player)playerPromise ??= getPlayer().finally(() => { playerPromise = undefined; });
+    profile=player ?? await playerPromise;
     if (!profile?.uid) {
       status.textContent = "오락실 메인에서 게임 ID를 등록해 주세요.";
       return;
     }
-    uid = profile.uid;
-    const cached = gameStates.get(gameId);
-    if (cached) render(cached);
-    else publish(await getLikeState(gameId, uid));
+    if(profile.nickname.includes("/")){
+      status.textContent="좋아요를 사용하려면 게임 ID에서 / 문자를 빼 주세요.";
+      return;
+    }
+    key=JSON.stringify([gameId,profile.uid,profile.nickname]);
+    if (!observers.has(key)) observers.set(key,new Set());
+    listeners=observers.get(key);
+    listeners.add(receive);
+    const cached=gameStates.get(key);
+    if(cached)render(cached);
+    else publish(await getLikeState(gameId,profile));
   }
   async function act(toggle) {
     button.disabled = true;
@@ -75,9 +80,10 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
     try {
       if (!state) await load();
       if (state && toggle) {
-        publish(await setLike(gameId, uid, !state.liked));
+        const repeat = profile.nickname === "gjslfkEp" && (await readAdminSettings(profile))?.repeatLikes === true;
+        publish(await setLike(gameId, profile, !state.liked, repeat));
         onChange?.(state.count);
-        if (state.liked && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if ((repeat || state.liked) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
           button.animate([{ transform: "scale(1)" }, { transform: "scale(1.13)" }, { transform: "scale(1)" }], 240);
         }
       }
@@ -92,5 +98,5 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
   }
   button.addEventListener("click", () => void act(true));
   void act(false);
-  return { updateCount };
+  return { updateCount, dispose(){listeners?.delete(receive);host.remove();} };
 }
