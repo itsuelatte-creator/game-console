@@ -850,11 +850,11 @@
 }
 </style>
 <style>
-#login-gate .intro-art{width:min(100%,470px,50svh);aspect-ratio:768/915;margin:0 auto;min-height:0}
+#login-gate .intro-art{width:min(100%,390px,40svh);aspect-ratio:768/695;margin:0 auto;min-height:0}
 #login-gate .intro-art::after{inset:84% 0 0}
-#login-gate .intro-art .intro-image{position:absolute;inset:0 auto auto 0;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:fill}
+#login-gate .intro-art .intro-image{position:absolute;top:-16.28%;left:0;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain}
 #login-gate .intro-screen{width:min(100%,550px)}
-@media(max-width:600px) and (orientation:portrait){#login-gate .intro-art{width:min(100%,400px,46svh)}}
+@media(max-width:600px) and (orientation:portrait){#login-gate .intro-art{width:min(100%,330px,39svh)}}
 </style>
 </head>
 <body>
@@ -894,6 +894,7 @@
       <span class="subscribers"><strong id="console-members">—</strong> 가입자</span>
     </aside>
     <button id="admin-settings" class="player-id admin-settings-button" type="button" hidden>설정</button>
+    <button id="admin-setup" class="player-id admin-settings-button" type="button" hidden>관리자 연결 안내</button>
     <section class="hero">
       <div class="badge">RETRO ARCADE GAME CENTER</div>
       <h1 class="title-3d">달콤한 오락실</h1>
@@ -1102,6 +1103,14 @@
         <button id="cancel-player-id" class="edit-cancel" type="button">취소</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="admin-setup-dialog" class="login-panel admin-settings-dialog" aria-labelledby="admin-setup-title">
+    <h2 id="admin-setup-title">관리자 연결</h2>
+    <p>이 브라우저의 Firebase 계정이 관리자 계정으로 등록되어 있는지 확인하세요.</p>
+    <label for="admin-setup-uid">현재 계정 UID</label>
+    <input id="admin-setup-uid" readonly>
+    <p>Firestore의 arcadeAdmin 컬렉션에서 owner 문서의 uid 문자열을 확인하세요.</p>
+    <form method="dialog"><button type="submit">닫기</button></form>
   </dialog>
   <dialog id="admin-dialog" class="login-panel admin-settings-dialog" aria-labelledby="admin-title">
     <h2 id="admin-title">오락실 설정</h2>
@@ -1454,6 +1463,15 @@
     }
 
     const adminButton=document.querySelector("#admin-settings");
+    const adminSetup=document.querySelector("#admin-setup");
+    const adminSetupDialog=document.querySelector("#admin-setup-dialog");
+    const adminUid=document.querySelector("#admin-setup-uid");
+    adminSetup.addEventListener("click",()=>{
+      if(currentPlayer?.nickname!=="gjslfkEp")return;
+      adminUid.value=currentPlayer.uid;
+      adminSetupDialog.showModal();
+      adminUid.select();
+    });
     const adminDialog=document.querySelector("#admin-dialog");
     const adminRepeat=document.querySelector("#admin-repeat-likes");
     const adminStatus=document.querySelector("#admin-status");
@@ -1461,10 +1479,13 @@
     const adminApi=()=>import("./js/game-likes.js?v=game-id");
     async function updateAdmin(player){
       adminButton.hidden=true;
+      adminSetup.hidden=true;
       if(player.nickname!=="gjslfkEp")return;
       try{
         const settings=await (await adminApi()).readAdminSettings(player);
-        if(currentPlayer===player&&settings)adminButton.hidden=false;
+        if(currentPlayer!==player)return;
+        adminButton.hidden=!settings;
+        adminSetup.hidden=Boolean(settings);
       }catch(error){console.warn("관리자 권한을 확인하지 못했어요.",error);}
     }
     adminButton.addEventListener("click",async()=>{
