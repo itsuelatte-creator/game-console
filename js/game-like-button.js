@@ -24,9 +24,9 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
       button{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
       .heart{color:#ffabd5;font-size:19px;line-height:1}
       button[aria-pressed="true"] .heart{color:#ffe0f0}
-      .compact button{min-width:44px;padding:4px 8px;border-color:#ff92c444;background:#35193580;box-shadow:none;color:#f9b2d7}
-      .compact button[aria-pressed="true"]{color:#ff69ad}
-      .compact .count{padding:0 3px;font-size:12px}
+      .compact button{min-height:35px;min-width:44px;padding:0 6px;border:0;background:transparent;box-shadow:none;color:#fff}
+      .compact button[aria-pressed="true"]{color:#fff;background:transparent;box-shadow:none}
+      .compact .count{padding:0;font-size:15px;color:#fff}.compact .heart{color:#ffb8ea;text-shadow:0 0 8px #ff55c6;font-size:21px}
     </style>
     <div class="${compact ? "compact" : ""}"><button type="button" aria-label="좋아요" aria-pressed="false" disabled><span class="heart" aria-hidden="true">♡</span><span class="count">—</span></button>
 
