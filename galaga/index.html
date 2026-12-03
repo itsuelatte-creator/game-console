@@ -277,8 +277,18 @@
 <link rel="stylesheet" href="../js/game-theme.css?v=gameplay-refresh">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#soundToggleBtn,header a[href="../"]){display:none!important}</style>
+<style>
+body[data-arcade-phase=playing] .arcade-uniform-running{display:none!important}
+#galaga-playing-home{display:none!important}
+body[data-arcade-phase=playing] #galaga-playing-home{
+  display:inline-flex!important;position:fixed;z-index:85;
+  top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));
+  min-height:36px;padding:5px 10px
+}
+</style>
 </head>
 <body data-arcade-theme="space">
+  <a id="galaga-playing-home" class="arcade-standard" href="../">오락실</a>
   <div class="wrap">
     <div class="game-shell">
       <canvas id="game"></canvas>
