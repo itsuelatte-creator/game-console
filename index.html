@@ -1114,9 +1114,9 @@
   </dialog>
   <dialog id="admin-dialog" class="login-panel admin-settings-dialog" aria-labelledby="admin-title">
     <h2 id="admin-title">오락실 설정</h2>
-    <label><input id="admin-repeat-likes" type="checkbox"> 관리자 좋아요를 누를 때마다 누적</label>
+    <label for="admin-game">대상 게임</label><select id="admin-game"></select>
     <p id="admin-status" role="status"></p>
-    <div class="edit-actions"><button id="admin-save" type="button">저장</button>
+    <div class="edit-actions"><button id="admin-reset-likes" type="button" disabled>좋아요 초기화</button><button id="admin-reset-ranking" type="button" disabled>랭킹 초기화</button>
       <form method="dialog"><button type="submit">닫기</button></form></div>
   </dialog>
   <dialog id="install-help" class="login-panel" aria-labelledby="install-title">
@@ -1407,7 +1407,7 @@
 
     async function refreshGameOrder() {
       const version = ++orderRequest;
-      likesModule ??= import("./js/game-likes.js?v=game-id");
+      likesModule ??= import("./js/game-likes.js?v=admin-reset");
       const [plays, likes] = await Promise.allSettled([
         loadActivity().then(module => module.getPlayCounts()),
         likesModule.then(module => module.getLikeCounts())
@@ -1473,10 +1473,17 @@
       adminUid.select();
     });
     const adminDialog=document.querySelector("#admin-dialog");
-    const adminRepeat=document.querySelector("#admin-repeat-likes");
+    const adminGame=document.querySelector("#admin-game");
     const adminStatus=document.querySelector("#admin-status");
-    const adminSave=document.querySelector("#admin-save");
-    const adminApi=()=>import("./js/game-likes.js?v=game-id");
+    const resetLikes=document.querySelector("#admin-reset-likes");
+    const resetRanking=document.querySelector("#admin-reset-ranking");
+    for(const {id,title} of gameCards)adminGame.add(new Option(title,id));
+    function resetControls(enabled){
+      resetLikes.disabled=!enabled;
+      resetRanking.disabled=!enabled||adminGame.value==="lotto";
+    }
+    adminGame.addEventListener("change",()=>resetControls(!resetLikes.disabled));
+    const adminApi=()=>import("./js/game-likes.js?v=admin-reset");
     async function updateAdmin(player){
       adminButton.hidden=true;
       adminSetup.hidden=true;
@@ -1491,24 +1498,35 @@
     adminButton.addEventListener("click",async()=>{
       if(adminButton.hidden||adminDialog.open)return;
       adminStatus.textContent="설정을 불러오는 중이에요.";
-      adminSave.disabled=true;
+      resetControls(false);
       adminDialog.showModal();
       try{
         const settings=await (await adminApi()).readAdminSettings(currentPlayer);
         if(!settings){adminStatus.textContent="관리자 권한을 확인해 주세요.";return;}
-        adminRepeat.checked=settings.repeatLikes;
-        adminStatus.textContent="";
-        adminSave.disabled=false;
+        adminStatus.textContent="관리자 좋아요는 누를 때마다 누적돼요.";
+        resetControls(true);
       }catch{adminStatus.textContent="설정을 불러오지 못했어요.";}
     });
-    adminSave.addEventListener("click",async()=>{
-      adminSave.disabled=true;
+    async function initializeGame(kind){
+      const id=adminGame.value;
+      const title=adminGame.selectedOptions[0]?.textContent;
+      if(!title||!window.confirm(title+"의 "+(kind==="likes"?"좋아요":"랭킹")+" 기록을 모두 초기화할까요? 삭제한 기록은 복구할 수 없어요."))return;
+      resetControls(false);
+      adminGame.disabled=true;
+      adminStatus.textContent="초기화하는 중이에요.";
       try{
-        await (await adminApi()).saveAdminSettings(adminRepeat.checked);
-        adminStatus.textContent="저장했어요.";
-      }catch{adminStatus.textContent="설정을 저장하지 못했어요.";}
-      finally{adminSave.disabled=false;}
-    });
+        const {resetGameData}=await import("./js/arcade-admin-reset.js");
+        await resetGameData(id,kind);
+        location.reload();
+      }catch(error){
+        console.warn("초기화 실패",error);
+        adminStatus.textContent="초기화를 완료하지 못했어요. 같은 게임과 항목을 선택해 다시 실행해 주세요.";
+        resetControls(true);
+        adminGame.disabled=false;
+      }
+    }
+    resetLikes.onclick=()=>initializeGame("likes");
+    resetRanking.onclick=()=>initializeGame("ranking");
 
     function showPlayer(player) {
       const changed=currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname;
@@ -1540,7 +1558,7 @@
 
     function mountConsoleLikes(player){
       likeButtonsMounted=true;
-      void import("./js/game-like-button.js?v=card-art").then(({mountLikeButton})=>{
+      void import("./js/game-like-button.js?v=admin-reset").then(({mountLikeButton})=>{
         if(currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname)return;
         for(const card of gameCards){
           card.likeButton?.dispose();

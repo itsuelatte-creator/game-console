@@ -1,5 +1,5 @@
 import { createPuzzle, intersections, suggestedMove } from "./thread-puzzle.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=game-id";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=admin-reset";
 
 const $ = id => document.getElementById(id);
 const gameId = "thread-puzzle", stages = 24, limit = 300000, stride = limit + 1;

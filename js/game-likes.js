@@ -1,29 +1,23 @@
 import { db } from "./firebase-config.js";
 import {
-  collection, doc, getDocFromServer, getDocsFromServer, runTransaction, setDoc
+  collection, doc, getDocFromServer, getDocsFromServer, runTransaction
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const totals = collection(db, "gameLikes");
 const totalRef = gameId => doc(totals, gameId);
 const voteRef = (gameId, nickname) => doc(db, "gameLikes", gameId, "gameIdVotes", "id-" + nickname);
 const adminOwner = doc(db, "arcadeAdmin", "owner");
-const adminSettings = doc(db, "arcadeAdmin", "settings");
 
 export async function readAdminSettings(player) {
   if (player.nickname !== "gjslfkEp") return null;
   try {
     const owner = await getDocFromServer(adminOwner);
     if (owner.data()?.uid !== player.uid) return null;
-    const settings = await getDocFromServer(adminSettings);
-    return { repeatLikes: settings.data()?.repeatLikes === true };
+    return { repeatLikes: true };
   } catch (error) {
     if (error.code === "permission-denied") return null;
     throw error;
   }
-}
-
-export async function saveAdminSettings(repeatLikes) {
-  await setDoc(adminSettings, { repeatLikes });
 }
 
 export async function getLikeCounts() {

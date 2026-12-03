@@ -1,5 +1,5 @@
 import { getPlayer } from "./auth.js";
-import { getLikeState, setLike, readAdminSettings } from "./game-likes.js?v=game-id";
+import { getLikeState, setLike, readAdminSettings } from "./game-likes.js?v=admin-reset";
 
 let playerPromise;
 const gameStates = new Map();
