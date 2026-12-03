@@ -1109,7 +1109,9 @@
     <p>이 브라우저의 Firebase 계정이 관리자 계정으로 등록되어 있는지 확인하세요.</p>
     <label for="admin-setup-uid">현재 계정 UID</label>
     <input id="admin-setup-uid" readonly>
-    <p>Firestore의 arcadeAdmin 컬렉션에서 owner 문서의 uid 문자열을 확인하세요.</p>
+    <p>Firebase 프로젝트 honeygame의 Firestore 데이터에서 <code>arcadeAdmin/owner</code> 문서의 <code>uid</code> 문자열 값에 위 UID를 저장하세요.</p>
+    <p id="admin-setup-status" role="status"></p>
+    <div class="edit-actions"><button id="admin-copy-uid" type="button">UID 복사</button><button id="admin-check-uid" type="button">연결 다시 확인</button></div>
     <form method="dialog"><button type="submit">닫기</button></form>
   </dialog>
   <dialog id="admin-dialog" class="login-panel admin-settings-dialog" aria-labelledby="admin-title">
@@ -1466,9 +1468,38 @@
     const adminSetup=document.querySelector("#admin-setup");
     const adminSetupDialog=document.querySelector("#admin-setup-dialog");
     const adminUid=document.querySelector("#admin-setup-uid");
+    const setupStatus=document.querySelector("#admin-setup-status");
+    const setupCheck=document.querySelector("#admin-check-uid");
+    document.querySelector("#admin-copy-uid").addEventListener("click",async()=>{
+      adminUid.select();
+      try{
+        await navigator.clipboard.writeText(adminUid.value);
+        setupStatus.textContent="UID를 복사했어요.";
+      }catch{setupStatus.textContent="선택된 UID를 복사해 주세요.";}
+    });
+    setupCheck.addEventListener("click",async()=>{
+      const player=currentPlayer;
+      if(player?.nickname!=="gjslfkEp")return;
+      setupCheck.disabled=true;
+      setupStatus.textContent="관리자 연결을 확인 중이에요.";
+      try{
+        const settings=await (await adminApi()).readAdminSettings(player);
+        if(player!==currentPlayer)return;
+        if(!settings){
+          setupStatus.textContent="연결되지 않았어요. 문서 경로, UID 문자열 값, 최신 규칙 게시 여부를 확인해 주세요.";
+          return;
+        }
+        adminSetup.hidden=true;
+        adminButton.hidden=false;
+        adminSetupDialog.close();
+        adminButton.click();
+      }catch{setupStatus.textContent="Firebase에 연결하지 못했어요. 잠시 후 다시 확인해 주세요.";}
+      finally{setupCheck.disabled=false;}
+    });
     adminSetup.addEventListener("click",()=>{
       if(currentPlayer?.nickname!=="gjslfkEp")return;
       adminUid.value=currentPlayer.uid;
+      setupStatus.textContent="";
       adminSetupDialog.showModal();
       adminUid.select();
     });
