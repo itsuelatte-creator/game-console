@@ -178,6 +178,23 @@ const dictionary = new Map([
 ["수정 저장","Save changes","変更を保存","保存修改"],
 ["삭제","Delete","削除","删除"],
 ["사주운세","Four Pillars Fortune","四柱推命","四柱运势"],
+["타이밍 스택","Timing Stack","タイミングスタック","时机叠塔"],
+["층수","Layers","段数","层数"],
+["최종 층수","Final layers","最終段数","最终层数"],
+["최고 콤보","Best combo","最高コンボ","最高连击"],
+["기록 공유","Share score","記録を共有","分享成绩"],
+["탭 · 클릭 · 스페이스바","Tap · Click · Space","タップ・クリック・スペース","轻触 · 点击 · 空格"],
+["움직이는 블록이 아래 블록과 겹칠 때 탭하세요. 퍼펙트가 5번 이어지면 줄어든 너비가 회복돼요.","Tap when the blocks overlap. Five consecutive perfect drops restore some width.","ブロックが重なったときにタップ。パーフェクトが5回続くと幅が回復します。","方块重叠时轻触。连续完美放置五次可恢复部分宽度。"],
+["빛의 반사","Reflected Light","光の反射","光线反射"],
+["달콤한 과녁 맞추기","Sweet Target","スイートターゲット","甜蜜打靶"],
+["2048 숫자 합치기","2048 Number Merge","2048 数字パズル","2048 数字合并"],
+["같은 그림 찾기","Picture Pairs","絵合わせ","图片配对"],
+["라이트 아웃 & 미니 미로","Lights Out & Mini Maze","ライツアウト＆ミニ迷路","熄灯与迷你迷宫"],
+["라이트 아웃","Lights Out","ライツアウト","熄灯"],
+["미니 미로","Mini Maze","ミニ迷路","迷你迷宫"],
+["반응속도 테스트","Reaction Time Test","反応速度テスト","反应速度测试"],
+["가위바위보 연승 챌린지","Rock Paper Scissors Streak","じゃんけん連勝チャレンジ","石头剪刀布连胜"],
+["오늘의 타로","Daily Tarot","今日のタロット","今日塔罗"],
 ["순위","Rank","順位","排名"]
 ].map(([ko,en,ja,zh]) => [ko,[en,ja,zh]]));
 
@@ -282,6 +299,8 @@ if (column !== undefined) {
     }
   }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
 }
+
+
 
 
 

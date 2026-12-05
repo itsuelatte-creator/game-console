@@ -23,7 +23,7 @@ export async function getAdmin() {
 }
 
 export async function loginAdmin(id, password) {
-  if (id.trim() !== adminId) throw new Error("관리자 ID와 비밀번호를 확인해 주세요.");
+  if (![adminId, "itsuealtte"].includes(id.trim())) throw new Error("관리자 ID와 비밀번호를 확인해 주세요.");
   await setPersistence(adminAuth, browserSessionPersistence);
   await signInWithEmailAndPassword(adminAuth, adminEmail, password);
   if (!(await getAdmin())) {
@@ -35,3 +35,4 @@ export async function loginAdmin(id, password) {
 export function logoutAdmin() {
   return signOut(adminAuth);
 }
+

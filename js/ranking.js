@@ -25,7 +25,7 @@ const GAME_IDS = [
   "brick-breaker",
   "card-memory",
   "number-baseball",
-  "colorbottles", "thread-puzzle", "color-path", "sudoku", "one-stroke", "blank-path"
+  "colorbottles", "thread-puzzle", "color-path", "sudoku", "one-stroke", "blank-path", "timing-stack", "light-reflection", "sweet-target", "number-merge", "tile-pairs", "lights-maze", "mini-maze", "reaction-test", "rps-streak"
 ];
 
 function validateGameId(gameId) {
@@ -192,3 +192,5 @@ export async function countRankingRecords(gameId, minimumScore = 0) {
   const records = query(scoresRef(gameId), where("score", ">=", Math.max(1,minimumScore)));
   return (await getCountFromServer(records)).data().count;
 }
+
+

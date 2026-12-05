@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>타이밍 스택 · 달콤한 오락실</title>
+<link rel="stylesheet" href="../js/game-theme.css?v=timing-stack">
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns">
+<link rel="stylesheet" href="./stack.css">
+<script type="module" src="../js/locale.js"></script>
+<script type="module" src="./stack.js"></script>
+</head><body data-arcade-theme="stars"><main>
+<nav><a class="stack-button" href="../">홈</a></nav>
+<section id="intro" class="stack-panel">
+<div class="stack-emblem" aria-hidden="true"><i></i><i></i><i></i></div>
+<h1>타이밍 스택</h1>
+<p>움직이는 블록이 아래 블록과 겹칠 때 탭하세요. 퍼펙트가 5번 이어지면 줄어든 너비가 회복돼요.</p>
+<div class="stack-actions" id="intro-actions"><button class="stack-button primary" type="button" id="play">게임하기</button></div>
+<div id="intro-ranking"></div>
+</section>
+<section id="playfield" hidden>
+<div class="stack-hud"><span>층수 <strong id="layers">0</strong></span><span>콤보 <strong id="combo">0</strong></span><span>최고 콤보 <strong id="best-combo">0</strong></span></div>
+<div id="board" tabindex="0" aria-label="타이밍 스택 게임판. 탭 또는 스페이스로 블록 놓기">
+<canvas id="stack-canvas" width="360" height="490"></canvas>
+<div id="ready"><button class="stack-button primary" id="start" type="button">게임 시작</button></div>
+<p id="feedback" aria-live="polite"></p>
+</div>
+<p class="stack-tip">탭 · 클릭 · 스페이스바</p>
+</section>
+<dialog id="result" class="stack-panel" aria-labelledby="end-title">
+<h2 id="end-title">게임 종료</h2>
+<div class="stack-hud result-hud"><span>최종 층수 <strong id="end-layers"></strong></span><span>최고 콤보 <strong id="end-combo"></strong></span><span>달성 순위 <strong id="end-rank">—</strong></span></div>
+<p id="save-status" role="status"></p><button class="stack-button" type="button" id="retry-save" hidden>저장 다시 시도</button>
+<div id="end-ranking"></div>
+<div class="stack-actions" id="end-actions"><button class="stack-button primary" id="restart" type="button">재시작</button><button class="stack-button" id="share" type="button">기록 공유</button><a class="stack-button" href="../">홈</a></div>
+<p id="share-status" role="status"></p>
+</dialog>
+</main></body></html>
+

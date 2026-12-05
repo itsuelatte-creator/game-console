@@ -1,0 +1,13 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>같은 그림 찾기 · 달콤한 오락실</title>
+<link rel="stylesheet" href="../js/game-theme.css?v=mini-games"><link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><link rel="stylesheet" href="../mini/mini.css">
+<script type="module" src="../js/locale.js"></script><script type="module" src="../mini/shell.js"></script></head>
+<body data-game="tile-pairs" data-arcade-theme="stars"><main>
+<nav><a class="mini-button" href="../">홈</a></nav>
+<section id="intro" class="mini-panel"><div class="intro-icon" aria-hidden="true">🧩</div><h1>같은 그림 찾기</h1><p>위가 덮이지 않고 한쪽 옆이 열린 타일 중 같은 그림 두 장을 고르세요.</p>
+<div id="mode-picker" class="mini-actions" hidden></div>
+<div id="intro-actions" class="mini-actions"><button class="mini-button primary" id="start" type="button">게임하기</button></div><div id="rank-intro"></div></section>
+<section id="play" class="mini-panel" hidden><h2 id="play-title">같은 그림 찾기</h2><div id="hud"></div><div id="board" class="mini-board"></div><p id="feedback" role="status"></p><div id="controls" class="mini-controls"></div></section>
+<dialog id="result" class="mini-panel" aria-labelledby="result-title"><h2 id="result-title">게임 종료</h2><p id="result-text"></p><p id="placement"></p><p id="result-status" role="status"></p><button class="mini-button" type="button" id="retry-score" hidden>저장 다시 시도</button><div id="rank-result"></div>
+<div id="result-actions" class="mini-actions"><button class="mini-button primary" id="restart" type="button">재시작</button><button class="mini-button" id="share" type="button">기록 공유</button><button class="mini-button" id="result-image" type="button">이미지 저장</button><a class="mini-button" href="../">홈</a></div><p id="share-note" role="status"></p></dialog>
+</main></body></html>
