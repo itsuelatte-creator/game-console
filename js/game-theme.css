@@ -158,3 +158,8 @@ body.arcade-standard-flow dialog.arcade-unified-result,.arcade-unified-result:is
 .arcade-finish-summary dd.arcade-finish-rank{color:#ffd782}
 .arcade-unified-result .arcade-result-actions{display:flex;justify-content:center;align-items:center;gap:7px}
 .arcade-unified-result > .modal{background:linear-gradient(155deg,#241b42,#10162e 70%)!important;color:#f8f3ff!important;border:1px solid #9a81cb!important;border-radius:20px!important}.arcade-unified-result .modalHead,.arcade-unified-result .modalBody>.box:has(#endScore),.arcade-unified-result .modalBody>.box:has(#btnSaveScore[hidden]),.arcade-unified-result #runSaveStatus{display:none!important}
+
+.arcade-unified-result.arcade-brick-result-shell,.arcade-unified-result .arcade-brick-result-shell{box-sizing:border-box;width:min(92vw,435px)!important;max-height:88dvh!important;overflow:auto!important;padding:clamp(13px,3vw,20px)!important;background:linear-gradient(155deg,#241b42,#10162e 70%)!important;color:#f8f3ff!important;border:1px solid #9a81cb!important;border-radius:20px!important;box-shadow:0 24px 62px #060717ad!important}
+.arcade-unified-result .arcade-result-actions button,.arcade-unified-result .arcade-result-actions a{background:#211b3a!important;border-color:#a48bd0!important;color:#f9f2ff!important}
+.arcade-unified-result .arcade-result-actions button:first-child{background:linear-gradient(145deg,#9df5ee,#6cd3dd)!important;border-color:#b4ffff!important;color:#15223b!important}
+.arcade-unified-result :is(.rank-wrap,.run-ranking,.shared-rank,.arcade-end-rank){color:#f3eaff!important;background:#11152e!important;border-color:#9a81cb73!important;border-radius:12px!important}

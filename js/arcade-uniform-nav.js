@@ -130,6 +130,7 @@ export function installGameNavigation(gameId, options = {}) {
     panel.classList.toggle("arcade-unified-result",enabled);
     if(!enabled)return;
     const content=panel.querySelector(":scope > .card,:scope > .sheet,:scope > .panel,:scope > .modal")??panel;
+    content.classList.add("arcade-brick-result-shell");
     if(content.querySelector(":scope > .arcade-finish-summary"))return;
     const original=panel.querySelector(resultTextSelector);
     const raw=original?.textContent.trim()??"";

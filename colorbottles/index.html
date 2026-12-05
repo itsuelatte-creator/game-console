@@ -32,7 +32,7 @@
   #status { min-height:2.8em; color:#ffe4a4; }
   @media (prefers-reduced-motion: reduce) { .bottle { transition:none; } }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=play-layout">
+<link rel="stylesheet" href="../js/game-theme.css?v=arcade-hud">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,#start-game,header a[href="../"]){display:none!important}</style>
 </head>
@@ -336,7 +336,7 @@
   status.textContent = "게임 시작을 누르면 병 퍼즐이 열려요.";
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=play-layout";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=arcade-hud";
 installGameNavigation("colorbottles", {"likeAnchor":"#start-game","rankTarget":"show-ranking","restart":"start-game","results":[{"panel":"#color-ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
