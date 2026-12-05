@@ -47,7 +47,7 @@ export function installGameNavigation(gameId, options = {}) {
     for(const type of ["pointerdown","pointerup","mousedown","touchstart","click","keydown","keyup"])
       node.addEventListener(type,event=>event.stopPropagation());
   }
-  const home=make("a","오락실");
+  const home=make("a","홈");
   home.classList.add("arcade-flow-home");
   stopGameEvents(home);
   document.body.append(home);
@@ -69,7 +69,7 @@ export function installGameNavigation(gameId, options = {}) {
   });
   play.classList.add("arcade-start");
   actions.append(play);mountLikeButton(gameId,actions);
-  const introHome=make("a","오락실");
+  const introHome=make("a","홈");
   introHome.classList.add("arcade-flow-intro-home");
   const ranks=document.createElement("div");
   ranks.className="arcade-flow-ranks";
@@ -79,7 +79,7 @@ export function installGameNavigation(gameId, options = {}) {
   document.body.append(intro);
   document.body.dataset.arcadeView="intro";
   intro.showModal();
-  void import("./arcade-ranking-panel.js?v=touch-ranking").then(({makeRankingPanel})=>{
+  void import("./arcade-ranking-panel.js?v=rank-columns").then(({makeRankingPanel})=>{
     const ranking=makeRankingPanel(gameId);
     ranks.append(ranking.panel);
     return ranking.refresh();
@@ -107,7 +107,7 @@ export function installGameNavigation(gameId, options = {}) {
       else { if(panel.tagName==="DIALOG")panel.close(); restart(); }
     }));
     const end=panel.id==="gameOverOverlay"||panel.id==="overlayEnd";
-    const endHome=make("a","오락실");endHome.classList.add("arcade-result-home");
+    const endHome=make("a","홈");endHome.classList.add("arcade-result-home");
     mountLikeButton(gameId,row);row.append(endHome);
     if(!(end&&gameId==="zodiac-run")){
       const button=make("button","닫기",close);
@@ -188,4 +188,6 @@ export function installGameNavigation(gameId, options = {}) {
   }
   sync();
 }
+
+
 

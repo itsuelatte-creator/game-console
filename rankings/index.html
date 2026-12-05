@@ -19,15 +19,15 @@ h1{font-size:clamp(25px,6vw,40px);letter-spacing:-.04em}
 #panel .arcade-inline-ranking ol{max-height:none}
 </style>
 <style>#tabs button[aria-selected=true]{background:#a7ebff!important;color:#152849!important;border:1px solid #d4f7ff!important;box-shadow:inset 0 -3px #3896d6,0 2px 12px #4ec8ff6b!important}#tabs button[aria-selected=false]{background:#202942!important;color:#d7def4!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="stars">
 <main>
-<header><h1>게임 랭킹</h1><a class="arcade-standard" href="../">오락실</a></header>
+<header><h1>게임 랭킹</h1><a class="arcade-standard" href="../">홈</a></header>
 <div id="tabs" role="tablist" aria-label="랭킹을 확인할 게임"></div>
 <div id="panel" role="tabpanel"></div>
 </main>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount } from "../js/arcade-ranking-panel.js?v=touch-ranking";
+import { makeRankingPanel, getGameRankingCount } from "../js/arcade-ranking-panel.js?v=rank-columns";
 const games=[["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","별빛 지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
 const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel");
 const views=new Map(), buttons=new Map(), counts=new Map();
@@ -76,3 +76,5 @@ void orderByRecords();
 </script>
 </body>
 </html>
+
+

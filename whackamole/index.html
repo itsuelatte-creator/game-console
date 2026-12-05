@@ -1026,7 +1026,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
 .hole.kind-crystal.up::after{content:"✦";position:absolute;right:11%;top:12%;z-index:4;color:#dbfffb;text-shadow:0 0 13px #81fff5;pointer-events:none}
 .hole.up .mole{filter:drop-shadow(0 4px 5px #0c102980)}
 .hole.hit .mole{filter:brightness(1.25) drop-shadow(0 0 12px #fee0ac90)}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 
 <body data-arcade-theme="garden">
   <div id="appShell">
@@ -1043,7 +1043,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
             <button class="btn primary" id="btnStart" type="button">게임 시작</button>
             <button class="btn" id="btnHow" type="button" hidden>게임방법</button>
             <button class="btn" id="btnRank" type="button">랭킹</button>
-            <a class="btn arcade-corner-home" href="../">오락실</a>
+            <a class="btn arcade-corner-home" href="../">홈</a>
             <button class="btn" id="btnFullscreen" type="button">전체화면</button>
 
             <div class="toggle" id="toggleSound" role="button" aria-pressed="true" tabindex="0">
@@ -1206,10 +1206,10 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
       <div class="overlay" id="overlayRank">
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
           <div class="modalHead">
-            <h2 id="rankTitle">공용 랭킹 TOP 10</h2>
+            <h2 id="rankTitle">TOP 10</h2>
             <div class="rank-actions">
               <button class="btn" id="btnRankClose" type="button">닫기</button>
-              <a class="btn" href="../">오락실</a>
+              <a class="btn" href="../">홈</a>
             </div>
           </div>
           <div class="modalBody">
@@ -1246,9 +1246,9 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
               <button class="btn primary" id="btnSaveScore" type="button" hidden>저장 다시 시도</button>
             </div>
             <div class="rowBtns">
-              <section class="arcade-end-rank" aria-label="공용 랭킹"><strong>공용 랭킹 TOP 10</strong><p id="end-rank-status" role="status"></p><p id="end-rank-personal"></p><ol class="rankList" id="end-rank-list"></ol></section>
+              <section class="arcade-end-rank" aria-label="공용 랭킹"><strong>TOP 10</strong><p id="end-rank-status" role="status"></p><p id="end-rank-personal"></p><ol class="rankList" id="end-rank-list"></ol></section>
               <button class="btn" id="btnEndRank" type="button">랭킹</button>
-              <button class="btn primary" id="btnRestart" type="button">재시작</button><a class="arcade-standard" href="../">오락실</a>
+              <button class="btn primary" id="btnRestart" type="button">재시작</button><a class="arcade-standard" href="../">홈</a>
             </div>
           </div>
         </div>
@@ -1588,7 +1588,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
         const boardRequest = rankings.getRanking(GAME_ID, 10).then(async rows => {
           if (request !== rankRequest) return;
           statusNode.textContent = rows.length ? "" : "아직 기록이 없습니다.";
-          const { rankCard } = await import("../js/rank-card.js");
+          const { rankCard } = await import("../js/rank-card.js?v=rank-columns");
           if (request !== rankRequest) return;
           listNode.replaceChildren(...rows.map(row => {
             const item = document.createElement("li");
@@ -2355,13 +2355,15 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
     });
   </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=touch-ranking";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=home-label";
 installGameNavigation("whackamole", {"likeAnchor":"#btnStart","how":"btnHow","rankTarget":"btnRank","restart":"btnStart","sound":"toggleSound","results":[{"panel":"#overlayRank","anchor":".rank-actions","close":"btnRankClose","restartByClose":true},{"panel":"#overlayEnd","anchor":"#btnRestart","close":"btnEndClose"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 <script>document.body.append(document.querySelector(".arcade-corner-home"));</script>
 </body>
 </html>
+
+
 
 
 

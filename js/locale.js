@@ -12,6 +12,7 @@ export function setLanguage(code) {
 const dictionary = new Map([
 ["달콤한 오락실","Sweet Arade","Sweet Arade","Sweet Arade"],
 ["오락실","Arcade","ゲームセンター","游戏厅"],
+["홈","Home","ホーム","首页"],
 ["오락실 메인","Arcade","ゲームセンター","游戏厅"],
 ["게임 랭킹","Game rankings","ゲームランキング","游戏排行榜"],
 ["랭킹","Rankings","ランキング","排行榜"],
@@ -183,6 +184,7 @@ const dictionary = new Map([
 const extraLanguages = ["zh-TW","es","pt-BR","fr","de","it","id","th","vi"];
 const extra = new Map(`
 공지사항|公告|Anuncios|Avisos|Annonces|Ankündigungen|Annunci|Pengumuman|ประกาศ|Thông báo
+홈|首頁|Inicio|Início|Accueil|Startseite|Home|Beranda|หน้าแรก|Trang chủ
 오락실|遊戲廳|Salón arcade|Arcade|Arcade|Spielhalle|Sala giochi|Arkade|อาร์เคด|Khu trò chơi
 언어|語言|Idioma|Idioma|Langue|Sprache|Lingua|Bahasa|ภาษา|Ngôn ngữ
 프로필|個人資料|Perfil|Perfil|Profil|Profil|Profilo|Profil|โปรไฟล์|Hồ sơ
@@ -280,6 +282,7 @@ if (column !== undefined) {
     }
   }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
 }
+
 
 
 

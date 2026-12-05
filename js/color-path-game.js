@@ -1,5 +1,5 @@
 import { createColorPathPuzzle, extendColorPath, colorPathHint } from "./color-path-puzzle.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=touch-ranking";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=home-label";
 
 const $=id=>document.getElementById(id);
 // All continuous-run scores must sort above the legacy per-stage range.
@@ -172,7 +172,7 @@ async function loadRank(){
     status.textContent=continuous.length?"":"아직 연속 도전 기록이 없어요.";
     for(const row of continuous){
       const item=document.createElement("li");
-      (await import("./rank-card.js")).rankCard(item, row.rank, row.nickname, record(row.score));
+      (await import("./rank-card.js?v=rank-columns")).rankCard(item, row.rank, row.nickname, record(row.score));
       list.append(item);
     }
     $("personal").textContent=rank===null||best<cohort?"아직 내 연속 도전 기록이 없어요.":"내 최고 기록 "+record(best)+" · "+rank+"위";
@@ -205,4 +205,5 @@ $("show-rank").onclick=()=>showRank();
 ranking.addEventListener("close",()=>{if(runStart===null&&!$("start").hidden)$("start").focus();});
 installGameNavigation(gameId,{likeAnchor:"#show-rank",rankTarget:"show-rank",restart:"start",
   results:[{panel:"#ranking",restartByClose:true}]});
+
 

@@ -191,7 +191,7 @@
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(header a[href="../"]){display:none!important}</style>
 <style>#tapHint{display:none!important} #gameWrap .hud{top:calc(34px + env(safe-area-inset-top))}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="sunset">
 <div id="gameWrap">
   <canvas id="game"></canvas>
@@ -221,7 +221,7 @@
       <div class="rank-actions">
         <button class="startBtn" id="startBtn" type="button">게임 시작</button>
         <button class="rank-btn" id="showRunRank" type="button">랭킹</button>
-        <a class="rank-btn" href="../">오락실</a>
+        <a class="rank-btn" href="../">홈</a>
       </div>
       <div class="sub">18초를 버틸 때마다 다음 단계로 넘어가요. 장애물 간격은 매번 달라요.</div>
     </div>
@@ -234,14 +234,14 @@
       <p id="runSaveStatus" role="status"></p>
       <button class="rank-btn" id="retryRank" type="button" hidden>저장 다시 시도</button>
       <section class="run-ranking" id="resultRanking" aria-label="공용 랭킹">
-        <h3>공용 랭킹 TOP 10</h3>
+        <h3>TOP 10</h3>
         <p class="rank-status" role="status"></p>
         <ol class="rank-rows"></ol>
         <p class="rank-personal"></p>
       </section>
       <div class="rank-actions">
         <button class="restartBtn" id="restartBtn" type="button">재시작</button>
-        <a class="rank-btn" href="../">오락실</a>
+        <a class="rank-btn" href="../">홈</a>
       </div>
       <div class="sub">캐릭터 선택은 처음 화면에서 바꿀 수 있어요.</div>
     </div>
@@ -261,12 +261,12 @@
 </dialog>
 <dialog id="runRankDialog" aria-labelledby="runRankTitle">
   <section class="run-ranking" id="startRanking">
-    <h2 id="runRankTitle">공용 랭킹 TOP 10</h2>
+    <h2 id="runRankTitle">TOP 10</h2>
     <p class="rank-status" role="status"></p>
     <ol class="rank-rows"></ol>
     <p class="rank-personal"></p>
   </section>
-  <form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="startBtn">재시작</button><button class="rank-btn" autofocus>닫기</button><a class="rank-btn" href="../">오락실</a></form>
+  <form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="startBtn">재시작</button><button class="rank-btn" autofocus>닫기</button><a class="rank-btn" href="../">홈</a></form>
 </dialog>
 <script>
 (() => {
@@ -979,7 +979,7 @@
         return;
       }
       const publicRequest = rankings.getRanking(GAME_ID, 10).then(async entries => {
-        const { rankCard } = await import("../js/rank-card.js");
+        const { rankCard } = await import("../js/rank-card.js?v=rank-columns");
         if (!current()) return;
         status.textContent = entries.length ? "" : "아직 등록된 기록이 없어요.";
         for (const entry of entries) {
@@ -1078,12 +1078,14 @@
 })();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=touch-ranking";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=home-label";
 installGameNavigation("zodiac-run", {"likeAnchor":"#showRunRank","rankTarget":"showRunRank","restart":"startBtn","results":[{"panel":"#runRankDialog"},{"panel":"#gameOverOverlay","anchor":"#restartBtn","close":"restartBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
 
 
 

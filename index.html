@@ -611,8 +611,8 @@
     .console-stats .subscribers strong{color:#a9e9ff}
   </style>
   <meta name="theme-color" content="#080914" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/arcade-180.png" />
+  <link rel="manifest" href="./manifest.webmanifest?v=app-icon" />
+  <link rel="icon" type="image/png" href="./icons/sweet-arcade-192.png"><link rel="apple-touch-icon" sizes="180x180" href="./icons/sweet-arcade-180.png" />
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="달콤한 오락실">
@@ -891,7 +891,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css"><script type="module" src="./js/locale.js"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:grid;place-items:center;width:67px;aspect-ratio:1;border:2px solid #fbe6a8;border-radius:50%;background:radial-gradient(circle at 34% 20%,#fff3be,#bc7e46 55%,#594052);color:#261d39;font:55px/1 Georgia,serif;box-shadow:inset 0 2px 8px #fff7,0 5px 15px #110b2c88}</style></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -926,6 +926,7 @@
       <span class="subscribers"><strong id="console-members">—</strong> 가입자</span>
     </aside>
       <div class="console-tools">
+        <a href="./notices/" class="player-id console-tool console-notices" aria-label="공지사항" title="공지사항"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v5h4l9 4V6l-9 4H4zm4 5 2 5m9-10 2-2m-2 7 2 2"/></svg></a>
         <div class="console-toolbox">
           <button id="profile-button" class="player-id console-tool" type="button" aria-label="프로필" aria-controls="profile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
           <div id="profile-menu" class="console-popover" hidden><strong data-game-id id="profile-id"></strong><button id="player-id" class="player-id" type="button" aria-haspopup="dialog">게임 ID 수정</button></div>
@@ -944,7 +945,6 @@
       <div class="hero-actions">
         <button id="install-app" class="player-id install-app" type="button" hidden>앱 설치</button>
         <div class="hero-share-support">
-          <a class="support-gold" href="./notices/">공지사항</a>
           <a class="support-gold" href="./support/"><span aria-hidden="true">🏆</span> 후원하기</a>
         </div>
       </div>
@@ -998,7 +998,7 @@
       </a>
 
       <a class="game-card" href="./saju/">
-        <div class="thumb saju-thumb" aria-hidden="true"><span class="saju-card-icon">☯</span></div>
+        <div class="thumb saju-thumb" aria-hidden="true"><img class="saju-card-icon" src="./assets/saju-card.png" alt="" width="384" height="384"></div>
         <div class="label"><span class="name">사주운세</span></div>
       </a>
       <a class="game-card" href="./lotto/" style="--sprite-x:-555px;--sprite-y:-330px">
@@ -1246,7 +1246,7 @@
     })();
   </script>
   <script type="module">
-    import { markSupporter } from "./js/rank-card.js";
+    import { markSupporter } from "./js/rank-card.js?v=rank-columns";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js";
     const arcade = document.querySelector("main.wrap");
     const menus = [["profile-button","profile-menu"],["language-button","language-menu"]];
@@ -1367,7 +1367,7 @@
     async function refreshLeaders(){
       const version=++leaderVersion;
       try{
-        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=touch-ranking");
+        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=rank-columns");
         const cards=gameCards.filter(card=>card.id!=="lotto"&&card.id!=="saju")
           .sort((a,b)=>titleOrder.compare(a.title,b.title));
         const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));
@@ -1801,6 +1801,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 

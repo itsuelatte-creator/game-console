@@ -6,10 +6,10 @@
 <script src="../js/arcade-clock.js"></script>
 <link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking"><link rel="stylesheet" href="../js/puzzle-collection.css">
 <style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="velvet" data-puzzle="sudoku">
 <main>
-  <header><h1>스도쿠</h1><a href="../" class="arcade-standard">오락실</a></header>
+  <header><h1>스도쿠</h1><a href="../" class="arcade-standard">홈</a></header>
   <p>가로·세로·3×3 구역마다 숫자 1부터 9까지 채워 보세요.</p>
   <div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹</button></div>
   <div class="stats"><span>단계 <b id="stage">1 / 20</b></span><span>진행 <b id="progress">—</b></span><span>누적 시간 <b id="time">0.000초</b></span></div>
@@ -23,7 +23,7 @@
   </div>
 </main>
 <dialog id="ranking" aria-labelledby="rank-title">
-  <h2 id="rank-title">공용 랭킹 TOP 10</h2><p id="result"></p><p id="rank-status" role="status"></p>
+  <h2 id="rank-title">TOP 10</h2><p id="result"></p><p id="rank-status" role="status"></p>
   <ol id="rank-list"></ol><p id="personal"></p><p id="save-status" role="status"></p>
   <button id="retry" type="button" hidden>저장 다시 시도</button>
   <form method="dialog"><button autofocus>닫기</button></form>
@@ -31,3 +31,5 @@
 <script type="module" src="../js/puzzle-collection.js?v=touch-ranking"></script>
 </body>
 </html>
+
+

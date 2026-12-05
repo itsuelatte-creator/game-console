@@ -1,4 +1,4 @@
-.arcade-rank-card{display:grid!important;grid-template-columns:2rem minmax(0,1fr) auto;align-items:center;gap:8px;margin:0 0 4px;padding:5px 9px;border:1px solid #8796d055;border-radius:8px;background:#202842;color:#fff;text-align:left;list-style:none}
+.arcade-rank-card{display:grid!important;grid-template-columns:1.7rem 1.45rem minmax(0,1fr) auto;align-items:center;gap:8px;margin:0 0 4px;padding:5px 9px;border:1px solid #8796d055;border-radius:8px;background:#202842;color:#fff;text-align:left;list-style:none}
 .arcade-rank-place{text-align:center;font-weight:800}
 .arcade-rank-id{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arcade-rank-score{color:#ffe5a2;white-space:nowrap;text-align:right}
@@ -28,3 +28,7 @@ html:not([lang=ko]) .localized-hall-title{display:block}
 .arcade-inline-ranking .arcade-rank-card{min-height:45px;padding-inline:10px;margin-bottom:6px}
 .arcade-rank-place{font-variant-numeric:tabular-nums}
 .supporter-medal{display:inline-grid;place-items:center;width:1.2em;height:1.35em;background:linear-gradient(145deg,#ffe7a4,#ad712d);color:#39230c;clip-path:polygon(0 0,50% 9%,100% 0,95% 65%,80% 85%,50% 100%,20% 85%,5% 65%);vertical-align:middle;line-height:1}
+
+.arcade-rank-medal{text-align:center;line-height:1}
+.console-tools .console-notices{border:1px solid #a0a9cf66;border-radius:10px;background:#282440;color:#f4ecff;text-decoration:none}
+.console-tools .console-notices:focus-visible{outline:2px solid #ffdf99;outline-offset:2px}

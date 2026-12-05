@@ -1,4 +1,4 @@
-import { rankCard } from "./rank-card.js";
+import { rankCard } from "./rank-card.js?v=rank-columns";
 import { getRanking, countRankingRecords } from "./ranking.js?v=touch-ranking";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
@@ -22,7 +22,7 @@ export function makeRankingPanel(game){
   const panel=document.createElement("section");
   panel.className="arcade-inline-ranking";
   const heading=document.createElement("h2");
-  heading.textContent="공용 랭킹 TOP 10";
+  heading.textContent="TOP 10";
   const status=document.createElement("p");
   status.setAttribute("role","status");
   const list=document.createElement("ol");
@@ -57,4 +57,6 @@ export function getGameRankingCount(game) {
     game === "color-path" ? 4000000000000 : continuous.has(game) ? 100000000000 : 0;
   return countRankingRecords(rankingId(game),minimum);
 }
+
+
 

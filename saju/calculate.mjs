@@ -35,7 +35,7 @@ export function convertDate({ year, month, day, calendar, leap }) {
 }
 
 export const hourIndex = (hour, minute) => Math.floor(mod(hour * 60 + minute + 30, 1440) / 120);
-function tenGod(day, other) {
+export function tenGod(day, other) {
   const a = stems.indexOf(day), b = stems.indexOf(other);
   const relation = mod(Math.floor(b / 2) - Math.floor(a / 2), 5);
   return [["비견","겁재"],["식신","상관"],["편재","정재"],["편관","정관"],["편인","정인"]][relation][mod(a - b, 2)];
@@ -119,4 +119,5 @@ export function compatibility(a, b) {
   const score = Math.max(0,Math.min(100,65 + (relation===0?5:relation===1||relation===4?8:-5) + (union?9:0) - (clash?10:0) - (penalty?5:0) + complement.length*3 + helpful*4));
   return {score,relationName,union,clash,penalty,complement,helpful};
 }
+
 

@@ -35,10 +35,10 @@
 <link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,#start-game,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="glass">
 <main>
-  <header><h1>컬러병 맞추기</h1><a class="home" href="../">오락실</a></header>
+  <header><h1>컬러병 맞추기</h1><a class="home" href="../">홈</a></header>
   <p>병을 하나 고른 뒤, 비어 있거나 맨 위 색이 같은 병에 부으세요. 같은 색 네 칸씩 모으면 클리어예요.</p>
   <div class="stats"><span>스테이지 <strong id="level">1</strong></span><span>남은 시간 <strong id="color-time">30.0초</strong></span><span>이동 <strong id="moves">0</strong></span><span>이 단계 최소 이동 <strong id="best">—</strong></span></div>
   <div class="actions"><button id="start-game" type="button">게임 시작</button><button id="show-ranking" type="button">랭킹</button></div>
@@ -51,14 +51,14 @@
   </div>
 </main>
 <dialog id="color-ranking" aria-labelledby="color-rank-title">
-  <h2 id="color-rank-title">공용 랭킹 TOP 10</h2>
+  <h2 id="color-rank-title">TOP 10</h2>
   <p id="color-result"></p><p id="color-rank-status" role="status"></p>
   <ol id="color-rank-list"></ol><p id="color-personal"></p>
   <p id="color-save-status" role="status"></p>
   <div class="actions"><button id="color-retry" type="button" hidden>저장 다시 시도</button></div>
   <form method="dialog" class="actions">
     <button class="arcade-standard arcade-start" type="button" data-arcade-restart="start-game">재시작</button>
-    <a class="arcade-standard" href="../">오락실</a><button autofocus>닫기</button>
+    <a class="arcade-standard" href="../">홈</a><button autofocus>닫기</button>
   </form>
 </dialog>
 <script>
@@ -265,7 +265,7 @@
       rankStatus.textContent = timed.length ? "" : "아직 시간제 기록이 없어요.";
       for (const row of timed) {
         const item = document.createElement("li");
-        (await import("../js/rank-card.js")).rankCard(item, row.rank, row.nickname, formatScore(row.score));
+        (await import("../js/rank-card.js?v=rank-columns")).rankCard(item, row.rank, row.nickname, formatScore(row.score));
         list.append(item);
       }
       personal.textContent = rank === null || best<timedStride ? "아직 내 기록이 없어요." : "내 최고 기록 " + formatScore(best) + " · " + rank + "위";
@@ -336,12 +336,14 @@
   status.textContent = "게임 시작을 누르면 병 퍼즐이 열려요.";
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=touch-ranking";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=home-label";
 installGameNavigation("colorbottles", {"likeAnchor":"#start-game","rankTarget":"show-ranking","restart":"start-game","results":[{"panel":"#color-ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
 
 
 

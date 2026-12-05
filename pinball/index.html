@@ -41,10 +41,10 @@
 <link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#rank,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="chrome">
 <main>
-  <header><h1>핀볼</h1><a class="arcade-home" href="../">오락실</a></header>
+  <header><h1>핀볼</h1><a class="arcade-home" href="../">홈</a></header>
   <div class="stats"><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="balls">3</strong></span></div><div class="actions arcade-one-row"><button id="rank">랭킹</button></div>
   <div class="cabinet"><canvas id="table" width="360" height="580" aria-label="핀볼 테이블"></canvas></div>
   <div class="table-stats"><span id="combo">배수 ×1</span><span id="targets">타깃 0 / 3</span><span id="bonus">추가 공 대기</span></div>
@@ -59,9 +59,9 @@
   <button id="retry" hidden>저장 다시 시도</button>
 </main>
 <dialog id="board" aria-labelledby="board-title">
-  <p id="pinball-result" role="status"></p><h2 id="board-title">공용 랭킹 TOP 10</h2>
+  <p id="pinball-result" role="status"></p><h2 id="board-title">TOP 10</h2>
   <p id="personal"></p><p id="board-status" role="status"></p><ol id="rows"></ol>
-  <button id="pinball-rank-retry" type="button" hidden>저장 다시 시도</button><form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart-all">재시작</button><button autofocus>닫기</button><a class="arcade-home" href="../">오락실</a></form>
+  <button id="pinball-rank-retry" type="button" hidden>저장 다시 시도</button><form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart-all">재시작</button><button autofocus>닫기</button><a class="arcade-home" href="../">홈</a></form>
 </dialog>
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -405,7 +405,7 @@ async function loadBoard() {
   if (!rankings) { $("board-status").textContent = $("player").textContent; return; }
   $("board-status").textContent = "순위표를 불러오고 있어요.";
   const shared = rankings.getRanking("pinball", 10).then(async rows => {
-        const { rankCard } = await import("../js/rank-card.js");
+        const { rankCard } = await import("../js/rank-card.js?v=rank-columns");
     if (!current()) return;
     $("board-status").textContent = rows.length ? "" : "아직 기록이 없어요.";
     for (const row of rows) {
@@ -505,12 +505,14 @@ requestAnimationFrame(frame);
 void connect();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=touch-ranking";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=home-label";
 installGameNavigation("pinball", {"likeAnchor":"#rank","rankTarget":"rank","restartEvent":true,"results":[{"panel":"#board"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
 
 
 

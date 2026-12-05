@@ -67,7 +67,7 @@
 <style>body[data-arcade-phase=playing] :is(#startBtn,#pauseBtn,#restartBtn,#fullscreenBtn,#soundBtn,#hudRankBtn,header a[href="../"]){display:none!important}</style>
 <style>#startOverlay{display:none!important}#overlayStartBtn{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;z-index:86}body:is([data-arcade-phase=playing],[data-arcade-phase=result]) #overlayStartBtn{display:none!important}.hud .brand,.hud .side,.hud .stats .stat:not(:has(#scoreValue)){display:none!important}.hud .stats{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:4px 12px;min-width:76px;display:block}.hud .stats .stat{display:flex;align-items:center;gap:7px}</style>
 <style>.hud .stats{top:10px!important;bottom:auto!important;left:50%;transform:translateX(-50%);z-index:8}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="jungle">
   <button class="arcade-standard arcade-start" id="overlayStartBtn" disabled>게임 시작</button>
   <div id="app">
@@ -113,7 +113,7 @@
 
           <button class="secondary" id="overlayHowBtn" hidden>게임방법</button>
           <button class="secondary" id="startRankBtn">랭킹</button>
-          <a class="secondary arcade-home" href="../">오락실</a>
+          <a class="secondary arcade-home" href="../">홈</a>
         </div>
         <p id="playerStatus" role="status">게임 ID를 확인하고 있어요.</p>
       </div>
@@ -127,13 +127,13 @@
         <p id="saveStatus" role="status"></p>
         <button class="secondary" id="retrySaveBtn" hidden>저장 다시 시도</button>
         <div class="shared-rank">
-          <h3>공용 랭킹 TOP 10</h3>
+          <h3>TOP 10</h3>
           <p class="rank-personal" role="status"></p>
           <p class="rank-status" role="status"></p>
           <ol class="rank-list"></ol>
         </div>
         <div class="cta-row">
-          <button class="primary" id="retryBtn">재시작</button><a class="arcade-standard" href="../">오락실</a>
+          <button class="primary" id="retryBtn">재시작</button><a class="arcade-standard" href="../">홈</a>
           <button class="secondary" id="closeOverBtn">닫기</button>
           <button class="secondary" id="endRankBtn">랭킹</button>
         </div>
@@ -142,12 +142,12 @@
 
     <dialog class="rank-dialog" id="rankDialog" aria-labelledby="rankDialogTitle">
       <div class="shared-rank">
-        <h3 id="rankDialogTitle">공용 랭킹 TOP 10</h3>
+        <h3 id="rankDialogTitle">TOP 10</h3>
         <p class="rank-personal" role="status"></p>
         <p class="rank-status" role="status"></p>
         <ol class="rank-list"></ol>
       </div>
-      <form method="dialog" class="cta-row"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="retryBtn">재시작</button><button class="secondary" autofocus>닫기</button><a class="secondary arcade-home" href="../">오락실</a></form>
+      <form method="dialog" class="cta-row"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="retryBtn">재시작</button><button class="secondary" autofocus>닫기</button><a class="secondary arcade-home" href="../">홈</a></form>
     </dialog>
 
     <div class="toast" id="toast">BOOST</div>
@@ -556,7 +556,7 @@ async function loadRankings(overlay) {
 
   const { rankings } = session;
   const boardRequest = rankings.getRanking(GAME_ID, 10).then(async rows => {
-        const { rankCard } = await import("../js/rank-card.js");
+        const { rankCard } = await import("../js/rank-card.js?v=rank-columns");
     if (!current()) return;
     status.textContent = rows.length ? "" : "아직 점수 기록이 없습니다.";
     for (const row of rows) {
@@ -708,12 +708,14 @@ requestAnimationFrame(function(ts){lastTime=ts;tick(ts);});
 
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=touch-ranking";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=home-label";
 installGameNavigation("snake", {"likeAnchor":"#startRankBtn","how":"overlayHowBtn","rankTarget":"hudRankBtn","restart":"restartBtn","sound":"soundBtn","results":[{"panel":"#rankDialog"},{"panel":"#gameOverOverlay","anchor":".cta-row","close":"closeOverBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
 
 
 

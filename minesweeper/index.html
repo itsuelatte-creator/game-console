@@ -38,10 +38,10 @@
 <link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,#restart,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="stars">
 <main>
-  <header><h1>별빛 지뢰찾기</h1><a class="arcade-home" href="../">오락실</a></header>
+  <header><h1>별빛 지뢰찾기</h1><a class="arcade-home" href="../">홈</a></header>
   <div class="controls">
     <strong id="stage"></strong>
     <button id="flag-mode" type="button" aria-pressed="false">🚩 깃발 모드</button>
@@ -54,14 +54,14 @@
   <p>숫자는 주변 지뢰의 개수예요. PC에서는 우클릭, 모바일에서는 깃발 모드로 표시하세요. 열린 숫자 칸을 누르면 주변 깃발 수가 맞을 때 나머지 칸이 열려요.</p>
 </main>
 <dialog id="ranking" aria-labelledby="rank-title">
-  <h2 id="rank-title">공용 랭킹 TOP 10</h2>
+  <h2 id="rank-title">TOP 10</h2>
   <p id="rank-result"></p>
   <p id="rank-status" role="status"></p>
   <ol id="rank-list"></ol>
   <p id="rank-personal"></p>
   <p id="rank-save" role="status"></p>
   <button id="retry-rank" type="button" hidden>기록 저장 다시 시도</button>
-  <form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart">재시작</button><button autofocus>닫기</button><a class="arcade-home" href="../">오락실</a></form>
+  <form method="dialog" class="rank-actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="restart">재시작</button><button autofocus>닫기</button><a class="arcade-home" href="../">홈</a></form>
 </dialog>
 <script type="module">
   function stageSettings(stage) {
@@ -165,7 +165,7 @@
       if (!player) { status.textContent = "오락실 메인에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요."; return; }
 
       const shared = service.getRanking(GAME_ID, 10).then(async rows => {
-        const { rankCard } = await import("../js/rank-card.js");
+        const { rankCard } = await import("../js/rank-card.js?v=rank-columns");
         if (!current()) return;
         status.textContent = rows.length ? "" : "아직 클리어 기록이 없어요.";
         for (const row of rows) {
@@ -373,12 +373,14 @@
   setInterval(updateTime, 200);
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=touch-ranking";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=home-label";
 installGameNavigation("minesweeper", {"likeAnchor":"#show-ranking","rankTarget":"show-ranking","restart":"restart","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
 
 
 

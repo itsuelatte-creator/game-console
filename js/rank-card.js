@@ -28,7 +28,11 @@ export function rankCard(element, rank, nickname, score) {
   element.classList.add("arcade-rank-card");
   const place = document.createElement("span");
   place.className = "arcade-rank-place";
-  place.textContent = [null, "🥇", "🥈", "🥉"][Number(rank)] ?? "#" + rank;
+  place.textContent = String(rank);
+  const medal = document.createElement("span");
+  medal.className = "arcade-rank-medal";
+  medal.textContent = [null, "🥇", "🥈", "🥉"][Number(rank)] ?? "";
+  medal.setAttribute("aria-hidden", "true");
   place.setAttribute("aria-label", translate("순위") + " " + rank);
   const name = document.createElement("span");
   name.className = "arcade-rank-id";
@@ -37,7 +41,8 @@ export function rankCard(element, rank, nickname, score) {
   const result = document.createElement("strong");
   result.className = "arcade-rank-score";
   result.textContent = score;
-  element.replaceChildren(place, name, result);
+  element.replaceChildren(place, medal, name, result);
 }
+
 
 

@@ -54,10 +54,10 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
 <link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="stadium">
 <main>
-<header><h1>숫자 야구</h1><a class="button" href="../">오락실</a></header>
+<header><h1>숫자 야구</h1><a class="button" href="../">홈</a></header>
 <p>서로 다른 숫자 3개를 맞히세요. 숫자와 자리가 모두 맞으면 스트라이크(S), 숫자만 맞으면 볼(B)이에요. 첫 숫자는 0이 아니에요. 10번 안에 맞히세요.</p>
 <div class="metrics"><span>기록 <strong id="time">0.000초</strong></span><span>남은 기회 <strong id="attempts">10</strong></span></div>
 <div class="actions"><button class="primary" id="start" type="button">게임 시작</button><button id="show-ranking" type="button">랭킹</button></div>
@@ -82,7 +82,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
   <p id="result"></p><p id="rank-status" role="status"></p>
   <ol id="rank-rows"></ol><p id="personal"></p><p id="save-status" role="status"></p>
   <button id="retry" type="button" hidden>저장 다시 시도</button>
-  <form method="dialog" class="actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="start">재시작</button><button autofocus>닫기</button><a class="button" href="../">오락실</a></form>
+  <form method="dialog" class="actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="start">재시작</button><button autofocus>닫기</button><a class="button" href="../">홈</a></form>
 </dialog>
 <script>
 (() => {
@@ -194,7 +194,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
       if(!current())return;
       if(!player){status.textContent="오락실 메인에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";return;}
       const shared=ranks.getRanking(GAME_ID,10).then(async records=>{
-        const { rankCard } = await import("../js/rank-card.js");
+        const { rankCard } = await import("../js/rank-card.js?v=rank-columns");
         if(!current())return;
         status.textContent=records.length?"":"아직 성공 기록이 없어요.";
         for(const record of records){
@@ -245,12 +245,14 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
 })();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=touch-ranking";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=home-label";
 installGameNavigation("number-baseball", {"likeAnchor":"#start","rankTarget":"show-ranking","restart":"start","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
 
 
 

@@ -71,10 +71,10 @@
 <link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-rank,#reset,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="velvet">
 <main id="memory-game">
-  <header><h1>기억력 챌린지</h1><a class="button" href="../">오락실</a></header>
+  <header><h1>기억력 챌린지</h1><a class="button" href="../">홈</a></header>
   <div class="hud">
     <span>라운드 <strong id="round">1</strong></span>
     <span>목숨 <strong id="lives">3</strong></span>
@@ -101,12 +101,12 @@
   </div>
 </main>
 <dialog id="ranking" aria-labelledby="rank-title">
-  <h2 id="rank-title">공용 랭킹 TOP 10</h2>
+  <h2 id="rank-title">TOP 10</h2>
   <p id="rank-result"></p><p id="rank-status" role="status"></p>
   <ol id="rank-rows"></ol><p id="rank-personal"></p>
   <p id="rank-save" role="status"></p>
   <button id="rank-retry" type="button" hidden>저장 다시 시도</button>
-  <form method="dialog" class="actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="reset">재시작</button><button autofocus>닫기</button><a class="button" href="../">오락실</a></form>
+  <form method="dialog" class="actions"><button class="arcade-standard arcade-start" type="button" data-arcade-restart="reset">재시작</button><button autofocus>닫기</button><a class="button" href="../">홈</a></form>
 </dialog>
 <script>
 (() => {
@@ -189,7 +189,7 @@
       if(!current())return;
       if(!player){status.textContent="오락실 메인에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";return;}
       const shared=rankings.getRanking(GAME_ID,10).then(async entries=>{
-        const { rankCard } = await import("../js/rank-card.js");
+        const { rankCard } = await import("../js/rank-card.js?v=rank-columns");
         if(!current())return;
         status.textContent=entries.length?"":"아직 저장된 점수가 없어요.";
         for(const entry of entries){
@@ -412,12 +412,14 @@
 })();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=touch-ranking";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=home-label";
 installGameNavigation("card-memory", {"likeAnchor":"#show-rank","rankTarget":"show-rank","restart":"reset","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
 
 
 

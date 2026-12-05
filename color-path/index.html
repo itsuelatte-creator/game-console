@@ -30,10 +30,10 @@ button{color:#f2efff;background:linear-gradient(#32365c,#1b2343);border:1px soli
 @media(prefers-reduced-motion:reduce){.cell[data-hint]{animation:none}}
 </style>
 <style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="color-path">
 <main>
-<header><h1>색길 채우기</h1><a href="../" class="arcade-standard">오락실</a></header>
+<header><h1>색길 채우기</h1><a href="../" class="arcade-standard">홈</a></header>
 <p>색 블록에서 길을 이어 모든 칸을 채워 보세요. 다른 색의 길은 서로 겹칠 수 없어요.</p>
 <div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹</button></div>
 <div class="stats"><span>단계 <b id="stage">1 / 25</b></span><span>채운 칸 <b id="filled">—</b></span><span>남은 시간 <b id="time">30.0초</b></span></div>
@@ -44,7 +44,7 @@ button{color:#f2efff;background:linear-gradient(#32365c,#1b2343);border:1px soli
 </div>
 </main>
 <dialog id="ranking" aria-labelledby="rank-title">
-<h2 id="rank-title">공용 랭킹 TOP 10</h2><p id="result"></p><p id="rank-status" role="status"></p>
+<h2 id="rank-title">TOP 10</h2><p id="result"></p><p id="rank-status" role="status"></p>
 <ol id="rank-list"></ol><p id="personal"></p><p id="save-status" role="status"></p>
 <button id="retry" type="button" hidden>저장 다시 시도</button>
 <form method="dialog"><button autofocus>닫기</button></form>
@@ -52,4 +52,6 @@ button{color:#f2efff;background:linear-gradient(#32365c,#1b2343);border:1px soli
 <script type="module" src="../js/color-path-game.js?v=touch-ranking"></script>
 </body>
 </html>
+
+
 

@@ -28,10 +28,10 @@ svg{width:100%;display:block;touch-action:none;user-select:none}
 @media(prefers-reduced-motion:reduce){.rope .shine{animation:none}}
 </style>
 <style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="thread">
 <main>
-<header><h1>실타래 풀기</h1><a class="arcade-standard" href="../">오락실</a></header>
+<header><h1>실타래 풀기</h1><a class="arcade-standard" href="../">홈</a></header>
 <p>실 끝을 빈 구멍으로 옮겨 겹치지 않게 풀어 보세요. 5분 동안 최대한 많은 단계를 클리어하세요.</p>
 <div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹</button></div>
 <div class="stats"><span>단계 <b id="stage">1 / 24</b></span><span>남은 시간 <b id="time">5:00</b></span><span>이동 <b id="moves">0</b></span><span>교차 <b id="crossings">—</b></span></div>
@@ -54,7 +54,7 @@ svg{width:100%;display:block;touch-action:none;user-select:none}
 </div>
 </main>
 <dialog id="ranking" aria-labelledby="rank-title">
-<h2 id="rank-title">공용 랭킹 TOP 10</h2><p id="result"></p><p id="rank-status" role="status"></p>
+<h2 id="rank-title">TOP 10</h2><p id="result"></p><p id="rank-status" role="status"></p>
 <ol id="rank-list"></ol><p id="personal"></p><p id="save-status" role="status"></p>
 <button id="retry" type="button" hidden>저장 다시 시도</button>
 <form method="dialog"><button autofocus>닫기</button></form>
@@ -62,4 +62,6 @@ svg{width:100%;display:block;touch-action:none;user-select:none}
 <script type="module" src="../js/thread-game.js?v=touch-ranking"></script>
 </body>
 </html>
+
+
 
