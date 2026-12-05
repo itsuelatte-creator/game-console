@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>실타래 풀기 · 달콤한 오락실</title>
 <script src="../js/arcade-clock.js"></script>
-<link rel="stylesheet" href="../js/game-theme.css?v=result-actions">
+<link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <style>
 *{box-sizing:border-box}body[data-arcade-theme]{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 42% 13%,#fff1cf 0,#ecc793 48%,#9f6947 120%);color:#482d23;font:15px/1.5 system-ui,sans-serif}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background:repeating-linear-gradient(96deg,transparent 0 9px,#945f361a 10px 12px,transparent 14px 23px)}
@@ -32,9 +32,9 @@ svg{width:100%;display:block;touch-action:none;user-select:none}
 <body data-arcade-theme="thread">
 <main>
 <header><h1>실타래 풀기</h1><a class="arcade-standard" href="../">홈</a></header>
-<p>실 끝을 빈 구멍으로 옮겨 겹치지 않게 풀어 보세요. 5분 동안 최대한 많은 단계를 클리어하세요.</p>
+<p>실 끝을 빈 구멍으로 옮겨 겹치지 않게 풀어 보세요. 한 단계마다 30초 안에 풀어야 합니다.</p>
 <div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹</button></div>
-<div class="stats"><span>단계 <b id="stage">1 / 24</b></span><span>남은 시간 <b id="time">5:00</b></span><span>이동 <b id="moves">0</b></span><span>교차 <b id="crossings">—</b></span></div>
+<div class="stats"><span>단계 <b id="stage">1 / 24</b></span><span>남은 시간 <b id="time">0:30</b></span><span>이동 <b id="moves">0</b></span><span>교차 <b id="crossings">—</b></span></div>
 <div class="board-frame">
 <svg id="board" viewBox="0 0 440 440" aria-label="실타래 퍼즐판">
   <defs>
@@ -59,7 +59,7 @@ svg{width:100%;display:block;touch-action:none;user-select:none}
 <button id="retry" type="button" hidden>저장 다시 시도</button>
 <form method="dialog"><button autofocus>닫기</button></form>
 </dialog>
-<script type="module" src="../js/thread-game.js?v=touch-ranking"></script>
+<script type="module" src="../js/thread-game.js?v=dec06"></script>
 </body>
 </html>
 

@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>타이밍 스택 · 달콤한 오락실</title>
-<link rel="stylesheet" href="../js/game-theme.css?v=result-actions">
+<link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <link rel="stylesheet" href="../js/global-ui.css?v=rank-columns">
 <link rel="stylesheet" href="./stack.css">
 <script type="module" src="../js/locale.js?v=game-icons"></script>
 <script type="module" src="./stack.js?v=admin-no-rank></script>
 </head><body data-arcade-theme="stars"><main>
-<nav><a class="stack-button" href="../">홈</a></nav>
+<nav id="play-home" hidden><a class="stack-button" href="../">홈</a></nav>
 <section id="intro" class="stack-panel">
 <div class="stack-emblem" aria-hidden="true"><i></i><i></i><i></i></div>
 <h1>타이밍 스택</h1>
 <p>움직이는 블록이 아래 블록과 겹칠 때 탭하세요. 퍼펙트가 5번 이어지면 줄어든 너비가 회복돼요.</p>
-<div class="stack-actions" id="intro-actions"><button class="stack-button primary" type="button" id="play">게임하기</button></div>
+<div class="stack-actions" id="intro-actions"><button class="stack-button primary" type="button" id="play">게임하기</button><span id="intro-like"></span><a class="stack-button" href="../">홈</a></div>
 <div id="intro-ranking"></div>
 </section>
 <section id="playfield" hidden>
@@ -33,6 +33,7 @@
 
 </dialog>
 </main></body></html>
+
 
 
 

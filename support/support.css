@@ -156,3 +156,16 @@
 }
 .hall-plaques li:first-child span { min-height: 92px; font-size: clamp(25px, 6vw, 38px); }
 .hall-status { text-align: center; color: #e1d5ed; }
+
+.hall-banner {display:grid;place-items:center;min-height:clamp(120px,25vw,194px);margin:0;font-size:clamp(23px,7vw,58px);color:#ffe19a;text-shadow:0 2px #653611,0 0 22px #f2a84588;background:url("./hall-banner.svg") center/100% 100% no-repeat}
+.hall-give {margin-inline:auto;width:min(100%,34rem)}
+.hall-give summary {width:max-content;margin-inline:auto;cursor:pointer;list-style:none}
+.hall-give summary::-webkit-details-marker {display:none}
+.hall-give-panel {margin-top:16px;padding:16px;border:1px solid #b9975877;border-radius:16px;background:#20182de6}
+.hall-give-panel p {margin:0 0 12px;line-height:1.6}
+.hall-give-panel p:empty {display:none}
+.hall-give-code {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+#support-code {color:#ffe19a;font-size:1rem;user-select:all}
+.hall-coffee {display:inline-flex;margin-top:4px}
+.hall-plaques li.hall-example {--edge:#8a4d0c;--light:#fff2a8;--mid:#deb045;--ink:#352107;text-align:center}
+.hall-example small {font-weight:700;color:#4b2c09}

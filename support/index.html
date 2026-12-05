@@ -1,15 +1,25 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>후원 명예의 전당 · 달콤한 오락실</title>
-<link rel="stylesheet" href="support.css?v=amount-order"><link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script></head>
+<link rel="stylesheet" href="support.css?v=dec06"><link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script></head>
 <body class="support-page"><main class="support-wrap"><nav class="support-nav" aria-label="페이지 이동"><a href="../">홈</a><a id="manage" href="./admin/" hidden>후원 관리</a></nav>
 <header class="support-hero support-hall-hero">
-  <h1 class="support-art-title"><img src="./hall-title-reference.png" alt="후원 명예의 전당"><span class="localized-hall-title">후원 명예의 전당</span></h1>
+  <h1 class="hall-banner">후원 명예의 전당</h1>
   <p>달콤한 오락실을 응원해주신 소중한 후원자님들입니다.</p>
-  <a class="support-gold" href="./give/"><span aria-hidden="true">♡</span> 후원하기</a>
+  <details class="hall-give" id="give">
+    <summary class="support-gold"><span aria-hidden="true">♡</span> 후원하기</summary>
+    <div class="hall-give-panel">
+      <p>후원은 Buy Me a Coffee를 통해 가능합니다. 후원번호를 복사해 후원 메시지 입력란에 붙여넣어 주세요. 입금이 확인되면 명예의 전당에 명패가 등록됩니다.</p>
+      <div class="hall-give-code"><code id="support-code" translate="no"></code><button class="support-gold" id="support-copy" type="button" disabled>후원번호 복사</button></div>
+      <p id="support-status" role="status"></p>
+      <button class="support-gold" id="support-retry" type="button" hidden>다시 시도</button>
+      <a class="support-gold hall-coffee" id="hall-coffee" target="_blank" rel="noopener noreferrer" translate="no"><span aria-hidden="true">☕</span> Buy Me a Coffee</a>
+    </div>
+  </details>
 </header>
-<ol id="support-plaques" class="hall-plaques"></ol>
+<ol id="support-plaques" class="hall-plaques"><li class="hall-example"><span data-game-id>달콤한 오락실</span><small>예시</small></li></ol>
 <p id="hall-status" class="hall-status" role="status">후원 명패를 불러오고 있어요.</p>
 </main>
+<script type="module" src="./hall-give.js?v=dec06"></script>
 <script type="module">
 import { isAdmin, listPlaques } from "./approval.js?v=amount-order";
 isAdmin().then(admin => { document.querySelector("#manage").hidden = !admin; }).catch(() => {});
@@ -30,7 +40,7 @@ try {
     name.dataset.gameId = "";
     name.textContent = plaque.nickname;
     entry.append(name);
-    list.append(entry);
+    list.insertBefore(entry, list.querySelector(".hall-example"));
     displayed.add(plaque.nickname);
   }
   status.textContent = displayed.size ? "" : "아직 등록된 후원자가 없어요.";

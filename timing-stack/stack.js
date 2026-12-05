@@ -11,7 +11,7 @@ const introRanking = makeRankingPanel(game), endRanking = makeRankingPanel(game)
 endRanking.panel.querySelector("ol").tabIndex = 0;
 el("intro-ranking").append(introRanking.panel);
 el("end-ranking").append(endRanking.panel);
-mountLikeButton(game,el("intro-actions"));
+mountLikeButton(game,el("intro-like"));
 mountLikeButton(game,el("result-like"));
 void introRanking.refresh();
 
@@ -155,6 +155,7 @@ function start() {
 el("play").onclick=()=>{
   mode="ready";
   el("intro").hidden=true;
+  el("play-home").hidden=false;
   el("playfield").hidden=false;
   resize();
   el("start").focus();
@@ -232,6 +233,7 @@ window.addEventListener("arcade-run-rank",event=>{
     el("end-rank").textContent=event.detail.rank+"위";
   }
 });
+
 
 
 
