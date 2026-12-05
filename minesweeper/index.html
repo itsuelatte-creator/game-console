@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>별빛 지뢰찾기</title>
+<title>지뢰찾기</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; color: #fffff9; background: radial-gradient(ellipse at top, #342051, #130e24 65%); min-height: 100dvh; font: 16px system-ui, sans-serif; }
@@ -38,10 +38,10 @@
 <link rel="stylesheet" href="../js/game-theme.css?v=result-actions">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,#restart,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script></head>
 <body data-arcade-theme="stars">
 <main>
-  <header><h1>별빛 지뢰찾기</h1><a class="arcade-home" href="../">홈</a></header>
+  <header><h1>지뢰찾기</h1><a class="arcade-home" href="../">홈</a></header>
   <div class="controls">
     <strong id="stage"></strong>
     <button id="flag-mode" type="button" aria-pressed="false">🚩 깃발 모드</button>
@@ -373,12 +373,14 @@
   setInterval(updateTime, 200);
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=result-actions";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=game-icons";
 installGameNavigation("minesweeper", {"likeAnchor":"#show-ranking","rankTarget":"show-ranking","restart":"restart","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
 
 
 

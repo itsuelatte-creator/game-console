@@ -1026,7 +1026,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
 .hole.kind-crystal.up::after{content:"✦";position:absolute;right:11%;top:12%;z-index:4;color:#dbfffb;text-shadow:0 0 13px #81fff5;pointer-events:none}
 .hole.up .mole{filter:drop-shadow(0 4px 5px #0c102980)}
 .hole.hit .mole{filter:brightness(1.25) drop-shadow(0 0 12px #fee0ac90)}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script></head>
 
 <body data-arcade-theme="garden">
   <div id="appShell">
@@ -2355,13 +2355,14 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
     });
   </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=result-actions";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=game-icons";
 installGameNavigation("whackamole", {"likeAnchor":"#btnStart","how":"btnHow","rankTarget":"btnRank","restart":"btnStart","sound":"toggleSound","results":[{"panel":"#overlayRank","anchor":".rank-actions","close":"btnRankClose","restartByClose":true},{"panel":"#overlayEnd","anchor":"#btnRestart","close":"btnEndClose"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 <script>document.body.append(document.querySelector(".arcade-corner-home"));</script>
 </body>
 </html>
+
 
 
 

@@ -61,3 +61,8 @@
 }
 .arcade-shelves{grid-template-columns:minmax(0,1fr)}
 .arcade-shelf,.shelf-strip{min-width:0}
+
+.game-tile .thumb.reference-game-icon{display:grid;place-items:center;padding:4px;margin-top:4px;background:none;min-height:0;overflow:hidden}
+.game-tile .thumb.reference-game-icon::before{display:none!important;content:none!important}
+.game-tile .thumb.reference-game-icon img{display:block;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;border-radius:8px}
+.game-tile .thumb.reference-game-icon{grid-template: minmax(0,1fr) / minmax(0,1fr)}

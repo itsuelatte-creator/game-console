@@ -1,5 +1,5 @@
 import { createColorPathPuzzle, extendColorPath, colorPathHint } from "./color-path-puzzle.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=result-actions";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=game-icons";
 
 const $=id=>document.getElementById(id);
 // All continuous-run scores must sort above the legacy per-stage range.
@@ -205,6 +205,7 @@ $("show-rank").onclick=()=>showRank();
 ranking.addEventListener("close",()=>{if(runStart===null&&!$("start").hidden)$("start").focus();});
 installGameNavigation(gameId,{likeAnchor:"#show-rank",rankTarget:"show-rank",restart:"start",
   results:[{panel:"#ranking",restartByClose:true}]});
+
 
 
 

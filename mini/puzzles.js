@@ -1,5 +1,5 @@
 import { buildLaser, traceLaser, buildPairs, pairOpen, assignPairs, buildLights, buildMaze, mazeCanMove, neighbors, spawnMerge, moveMerge, mergeMoves } from "./models.mjs";
-import { packedScore } from "./catalog.mjs";
+import { packedScore } from "./catalog.mjs?v=game-icons";
 
 const icons=["🍬","🕹️","⭐","🪐","🎲","🚀","💎","🍩","🔮","🎈","⚡","🎧"];
 const iconNames=["사탕","조이스틱","별","행성","주사위","로켓","보석","도넛","수정구","풍선","번개","헤드폰"];
@@ -293,5 +293,6 @@ export function lightsMaze(ui,mazeMode) {
     if(!seconds&&!busy)finish();
   });
 }
+
 
 

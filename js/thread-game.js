@@ -1,5 +1,5 @@
 import { createPuzzle, intersections, suggestedMove } from "./thread-puzzle.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=result-actions";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=game-icons";
 
 const $ = id => document.getElementById(id);
 const gameId = "thread-puzzle", stages = 24, limit = 300000, stride = limit + 1;
@@ -222,6 +222,7 @@ $("show-rank").onclick=()=>showRank();
 ranking.addEventListener("close",()=>{if(runStart===null&&!$("start").hidden)$("start").focus();});
 installGameNavigation(gameId,{likeAnchor:"#show-rank",rankTarget:"show-rank",restart:"start",
   results:[{panel:"#ranking",restartByClose:true}]});
+
 
 
 

@@ -296,7 +296,7 @@ body[data-arcade-phase=start] #startBtn:not([hidden]){display:inline-flex}
 body[data-arcade-phase=result] #overlay{position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;height:100dvh;padding:12px;box-sizing:border-box}
 body[data-arcade-phase=result] #panelContent{margin:auto}
 </style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script></head>
 <body data-arcade-theme="space">
   <a id="galaga-playing-home" class="arcade-standard" href="../">홈</a>
   <div class="wrap">
@@ -1708,12 +1708,13 @@ body[data-arcade-phase=result] #panelContent{margin:auto}
     requestAnimationFrame(loop);
   </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=result-actions";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=game-icons";
 installGameNavigation("galaga", {"likeAnchor":"#rankBtn","dynamicPanel":"#panelContent","sound":"soundToggleBtn","restartEvent":true,"results":[{"panel":"#panelContent:has(#restartBtn)","anchor":".btn-row","closeEvent":"arcade-galaga-close"},{"panel":"#panelContent:has(#goStartBtn)","anchor":".btn-row","close":"goStartBtn","restartByClose":true}],onRank:()=>document.dispatchEvent(new Event("arcade-galaga-rank"))});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
 
 
 

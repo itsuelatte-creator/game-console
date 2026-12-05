@@ -1,4 +1,4 @@
-import { catalog } from "./catalog.mjs";
+import { catalog } from "./catalog.mjs?v=game-icons";
 import { laser, pairs, merge, lightsMaze } from "./puzzles.js";
 import { targetGame, reaction, rps } from "./arcade.js";
 
@@ -205,5 +205,6 @@ window.addEventListener("arcade-run-rank",event=>{
 dialog.addEventListener("close",()=>{
   if(session?.signal.aborted){play.hidden=true;intro.hidden=false;if(gameId!=="daily-tarot")void showRanking(boardHeading,rankingId);}
 });
+
 
 

@@ -100,7 +100,7 @@ const dictionary = new Map([
 ["스네이크","Snake","スネーク","贪吃蛇"],
 ["핀볼","Pinball","ピンボール","弹球"],
 ["컬러병 맞추기","Color Bottle Sort","カラーボトル仕分け","彩瓶分类"],
-["별빛 지뢰찾기","Starlight Minesweeper","星空マインスイーパー","星光扫雷"],
+["지뢰찾기","Starlight Minesweeper","星空マインスイーパー","星光扫雷"],
 ["장애물 달리기","Obstacle Run","障害物ラン","障碍跑"],
 ["벽돌깨기","Brick Breaker","ブロック崩し","打砖块"],
 ["기억력 챌린지","Memory Challenge","記憶力チャレンジ","记忆挑战"],
@@ -186,14 +186,14 @@ const dictionary = new Map([
 ["탭 · 클릭 · 스페이스바","Tap · Click · Space","タップ・クリック・スペース","轻触 · 点击 · 空格"],
 ["움직이는 블록이 아래 블록과 겹칠 때 탭하세요. 퍼펙트가 5번 이어지면 줄어든 너비가 회복돼요.","Tap when the blocks overlap. Five consecutive perfect drops restore some width.","ブロックが重なったときにタップ。パーフェクトが5回続くと幅が回復します。","方块重叠时轻触。连续完美放置五次可恢复部分宽度。"],
 ["빛의 반사","Reflected Light","光の反射","光线反射"],
-["달콤한 과녁 맞추기","Sweet Target","スイートターゲット","甜蜜打靶"],
-["2048 숫자 합치기","2048 Number Merge","2048 数字パズル","2048 数字合并"],
+["과녁 맞추기","Sweet Target","スイートターゲット","甜蜜打靶"],
+["2048","2048 Number Merge","2048 数字パズル","2048 数字合并"],
 ["같은 그림 찾기","Picture Pairs","絵合わせ","图片配对"],
 ["라이트 아웃 & 미니 미로","Lights Out & Mini Maze","ライツアウト＆ミニ迷路","熄灯与迷你迷宫"],
 ["라이트 아웃","Lights Out","ライツアウト","熄灯"],
 ["미니 미로","Mini Maze","ミニ迷路","迷你迷宫"],
-["반응속도 테스트","Reaction Time Test","反応速度テスト","反应速度测试"],
-["가위바위보 연승 챌린지","Rock Paper Scissors Streak","じゃんけん連勝チャレンジ","石头剪刀布连胜"],
+["반응속도","Reaction Time Test","反応速度テスト","反应速度测试"],
+["가위바위보","Rock Paper Scissors Streak","じゃんけん連勝チャレンジ","石头剪刀布连胜"],
 ["오늘의 타로","Daily Tarot","今日のタロット","今日塔罗"],
 ["순위","Rank","順位","排名"]
 ].map(([ko,en,ja,zh]) => [ko,[en,ja,zh]]));
@@ -244,7 +244,7 @@ const extra = new Map(`
 스네이크|貪吃蛇|Serpiente|Cobrinha|Serpent|Schlange|Serpente|Ular|เกมงู|Rắn săn mồi
 핀볼|彈珠台|Pinball|Pinball|Flipper|Flipper|Flipper|Pinball|พินบอล|Pinball
 컬러병 맞추기|彩瓶分類|Botellas de colores|Garrafas coloridas|Tri des bouteilles|Flaschen sortieren|Bottiglie colorate|Sortir botol warna|เรียงขวดสี|Xếp chai màu
-별빛 지뢰찾기|星光踩地雷|Buscaminas estelar|Campo minado estelar|Démineur étoilé|Sternen-Minesweeper|Campo minato stellare|Penyapu ranjau bintang|กู้ระเบิดแสงดาว|Dò mìn ánh sao
+지뢰찾기|星光踩地雷|Buscaminas estelar|Campo minado estelar|Démineur étoilé|Sternen-Minesweeper|Campo minato stellare|Penyapu ranjau bintang|กู้ระเบิดแสงดาว|Dò mìn ánh sao
 장애물 달리기|障礙跑|Carrera de obstáculos|Corrida de obstáculos|Course d’obstacles|Hindernislauf|Corsa a ostacoli|Lari rintangan|วิ่งข้ามสิ่งกีดขวาง|Chạy vượt chướng ngại vật
 벽돌깨기|打磚塊|Rompebloques|Quebra-blocos|Casse-briques|Blockbrecher|Rompi mattoni|Pecah bata|ทำลายอิฐ|Phá gạch
 기억력 챌린지|記憶挑戰|Reto de memoria|Desafio de memória|Défi mémoire|Gedächtnis-Challenge|Sfida di memoria|Tantangan ingatan|ท้าทายความจำ|Thử thách trí nhớ
@@ -299,6 +299,7 @@ if (column !== undefined) {
     }
   }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
 }
+
 
 
 

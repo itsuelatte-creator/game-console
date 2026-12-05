@@ -1,5 +1,5 @@
 import { randInt, duelResult, reactionGrade, clamp } from "./models.mjs";
-import { inverseReaction, packedScore } from "./catalog.mjs";
+import { inverseReaction, packedScore } from "./catalog.mjs?v=game-icons";
 
 export function targetGame(ui){
   let stage=1,score=0,roundScore=0,combo=0,best=0,bulls=0,feverEnd=0,deadline=0,targets=[],lastSpawn=0;
@@ -166,5 +166,6 @@ export function rps(ui){
     if(now>=deadline)lose("시간 초과");
   });
 }
+
 
 

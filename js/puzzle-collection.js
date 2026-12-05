@@ -1,5 +1,5 @@
 import { makeSudoku, makeStroke, makeBlankPath } from "./puzzle-boards.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=result-actions";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=game-icons";
 
 const $=id=>document.getElementById(id);
 const gameId=document.body.dataset.puzzle;
@@ -330,6 +330,7 @@ $("show-rank").onclick=()=>showRanking();
 $("retry").onclick=save;
 ranking.addEventListener("close",()=>{if(runStart===null&&!$("start").hidden)$("start").focus();});
 installGameNavigation(gameId,{likeAnchor:"#show-rank",rankTarget:"show-rank",restart:"start",results:[{panel:"#ranking",restartByClose:true}]});
+
 
 
 

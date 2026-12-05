@@ -891,7 +891,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css"></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js?v=game-icons"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=game-icons"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -971,204 +971,140 @@
 
     <p id="visibility-status" role="status" hidden></p><section id="game-source" class="game-grid" hidden>
       <a class="game-card" href="./galaga/" style="--sprite-x:-70px;--sprite-y:-479px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-galaga" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-galaga" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-galaga" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><path d="M55 8Q66 14 67 40l20 18-4 10-20-9-4 12h-9l-5-12-20 9-4-10 20-18Q44 17 55 8Z" fill="url(#violet-galaga)" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55" cy="33" r="7" fill="#59c9ff"/><path d="M51 68l4 14 5-14" fill="#ffca74" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="88" cy="22" r="3" fill="#ffca74"/><circle cx="23" cy="25" r="2" fill="#fa83cd"/></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/galaga.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
           <span class="name">추억의 갤러그</span>
         </div>
       </a>
 
       <a class="game-card" href="./whackamole/" style="--sprite-x:-232px;--sprite-y:-479px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-whackamole" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-whackamole" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-whackamole" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><ellipse cx="49" cy="64" rx="36" ry="13" fill="#a16a44"/><circle cx="47" cy="49" r="19" fill="#996748"/><circle cx="30" cy="41" r="6" fill="#b98a60"/><circle cx="64" cy="41" r="6" fill="#b98a60"/><circle cx="41" cy="47" r="2" fill="#372632"/><circle cx="53" cy="47" r="2" fill="#372632"/><circle cx="47" cy="55" r="6" fill="#d7a77b"/><g transform="rotate(27 81 34)"><rect x="78" y="18" width="6" height="33" rx="5" fill="#ffcb7f"/><rect x="67" y="12" width="28" height="13" rx="5" fill="#ff807b"/></g></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/whackamole.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
           <span class="name">두더지를 잡아라</span>
         </div>
       </a>
 
       <a class="game-card" href="./snake/" style="--sprite-x:-392px;--sprite-y:-330px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-snake" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-snake" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-snake" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><rect x="22" y="55" width="10" height="10" rx="2" fill="#58df75"/><rect x="33" y="55" width="10" height="10" rx="2" fill="#6af5bb"/><rect x="44" y="55" width="10" height="10" rx="2" fill="#58df75"/><rect x="55" y="55" width="10" height="10" rx="2" fill="#6af5bb"/><rect x="66" y="55" width="10" height="10" rx="2" fill="#58df75"/><rect x="66" y="44" width="10" height="10" rx="2" fill="#6af5bb"/><rect x="66" y="33" width="10" height="10" rx="2" fill="#58df75"/><rect x="66" y="22" width="10" height="10" rx="2" fill="#6af5bb"/><rect x="66" y="11" width="10" height="10" rx="2" fill="#59c9ff"/><circle cx="86" cy="57" r="7" fill="#ff7989"/><path d="M87 50l4-5" fill="none" stroke="#6af5bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/snake.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
           <span class="name">스네이크</span>
         </div>
       </a>
 
       <a class="game-card" href="./timing-stack/">
-        <div class="thumb timing-stack-thumb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/timing-stack.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label"><span class="name">타이밍 스택</span></div>
       </a>
       <a class="game-card" href="./light-reflection/">
-        <div class="thumb mini-game-thumb" aria-hidden="true">🔆</div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/light-reflection.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label"><span class="name">빛의 반사</span></div>
       </a>
       <a class="game-card" href="./sweet-target/">
-        <div class="thumb mini-game-thumb" aria-hidden="true">🎯</div>
-        <div class="label"><span class="name">달콤한 과녁 맞추기</span></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/sweet-target.png" alt="" loading="lazy" decoding="async"></div>
+        <div class="label"><span class="name">과녁 맞추기</span></div>
       </a>
       <a class="game-card" href="./number-merge/">
-        <div class="thumb mini-game-thumb" aria-hidden="true">🟨</div>
-        <div class="label"><span class="name">2048 숫자 합치기</span></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/number-merge.png" alt="" loading="lazy" decoding="async"></div>
+        <div class="label"><span class="name">2048</span></div>
       </a>
       <a class="game-card" href="./tile-pairs/">
-        <div class="thumb mini-game-thumb" aria-hidden="true">🧩</div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/tile-pairs.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label"><span class="name">같은 그림 찾기</span></div>
       </a>
       <a class="game-card" href="./lights-maze/">
-        <div class="thumb mini-game-thumb" aria-hidden="true">💡</div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/lights-maze.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label"><span class="name">라이트 아웃 &amp; 미니 미로</span></div>
       </a>
       <a class="game-card" href="./reaction-test/">
-        <div class="thumb mini-game-thumb" aria-hidden="true">⚡</div>
-        <div class="label"><span class="name">반응속도 테스트</span></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/reaction-test.png" alt="" loading="lazy" decoding="async"></div>
+        <div class="label"><span class="name">반응속도</span></div>
       </a>
       <a class="game-card" href="./rps-streak/">
-        <div class="thumb mini-game-thumb" aria-hidden="true">✊</div>
-        <div class="label"><span class="name">가위바위보 연승 챌린지</span></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/rps-streak.png" alt="" loading="lazy" decoding="async"></div>
+        <div class="label"><span class="name">가위바위보</span></div>
       </a>
       <a class="game-card" href="./daily-tarot/">
-        <div class="thumb mini-game-thumb" aria-hidden="true">🌙</div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/daily-tarot.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label"><span class="name">오늘의 타로</span></div>
       </a>
       <a class="game-card" href="./saju/">
-        <div class="thumb saju-thumb" aria-hidden="true"><img class="saju-card-icon" src="./assets/saju-card.png" alt="" width="384" height="384"></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/saju.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label"><span class="name">사주운세</span></div>
       </a>
       <a class="game-card" href="./lotto/" style="--sprite-x:-555px;--sprite-y:-330px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-lotto" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-lotto" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-lotto" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><circle cx="55" cy="42" r="34" fill="url(#glass-lotto)"/><circle cx="41" cy="52" r="10" fill="#688bd2"/><circle cx="64" cy="59" r="9" fill="#b8c6fb"/><circle cx="73" cy="45" r="8" fill="#d2eafb"/><path d="M29 34Q34 18 52 15" fill="none" stroke="#eaf6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/lotto.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
           <span class="name">로또 번호 생성기</span>
         </div>
       </a>
 
       <a class="game-card" href="./pinball/" style="--sprite-x:-555px;--sprite-y:-629px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-pinball" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-pinball" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-pinball" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><path d="M32 36l7-24 33 8-2 24 16 17-30 14-31-15Z" fill="url(#violet-pinball)" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 38l38 6 11 16-25 10-27-13Z" fill="#6c77b7" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="43" y="17" width="24" height="16" rx="2" fill="#273353"/><circle cx="54" cy="49" r="4" fill="#ffca74"/><circle cx="65" cy="52" r="3" fill="#fa83cd"/><path d="M32 60v14m43-9v11m-20-5v10" fill="none" stroke="#b59ace" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/pinball.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
           <span class="name">핀볼</span>
         </div>
       </a>
 
       <a class="game-card" href="./colorbottles/" style="--sprite-x:-393px;--sprite-y:-479px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-colorbottles" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-colorbottles" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-colorbottles" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><g transform="translate(0 0)"><rect x="27" y="11" width="11" height="12" rx="3" fill="#e6b499"/><rect x="23" y="22" width="19" height="51" rx="5" fill="#bfd9f3"/><rect x="25" y="35" width="15" height="35" rx="4" fill="#fa83cd"/><rect x="26" y="28" width="3" height="35" rx="1" fill="#fff8"/></g><g transform="translate(22 0)"><rect x="27" y="11" width="11" height="12" rx="3" fill="#e6b499"/><rect x="23" y="22" width="19" height="51" rx="5" fill="#bfd9f3"/><rect x="25" y="35" width="15" height="35" rx="4" fill="#59c9ff"/><rect x="26" y="28" width="3" height="35" rx="1" fill="#fff8"/></g><g transform="translate(44 0)"><rect x="27" y="11" width="11" height="12" rx="3" fill="#e6b499"/><rect x="23" y="22" width="19" height="51" rx="5" fill="#bfd9f3"/><rect x="25" y="35" width="15" height="35" rx="4" fill="#ffca74"/><rect x="26" y="28" width="3" height="35" rx="1" fill="#fff8"/></g></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/colorbottles.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
           <span class="name">컬러병 맞추기</span>
         </div>
       </a>
 
       <a class="game-card" href="./minesweeper/" style="--sprite-x:-554px;--sprite-y:-479px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-minesweeper" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-minesweeper" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-minesweeper" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><rect x="23" y="10" width="64" height="65" rx="11" fill="#32265f" stroke="#59c9ff" stroke-width="2"/><rect x="30" y="20" width="13" height="12" rx="3" fill="#8254dc"/><rect x="46" y="20" width="13" height="12" rx="3" fill="#524286"/><rect x="62" y="20" width="13" height="12" rx="3" fill="#fa83cd"/><rect x="30" y="35" width="13" height="12" rx="3" fill="#6af5bb"/><rect x="46" y="35" width="13" height="12" rx="3" fill="#ffca74"/><rect x="62" y="35" width="13" height="12" rx="3" fill="#524286"/><rect x="30" y="50" width="13" height="12" rx="3" fill="#59c9ff"/><rect x="46" y="50" width="13" height="12" rx="3" fill="#524286"/><rect x="62" y="50" width="13" height="12" rx="3" fill="#8254dc"/><text x="64" y="45" fill="#26364f" font-family="system-ui,sans-serif" font-size="10" font-weight="900">2</text></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/minesweeper.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
-          <span class="name">별빛 지뢰찾기</span>
+          <span class="name">지뢰찾기</span>
         </div>
       </a>
 
 
       <a class="game-card" href="./zodiac-run/" style="--sprite-x:-876px;--sprite-y:-330px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-zodiac-run" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-zodiac-run" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-zodiac-run" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><circle cx="78" cy="28" r="15" fill="#ffad97"/><path d="M12 59 33 40 55 53 74 45 100 58v17H12Z" fill="#664898" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="70" y="57" width="11" height="15" rx="2" fill="#fa83cd"/><rect x="85" y="62" width="10" height="10" rx="2" fill="#db84e1"/><circle cx="48" cy="49" r="10" fill="#fff1d8"/><rect x="42" y="26" width="5" height="17" rx="5" fill="#fff1d8"/><rect x="50" y="24" width="5" height="18" rx="5" fill="#fff1d8"/><circle cx="52" cy="47" r="1.5" fill="#53354b"/></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/zodiac-run.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
           <span class="name">장애물 달리기</span>
         </div>
       </a>
 
       <a class="game-card" href="./brick-breaker/" style="--sprite-x:-231px;--sprite-y:-330px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-brick-breaker" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-brick-breaker" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-brick-breaker" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><rect x="13" y="10" width="86" height="66" rx="9" fill="#20244d" stroke="#59c9ff" stroke-width="2"/><rect x="22" y="21" width="14" height="6" rx="2" fill="#fa83cd"/><rect x="40" y="21" width="14" height="6" rx="2" fill="#ffca74"/><rect x="58" y="21" width="14" height="6" rx="2" fill="#8254dc"/><rect x="76" y="21" width="14" height="6" rx="2" fill="#59c9ff"/><rect x="22" y="31" width="14" height="6" rx="2" fill="#6af5bb"/><rect x="40" y="31" width="14" height="6" rx="2" fill="#ffca74"/><rect x="58" y="31" width="14" height="6" rx="2" fill="#8254dc"/><rect x="76" y="31" width="14" height="6" rx="2" fill="#fa83cd"/><circle cx="56" cy="48" r="3" fill="#fff1ce"/><rect x="37" y="62" width="28" height="4" rx="2" fill="#59c9ff"/></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/brick-breaker.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
           <span class="name">벽돌깨기</span>
         </div>
       </a>
 
       <a class="game-card" href="./card-memory/" style="--sprite-x:-716px;--sprite-y:-330px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-card-memory" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-card-memory" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-card-memory" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><g transform="rotate(16 69 43)"><rect x="53" y="17" width="34" height="51" rx="5" fill="#8254dc"/><path d="M70 30l8 11-8 11-8-11Z" fill="none" stroke="#e9d8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(-13 39 40)"><rect x="22" y="14" width="36" height="52" rx="5" fill="url(#pearl-card-memory)"/><path d="M40 28l9 12-9 12-9-12Z" fill="#e85081" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/card-memory.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
           <span class="name">기억력 챌린지</span>
         </div>
       </a>
 
       <a class="game-card" href="./number-baseball/" style="--sprite-x:-70px;--sprite-y:-330px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-number-baseball" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-number-baseball" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-number-baseball" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><circle cx="55" cy="35" r="23" fill="url(#pearl-number-baseball)"/><path d="M43 15q23 18 27 38M36 24q13 5 17 32" fill="none" stroke="#c85969" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="16" y="67" fill="#59c9ff" font-family="system-ui,sans-serif" font-size="37" font-weight="900">3</text><text x="72" y="68" fill="#ffca74" font-family="system-ui,sans-serif" font-size="38" font-weight="900">4</text></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/number-baseball.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label"><span class="name">숫자 야구</span></div>
       </a>
 
       <a class="game-card" href="./thread-puzzle/" style="--sprite-x:-70px;--sprite-y:-629px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-thread-puzzle" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-thread-puzzle" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-thread-puzzle" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><circle cx="52" cy="41" r="28" fill="url(#violet-thread-puzzle)"/><path d="M29 24Q46 33 66 59" fill="none" stroke="#dda2f6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 24Q49 33 68 59" fill="none" stroke="#dda2f6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 24Q52 33 70 59" fill="none" stroke="#dda2f6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 24Q55 33 72 59" fill="none" stroke="#dda2f6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 24Q58 33 74 59" fill="none" stroke="#dda2f6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 24Q61 33 76 59" fill="none" stroke="#dda2f6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 67c8 13 25-1 34 8" fill="none" stroke="#fa83cd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/thread-puzzle.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label"><span class="name">실타래 풀기</span></div>
       </a>
 
       <a class="game-card" href="./color-path/" style="--sprite-x:-877px;--sprite-y:-479px">
-        <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-color-path" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-color-path" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-color-path" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><rect x="23" y="10" width="64" height="65" rx="10" fill="#352b62"/><path d="M34 26h17v17h16" fill="none" stroke="#6af5bb" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 46v17h16" fill="none" stroke="#ffca74" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 26h-8m10 36v-11" fill="none" stroke="#fa83cd" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/color-path.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label"><span class="name">색길 채우기</span></div>
       </a>
 <a class="game-card" href="./sudoku/" style="--sprite-x:-391px;--sprite-y:-630px">
-  <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-sudoku" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-sudoku" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-sudoku" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><rect x="25" y="13" width="15" height="15" fill="#795271" stroke="#fa83cd" stroke-width="2"/><rect x="40" y="13" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="55" y="13" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="70" y="13" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="25" y="28" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="40" y="28" width="15" height="15" fill="#795271" stroke="#fa83cd" stroke-width="2"/><rect x="55" y="28" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="70" y="28" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="25" y="43" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="40" y="43" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="55" y="43" width="15" height="15" fill="#795271" stroke="#fa83cd" stroke-width="2"/><rect x="70" y="43" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="25" y="58" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="40" y="58" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="55" y="58" width="15" height="15" fill="#301f40" stroke="#fa83cd" stroke-width="2"/><rect x="70" y="58" width="15" height="15" fill="#795271" stroke="#fa83cd" stroke-width="2"/></svg></div>
+  <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/sudoku.png" alt="" loading="lazy" decoding="async"></div>
   <div class="label"><span class="name">스도쿠</span></div>
 </a>
 <a class="game-card" href="./one-stroke/" style="--sprite-x:-715px;--sprite-y:-479px">
-  <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-one-stroke" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-one-stroke" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-one-stroke" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><path d="M55 7Q62 33 91 43Q64 49 55 76Q47 51 20 43Q46 35 55 7Z" fill="none" stroke="#59c9ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55" cy="7" r="2" fill="#e6f9ff"/><circle cx="91" cy="43" r="2" fill="#e6f9ff"/></svg></div>
+  <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/one-stroke.png" alt="" loading="lazy" decoding="async"></div>
   <div class="label"><span class="name">별빛 한붓그리기</span></div>
 </a>
 <a class="game-card" href="./blank-path/" style="--sprite-x:-232px;--sprite-y:-630px">
-  <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="pearl-blank-path" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
- <radialGradient id="glass-blank-path" cx=".32" cy=".25" r=".8"><stop stop-color="#f6f7ff"/><stop offset=".45" stop-color="#8794b5"/><stop offset="1" stop-color="#283357"/></radialGradient>
- <linearGradient id="violet-blank-path" x2=".7" y2="1"><stop stop-color="#efb7ff"/><stop offset=".48" stop-color="#9d65ed"/><stop offset="1" stop-color="#4938a8"/></linearGradient>
- </defs><path d="M31 15v53h44m-13-10 13 10-13 10" fill="none" stroke="#6af5bb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/blank-path.png" alt="" loading="lazy" decoding="async"></div>
   <div class="label"><span class="name">빈칸 채우기</span></div>
 </a>
 </section>
@@ -1293,7 +1229,7 @@
     import { isGameVisible, previewGameId } from "./js/game-visibility-policy.mjs";
     import { watchGameVisibility, setGameVisibility } from "./js/game-visibility-store.js";
     import { markSupporter } from "./js/rank-card.js?v=rank-columns";
-    import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js";
+    import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=game-icons";
     const arcade = document.querySelector("main.wrap");
     const menus = [["profile-button","profile-menu"],["language-button","language-menu"]];
     function openMenu(id) {
@@ -1492,7 +1428,10 @@
         icon.style.setProperty("--duration", duration + "s");
         icon.style.setProperty("--delay", delay + "s");
         const drawing = art?.querySelector("svg");
-        if (drawing) {
+        const sourceImage = art?.querySelector("img");
+        if (sourceImage) {
+          const picture=document.createElement("img");picture.alt="";picture.src=sourceImage.src;icon.append(picture);
+        } else if (drawing) {
           const picture = document.createElement("img");
           picture.alt = "";
           picture.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(serializer.serializeToString(drawing));
@@ -2014,6 +1953,9 @@
   </script>
 </body>
 </html>
+
+
+
 
 
 

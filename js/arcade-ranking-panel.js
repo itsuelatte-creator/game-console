@@ -1,4 +1,4 @@
-import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs";
+import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=game-icons";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs";
 import { rankCard } from "./rank-card.js?v=rank-columns";
 import { getRanking, countRankingRecords } from "./ranking.js?v=admin-no-rank";
@@ -61,6 +61,7 @@ export function getGameRankingCount(game) {
     game === "color-path" ? 4000000000000 : continuous.has(game) ? 100000000000 : 0;
   return countRankingRecords(rankingId(game),minimum);
 }
+
 
 
 

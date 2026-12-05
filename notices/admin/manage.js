@@ -1,7 +1,7 @@
 import { adminDb, getAdmin } from "../../js/admin-auth.js";
 import { addDoc, collection, deleteDoc, doc, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { listNotices, noticeCollection, noticeDate } from "../data.js";
-import { translate } from "../../js/locale.js?v=notices";
+import { translate } from "../../js/locale.js?v=game-icons";
 
 const status = document.querySelector("#status");
 const management = document.querySelector("#management");
@@ -119,3 +119,4 @@ try {
     status.textContent = "";
   } else status.textContent = "오락실에서 관리자 로그인을 먼저 해 주세요.";
 } catch { status.textContent = "공지사항을 불러오지 못했어요. 관리자 권한과 Firestore 규칙을 확인해 주세요."; }
+

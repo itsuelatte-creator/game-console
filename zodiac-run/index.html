@@ -191,7 +191,7 @@
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(header a[href="../"]){display:none!important}</style>
 <style>#tapHint{display:none!important} #gameWrap .hud{top:calc(34px + env(safe-area-inset-top))}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script></head>
 <body data-arcade-theme="sunset">
 <div id="gameWrap">
   <canvas id="game"></canvas>
@@ -1078,12 +1078,13 @@
 })();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=result-actions";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=game-icons";
 installGameNavigation("zodiac-run", {"likeAnchor":"#showRunRank","rankTarget":"showRunRank","restart":"startBtn","results":[{"panel":"#runRankDialog"},{"panel":"#gameOverOverlay","anchor":"#restartBtn","close":"restartBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
 
 
 

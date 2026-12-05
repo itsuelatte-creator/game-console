@@ -1,4 +1,4 @@
-import { translate } from "./locale.js";
+import { translate } from "./locale.js?v=game-icons";
 import { db } from "./firebase-config.js";
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
@@ -43,6 +43,7 @@ export function rankCard(element, rank, nickname, score) {
   result.textContent = score;
   element.replaceChildren(place, medal, name, result);
 }
+
 
 
 
