@@ -145,3 +145,16 @@ body.arcade-standard-flow dialog.arcade-flow-intro{
 .arcade-standard-flow[data-arcade-view=game] #panelContent:has(#startBtn) .rank-wrap{display:none!important}
 .arcade-standard-flow[data-arcade-view=game]:not([data-arcade-phase=playing]) :is(.mobile-stick,.mobile-buttons){visibility:hidden}
 
+
+body[data-arcade-phase=result] .arcade-flow-home{display:none!important}
+.arcade-standard-flow .arcade-unified-result .arcade-result-close,.arcade-unified-result .arcade-native-result-part{display:none!important}
+.arcade-unified-result :is([id*=save-status],[id*=saveStatus],[id*=rank-save],[id*=SaveState],[id*=saveState]){display:none!important}
+body.arcade-standard-flow dialog.arcade-unified-result,.arcade-unified-result:is(.panel),.arcade-unified-result > :is(.panel,.card,.sheet){color:#f8f3ff!important;background:linear-gradient(155deg,#241b42,#10162e 70%)!important;border:1px solid #9a81cb!important;border-radius:20px!important;box-shadow:0 24px 62px #060717ad!important}
+.arcade-finish-summary{padding:12px;margin:0 0 13px;border:1px solid #d9afff65;border-radius:14px;background:#19142f;color:#f9efff;text-align:center}
+.arcade-finish-summary h2{margin:0 0 10px;font:900 24px system-ui;color:#f9e4ff}
+.arcade-finish-summary dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+.arcade-finish-summary dt{color:#d6c8e9;font:600 12px system-ui}
+.arcade-finish-summary dd{margin:3px 0 0;color:#91f5ff;font:900 clamp(13px,3vw,20px) system-ui;overflow-wrap:anywhere}
+.arcade-finish-summary dd.arcade-finish-rank{color:#ffd782}
+.arcade-unified-result .arcade-result-actions{display:flex;justify-content:center;align-items:center;gap:7px}
+.arcade-unified-result > .modal{background:linear-gradient(155deg,#241b42,#10162e 70%)!important;color:#f8f3ff!important;border:1px solid #9a81cb!important;border-radius:20px!important}.arcade-unified-result .modalHead,.arcade-unified-result .modalBody>.box:has(#endScore),.arcade-unified-result .modalBody>.box:has(#btnSaveScore[hidden]),.arcade-unified-result #runSaveStatus{display:none!important}

@@ -35,7 +35,7 @@
   dialog li { margin: 7px 0; overflow-wrap: anywhere; }
   #status { min-height: 1.55em; color: #ffe393; }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=standard-flow">
+<link rel="stylesheet" href="../js/game-theme.css?v=play-layout">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,#restart,header a[href="../"]){display:none!important}</style>
 </head>
@@ -66,7 +66,7 @@
 <script type="module">
   function stageSettings(stage) {
     const size = Math.min(16, 7 + stage);
-    const mines = Math.min(Math.floor(size * size * .42), Math.floor(size * size * .15) + stage - 1);
+    const mines = stage===1 ? 5 : Math.min(Math.floor(size * size * .42), Math.floor(size * size * .15) + stage - 1);
     return { size, mines };
   }
 
@@ -146,7 +146,7 @@
   let rankRequest = 0;
 
   function connectRanking() {
-    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=f34945d")])
+    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=play-layout")])
       .then(async ([auth, service]) => ({ player: await auth.getPlayer(), service }))
       .catch(error => { connection = undefined; throw error; });
     return connection;
@@ -372,7 +372,7 @@
   setInterval(updateTime, 200);
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=standard-flow";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=play-layout";
 installGameNavigation("minesweeper", {"likeAnchor":"#show-ranking","rankTarget":"show-ranking","restart":"restart","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

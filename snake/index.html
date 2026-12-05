@@ -62,11 +62,13 @@
     @media (max-width:980px){.row{flex-direction:column}.stats{min-width:0;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.brand{max-width:none;width:100%}}
     @media (max-width:780px){.bullet-grid{grid-template-columns:1fr}.mobile-stick,.mobile-buttons{display:flex}.minimap-wrap{width:116px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=standard-flow">
+<link rel="stylesheet" href="../js/game-theme.css?v=play-layout">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#startBtn,#pauseBtn,#restartBtn,#fullscreenBtn,#soundBtn,#hudRankBtn,header a[href="../"]){display:none!important}</style>
+<style>#startOverlay{display:none!important}#overlayStartBtn{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;z-index:86}body:is([data-arcade-phase=playing],[data-arcade-phase=result]) #overlayStartBtn{display:none!important}.hud .brand,.hud .side,.hud .stats .stat:not(:has(#scoreValue)){display:none!important}.hud .stats{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:4px 12px;min-width:76px;display:block}.hud .stats .stat{display:flex;align-items:center;gap:7px}</style>
 </head>
 <body data-arcade-theme="jungle">
+  <button class="arcade-standard arcade-start" id="overlayStartBtn" disabled>게임 시작</button>
   <div id="app">
     <canvas id="game"></canvas>
     <div class="hud">
@@ -77,7 +79,7 @@
         </div>
         <div class="panel stats">
           <div class="stat"><div class="label">LENGTH</div><div class="value" id="lengthValue">0</div></div>
-          <div class="stat"><div class="label">SCORE</div><div class="value" id="scoreValue">0</div></div>
+          <div class="stat"><div class="label">점수</div><div class="value" id="scoreValue">0</div></div>
           <div class="stat"><div class="label">단계 · 남은 시간</div><div class="value" id="snake-stage">1 · 20.0초</div></div><div class="stat"><div class="label">경기 내 순위</div><div class="value" id="rankValue">-</div></div>
           <div class="stat"><div class="label">BOOST</div><div class="value" id="boostValue">100%</div></div>
           <div class="stat"><div class="label">THREAT</div><div class="value" id="missileValue">SAFE</div></div>
@@ -107,7 +109,7 @@
         <div class="eyebrow">EVOLUTION MODE · BRIGHT HUD</div>
         <h2>진화해서<br>상대를 잡아라</h2>
         <div class="cta-row">
-          <button class="primary" id="overlayStartBtn" disabled>게임 시작</button>
+
           <button class="secondary" id="overlayHowBtn" hidden>게임방법</button>
           <button class="secondary" id="startRankBtn">랭킹</button>
           <a class="secondary arcade-home" href="../">오락실</a>
@@ -602,7 +604,7 @@ async function saveResult() {
 async function connectPlayer() {
   startButtons.forEach(button => { button.disabled = true; });
   try {
-    const [auth, rankings] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=snake-points")]);
+    const [auth, rankings] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=play-layout")]);
     const player = await auth.getPlayer();
     if (!player) {
       playerStatus.textContent = "오락실 메인에서 게임 ID를 먼저 등록해 주세요.";
@@ -703,7 +705,7 @@ requestAnimationFrame(function(ts){lastTime=ts;tick(ts);});
 
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=standard-flow";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=play-layout";
 installGameNavigation("snake", {"likeAnchor":"#startRankBtn","how":"overlayHowBtn","rankTarget":"hudRankBtn","restart":"restartBtn","sound":"soundBtn","results":[{"panel":"#rankDialog"},{"panel":"#gameOverOverlay","anchor":".cta-row","close":"closeOverBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

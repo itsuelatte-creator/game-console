@@ -32,7 +32,7 @@
   #status { min-height:2.8em; color:#ffe4a4; }
   @media (prefers-reduced-motion: reduce) { .bottle { transition:none; } }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=standard-flow">
+<link rel="stylesheet" href="../js/game-theme.css?v=play-layout">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,#start-game,header a[href="../"]){display:none!important}</style>
 </head>
@@ -40,7 +40,7 @@
 <main>
   <header><h1>컬러병 맞추기</h1><a class="home" href="../">오락실</a></header>
   <p>병을 하나 고른 뒤, 비어 있거나 맨 위 색이 같은 병에 부으세요. 같은 색 네 칸씩 모으면 클리어예요.</p>
-  <div class="stats"><span>스테이지 <strong id="level">1</strong></span><span>이동 <strong id="moves">0</strong></span><span>이 단계 최소 이동 <strong id="best">—</strong></span></div>
+  <div class="stats"><span>스테이지 <strong id="level">1</strong></span><span>남은 시간 <strong id="color-time">30.0초</strong></span><span>이동 <strong id="moves">0</strong></span><span>이 단계 최소 이동 <strong id="best">—</strong></span></div>
   <div class="actions"><button id="start-game" type="button">게임 시작</button><button id="show-ranking" type="button">랭킹</button></div>
   <div id="board" hidden class="board" role="group" aria-label="색 병"></div>
   <p id="status" role="status">부을 병을 선택하세요.</p>
@@ -87,9 +87,9 @@
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return Math.floor(seed / 4294967296 * length);
     }
-    const colors = Math.min(COLORS.length, 3 + Math.floor((level - 1) / 2));
+    const colors = Math.min(COLORS.length, 3 + level - 1);
     const attempts = Math.min(64, 12 + level * 3);
-    const targetMoves = Math.min(70, 7 + level * 3);
+    const targetMoves = Math.min(70, 7 + level * 5);
     const initial = Array.from({ length: colors }, (_, index) => Array(CAPACITY).fill(index));
     initial.push([], []);
     let best = { bottles: initial, solution: [], quality: -1 };
@@ -133,6 +133,9 @@
   const board = $("board");
   const status = $("status");
   let level = 1;
+  const timedStride=100000000000, stageLimit=30000;
+  let runStart=null,deadline=0,advanceAt=0,completed=0,finished=false;
+  const formatScore=score=>Math.floor(score/timedStride)+"단계 · "+((timedStride-1-score%timedStride)/1000).toFixed(3)+"초";
   let initial, bottles, history, selected, won;
   const bestMoves = new Map();
 
@@ -157,7 +160,7 @@
     $("best").textContent = Number.isFinite(best) ? best + "회" : "—";
     $("undo").hidden = false;
     $("undo").disabled = !history.length || won;
-    $("next").hidden = !won;
+    $("next").hidden = true;
     const buttons = bottles.map((bottle, index) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -187,7 +190,8 @@
   }
 
   function choose(index) {
-    if (won) return;
+    if(won||finished||runStart===null)return;
+    if(arcadeClock.time()>=deadline){endRun();return;}
     if (selected === index) { selected = null; status.textContent = "선택을 취소했어요."; }
     else if (selected === null) {
       if (!bottles[index].length) { status.textContent = "색이 들어 있는 병부터 선택하세요."; return; }
@@ -205,7 +209,7 @@
       status.textContent = won ? level + "단계 클리어! " + history.length + "번 옮겼어요." : "다음 병을 선택하세요.";
     }
     render(index);
-    if (won) showClear();
+    if(won){completed=level;advanceAt=arcadeClock.time()+450;status.textContent=level+"단계 클리어!";}
   }
 
   function reset() {
@@ -219,6 +223,8 @@
 
   function startLevel() {
     initial = puzzle(level).bottles;
+    deadline=arcadeClock.time()+stageLimit;
+    $("color-time").textContent="30.0초";
     reset();
   }
 
@@ -229,7 +235,7 @@
     status.textContent = "한 번 되돌렸어요.";
     render(history.length ? undefined : 0);
   });
-  $("restart").addEventListener("click", reset);
+  $("restart").addEventListener("click",()=>{if(!won&&!finished)reset();});
   $("next").addEventListener("click", () => {
     if (!won) return;
     level++;
@@ -250,18 +256,19 @@
     personal.textContent = "";
     rankStatus.textContent = "랭킹을 불러오고 있어요.";
     try {
-      const api = await import("../js/ranking.js?v=arcade-unified");
+      const api = await import("../js/ranking.js?v=play-layout");
       const [rows, best, rank] = await Promise.all([
         api.getRanking(gameId,10), api.getMyBest(gameId), api.getMyRank(gameId)
       ]);
       if (!current()) return;
-      rankStatus.textContent = rows.length ? "" : "아직 클리어 기록이 없어요.";
-      for (const row of rows) {
+      const timed=rows.filter(row=>row.score>=timedStride);
+      rankStatus.textContent = timed.length ? "" : "아직 시간제 기록이 없어요.";
+      for (const row of timed) {
         const item = document.createElement("li");
-        item.textContent = row.rank + "위 · " + row.nickname + " · " + row.score + "단계";
+        item.textContent = row.rank + "위 · " + row.nickname + " · " + formatScore(row.score);
         list.append(item);
       }
-      personal.textContent = rank === null ? "아직 내 기록이 없어요." : "내 최고 기록 " + best + "단계 · " + rank + "위";
+      personal.textContent = rank === null || best<timedStride ? "아직 내 기록이 없어요." : "내 최고 기록 " + formatScore(best) + " · " + rank + "위";
     } catch {
       if (current()) rankStatus.textContent = "공용 랭킹을 불러오지 못했어요.";
     }
@@ -273,10 +280,10 @@
     const feedback = $("color-save-status");
     feedback.textContent = "기록을 저장하고 있어요.";
     try {
-      const api = await import("../js/ranking.js?v=arcade-unified");
+      const api = await import("../js/ranking.js?v=play-layout");
       while (pendingRuns.length) {
-        const { stage, id } = pendingRuns[0];
-        await api.saveScore(gameId, stage, id);
+        const { score, id } = pendingRuns[0];
+        await api.saveScore(gameId, score, id);
         pendingRuns.shift();
       }
       feedback.textContent = "기록을 저장했어요.";
@@ -291,15 +298,30 @@
     if (!ranking.open) ranking.showModal();
     void loadRank();
   }
-  function showClear() {
+  function endRun(){
+    if(finished||runStart===null)return;
+    finished=true;
+    const elapsed=Math.min(timedStride-1,Math.floor(performance.now()-runStart));
+    runStart=null;
     document.body.dataset.arcadePhase="result";
-    const id = globalThis.crypto?.randomUUID?.();
-    if (id) pendingRuns.push({stage: level, id});
-    showRanking(level + "단계 클리어 · " + history.length + "회 이동");
-    if (id) void saveRuns();
+    $("color-time").textContent="0.0초";
+    const id=completed&&globalThis.crypto?.randomUUID?.();
+    if(id)pendingRuns.push({score:completed*timedStride+timedStride-1-elapsed,id});
+    showRanking("제한시간 종료 · "+completed+"단계 클리어 · "+(elapsed/1000).toFixed(3)+"초");
+    if(id)void saveRuns();
   }
+  setInterval(()=>{
+    if(runStart===null||finished)return;
+    const now=arcadeClock.time();
+    if(advanceAt&&now>=advanceAt){advanceAt=0;level++;startLevel();}
+    if(advanceAt)return;
+    const left=Math.max(0,deadline-now);
+    $("color-time").textContent=(Math.ceil(left/100)/10).toFixed(1)+"초";
+    if(!left)endRun();
+  },80);
   $("start-game").addEventListener("click", () => {
     level = 1; board.hidden = false;
+    runStart=performance.now();completed=0;advanceAt=0;finished=false;
     document.body.dataset.arcadePhase="playing";
     $("restart").hidden = false;
     $("start-game").textContent = "재시작";
@@ -314,7 +336,7 @@
   status.textContent = "게임 시작을 누르면 병 퍼즐이 열려요.";
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=standard-flow";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=play-layout";
 installGameNavigation("colorbottles", {"likeAnchor":"#start-game","rankTarget":"show-ranking","restart":"start-game","results":[{"panel":"#color-ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

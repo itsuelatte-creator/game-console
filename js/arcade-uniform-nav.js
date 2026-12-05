@@ -8,7 +8,7 @@ const games = {
   colorbottles: ["컬러병 맞추기","병 하나를 선택해 빈 병이나 맨 위 색이 같은 병에 부으세요. 병마다 한 가지 색만 남기면 클리어예요."],
   minesweeper: ["별빛 지뢰찾기","숫자가 가리키는 주변 지뢰 수를 보고 안전한 칸을 모두 여세요. 의심되는 칸은 깃발로 표시할 수 있어요."],
   "zodiac-run": ["장애물 달리기","캐릭터를 고르고 스페이스바나 화면을 눌러 점프하세요. 길게 누르면 더 높게 뛰어요."],
-  "brick-breaker": ["벽돌깨기","받침대를 움직여 공을 받아치고 벽돌을 모두 깨세요. 떨어지는 아이템은 받침대로 받아 효과를 얻을 수 있어요."],
+  "brick-breaker": ["벽돌깨기","게임판을 누르면 공이 발사돼요. 받침대를 움직여 공을 받아치고 벽돌을 모두 깨세요."],
   "card-memory": ["기억력 챌린지","카드의 위치를 외우세요. 카드가 뒤집힌 뒤 공개되는 문제에 맞는 카드만 고르세요."],
   "number-baseball": ["숫자 야구","서로 다른 숫자 세 개를 맞히세요. 위치까지 같으면 스트라이크, 숫자만 있으면 볼이에요."],
   "thread-puzzle": ["실타래 풀기","실 끝을 빈 구멍으로 옮겨 교차를 없애세요. 제한시간 동안 최대한 많은 단계를 푸세요."],
@@ -79,7 +79,7 @@ export function installGameNavigation(gameId, options = {}) {
   document.body.append(intro);
   document.body.dataset.arcadeView="intro";
   intro.showModal();
-  void import("./arcade-ranking-panel.js?v=standard-flow").then(({makeRankingPanel})=>{
+  void import("./arcade-ranking-panel.js?v=play-layout").then(({makeRankingPanel})=>{
     const ranking=makeRankingPanel(gameId);
     ranks.append(ranking.panel);
     return ranking.refresh();
@@ -104,24 +104,56 @@ export function installGameNavigation(gameId, options = {}) {
     row.append(make("button","재시작",()=>{
       if(originalRestart){clock?.resume();originalRestart.click();}
       else if(config.restartByClose){close();restart();}
-      else restart();
+      else { if(panel.tagName==="DIALOG")panel.close(); restart(); }
     }));
     const end=panel.id==="gameOverOverlay"||panel.id==="overlayEnd";
-    if(!(end&&["zodiac-run","whackamole"].includes(gameId)))row.append(make("a","오락실"));
-    mountLikeButton(gameId,row);
+    const endHome=make("a","오락실");endHome.classList.add("arcade-result-home");
+    mountLikeButton(gameId,row);row.append(endHome);
     if(!(end&&gameId==="zodiac-run")){
       const button=make("button","닫기",close);
-      if(gameId==="brick-breaker")button.classList.add("arcade-brick-close");
+      button.classList.add("arcade-result-close");
       row.append(button);
     }
     stopGameEvents(row);
     anchor.after(row);anchor.classList.add("arcade-original-control");
     if(originalClose)originalClose.classList.add("arcade-original-control");
   }
+  const resultFields={galaga:["#scoreEl","#stageEl"],whackamole:["#endScore","#endStage"],snake:["#scoreValue","#snake-stage"],pinball:["#score"],colorbottles:[],minesweeper:[],"zodiac-run":["#score","#runStage"],"brick-breaker":["#score","#stage"],"card-memory":["#score","#round"]};
+  const resultTextSelector="#result,#gameOverText,#resultText,#rank-result,#color-result,#pinball-result";
+  let awardedRank=null;
+  window.addEventListener("arcade-run-rank",event=>{
+    if(event.detail.gameId!==(gameId==="snake"?"snake-points":gameId)||document.body.dataset.arcadePhase!=="result")return;
+    awardedRank=event.detail.rank;
+    for(const node of document.querySelectorAll(".arcade-finish-rank"))node.textContent=awardedRank+"위";
+  });
+  function resultStyle(panel,enabled){
+    panel.classList.toggle("arcade-unified-result",enabled);
+    if(!enabled)return;
+    const content=panel.querySelector(":scope > .card,:scope > .sheet,:scope > .panel,:scope > .modal")??panel;
+    if(content.querySelector(":scope > .arcade-finish-summary"))return;
+    const original=panel.querySelector(resultTextSelector);
+    const raw=original?.textContent.trim()??"";
+    const fields=resultFields[gameId]??[];
+    const number=selector=>selector?select(selector)?.textContent.trim().match(/[\d,]+/)?.[0]:null;
+    const scoreMatch=raw.match(/([\d,]+(?:\.\d+)?)\s*(점|초)/);
+    const score=number(fields[0]);
+    const completed=raw.match(/([\d,]+)단계\s*(?:클리어|도달)/)?.[1]??number(fields[1])??raw.match(/([\d,]+)단계/)?.[1];
+    const box=document.createElement("section");box.className="arcade-finish-summary";
+    const heading=document.createElement("h2");heading.textContent="게임 종료";
+    const summary=document.createElement("dl");
+    const facts=[[score!==undefined&&score!==null||scoreMatch?.[2]==="점"?"최종 점수":"최종 기록",score!==undefined&&score!==null?score+"점":scoreMatch?scoreMatch[1]+scoreMatch[2]:completed?completed+"단계":raw||"—"],["도달 단계",completed?completed+"단계":"—"],["달성 순위",awardedRank?awardedRank+"위":"—"]];
+    facts.forEach(([label,value],i)=>{const row=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=value;if(i===2)dd.className="arcade-finish-rank";row.append(dt,dd);summary.append(row);});
+    box.append(heading,summary);
+    for(const old of content.querySelectorAll(":scope > h1,:scope > h2,:scope > .eyebrow,:scope > .head,:scope > .sub"))old.classList.add("arcade-native-result-part");
+    original?.classList.add("arcade-native-result-part");
+    content.prepend(box);
+  }
   function sync(){
+    const ending=document.body.dataset.arcadePhase==="result";
+    if(!ending){awardedRank=null;for(const node of document.querySelectorAll(".arcade-finish-summary"))node.remove();}
     for(const config of options.results??[]){
       const panel=select(config.panel);
-      if(panel)addResultActions(panel,config);
+      if(panel){addResultActions(panel,config);resultStyle(panel,ending);}
     }
     const start=gameStart();
     if(start)start.classList.add("arcade-flow-start");

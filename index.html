@@ -1296,7 +1296,7 @@
     async function refreshLeaders(){
       const version=++leaderVersion;
       try{
-        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=snake-points");
+        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=play-layout");
         const cards=gameCards.filter(card=>card.id!=="lotto")
           .sort((a,b)=>titleOrder.compare(a.title,b.title));
         const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));

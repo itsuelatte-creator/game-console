@@ -1,6 +1,6 @@
-import { getRanking, countRankingRecords } from "./ranking.js?v=rank-count";
+import { getRanking, countRankingRecords } from "./ranking.js?v=play-layout";
 
-const continuous=new Set(["sudoku","one-stroke","blank-path"]);
+const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
 const rankingId=game=>game==="snake"?"snake-points":game;
 const seconds=ms=>(ms/1000).toFixed(3)+"초";
 function displayScore(game,score){

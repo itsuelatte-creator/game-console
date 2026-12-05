@@ -274,7 +274,7 @@
       }
     }
   </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=standard-flow">
+<link rel="stylesheet" href="../js/game-theme.css?v=play-layout">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#soundToggleBtn,header a[href="../"]){display:none!important}</style>
 <style>
@@ -324,7 +324,7 @@ body[data-arcade-phase=playing] #galaga-playing-home{
         <div class="panel" id="panelContent"></div>
       </div>
 
-      <div class="touch-guide">모바일에서는 아래쪽을 드래그하면 이동합니다</div>
+
     </div>
   </div>
 
@@ -418,7 +418,7 @@ body[data-arcade-phase=playing] #galaga-playing-home{
     let connection;
 
     function connectRankings() {
-      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=f34945d")])
+      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=play-layout")])
         .then(async ([auth, rankings]) => ({ player: await auth.getPlayer(), rankings }))
         .catch(error => {
           connection = undefined;
@@ -1705,7 +1705,7 @@ body[data-arcade-phase=playing] #galaga-playing-home{
     requestAnimationFrame(loop);
   </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=standard-flow";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=play-layout";
 installGameNavigation("galaga", {"likeAnchor":"#rankBtn","dynamicPanel":"#panelContent","sound":"soundToggleBtn","restartEvent":true,"results":[{"panel":"#panelContent:has(#restartBtn)","anchor":".btn-row","closeEvent":"arcade-galaga-close"},{"panel":"#panelContent:has(#goStartBtn)","anchor":".btn-row","close":"goStartBtn","restartByClose":true}],onRank:()=>document.dispatchEvent(new Event("arcade-galaga-rank"))});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

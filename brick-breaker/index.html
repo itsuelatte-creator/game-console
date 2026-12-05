@@ -28,15 +28,16 @@ dialog ol { list-style:none; padding:0 }
 dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhere }
 [hidden] { display:none!important }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=standard-flow">
+<link rel="stylesheet" href="../js/game-theme.css?v=play-layout">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
+<style>#left,#right,#launch,main>p{display:none!important} canvas#game{aspect-ratio:2/3;width:min(100%,calc((100svh - 78px)*.6667));max-height:none}</style>
 </head>
 <body data-arcade-theme="prism">
 <main>
   <header><h1>벽돌깨기</h1><a class="button" href="../">오락실</a></header>
   <div class="hud"><span>단계 <strong id="stage">1</strong> <span id="layout">네온 통로</span></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><span>플레이 중 <strong id="active-balls">0</strong></span><button id="show-rank" type="button">랭킹</button><button id="launch" type="button" class="primary">게임 시작</button></div>
-  <canvas id="game" width="480" height="580" aria-label="벽돌깨기 게임판"></canvas>
+  <canvas tabindex="0" id="game" width="480" height="720" aria-label="벽돌깨기 게임판"></canvas>
   <div class="actions controls">
     <button id="left" type="button" aria-label="왼쪽으로 이동">◀</button>
 
@@ -59,7 +60,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   "use strict";
   const $ = id => document.getElementById(id);
   const GAME_ID = "brick-breaker";
-  const W=480,H=580,R=7,PADDLE_Y=535,PADDLE_H=13;
+  const W=480,H=720,R=7,PADDLE_Y=675,PADDLE_H=13;
   const colors=["#ff81ae","#ffcf7b","#8af6df","#7dbbff","#b59aff","#fe9a81"];
   const canvas=$("game"),ctx=canvas.getContext("2d"),dialog=$("ranking");
   const launch=$("launch"),retry=$("retry");
@@ -398,7 +399,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   }
 
   function connect(){
-    session??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=arcade-rank-3")])
+    session??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=play-layout")])
       .then(async ([auth,rankings])=>({player:await auth.getPlayer(),rankings}))
       .catch(error=>{session=undefined;throw error;});
     return session;
@@ -479,8 +480,10 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     movePaddle((event.clientX-bounds.left)*W/bounds.width-paddle.width/2);
   }
   canvas.addEventListener("pointerdown",event=>{
-    if(event.pointerType==="mouse"||dragging!==null)return;
-    dragging=event.pointerId;canvas.setPointerCapture(dragging);pointerMove(event);
+    if(dialog.open||event.button!==0)return;
+    if(event.pointerType!=="mouse"&&dragging===null){dragging=event.pointerId;canvas.setPointerCapture(dragging);}
+    pointerMove(event);
+    if(phase==="ready"||phase==="clear")fire();
   });
   canvas.addEventListener("pointermove",event=>{
     if(event.pointerType==="mouse"||event.pointerId===dragging)pointerMove(event);
@@ -491,7 +494,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   window.addEventListener("keydown",event=>{
     if(dialog.open)return;
     if(event.code==="ArrowLeft"||event.code==="ArrowRight"){event.preventDefault();held.add(event.code);}
-    if(event.code==="Space"&&!event.repeat&&!event.target.closest("button,a")){
+    if((event.code==="Space"||event.code==="Enter")&&!event.repeat&&!event.target.closest("button,a")){
       event.preventDefault();fire();
     }
   });
@@ -501,7 +504,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
 })();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=standard-flow";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=play-layout";
 installGameNavigation("brick-breaker", {"likeAnchor":"#launch","rankTarget":"show-rank","restartEvent":true,"results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

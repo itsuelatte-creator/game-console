@@ -1012,9 +1012,15 @@
       box-shadow: 0 0 0 4px rgba(255,77,109,.10);
     }
   </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=standard-flow">
+<link rel="stylesheet" href="../js/game-theme.css?v=play-layout">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#btnStart,#btnHow,#btnRank,#btnFullscreen,#toggleSound,header a[href="../"],.wrap header a[href="../"]){display:none!important}</style>
+<style>.guide,.stageInfoCard #difficultyLabel,.stats .stat:has(#best){display:none!important}
+.stageInfoCard .l2{font-size:0}.stageInfoCard #stageLabel{font-size:clamp(15px,3vw,20px);color:#f7eaff}.stageInfoCard #modeLabel:empty{display:none}
+.stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px}.stats .stat{min-width:0}.stats .stat .k,.stats .stat .v{white-space:nowrap;color:#fff!important}
+body{--mole-dark:#172744;--mole-light:#344b68}body[data-mole-stage="2"]{--mole-dark:#35203f;--mole-light:#653752}body[data-mole-stage="3"]{--mole-dark:#193b39;--mole-light:#34675d}body[data-mole-stage="4"]{--mole-dark:#382832;--mole-light:#724750}body[data-mole-stage="5"]{--mole-dark:#33294f;--mole-light:#625389}
+body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(ellipse at 50% 0,var(--mole-light),var(--mole-dark) 68%)!important;color:#f6efff}
+.field,.stageInfoCard,.stats .stat,header{background:#182039cc!important;color:#f7efff!important;border-color:#9c93b86b!important}</style>
 </head>
 
 <body data-arcade-theme="garden">
@@ -1513,7 +1519,8 @@
       for(const [k,v] of Object.entries(st.vars)){
         document.documentElement.style.setProperty(k, v);
       }
-      stageLabel.textContent = `Stage ${stage} · ${st.name}`;
+      stageLabel.textContent = stage+"단계";
+      document.body.dataset.moleStage=stage;
     }
 
     function showStageOverlay(stage){
@@ -1536,7 +1543,7 @@
       hitmissEl.textContent = `${hits} / ${miss}`;
       bestEl.textContent = best;
     }
-    function setMode(text){ modeLabel.textContent = text; }
+    function setMode(text){ modeLabel.textContent = /^(대기|플레이 중|종료)$/.test(text) ? "" : text; }
     function setDifficultyLabel(label){ difficultyLabel.textContent = label; }
 
     function escapeHtml(s){
@@ -1549,7 +1556,7 @@
     let rankRequest = 0;
 
     function connectRankings(){
-      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=f34945d")])
+      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=play-layout")])
         .then(async ([auth, rankings]) => ({ player: await auth.getPlayer(), rankings }))
         .catch(error => {
           connection = undefined;
@@ -2339,7 +2346,7 @@
     });
   </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=standard-flow";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=play-layout";
 installGameNavigation("whackamole", {"likeAnchor":"#btnStart","how":"btnHow","rankTarget":"btnRank","restart":"btnStart","sound":"toggleSound","results":[{"panel":"#overlayRank","anchor":".rank-actions","close":"btnRankClose","restartByClose":true},{"panel":"#overlayEnd","anchor":"#btnRestart","close":"btnEndClose"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

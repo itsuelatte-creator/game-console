@@ -68,7 +68,7 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
   const bestRef = doc(scores, player.uid);
   const runRef = doc(scores, player.uid + "~" + runId);
 
-  return runTransaction(db, async transaction => {
+  const saved = await runTransaction(db, async transaction => {
     const [bestSnapshot, runSnapshot] = await Promise.all([
       transaction.get(bestRef),
       transaction.get(runRef)
@@ -100,6 +100,12 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
     transaction.set(runRef, entry);
     return { recorded: true, updated: false, bestScore };
   });
+  if(typeof window!=="undefined"){
+    void getCountFromServer(query(scores,where("score",">",score))).then(result=>{
+      window.dispatchEvent(new CustomEvent("arcade-run-rank",{detail:{gameId,score,rank:result.data().count+1}}));
+    }).catch(()=>{});
+  }
+  return saved;
 }
 
 // 게임별 TOP 10 랭킹 조회

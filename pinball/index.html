@@ -38,7 +38,7 @@
   dialog::backdrop { background: #060710bd; }
   li { margin-bottom: 8px; overflow-wrap: anywhere; }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=standard-flow">
+<link rel="stylesheet" href="../js/game-theme.css?v=play-layout">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#rank,header a[href="../"]){display:none!important}</style>
 </head>
@@ -421,7 +421,7 @@ async function loadBoard() {
 }
 async function connect() {
   try {
-    const [auth, service] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=f34945d")]);
+    const [auth, service] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=play-layout")]);
     const player = await auth.getPlayer();
     if (player) {
       rankings = service;
@@ -504,7 +504,7 @@ requestAnimationFrame(frame);
 void connect();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=standard-flow";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=play-layout";
 installGameNavigation("pinball", {"likeAnchor":"#rank","rankTarget":"rank","restartEvent":true,"results":[{"panel":"#board"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
