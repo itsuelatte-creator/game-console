@@ -42,12 +42,13 @@ restore.addEventListener("click", async () => {
     status.textContent = restored ? "기존 명패 " + restored + "개의 승인 금액을 불러왔어요." : "불러올 기존 명패가 없어요.";
   } catch { status.textContent = "기존 명패를 모두 불러오지 못했어요. 다시 시도해 주세요."; }
   finally { restore.disabled = false; }
-});form.addEventListener("submit", async event => {
+});
+form.addEventListener("submit", async event => {
   event.preventDefault();
   if (button.disabled) return;
   button.disabled = true;
   try {
-    await approve(request.value, Number(amount.value), form.elements.original.value.trim(), form.elements.reference.value.trim());
+    await approve(request.value, form.elements.namedItem("amount").valueAsNumber, form.elements.original.value.trim(), form.elements.reference.value.trim());
     form.reset();
 
     status.textContent = "입금을 승인했어요. 명패가 등록됐습니다.";

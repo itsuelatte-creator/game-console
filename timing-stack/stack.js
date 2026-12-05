@@ -1,19 +1,30 @@
 import { BASE_Y, HEIGHT, ROW, WIDTH, newStack, advanceStack, placeBlock, encodeStackScore } from "./stack-model.mjs";
-import { saveScore } from "../js/ranking.js?v=admin-no-rank";
-import { makeRankingPanel } from "../js/arcade-ranking-panel.js?v=admin-no-rank";
-import { mountLikeButton } from "../js/game-like-button.js?v=admin-login";
 
 const game = "timing-stack";
 const el = id => document.getElementById(id);
 const canvas = el("stack-canvas"), ctx = canvas.getContext("2d");
 const board = el("board"), result = el("result");
-const introRanking = makeRankingPanel(game), endRanking = makeRankingPanel(game);
-endRanking.panel.querySelector("ol").tabIndex = 0;
-el("intro-ranking").append(introRanking.panel);
-el("end-ranking").append(endRanking.panel);
-mountLikeButton(game,el("intro-like"));
-mountLikeButton(game,el("result-like"));
-void introRanking.refresh();
+let rankingModule;
+function rankingAPI() {
+  rankingModule ??= import("../js/arcade-ranking-panel.js?v=dec06").catch(error => {
+    rankingModule = undefined;
+    throw error;
+  });
+  return rankingModule;
+}
+
+async function refreshRanking(id) {
+  const container = el(id);
+  try {
+    const { makeRankingPanel } = await rankingAPI();
+    const view = makeRankingPanel(game);
+    if(id === "end-ranking") view.panel.querySelector("ol").tabIndex = 0;
+    container.replaceChildren(view.panel);
+    await view.refresh();
+  } catch {
+    container.textContent = "랭킹에 연결하지 못했어요.";
+  }
+}
 
 const palette = [[255,116,153],[255,160,113],[103,232,194],[110,190,255],[190,148,255]];
 const stars = Array.from({length:38},(_,i)=>[(i*113.7)%WIDTH,(i*72.3)%HEIGHT, i%3===0 ? 1.4 : .7]);
@@ -206,7 +217,7 @@ function showResult() {
   el("save-status").textContent="";
   result.showModal();
   if(run.layers>0) void commit(run);
-  else void endRanking.refresh();
+  else void refreshRanking("end-ranking");
 }
 result.addEventListener("cancel", event=>{
   event.preventDefault();
@@ -218,14 +229,15 @@ async function commit(entry) {
   entry.score=score;
   el("save-status").textContent="기록을 저장하고 있어요.";
   try {
+    const { saveScore } = await import("../js/ranking.js?v=admin-no-rank");
     const saved=await saveScore(game,score,entry.id);
     if(run!==entry || mode!=="result") return;
     el("save-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":"";
-    void endRanking.refresh();
+    void refreshRanking("end-ranking");
   } catch {
     if(run!==entry || mode!=="result") return;
     el("save-status").textContent="기록을 저장하지 못했어요.";
-    void endRanking.refresh();
+    void refreshRanking("end-ranking");
   }
 }
 window.addEventListener("arcade-run-rank",event=>{
@@ -237,3 +249,20 @@ window.addEventListener("arcade-run-rank",event=>{
 
 
 
+
+void refreshRanking("intro-ranking");
+void import("../js/game-like-button.js?v=admin-login").then(({ mountLikeButton }) => {
+  mountLikeButton(game, el("intro-like"));
+  mountLikeButton(game, el("result-like"));
+}).catch(() => {
+  for (const id of ["intro-like", "result-like"]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "stack-button";
+    button.textContent = "♡ —";
+    button.setAttribute("aria-label", "좋아요");
+    button.title = "좋아요에 연결하지 못했어요.";
+    button.disabled = true;
+    el(id).append(button);
+  }
+});
