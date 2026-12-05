@@ -3,7 +3,7 @@ export const catalog = {
   "sweet-target": { name:"과녁 맞추기", icon:"🎯", group:"arcade", description:"움직이는 과녁의 중심을 맞히세요. 불스아이 3회 연속이면 피버가 시작됩니다." },
   "number-merge": { name:"2048", icon:"🟨", group:"puzzle", description:"스와이프나 방향키로 같은 숫자를 합치세요. 2048 이후에도 계속 도전할 수 있어요." },
   "tile-pairs": { name:"같은 그림 찾기", icon:"🧩", group:"puzzle", description:"위가 덮이지 않고 한쪽 옆이 열린 타일 중 같은 그림 두 장을 고르세요." },
-  "lights-maze": { name:"라이트 아웃 & 미니 미로", icon:"💡", group:"puzzle", description:"불빛을 모두 끄거나 제한 시간 안에 미로를 탈출하세요. 모드별 기록을 겨룰 수 있어요." },
+  "lights-maze": { name:"미니 미로", icon:"🌀", group:"puzzle", description:"제한 시간 안에 길을 찾아 탈출하세요." },
   "reaction-test": { name:"반응속도", icon:"⚡", group:"arcade", description:"민트색 신호가 켜지는 순간 누르세요. 유효한 5회의 평균을 기록합니다." },
   "rps-streak": { name:"가위바위보", icon:"✊", group:"arcade", description:"시간 안에 패를 골라 딜러를 이기세요. 연승할수록 보호막과 힌트를 얻습니다." },
   "daily-tarot": { name:"오늘의 타로", icon:"🌙", group:"draw", description:"오늘 마음이 가는 카드 한 장을 골라 행운의 색과 아이템을 확인하세요." }
@@ -28,4 +28,5 @@ export function miniScoreText(game, score) {
     default: return main+"점";
   }
 }
+
 

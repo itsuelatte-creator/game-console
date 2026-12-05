@@ -170,3 +170,4 @@ body.arcade-standard-flow dialog.arcade-unified-result,.arcade-unified-result:is
 /* End-of-game actions only. Standalone leaderboard controls are independent. */
 .arcade-unified-result :is(button,a,[role=button]):not(.arcade-result-actions *),
 .arcade-unified-result .arcade-result-close {display:none!important}
+.arcade-flow-actions .arcade-flow-intro-home{position:static;inset:auto;flex:none}

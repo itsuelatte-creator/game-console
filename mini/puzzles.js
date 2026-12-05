@@ -1,4 +1,4 @@
-import { buildLaser, traceLaser, buildPairs, pairOpen, assignPairs, buildLights, buildMaze, mazeCanMove, neighbors, spawnMerge, moveMerge, mergeMoves } from "./models.mjs";
+import { buildLaser, traceLaser, buildPairs, pairOpen, assignPairs, buildMaze, mazeCanMove, neighbors, spawnMerge, moveMerge, mergeMoves } from "./models.mjs";
 import { packedScore } from "./catalog.mjs?v=game-icons";
 
 const icons=["🍬","🕹️","⭐","🪐","🎲","🚀","💎","🍩","🔮","🎈","⚡","🎧"];
@@ -240,50 +240,37 @@ export function merge(ui) {
   if(!mergeMoves(game.board))review();
 }
 
-export function lightsMaze(ui,mazeMode) {
-  let stage=1,cleared=0,perfect=0,board,current,initial,steps=0,deadline=0,busy=false;
-  const mode=mazeMode?"mini-maze":"lights-maze";
-  const finish=()=>ui.end(packedScore(mode,cleared,perfect),cleared+"단계 · 퍼펙트 "+perfect);
-  ui.control("현재 단계 초기화",()=>{ if(!busy){current=initial;steps=0;render();} });
+export function mazeGame(ui) {
+  let stage=1,cleared=0,perfect=0,board,current=0,steps=0,deadline=0,busy=false;
+  const finish=()=>ui.end(packedScore("mini-maze",cleared,perfect),cleared+"단계 · 퍼펙트 "+perfect);
+  ui.control("현재 단계 초기화",()=>{if(!busy){current=0;steps=0;render();}});
   ui.control("도전 종료",finish);
   function start(){
-    board=mazeMode?buildMaze(stage):buildLights(stage);initial=mazeMode?0:board.initial;current=initial;
-    deadline=performance.now()+(mazeMode?Math.min(75,32+stage*4):90)*1000;steps=0;busy=false;render();
+    board=buildMaze(stage);current=0;
+    deadline=performance.now()+Math.min(75,32+stage*4)*1000;steps=0;busy=false;render();
   }
   function move(cell){
     if(busy||performance.now()>=deadline)return;
-    if(mazeMode){
-      if(!mazeCanMove(board,current,cell)){ui.message("벽 또는 일방통행 게이트로 막혔어요.");return;}
-      current=cell;
-    } else {
-      if(!board.masks[cell])return;
-      current^=board.masks[cell];
-    }
-    steps++;ui.pulse(370+steps%5*25);render();
-    if(mazeMode?current===board.end:current===0){
+    if(!mazeCanMove(board,current,cell)){ui.message("벽 또는 일방통행 게이트로 막혔어요.");return;}
+    current=cell;steps++;ui.pulse(370+steps%5*25);render();
+    if(current===board.end){
       busy=true;cleared++;if(steps===board.par)perfect++;
-      ui.message(steps===board.par?"퍼펙트 · 최소 이동 달성":"단계 클리어");ui.later(760,()=>{stage++;start();});
+      ui.message(steps===board.par?"퍼펙트 · 최소 이동 달성":"단계 클리어");
+      ui.later(760,()=>{stage++;start();});
     }
   }
   function render(){
-    const size=mazeMode?board.size:5;
-    ui.board.style.setProperty("--columns",size);ui.board.className="mini-board "+(mazeMode?"maze-board":"lights-board");
-    ui.board.replaceChildren(...Array.from({length:size*size},(_,i)=>{
-      if(!mazeMode){
-        const lit=Boolean(current&(1<<i));
-        const tile=ui.node("button",!board.masks[i]?"▣":[6,12,18].includes(i)&&stage>=4?"×":lit?"•":"","light-cell "+(lit?"on":"off"));
-        tile.disabled=!board.masks[i];tile.setAttribute("aria-label",(i+1)+"번 "+(lit?"켜짐":"꺼짐"));tile.onclick=()=>move(i);
-        return tile;
-      }
-      const gates=board.edges[i].filter(to=>board.gates.has(to+":"+i)).map(to=>to===i+1?"→":to===i-1?"←":to===i+size?"↓":"↑");
+    ui.board.style.setProperty("--columns",board.size);ui.board.className="mini-board maze-board";
+    ui.board.replaceChildren(...Array.from({length:board.size**2},(_,i)=>{
+      const gates=board.edges[i].filter(to=>board.gates.has(to+":"+i)).map(to=>to===i+1?"→":to===i-1?"←":to===i+board.size?"↓":"↑");
       const tile=ui.node("button",i===current?"●":i===board.end?"⚑":gates.join(""),"maze-cell"+(i===current?" player":"")+(i===board.end?" exit":""));
-      const offsets=[-size,1,size,-1];
+      const offsets=[-board.size,1,board.size,-1];
       ["Top","Right","Bottom","Left"].forEach((side,index)=>{if(board.edges[i].includes(i+offsets[index]))tile.style["border"+side+"Color"]="transparent";});
       if(gates.length)tile.classList.add("gate");
       tile.setAttribute("aria-label",(i+1)+"번 칸");tile.onclick=()=>move(i);return tile;
     }));
   }
-  if(mazeMode)ui.directions(direction=>{
+  ui.directions(direction=>{
     const next={up:current-board.size,down:current+board.size,left:current-1,right:current+1}[direction];
     if(neighbors(current,board.size).includes(next))move(next);
   });
@@ -293,6 +280,3 @@ export function lightsMaze(ui,mazeMode) {
     if(!seconds&&!busy)finish();
   });
 }
-
-
-

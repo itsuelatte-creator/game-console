@@ -1,16 +1,17 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>라이트 아웃 &amp; 미니 미로 · 달콤한 오락실</title>
-<link rel="stylesheet" href="../js/game-theme.css?v=result-actions"><link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><link rel="stylesheet" href="../mini/mini.css">
-<script type="module" src="../js/locale.js?v=game-icons"></script><script type="module" src="../mini/shell.js?v=local-play"></script></head>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>미니 미로 · 달콤한 오락실</title>
+<link rel="stylesheet" href="../js/game-theme.css?v=dec06"><link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><link rel="stylesheet" href="../mini/mini.css">
+<script type="module" src="../js/locale.js?v=game-icons"></script><script type="module" src="../mini/shell.js?v=dec06"></script></head>
 <body data-game="lights-maze" data-arcade-theme="stars"><main>
-<nav><a class="mini-button" href="../">홈</a></nav>
-<section id="intro" class="mini-panel"><div class="intro-icon" aria-hidden="true">💡</div><h1>라이트 아웃 &amp; 미니 미로</h1><p>불빛을 모두 끄거나 제한 시간 안에 미로를 탈출하세요. 모드별 기록을 겨룰 수 있어요.</p>
-<div id="mode-picker" class="mini-actions" hidden></div>
-<div id="intro-actions" class="mini-actions"><button class="mini-button primary" id="start" type="button">게임하기</button></div><p id="launch-status" role="status"></p><div id="rank-intro"></div></section>
-<section id="play" class="mini-panel" hidden><h2 id="play-title">라이트 아웃 &amp; 미니 미로</h2><div id="hud"></div><div id="board" class="mini-board"></div><p id="feedback" role="status"></p><div id="controls" class="mini-controls"></div></section>
+<nav id="play-home" hidden><a class="mini-button" href="../">홈</a></nav>
+<section id="intro" class="mini-panel"><div class="intro-icon" aria-hidden="true">💡</div><h1>미니 미로</h1><p>제한 시간 안에 길을 찾아 탈출하세요. 최소 이동을 달성하면 퍼펙트 기록을 얻어요.</p>
+
+<div id="intro-actions" class="mini-actions"><button class="mini-button primary" id="start" type="button">게임하기</button><span id="intro-like"></span><a class="mini-button" href="../">홈</a></div><p id="launch-status" role="status"></p><div id="rank-intro"></div></section>
+<section id="play" class="mini-panel" hidden><h2 id="play-title">미니 미로</h2><div id="hud"></div><div id="board" class="mini-board"></div><p id="feedback" role="status"></p><div id="controls" class="mini-controls"></div></section>
 <dialog id="result" class="mini-panel" aria-labelledby="result-title"><h2 id="result-title">게임 종료</h2><p id="result-text"></p><p id="placement"></p><p id="result-status" role="status"></p><div id="rank-result"></div>
 <div id="result-actions" class="mini-actions"><button class="mini-button primary" id="restart" type="button">재시작</button><span id="result-like"></span><a class="mini-button" href="../">홈</a></div></dialog>
 </main></body></html>
+
 
 
 

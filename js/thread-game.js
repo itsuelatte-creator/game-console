@@ -1,12 +1,14 @@
 import { createPuzzle, intersections, suggestedMove } from "./thread-puzzle.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=game-icons";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=dec06";
+
+import { threadStages as stages, threadStageLimit as limit, threadRankMinimum as stride, formatThreadScore as record, encodeThreadScore } from "./thread-score.mjs";
 
 const $ = id => document.getElementById(id);
-const gameId = "thread-puzzle", stages = 24, limit = 300000, stride = limit + 1;
+const gameId = "thread-puzzle";
 const board = $("board"), ranking = $("ranking");
 const colors = ["#be6655","#378579","#be8d2c","#6e60a2","#3979aa","#ae547c","#617d42","#ad6631"];
 let stage=1, puzzle, pins, points, history, selected, pointer, marked, moves=0, cleared=false;
-let runStart=null, completed=0, completedAt=0, advanceAt=null;
+let stageStart=null, completed=0, completedAt=0, advanceAt=null;
 let rankRequest=0, saving=false;
 const pending=[];
 
@@ -52,7 +54,8 @@ function render(focus) {
   $("reset").disabled=cleared;
   if(focus!==undefined&&!ranking.open)holes.children[focus]?.focus();
 }
-function openStage() {
+function openStage(resetClock = true) {
+  if (resetClock) stageStart=performance.now();
   document.body.dataset.arcadePhase="playing";
   puzzle=createPuzzle(stage);pins=puzzle.pins.slice();
   points=Array.from({length:puzzle.holes},(_,index)=>{
@@ -76,7 +79,7 @@ function move(pin,hole) {
   const count=intersections(pins,puzzle.holes).count;
   cleared=count===0;
   if(cleared){
-    completed=stage;completedAt=Math.floor(now-runStart);
+    completed=stage;completedAt+=Math.floor(now-stageStart);
     if(stage===stages)finishRun("24단계 모두 클리어!");
     else {
       advanceAt=now+420;
@@ -86,30 +89,32 @@ function move(pin,hole) {
   render(hole);
 }
 function finishRun(reason){
-  if(runStart===null)return;
-  runStart=null;advanceAt=null;cleared=true;pointer=null;
+  if(stageStart===null)return;
+  stageStart=null;advanceAt=null;cleared=true;pointer=null;
   document.body.dataset.arcadePhase="result";
   $("start").hidden=false;$("start").textContent="다시 시작";
   const result=reason+" · "+(completed?completed+"단계 클리어 · "+format(completedAt):"클리어한 단계 없음");
   $("status").textContent=result;
   const id=completed&&globalThis.crypto?.randomUUID?.();
-  if(id)pending.push({id,score:completed*stride+limit-completedAt});
+  if(id)pending.push({id,score:encodeThreadScore(completed,completedAt)});
   showRank(result);
   if(id)void save();
 }
 function canPlay(now=performance.now()){
-  if(runStart===null)return false;
-  if(now-runStart>=limit){tick(now);return false;}
-  return !cleared&&!arcadeClock.paused&&!ranking.open;
+  if(stageStart===null||cleared)return false;
+  if(now-stageStart>=limit){tick(now);return false;}
+  return !ranking.open;
 }
 function tick(now=performance.now()){
-  if(runStart===null)return;
-  const seconds=Math.ceil(Math.max(0,limit-(now-runStart))/1000);
+  if(stageStart===null)return;
+  if(advanceAt!==null){
+    if(now<advanceAt)return;
+    advanceAt=null;stage++;openStage();now=performance.now();
+  }
+  const seconds=Math.ceil(Math.max(0,limit-(now-stageStart))/1000);
   $("time").textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
   if(!seconds){finishRun("시간 종료");render();return;}
-  if(advanceAt!==null&&now>=advanceAt){
-    advanceAt=null;stage++;openStage();
-  }
+
 }
 function selectHole(hole) {
   if(!canPlay())return;
@@ -167,15 +172,15 @@ $("hint").onclick=()=>{
   selected=marked.pin;render(pins[selected]);
   $("status").textContent="선택된 실 끝을 점선이 표시된 빈 구멍으로 옮겨 보세요.";
 };
-$("reset").onclick=()=>{if(canPlay())openStage();};
+$("reset").onclick=()=>{if(canPlay())openStage(false);};
 $("start").onclick=()=>{
   stage=1;completed=0;completedAt=0;advanceAt=null;
-  runStart=performance.now();openStage();tick();
+  openStage();tick();
 };
 setInterval(tick,80);
 
 const format=ms=>(ms/1000).toFixed(3)+"초";
-const record=score=>format(limit-score%stride);
+
 const api=()=>import("./ranking.js?v=admin-no-rank");
 async function loadRank(){
   const request=++rankRequest, current=()=>ranking.open&&rankRequest===request;
@@ -219,7 +224,7 @@ async function save(){
 }
 $("retry").onclick=save;
 $("show-rank").onclick=()=>showRank();
-ranking.addEventListener("close",()=>{if(runStart===null&&!$("start").hidden)$("start").focus();});
+ranking.addEventListener("close",()=>{if(stageStart===null&&!$("start").hidden)$("start").focus();});
 installGameNavigation(gameId,{likeAnchor:"#show-rank",rankTarget:"show-rank",restart:"start",
   results:[{panel:"#ranking",restartByClose:true}]});
 

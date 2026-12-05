@@ -1,19 +1,17 @@
+import { formatThreadScore, threadRankMinimum } from "./thread-score.mjs";
 import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=game-icons";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs";
 import { rankCard } from "./rank-card.js?v=rank-columns";
 import { getRanking, countRankingRecords } from "./ranking.js?v=admin-no-rank";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
-const rankingId=game=>game==="snake"?"snake-points":game;
+const rankingId=game=>game==="snake"?"snake-points":game==="lights-maze"?"mini-maze":game;
 const seconds=ms=>(ms/1000).toFixed(3)+"초";
 function displayScore(game,score){
   if(Object.hasOwn(miniGames,game)||game==="mini-maze")return miniScoreText(game,score);
   if(game==="timing-stack")return score<stackStride?null:formatStackScore(score);
   if(game==="number-baseball")return seconds(600000-score);
-  if(game==="thread-puzzle"){
-    const stride=300001;
-    return score<stride?null:seconds(300000-score%stride);
-  }
+  if(game==="thread-puzzle")return formatThreadScore(score);
   if(continuous.has(game)){
     const stride=100000000000;
     return score<stride?null:Math.floor(score/stride)+"단계 · "+seconds(stride-1-score%stride);
@@ -57,10 +55,11 @@ export async function getGameLeader(game){
 }
 
 export function getGameRankingCount(game) {
-  const minimum = game === "timing-stack" ? stackStride : game === "thread-puzzle" ? 300001 :
+  const minimum = game === "timing-stack" ? stackStride : game === "thread-puzzle" ? threadRankMinimum :
     game === "color-path" ? 4000000000000 : continuous.has(game) ? 100000000000 : 0;
   return countRankingRecords(rankingId(game),minimum);
 }
+
 
 
 

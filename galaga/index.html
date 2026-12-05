@@ -265,7 +265,7 @@
       }
     }
   </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=result-actions">
+<link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#soundToggleBtn,header a[href="../"]){display:none!important}</style>
 <style>
@@ -1708,7 +1708,7 @@ body[data-arcade-phase=result] #panelContent{margin:auto}
     requestAnimationFrame(loop);
   </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=game-icons";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=dec06";
 installGameNavigation("galaga", {"likeAnchor":"#rankBtn","dynamicPanel":"#panelContent","sound":"soundToggleBtn","restartEvent":true,"results":[{"panel":"#panelContent:has(#restartBtn)","anchor":".btn-row","closeEvent":"arcade-galaga-close"},{"panel":"#panelContent:has(#goStartBtn)","anchor":".btn-row","close":"goStartBtn","restartByClose":true}],onRank:()=>document.dispatchEvent(new Event("arcade-galaga-rank"))});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

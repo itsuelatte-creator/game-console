@@ -1,6 +1,6 @@
 import { catalog } from "./catalog.mjs?v=game-icons";
-import { laser, pairs, merge, lightsMaze } from "./puzzles.js";
-import { targetGame, reaction, rps } from "./arcade.js";
+import { laser, pairs, merge, mazeGame } from "./puzzles.js?v=dec06";
+import { targetGame, reaction, rps } from "./arcade.js?v=dec06";
 
 const gameId=document.body.dataset.game;
 const game=catalog[gameId];
@@ -13,7 +13,8 @@ const node=(tag,text="",className="")=>{
 const intro=el("intro"), play=el("play"), dialog=el("result");
 const header=el("play-title"), board=el("board"), hud=el("hud"), controls=el("controls"), feedback=el("feedback");
 const boardHeading=el("rank-intro"), boardResult=el("rank-result");
-let session, run, audio, rankingId=gameId, mode=false;
+let session, run, audio;
+const rankingId=gameId==="lights-maze"?"mini-maze":gameId;
 function addLikes(container){
   void import("../js/game-like-button.js?v=admin-login").then(({mountLikeButton})=>mountLikeButton(gameId,container)).catch(()=>{
     const unavailable=node("button","좋아요","mini-button");unavailable.disabled=true;
@@ -25,7 +26,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=admin-no-rank");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=dec06");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
@@ -34,29 +35,17 @@ async function showRanking(container,id){
     if(Number(container.dataset.request)===version)container.textContent="랭킹에 연결하지 못했어요.";
   }
 }
-addLikes(el("intro-actions"));
+addLikes(el("intro-like"));
 if(gameId!=="daily-tarot"){
   addLikes(el("result-like"));
-  selectMode(false);
-}
-const executors={"light-reflection":laser,"sweet-target":targetGame,"number-merge":merge,"tile-pairs":pairs,"lights-maze":lightsMaze,"reaction-test":reaction,"rps-streak":rps};
-if(gameId==="lights-maze"){
-  const picker=el("mode-picker");picker.hidden=false;
-  for(const [title,maze] of [["라이트 아웃",false],["미니 미로",true]]) {
-    const button=node("button",title,"mini-button");button.dataset.maze=String(maze);
-    button.setAttribute("aria-pressed",String(!maze));button.onclick=()=>selectMode(maze);picker.append(button);
-  }
-}
-function selectMode(maze){
-  mode=maze; rankingId=maze?"mini-maze":gameId;
-  for(const button of el("mode-picker").children)button.setAttribute("aria-pressed",String(button.dataset.maze===String(maze)));
   void showRanking(boardHeading,rankingId);
 }
+const executors={"light-reflection":laser,"sweet-target":targetGame,"number-merge":merge,"tile-pairs":pairs,"lights-maze":mazeGame,"reaction-test":reaction,"rps-streak":rps};
 function start(){
   session?.abort();
   if(dialog.open)dialog.close();
   el("launch-status").textContent="";intro.hidden=true;play.hidden=false;
-  header.textContent=gameId==="lights-maze"?(mode?"미니 미로":"라이트 아웃"):game.name;
+  el("play-home").hidden=false;header.textContent=game.name;
   const controller=new AbortController();session=controller;
   board.className="mini-board";board.removeAttribute("style");board.removeAttribute("tabindex");
   board.replaceChildren();hud.replaceChildren();controls.replaceChildren();feedback.textContent="";
@@ -64,10 +53,10 @@ function start(){
   const ui=createUI(controller);
   if(gameId==="daily-tarot")void import("./tarot.js").then(({tarot})=>{if(!controller.signal.aborted)return tarot(ui);}).catch(()=>ui.message("카드를 불러오지 못했어요."));
   else {
-    try { executors[gameId](ui,mode); }
+    try { executors[gameId](ui); }
     catch(error) {
       console.error(gameId+" 실행 오류",error);
-      controller.abort();play.hidden=true;intro.hidden=false;
+      controller.abort();play.hidden=true;intro.hidden=false;el("play-home").hidden=true;
       el("launch-status").textContent="게임을 시작하지 못했어요. 새로고침 후 다시 시도해 주세요.";
     }
   }
@@ -203,8 +192,9 @@ window.addEventListener("arcade-run-rank",event=>{
   if(dialog.open&&event.detail.gameId===run?.game&&event.detail.score===run.score&&run.game!=="reaction-test")el("placement").textContent="달성 순위 "+event.detail.rank+"위";
 });
 dialog.addEventListener("close",()=>{
-  if(session?.signal.aborted){play.hidden=true;intro.hidden=false;if(gameId!=="daily-tarot")void showRanking(boardHeading,rankingId);}
+  if(session?.signal.aborted){play.hidden=true;intro.hidden=false;el("play-home").hidden=true;if(gameId!=="daily-tarot")void showRanking(boardHeading,rankingId);}
 });
+
 
 
 

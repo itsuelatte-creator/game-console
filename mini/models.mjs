@@ -174,3 +174,8 @@ export function reactionGrade(ms) {
 }
 export const kstDate = (date=new Date()) => new Date(date.getTime()+32400000).toISOString().slice(0,10);
 
+
+export function reactionAverage(samples) {
+  if (samples.length !== 5 || samples.some(value => !Number.isInteger(value) || value < 50 || value >= 5000)) return null;
+  return Math.round(samples.reduce((sum, value) => sum + value, 0) / samples.length);
+}

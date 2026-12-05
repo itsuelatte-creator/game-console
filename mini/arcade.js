@@ -1,4 +1,4 @@
-import { randInt, duelResult, reactionGrade, clamp } from "./models.mjs";
+import { randInt, duelResult, reactionGrade, reactionAverage, clamp } from "./models.mjs";
 import { inverseReaction, packedScore } from "./catalog.mjs?v=game-icons";
 
 export function targetGame(ui){
@@ -18,21 +18,25 @@ export function targetGame(ui){
       return {element,index,t0:now,seed:Math.random()*6.28,x:.5,y:.5,r:26,shield:false};
     });
     lastSpawn=now;
+    positionTargets(now);
   }
   const goal=()=>90+stage*45;
   function begin(now){
     deadline=now+15000;roundScore=0;wave(now);ui.message("라운드 "+stage+" · 목표 "+goal()+"점");
   }
-  function draw(now){
+  function positionTargets(now){
     const w=plane.clientWidth,h=plane.clientHeight;
     for(const t of targets){
       const age=(now-t.t0)/1000, speed=1.04+stage*.16, base=Math.max(19,36-stage*1.2);
       t.r=base*(1+.14*Math.sin(age*3+t.seed));t.x=.5+Math.sin(age*speed+t.seed)*.36;
-      t.y=.5+Math.cos(age*(t.index?.96:.7)*speed+t.seed)*.27;
+      t.y=.5+Math.cos(age*(t.index ? .96 : .7)*speed+t.seed)*.27;
       t.shield=!t.index&&stage>=3&&Math.floor(age*2.1)%6===3;
       t.element.classList.toggle("shield",t.shield);
       t.element.style.setProperty("--radius",t.r+"px");t.element.style.left=t.x*w+"px";t.element.style.top=t.y*h+"px";
     }
+  }
+  function draw(now){
+    positionTargets(now);
     const remaining=Math.max(0,deadline-now);
     ui.hud(["라운드",stage],["점수",score],["콤보",combo],["시간",(remaining/1000).toFixed(1)+"초"]);
     if(!remaining){ui.end(packedScore("sweet-target",score,best),"최고 콤보 "+best+" · 라운드 "+stage);return;}
@@ -41,7 +45,7 @@ export function targetGame(ui){
   }
   function fire(x,y){
     const now=performance.now();if(now>=deadline)return;
-    const bounds=plane.getBoundingClientRect(), offsets=t=>Math.hypot(t.x*bounds.width-x,t.y*bounds.height-y);
+    const offsets=t=>Math.hypot(t.x*plane.clientWidth-x,t.y*plane.clientHeight-y);
     const match=[...targets].reverse().find(t=>offsets(t)<=t.r+7);
     rings.hidden=false;rings.style.left=x+"px";rings.style.top=y+"px";
     rings.classList.remove("pulse");void rings.offsetWidth;rings.classList.add("pulse");
@@ -58,7 +62,7 @@ export function targetGame(ui){
   }
   plane.addEventListener("pointerdown",event=>{
     if(!event.isPrimary||event.button!==0)return;
-    event.preventDefault();const box=plane.getBoundingClientRect();fire(event.clientX-box.left,event.clientY-box.top);
+    event.preventDefault();const box=plane.getBoundingClientRect();fire(event.clientX-box.left-plane.clientLeft,event.clientY-box.top-plane.clientTop);
   });
   plane.addEventListener("keydown",event=>{
     const delta={ArrowLeft:[-.04,0],ArrowRight:[.04,0],ArrowUp:[0,-.04],ArrowDown:[0,.04]}[event.key];
@@ -87,12 +91,14 @@ export function reaction(ui){
     }
     if(phase!=="go")return;
     const elapsed=Math.round(now-goStarted);
+    if(elapsed>=5000){phase="pause";pad.className="reaction-pad bad";pad.textContent="시간 초과 · 다시 대기";ui.later(850,next);return;}
     if(elapsed<50){phase="pause";warnings++;pad.className="reaction-pad bad";pad.textContent="신호와 거의 동시에 눌렀어요. 다시 시도하세요.";ui.later(900,next);return;}
     phase="pause";
     results.push(elapsed);history.textContent=results.map(value=>value+" ms").join(" · ");
     pad.className="reaction-pad";pad.textContent=elapsed+" ms";ui.pulse(650);
-    if(results.length===5) {
-      const average=Math.round(results.reduce((sum,value)=>sum+value,0)/5);
+    ui.hud(["유효 시도",results.length+"/5"],["부정 출발",warnings]);
+    const average=reactionAverage(results);
+    if(average!==null) {
       ui.later(400,()=>ui.end(inverseReaction-average,"평균 "+average+" ms · "+reactionGrade(average)+" · 개별 "+results.join(", ")+" ms"));
     }else ui.later(700,next);
   };

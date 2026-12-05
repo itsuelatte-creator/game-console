@@ -132,3 +132,9 @@ main.wrap{padding-top:max(24px,calc(env(safe-area-inset-top) + 14px))}
 @media(max-width:345px){
   .console-toolbar .console-tool,.console-toolbar .toolbar-action{width:25px;min-width:25px}
 }
+
+.console-top.console-toolbar {justify-content:space-between}
+.console-toolbar .title-3d {margin:0;text-align:left;font-size:clamp(17px,5.1vw,62px);line-height:1.15}
+.hero-title-row .console-stats {display:flex;align-items:center;gap:clamp(4px,1.2vw,10px);margin:0;font-size:clamp(10px,2.7vw,18px);white-space:nowrap}
+.hero-title-row .console-stats span+span::before {margin-right:5px}
+.console-toolbar .console-tools :is(.console-tool, .console-notices) {border:1px solid #a0a9cf66;border-radius:10px;background:#282440;color:#f4ecff;text-decoration:none}
