@@ -40,10 +40,7 @@
   -webkit-text-stroke:1.3px #ddcafc;text-shadow:0 3px 6px #110a29;
 }
 .shelf-featured .game-tile .label{margin-inline-start:18px}
-.shelf-plays{
-  display:block;text-align:right;padding:0 6px 5px 25px;
-  font:750 .7rem system-ui;color:#dac8f0;white-space:nowrap;
-}
+
 .shelf-featured .game-tile .game-card{overflow:hidden}
 .shelf-strip:focus-visible{outline:2px solid #f6deae;outline-offset:2px;border-radius:8px}
 @media(max-width:600px){
@@ -66,3 +63,72 @@
 .game-tile .thumb.reference-game-icon::before{display:none!important;content:none!important}
 .game-tile .thumb.reference-game-icon img{display:block;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;border-radius:8px}
 .game-tile .thumb.reference-game-icon{grid-template: minmax(0,1fr) / minmax(0,1fr)}
+
+
+main.wrap{padding-top:max(24px,calc(env(safe-area-inset-top) + 14px))}
+.console-top.console-toolbar .console-stats{
+  display:flex;align-items:center;justify-items:normal;gap:6px;padding-inline:8px;
+  font-size:clamp(11px,2.7vw,15px);line-height:1.1;white-space:nowrap
+}
+.console-toolbar .console-stats strong{font-size:inherit}
+.console-toolbar .console-stats .subscribers{
+  display:inline;min-width:0;padding-left:6px;border-left:1px solid #e6dbff55
+}
+.hero-title-row{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.7vw,18px);margin:4px 0 12px}
+.hero-title-row .title-3d{margin:0;font-size:clamp(31px,7.8vw,84px)}
+.hero-support{flex:none;font-size:clamp(11px,2.2vw,14px);min-height:32px;padding:5px 8px}
+.arcade-shelf .shelf-strip>.game-tile{
+  flex-basis:clamp(126px,34vw,196px);aspect-ratio:3/4;isolation:isolate;
+  display:block;padding:0;overflow:hidden;border-radius:13px;
+  background:linear-gradient(160deg,#222947,#111529 68%)
+}
+.shelf-featured .shelf-strip>.game-tile{flex-basis:clamp(134px,37vw,207px)}
+.arcade-shelf .game-tile>.game-card{
+  display:block;position:absolute;inset:0;width:100%;height:100%;
+  border:0;padding:0;margin:0;box-shadow:none;background:none;overflow:hidden
+}
+.arcade-shelf .game-card .reference-game-icon{
+  position:absolute;inset:0;display:block;margin:0;padding:0;
+  background:linear-gradient(#202743,#12192d)
+}
+.arcade-shelf .game-card .reference-game-icon img{
+  position:absolute;inset:0 auto auto 0;width:100%;height:79%;
+  max-height:none;object-fit:contain;border-radius:0;transform:scale(1.035);transform-origin:50% 0
+}
+.arcade-shelf .game-card .label{
+  position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:flex-end;
+  min-height:46%;padding:18px 5px 33px;margin:0;
+  background:linear-gradient(transparent,#15162eda 48%,#111326 86%);
+}
+.arcade-shelf .game-card .label .name{
+  font-size:clamp(13px,3.2vw,17px);text-align:center;font-weight:850;line-height:1.15;overflow-wrap:anywhere
+}
+.arcade-shelf .game-tile > :is(.arcade-like,.game-like-count){
+  position:absolute;z-index:3;inset:auto 0 0;display:flex;justify-content:center;padding:0;
+  min-height:31px;margin:0;text-align:center;color:#f7c5ed;background:none;
+}
+.arcade-shelf .game-tile>.game-like-count{font-size:13px;align-items:center}
+.shelf-featured .shelf-rank{
+  left:6px;top:5px;bottom:auto;font-size:clamp(34px,10vw,59px);
+  color:#27213b;-webkit-text-stroke:1.15px #eee0ff;text-shadow:0 2px 6px #070410
+}
+@media(max-width:600px){
+  main.wrap{padding-top:max(22px,calc(env(safe-area-inset-top) + 12px))}
+  .console-top.console-toolbar .console-stats{padding-inline:5px;gap:4px;font-size:10.5px}
+  .console-toolbar .console-stats .subscribers{padding-left:4px}
+  .arcade-shelf .shelf-strip>.game-tile{flex-basis:clamp(124px,35vw,163px)}
+  .shelf-featured .shelf-strip>.game-tile{flex-basis:clamp(133px,37vw,174px)}
+}
+@media(max-width:345px){
+  .console-top.console-toolbar .console-stats{font-size:10px;padding-inline:4px}
+  .hero-title-row .title-3d{font-size:29px}
+}
+.shelf-strip{overflow-anchor:none}
+@media(max-width:600px){
+  .console-toolbar .console-tools{gap:2px}
+  .console-toolbar .console-tool,.console-toolbar .toolbar-action{width:28px;min-width:28px}
+  .console-top.console-toolbar .console-stats{flex:0 0 auto}
+}
+@media(max-width:345px){
+  .console-toolbar .console-tool,.console-toolbar .toolbar-action{width:25px;min-width:25px}
+}
