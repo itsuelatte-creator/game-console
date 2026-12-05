@@ -1,4 +1,4 @@
-import { mountLikeButton } from "./game-like-button.js?v=admin-reset";
+import { mountLikeButton } from "./game-like-button.js?v=admin-login";
 
 const games = {
   galaga: ["추억의 갤러그","비행기를 좌우로 움직이며 적을 맞히세요. PC는 방향키와 스페이스바, 휴대폰은 드래그와 자동 발사를 사용해요."],
@@ -188,3 +188,4 @@ export function installGameNavigation(gameId, options = {}) {
   }
   sync();
 }
+

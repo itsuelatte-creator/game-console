@@ -1,0 +1,48 @@
+.support-gold{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 14px;border:1px solid #ffe497;border-radius:11px;overflow:hidden;background:linear-gradient(150deg,#fff1b3,#e9a945 55%,#bc6e22);color:#352109;font:850 14px system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:inset 0 1px #fff9,0 0 16px #ffd37757}
+.support-gold::after,.support-plaque::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 36%,#fff8 50%,transparent 64%);transform:translateX(-135%);animation:support-shimmer 5s ease-in-out infinite}
+@keyframes support-shimmer{0%,58%{transform:translateX(-135%)}85%,100%{transform:translateX(135%)}}
+.support-gold:focus-visible,.support-page a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.support-page{margin:0;min-height:100dvh;color:#eee7fa;background:radial-gradient(ellipse at 50% 0%,#3b234f,transparent 63%),#100c21;font:16px/1.5 system-ui,sans-serif}
+.support-page *{box-sizing:border-box}
+.support-wrap{width:min(100% - 28px,780px);margin:auto;padding:18px 0 42px}
+.support-nav{display:flex;gap:8px;justify-content:flex-end}
+.support-nav a{color:#f1e4ff;text-decoration:none;min-height:44px;padding:9px 11px;border:1px solid #d7b6f65f;border-radius:10px;background:#261b3d}
+.support-hero{text-align:center;padding:20px 0 30px}
+.support-trophy{font-size:clamp(36px,8vw,60px);line-height:1;filter:drop-shadow(0 0 16px #ecc46c80)}
+.support-hero h1{margin:7px auto 12px;font-size:clamp(30px,6.8vw,57px);line-height:1.13;letter-spacing:-.055em;color:#ffe3a0;text-shadow:0 2px #864f31,0 0 20px #ffd36c70;background:linear-gradient(#fff6be,#ffdf83 43%,#eea850);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.support-hero p{margin:0 auto 17px;color:#e5d6f2}
+.support-hero .support-gold{min-height:46px;padding-inline:20px}
+.support-tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.support-tier{min-width:0;min-height:106px;padding:12px;border:1px solid #b79ac957;border-radius:14px;background:#241830}
+.support-tier.gold{grid-column:1/-1;min-height:124px;border-color:#d6ae655f}
+.support-tier h2{margin:0 0 8px;font-size:17px;color:#f2e2fb}
+.support-tier.gold h2{font-size:23px;color:#ffe3a0}
+.support-empty{color:#c3b1d2;font-size:13px}
+.support-plaques{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.support-plaque{position:relative;overflow:hidden;min-width:74px;padding:5px 9px;border-radius:7px;text-align:center;color:#3d221c;font-weight:850;background:linear-gradient(155deg,#efbb96,#b9754f);border:1px solid #f3c4a5;overflow-wrap:anywhere}
+.silver .support-plaque{color:#25334a;background:linear-gradient(155deg,#f0f8ff,#aab8ce);border-color:#e3edff}
+.gold .support-plaque{min-width:94px;padding:8px 14px;font-size:18px;background:linear-gradient(155deg,#fff1a8,#efb94d);border-color:#ffeab0}
+.payment-options{display:grid;gap:10px;width:min(100%,480px);margin:0 auto}
+.payment-option{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;min-height:61px;border:1px solid #aa89cb77;border-radius:12px;background:#2d2042;color:#f8efff;text-decoration:none;font-weight:850}
+.payment-option small{font-weight:600;color:#e2cce9}
+.payment-option.coffee[href]{background:#ffdc65;color:#30232a}
+.payment-option.kakaopay{background:#ffeb00;color:#241e00;cursor:pointer;list-style:none}
+.payment-option.kakaopay::-webkit-details-marker{display:none}
+.payment-option.kakaopay small{color:inherit}
+.kakaopay-payment[open] summary{margin-bottom:10px}
+.payment-qr{padding:16px;text-align:center;border:1px solid #aa89cb77;border-radius:12px;background:#2d2042}
+.payment-qr img{display:block;width:min(100%,250px);height:auto;margin:0 auto;border-radius:8px}
+.payment-qr a{color:#ffe47c}
+.payment-option[href] small{color:inherit}
+@media(max-width:480px){.support-tiers{grid-template-columns:1fr}.support-tier.gold{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.support-gold::after,.support-plaque::after{animation:none;display:none}}
+
+
+
+[hidden]{display:none!important}
+.support-form{display:grid;gap:12px;max-width:480px;margin:16px auto}
+.support-form label{display:grid;gap:5px;text-align:left}
+.support-form :is(input,select){box-sizing:border-box;padding:10px;border:1px solid #776889;border-radius:8px;background:#2d2042;color:#fff;font:inherit;width:100%}
+.support-form button{cursor:pointer}
+.support-form button:disabled{opacity:.55;cursor:default}
+#status{text-align:center}

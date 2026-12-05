@@ -1,5 +1,5 @@
 import { getPlayer } from "./auth.js";
-import { getLikeState, setLike, readAdminSettings } from "./game-likes.js?v=admin-reset";
+import { getLikeState, setLike, readAdminSettings } from "./game-likes.js?v=admin-login";
 
 let playerPromise;
 const gameStates = new Map();
@@ -80,7 +80,7 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
     try {
       if (!state) await load();
       if (state && toggle) {
-        const repeat = profile.nickname === "gjslfkEp" && (await readAdminSettings(profile))?.repeatLikes === true;
+        const repeat = (await readAdminSettings())?.repeatLikes === true;
         publish(await setLike(gameId, profile, !state.liked, repeat));
         onChange?.(state.count);
         if ((repeat || state.liked) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -100,3 +100,4 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
   void act(false);
   return { updateCount, dispose(){listeners?.delete(receive);host.remove();} };
 }
+

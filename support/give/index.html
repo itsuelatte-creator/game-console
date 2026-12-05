@@ -1,0 +1,62 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>후원하기 · 달콤한 오락실</title>
+<link rel="stylesheet" href="../support.css?v=approval"></head>
+<body class="support-page"><main class="support-wrap">
+<nav class="support-nav"><a href="../">명예의 전당</a><a href="../../">오락실</a></nav>
+<header class="support-hero"><h1>달콤한 오락실을 응원해 주세요!</h1><p>작은 응원이 더 많은 무료 게임을 만듭니다.</p></header>
+<form id="application" class="support-form">
+<label>후원 등급 <select name="tier" required></select></label>
+<label>후원 수단 <select name="method"><option value="kakaopay">카카오페이</option><option value="coffee">Buy Me a Coffee</option></select></label>
+<button class="support-gold" disabled>후원번호 발급</button>
+</form>
+<p id="status" role="status"></p>
+<section id="instructions" class="payment-qr" hidden>
+<p>후원번호 <strong id="code"></strong> <button type="button" id="copy">번호 복사</button></p>
+<p>선택 금액 <strong id="amount"></strong></p>
+<p id="memo"></p>
+<a id="coffee" class="payment-option coffee" href="https://buymeacoffee.com/itsuelatte" target="_blank" rel="noopener noreferrer" hidden>Buy Me a Coffee 열기</a>
+<div id="kakaopay" hidden><img src="./kakaopay-qr.png" width="370" height="370" alt="카카오페이 송금 QR"><a href="./kakaopay-qr.png" download>QR 이미지 저장</a></div>
+</section></main>
+<script type="module">
+import { tiers, won } from "../tiers.js";
+import { apply, getPlayer } from "../approval.js";
+const form = document.querySelector("#application");
+const status = document.querySelector("#status");
+const button = form.querySelector("button");
+const instructions = document.querySelector("#instructions");
+const select = form.elements.tier;
+for (const tier of [...tiers].reverse()) select.add(new Option(tier.title + " · " + won(tier.minimum), tier.id));
+let player;
+try {
+  player = await getPlayer();
+  status.textContent = player ? "명패 표시 ID · " + player.nickname : "오락실에서 게임 ID를 등록한 뒤 다시 열어 주세요.";
+  button.disabled = !player;
+} catch { status.textContent = "게임 ID를 불러오지 못했어요. 새로고침해 주세요."; }
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!player || button.disabled) return;
+  button.disabled = true;
+  const method = form.elements.method.value;
+  const tier = tiers.find(entry => entry.id === select.value);
+  try {
+    const code = await apply(player, tier.id, method);
+    document.querySelector("#code").textContent = code;
+    document.querySelector("#amount").textContent = won(tier.minimum);
+    document.querySelector("#coffee").hidden = method !== "coffee";
+    document.querySelector("#kakaopay").hidden = method !== "kakaopay";
+    document.querySelector("#memo").textContent = method === "coffee"
+      ? "후원 메시지에 위 번호를 적어 주세요. 결제창의 통화를 확인해 주세요."
+      : "QR을 스캔하고 송금할 금액을 입력해 주세요. 송금 메모에 위 번호를 적어 주세요.";
+    instructions.hidden = false;
+    form.hidden = true;
+    status.textContent = "입금 확인 후 명패에 " + player.nickname + " ID가 공개됩니다.";
+  } catch { status.textContent = "후원번호를 발급하지 못했어요. 잠시 후 다시 시도해 주세요."; }
+  finally { button.disabled = false; }
+});
+document.querySelector("#copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(document.querySelector("#code").textContent);
+    status.textContent = "후원번호를 복사했어요.";
+  } catch { status.textContent = "화면의 후원번호를 길게 눌러 복사해 주세요."; }
+});
+</script></body></html>

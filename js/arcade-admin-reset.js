@@ -1,4 +1,4 @@
-import { db } from "./firebase-config.js";
+import { adminDb as db } from "./admin-auth.js";
 import {
   collection, doc, getDocsFromServer, limit, query, writeBatch, setDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -26,3 +26,4 @@ export async function resetGameData(gameId, kind) {
     finish.delete(lock);
   });
 }
+

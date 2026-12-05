@@ -6,18 +6,9 @@ import {
 const totals = collection(db, "gameLikes");
 const totalRef = gameId => doc(totals, gameId);
 const voteRef = (gameId, nickname) => doc(db, "gameLikes", gameId, "gameIdVotes", "id-" + nickname);
-const adminOwner = doc(db, "arcadeAdmin", "owner");
-
-export async function readAdminSettings(player) {
-  if (player.nickname !== "gjslfkEp") return null;
-  try {
-    const owner = await getDocFromServer(adminOwner);
-    if (owner.data()?.uid !== player.uid) return null;
-    return { repeatLikes: true };
-  } catch (error) {
-    if (error.code === "permission-denied") return null;
-    throw error;
-  }
+export async function readAdminSettings() {
+  const { getAdmin } = await import("./admin-auth.js");
+  return await getAdmin() ? { repeatLikes: true } : null;
 }
 
 export async function getLikeCounts() {
@@ -33,22 +24,30 @@ export async function getLikeState(gameId, player) {
   return { count: total.data()?.count ?? 0, liked: vote.exists() };
 }
 
-export function setLike(gameId, player, liked, repeat = false) {
+export async function setLike(gameId, player, liked, repeat = false) {
+  if (repeat) {
+    const { adminDb, getAdmin } = await import("./admin-auth.js");
+    const user = await getAdmin();
+    if (!user) throw new Error("Administrator session required");
+    const total = doc(adminDb, "gameLikes", gameId);
+    return runTransaction(adminDb, async transaction => {
+      const count = ((await transaction.get(total)).data()?.count ?? 0) + 1;
+      transaction.set(total, { count, changedBy: user.uid, mode: "admin" });
+      return { count, liked: true };
+    });
+  }
   const total = totalRef(gameId), vote = voteRef(gameId, player.nickname);
   return runTransaction(db, async transaction => {
     const [totalSnapshot, voteSnapshot] = await Promise.all([
       transaction.get(total), transaction.get(vote)
     ]);
     const count = totalSnapshot.data()?.count ?? 0;
-    if (!repeat && voteSnapshot.exists() === liked) return { count, liked };
-    const next = count + (repeat || liked ? 1 : -1);
-    if (repeat) {
-      transaction.set(total, { count: next, changedBy: player.uid, mode: "admin" });
-      return { count: next, liked: voteSnapshot.exists() };
-    }
+    if (voteSnapshot.exists() === liked) return { count, liked };
+    const next = count + (liked ? 1 : -1);
     if (liked) transaction.set(vote, { liked: true });
     else transaction.delete(vote);
     transaction.set(total, { count: next, changedBy: player.uid, mode: "game-id" });
     return { count: next, liked };
   });
 }
+

@@ -1,0 +1,57 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>후원 관리 · 달콤한 오락실</title>
+<link rel="stylesheet" href="../support.css?v=approval"></head>
+<body class="support-page"><main class="support-wrap">
+<nav class="support-nav"><a href="../">명예의 전당</a><a href="../../">오락실</a></nav>
+<header class="support-hero"><h1>후원 관리</h1></header>
+<p id="status" role="status">관리자 권한을 확인하고 있어요.</p>
+<form class="support-form" hidden>
+<label>확인할 후원 신청 <select name="request" required></select></label>
+<label>등급 산정용 원화 금액 <input type="number" name="amount" min="1000" max="1000000000" step="1" required></label>
+<label>원래 결제액과 통화 <input name="original" maxlength="80" placeholder="예시 5.00 USD 또는 5000 KRW" required></label>
+<label>거래 식별값 <input name="reference" maxlength="120" pattern="[A-Za-z0-9._\-]{3,120}" required></label>
+<output id="preview"></output>
+<button class="support-gold">입금 확인 및 명패 등록</button>
+</form></main>
+<script type="module">
+import { approve, isAdmin, listPending } from "../approval.js";
+import { tiers, tierFor } from "../tiers.js";
+const status = document.querySelector("#status");
+const form = document.querySelector("form");
+const button = form.querySelector("button");
+const request = form.elements.request;
+const amount = form.elements.amount;
+const preview = document.querySelector("#preview");
+async function refresh() {
+  const pending = await listPending();
+  request.replaceChildren(...pending.map(item => {
+    const method = item.method === "coffee" ? "Buy Me a Coffee" : "카카오페이";
+    const tier = tiers.find(entry => entry.id === item.requestedTier);
+    return new Option([item.code, item.nickname, method, tier?.title].join(" · "), item.code);
+  }));
+  form.hidden = pending.length === 0;
+  return pending.length;
+}
+try {
+  status.textContent = await isAdmin()
+    ? (await refresh() ? "실제 입금 내역과 후원번호를 대조해 주세요." : "대기 중인 후원 신청이 없어요.")
+    : "관리자 권한이 필요해요.";
+} catch { status.textContent = "후원 목록을 불러오지 못했어요. 관리자 연결과 Firestore 규칙을 확인해 주세요."; }
+amount.addEventListener("input", () => {
+  preview.textContent = tierFor(Number(amount.value))?.title ?? "등급 산정 최소 금액 1,000원";
+});
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    await approve(request.value, Number(amount.value), form.elements.original.value.trim(), form.elements.reference.value.trim());
+    form.reset();
+    preview.textContent = "";
+    status.textContent = "입금을 승인했어요. 명패가 등록됐습니다.";
+    try { await refresh(); } catch { form.hidden = true; }
+  } catch (error) {
+    status.textContent = error.code ? "승인하지 못했어요. 관리자 권한과 연결 상태를 확인해 주세요." : error.message;
+  } finally { button.disabled = false; }
+});
+</script></body></html>

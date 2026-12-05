@@ -1,0 +1,29 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>후원 명예의 전당 · 달콤한 오락실</title>
+<link rel="stylesheet" href="support.css?v=approval"></head>
+<body class="support-page"><main class="support-wrap"><nav class="support-nav" aria-label="페이지 이동"><a href="../">오락실</a><a id="manage" href="./admin/" hidden>후원 관리</a></nav>
+<header class="support-hero"><div class="support-trophy" aria-hidden="true">🏆</div>
+<h1>후원 명예의 전당</h1><a class="support-gold" href="./give/"><span aria-hidden="true">🏆</span> 후원하기</a></header>
+<div id="support-tiers" class="support-tiers"></div></main>
+<script type="module">import { tiers } from "./tiers.js";
+import { isAdmin, listPlaques } from "./approval.js";
+isAdmin().then(admin => { document.querySelector("#manage").hidden = !admin; }).catch(() => {});
+const holder=document.querySelector("#support-tiers");
+try {
+const plaques = await listPlaques();
+const displayed = new Set();
+for(const tier of tiers){
+  const ids = [...new Set(plaques.filter(plaque => plaque.tier === tier.id).map(plaque => plaque.nickname))].filter(id => !displayed.has(id));
+  ids.forEach(id => displayed.add(id));
+  const section=document.createElement("section");section.className="support-tier "+tier.metal;
+  const heading=document.createElement("h2");heading.textContent=tier.title;
+  section.append(heading);
+  if(ids.length){
+    const list=document.createElement("ul");list.className="support-plaques";
+    for(const id of ids){const plaque=document.createElement("li");plaque.className="support-plaque";plaque.textContent=id;list.append(plaque);}
+    section.append(list);
+  }else{const empty=document.createElement("p");empty.className="support-empty";empty.textContent="아직 등록된 후원자가 없어요.";section.append(empty);}
+  holder.append(section);
+}
+} catch { holder.textContent = "후원 명패를 불러오지 못했어요."; }
+</script></body></html>
