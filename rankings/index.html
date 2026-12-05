@@ -19,7 +19,7 @@ h1{font-size:clamp(25px,6vw,40px);letter-spacing:-.04em}
 #panel .arcade-inline-ranking ol{max-height:none}
 </style>
 <style>#tabs button[aria-selected=true]{background:#a7ebff!important;color:#152849!important;border:1px solid #d4f7ff!important;box-shadow:inset 0 -3px #3896d6,0 2px 12px #4ec8ff6b!important}#tabs button[aria-selected=false]{background:#202942!important;color:#d7def4!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script></head>
 <body data-arcade-theme="stars">
 <main>
 <header><h1>게임 랭킹</h1><a class="arcade-standard" href="../">홈</a></header>
@@ -32,7 +32,7 @@ import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible, previewGameId } from "../js/game-visibility-policy.mjs";
 import { getPlayer } from "../js/auth.js";
 import { getAdmin } from "../js/admin-auth.js";
-const catalog=[["light-reflection","빛의 반사"],["sweet-target","달콤한 과녁 맞추기"],["number-merge","2048 숫자 합치기"],["tile-pairs","같은 그림 찾기"],["lights-maze","라이트 아웃"],["mini-maze","미니 미로"],["reaction-test","반응속도 테스트"],["rps-streak","가위바위보 연승 챌린지"],["timing-stack","타이밍 스택"],["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","별빛 지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
+const catalog=[["light-reflection","빛의 반사"],["sweet-target","과녁 맞추기"],["number-merge","2048"],["tile-pairs","같은 그림 찾기"],["lights-maze","라이트 아웃"],["mini-maze","미니 미로"],["reaction-test","반응속도"],["rps-streak","가위바위보"],["timing-stack","타이밍 스택"],["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
 const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel");
 const [visibility,player,admin]=await Promise.allSettled([getGameVisibility(),getPlayer(),getAdmin()]);
 const preview=Boolean(admin.status==="fulfilled" && admin.value) || (player.status==="fulfilled" && player.value?.nickname===previewGameId);
@@ -83,6 +83,8 @@ if(games.length){buttons.get(games[0][0]).tabIndex=0;void orderByRecords();}
 </script>
 </body>
 </html>
+
+
 
 
 

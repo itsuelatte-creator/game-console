@@ -1,16 +1,18 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>2048 숫자 합치기 · 달콤한 오락실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>2048 · 달콤한 오락실</title>
 <link rel="stylesheet" href="../js/game-theme.css?v=result-actions"><link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><link rel="stylesheet" href="../mini/mini.css">
-<script type="module" src="../js/locale.js"></script><script type="module" src="../mini/shell.js?v=local-play"></script></head>
+<script type="module" src="../js/locale.js?v=game-icons"></script><script type="module" src="../mini/shell.js?v=local-play"></script></head>
 <body data-game="number-merge" data-arcade-theme="stars"><main>
 <nav><a class="mini-button" href="../">홈</a></nav>
-<section id="intro" class="mini-panel"><div class="intro-icon" aria-hidden="true">🟨</div><h1>2048 숫자 합치기</h1><p>스와이프나 방향키로 같은 숫자를 합치세요. 2048 이후에도 계속 도전할 수 있어요.</p>
+<section id="intro" class="mini-panel"><div class="intro-icon" aria-hidden="true">🟨</div><h1>2048</h1><p>스와이프나 방향키로 같은 숫자를 합치세요. 2048 이후에도 계속 도전할 수 있어요.</p>
 <div id="mode-picker" class="mini-actions" hidden></div>
 <div id="intro-actions" class="mini-actions"><button class="mini-button primary" id="start" type="button">게임하기 · 이어하기</button></div><p id="launch-status" role="status"></p><div id="rank-intro"></div></section>
-<section id="play" class="mini-panel" hidden><h2 id="play-title">2048 숫자 합치기</h2><div id="hud"></div><div id="board" class="mini-board"></div><p id="feedback" role="status"></p><div id="controls" class="mini-controls"></div></section>
+<section id="play" class="mini-panel" hidden><h2 id="play-title">2048</h2><div id="hud"></div><div id="board" class="mini-board"></div><p id="feedback" role="status"></p><div id="controls" class="mini-controls"></div></section>
 <dialog id="result" class="mini-panel" aria-labelledby="result-title"><h2 id="result-title">게임 종료</h2><p id="result-text"></p><p id="placement"></p><p id="result-status" role="status"></p><div id="rank-result"></div>
 <div id="result-actions" class="mini-actions"><button class="mini-button primary" id="restart" type="button">재시작</button><span id="result-like"></span><a class="mini-button" href="../">홈</a></div></dialog>
 </main></body></html>
+
+
 
 
 

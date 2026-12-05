@@ -67,7 +67,7 @@
 <style>body[data-arcade-phase=playing] :is(#startBtn,#pauseBtn,#restartBtn,#fullscreenBtn,#soundBtn,#hudRankBtn,header a[href="../"]){display:none!important}</style>
 <style>#startOverlay{display:none!important}#overlayStartBtn{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;z-index:86}body:is([data-arcade-phase=playing],[data-arcade-phase=result]) #overlayStartBtn{display:none!important}.hud .brand,.hud .side,.hud .stats .stat:not(:has(#scoreValue)){display:none!important}.hud .stats{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:4px 12px;min-width:76px;display:block}.hud .stats .stat{display:flex;align-items:center;gap:7px}</style>
 <style>.hud .stats{top:10px!important;bottom:auto!important;left:50%;transform:translateX(-50%);z-index:8}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script></head>
 <body data-arcade-theme="jungle">
   <button class="arcade-standard arcade-start" id="overlayStartBtn" disabled>게임 시작</button>
   <div id="app">
@@ -708,12 +708,13 @@ requestAnimationFrame(function(ts){lastTime=ts;tick(ts);});
 
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=result-actions";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=game-icons";
 installGameNavigation("snake", {"likeAnchor":"#startRankBtn","how":"overlayHowBtn","rankTarget":"hudRankBtn","restart":"restartBtn","sound":"soundBtn","results":[{"panel":"#rankDialog"},{"panel":"#gameOverOverlay","anchor":".cta-row","close":"closeOverBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
 
 
 
