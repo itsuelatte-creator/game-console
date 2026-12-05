@@ -1,6 +1,8 @@
+import { GAME_IDS } from "./ranking.js?v=admin-no-rank";
+import { cleanupNames } from "./ranking-policy.mjs";
 import { adminDb as db } from "./admin-auth.js";
 import {
-  collection, doc, getDocsFromServer, limit, query, writeBatch, setDoc, runTransaction
+  collection, doc, getDocsFromServer, limit, query, where, writeBatch, setDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 export async function resetGameData(gameId, kind) {
@@ -27,3 +29,20 @@ export async function resetGameData(gameId, kind) {
   });
 }
 
+
+export async function removeOldAdminScores() {
+  let deleted = 0;
+  for (const gameId of GAME_IDS) {
+    const records = collection(db,"games",gameId,"scores");
+    const matching = query(records,where("nickname","in",cleanupNames),limit(300));
+    for (;;) {
+      const page = await getDocsFromServer(matching);
+      if (page.empty) break;
+      const batch = writeBatch(db);
+      for (const entry of page.docs) batch.delete(entry.ref);
+      await batch.commit();
+      deleted += page.size;
+    }
+  }
+  return deleted;
+}

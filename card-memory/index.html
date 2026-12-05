@@ -68,7 +68,7 @@
   #rank-rows { list-style:none; padding:0; }
   #rank-rows li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhere; }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
+<link rel="stylesheet" href="../js/game-theme.css?v=result-actions">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-rank,#reset,header a[href="../"]){display:none!important}</style>
 <link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
@@ -173,7 +173,7 @@
   const pendingRuns=[];
   let rankingSession, rankRequest=0, saving=false;
   function connectRankings(){
-    rankingSession??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=touch-ranking")])
+    rankingSession??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=admin-no-rank")])
       .then(async ([auth,rankings])=>({player:await auth.getPlayer(),rankings}))
       .catch(error=>{rankingSession=undefined;throw error;});
     return rankingSession;
@@ -412,12 +412,13 @@
 })();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=home-label";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=result-actions";
 installGameNavigation("card-memory", {"likeAnchor":"#show-rank","rankTarget":"show-rank","restart":"reset","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
 
 
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>게임 랭킹 · 달콤한 오락실</title>
-<link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
+<link rel="stylesheet" href="../js/game-theme.css?v=result-actions">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;color:#fff;font:15px system-ui,sans-serif}
@@ -27,7 +27,7 @@ h1{font-size:clamp(25px,6vw,40px);letter-spacing:-.04em}
 <div id="panel" role="tabpanel"></div>
 </main>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount } from "../js/arcade-ranking-panel.js?v=mini-games";
+import { makeRankingPanel, getGameRankingCount } from "../js/arcade-ranking-panel.js?v=admin-no-rank";
 import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible, previewGameId } from "../js/game-visibility-policy.mjs";
 import { getPlayer } from "../js/auth.js";
@@ -83,6 +83,7 @@ if(games.length){buttons.get(games[0][0]).tabIndex=0;void orderByRecords();}
 </script>
 </body>
 </html>
+
 
 
 

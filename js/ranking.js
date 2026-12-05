@@ -1,3 +1,5 @@
+import { getAdmin } from "./admin-auth.js";
+import { cleanupNames, maySubmitScore, visibleRankingEntries } from "./ranking-policy.mjs";
 import { db } from "./firebase-config.js";
 import { getPlayer } from "./auth.js";
 
@@ -9,13 +11,13 @@ import {
   query,
   where,
   orderBy,
-  limit,
+  limit, startAfter,
   runTransaction,
   serverTimestamp,
   getCountFromServer
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-const GAME_IDS = [
+export const GAME_IDS = [
   "galaga",
   "whackamole",
   "snake", "snake-points",
@@ -65,6 +67,7 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
   }
 
   const player = await requirePlayer();
+  if (!maySubmitScore(player, await getAdmin())) return { recorded:false, updated:false, bestScore:0, excluded:true };
   const scores = scoresRef(gameId);
   const bestRef = doc(scores, player.uid);
   const runRef = doc(scores, player.uid + "~" + runId);
@@ -90,7 +93,7 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
     };
 
     if (!previous || score > bestScore) {
-      if (previous) {
+      if (previous && !cleanupNames.includes(previous.nickname)) {
         const previousRef = doc(scores, player.uid + "~" + (previous.runId ?? "legacy"));
         transaction.set(previousRef, previous);
       }
@@ -118,20 +121,18 @@ export async function getRanking(gameId, count = 10) {
     Math.min(100, Math.floor(count) || 10)
   );
 
-  const rankingQuery = query(
-    scoresRef(gameId),
-    where("score", ">", 0),
-    orderBy("score", "desc"),
-    limit(safeCount)
-  );
-
-  const snapshot = await getDocs(rankingQuery);
-
+  const base = query(scoresRef(gameId), where("score", ">", 0), orderBy("score", "desc"));
+  let cursor;
+  let entries = [];
+  do {
+    const page = await getDocs(cursor ? query(base,startAfter(cursor),limit(safeCount)) : query(base,limit(safeCount)));
+    entries = visibleRankingEntries([...entries,...page.docs.map(item=>({...item.data(),uid:item.id}))],safeCount);
+    cursor = page.docs.length === safeCount ? page.docs.at(-1) : undefined;
+  } while (entries.length < safeCount && cursor);
   let previousScore = null;
   let rank = 0;
 
-  return snapshot.docs.map((item, index) => {
-    const data = item.data();
+  return entries.map((data, index) => {
 
     if (data.score !== previousScore) {
       rank = index + 1;
@@ -140,7 +141,6 @@ export async function getRanking(gameId, count = 10) {
 
     return {
       ...data,
-      uid: item.id,
       rank
     };
   });
@@ -192,5 +192,7 @@ export async function countRankingRecords(gameId, minimumScore = 0) {
   const records = query(scoresRef(gameId), where("score", ">=", Math.max(1,minimumScore)));
   return (await getCountFromServer(records)).data().count;
 }
+
+
 
 

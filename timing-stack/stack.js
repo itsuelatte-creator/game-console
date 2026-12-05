@@ -1,6 +1,6 @@
 import { BASE_Y, HEIGHT, ROW, WIDTH, newStack, advanceStack, placeBlock, encodeStackScore } from "./stack-model.mjs";
-import { saveScore } from "../js/ranking.js?v=timing-stack";
-import { makeRankingPanel } from "../js/arcade-ranking-panel.js?v=timing-stack";
+import { saveScore } from "../js/ranking.js?v=admin-no-rank";
+import { makeRankingPanel } from "../js/arcade-ranking-panel.js?v=admin-no-rank";
 import { mountLikeButton } from "../js/game-like-button.js?v=admin-login";
 
 const game = "timing-stack";
@@ -12,7 +12,7 @@ endRanking.panel.querySelector("ol").tabIndex = 0;
 el("intro-ranking").append(introRanking.panel);
 el("end-ranking").append(endRanking.panel);
 mountLikeButton(game,el("intro-actions"));
-mountLikeButton(game,el("end-actions"));
+mountLikeButton(game,el("result-like"));
 void introRanking.refresh();
 
 const palette = [[255,116,153],[255,160,113],[103,232,194],[110,190,255],[190,148,255]];
@@ -150,7 +150,6 @@ function start() {
   lastInput=performance.now();
   el("feedback").textContent="";
   el("ready").hidden=true;
-  el("share-status").textContent="";
   updateHud(); resize(); kickFrame(); board.focus({preventScroll:true});
 }
 el("play").onclick=()=>{
@@ -203,7 +202,6 @@ function showResult() {
   el("end-layers").textContent=run.layers;
   el("end-combo").textContent=run.combo;
   el("end-rank").textContent="—";
-  el("retry-save").hidden=true;
   el("save-status").textContent="";
   result.showModal();
   if(run.layers>0) void commit(run);
@@ -215,40 +213,25 @@ result.addEventListener("cancel", event=>{
 });
 
 async function commit(entry) {
-  el("retry-save").hidden=true;
   const score=encodeStackScore(entry.layers,entry.combo);
   entry.score=score;
   el("save-status").textContent="기록을 저장하고 있어요.";
   try {
-    await saveScore(game,score,entry.id);
+    const saved=await saveScore(game,score,entry.id);
     if(run!==entry || mode!=="result") return;
-    el("save-status").textContent="";
+    el("save-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":"";
     void endRanking.refresh();
   } catch {
     if(run!==entry || mode!=="result") return;
-    el("save-status").textContent="기록을 저장하지 못했어요. 게임 ID와 연결 상태를 확인해 주세요.";
-    el("retry-save").hidden=false;
+    el("save-status").textContent="기록을 저장하지 못했어요.";
     void endRanking.refresh();
   }
 }
-el("retry-save").onclick=()=>{ if(run&&mode==="result")void commit(run); };
 window.addEventListener("arcade-run-rank",event=>{
   if(mode==="result" && event.detail.gameId===game && event.detail.score===run?.score) {
     el("end-rank").textContent=event.detail.rank+"위";
   }
 });
-el("share").onclick=async()=>{
-  if(!run) return;
-  const url=new URL("./",location.href).href;
-  const title="타이밍 스택", text="타이밍 스택 "+run.layers+"층 · 최고 콤보 "+run.combo;
-  if(navigator.share) {
-    try { await navigator.share({title,text,url});return; }
-    catch(error) { if(error.name==="AbortError")return; }
-  }
-  const message=text+"\n"+url;
-  try {
-    await navigator.clipboard.writeText(message);
-    el("share-status").textContent="기록과 게임 링크를 복사했어요.";
-  } catch { window.prompt("공유할 기록",message); }
-};
+
+
 

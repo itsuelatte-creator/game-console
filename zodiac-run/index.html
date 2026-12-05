@@ -187,7 +187,7 @@
   #runRankDialog { color:#29213b; background:#fff; width:min(92vw,430px); max-height:88dvh; border:1px solid #d1c4e9; border-radius:20px; padding:20px; }
   #runRankDialog::backdrop { background:#221337b3; }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
+<link rel="stylesheet" href="../js/game-theme.css?v=result-actions">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(header a[href="../"]){display:none!important}</style>
 <style>#tapHint{display:none!important} #gameWrap .hud{top:calc(34px + env(safe-area-inset-top))}</style>
@@ -955,7 +955,7 @@
   let saving = false;
 
   function connectRankings() {
-    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=touch-ranking")])
+    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=admin-no-rank")])
       .then(async ([auth, rankings]) => ({ player: await auth.getPlayer(), rankings }))
       .catch(error => { connection = undefined; throw error; });
     return connection;
@@ -1078,12 +1078,13 @@
 })();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=home-label";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=result-actions";
 installGameNavigation("zodiac-run", {"likeAnchor":"#showRunRank","rankTarget":"showRunRank","restart":"startBtn","results":[{"panel":"#runRankDialog"},{"panel":"#gameOverOverlay","anchor":"#restartBtn","close":"restartBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
 
 
 

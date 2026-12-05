@@ -1,5 +1,5 @@
 import { createColorPathPuzzle, extendColorPath, colorPathHint } from "./color-path-puzzle.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=home-label";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=result-actions";
 
 const $=id=>document.getElementById(id);
 // All continuous-run scores must sort above the legacy per-stage range.
@@ -159,7 +159,7 @@ $("end-run").onclick=()=>finishRun("게임 종료");
 setInterval(tick,80);
 
 const record=score=>(score-cohort)+"단계";
-const api=()=>import("./ranking.js?v=touch-ranking");
+const api=()=>import("./ranking.js?v=admin-no-rank");
 async function loadRank(){
   const request=++rankRequest, current=()=>ranking.open&&request===rankRequest;
   const status=$("rank-status"), list=$("rank-list");
@@ -205,5 +205,6 @@ $("show-rank").onclick=()=>showRank();
 ranking.addEventListener("close",()=>{if(runStart===null&&!$("start").hidden)$("start").focus();});
 installGameNavigation(gameId,{likeAnchor:"#show-rank",rankTarget:"show-rank",restart:"start",
   results:[{panel:"#ranking",restartByClose:true}]});
+
 
 

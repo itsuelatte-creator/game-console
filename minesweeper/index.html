@@ -35,7 +35,7 @@
   dialog li { margin: 7px 0; overflow-wrap: anywhere; }
   #status { min-height: 1.55em; color: #ffe393; }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
+<link rel="stylesheet" href="../js/game-theme.css?v=result-actions">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,#restart,header a[href="../"]){display:none!important}</style>
 <link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js"></script></head>
@@ -146,7 +146,7 @@
   let rankRequest = 0;
 
   function connectRanking() {
-    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=touch-ranking")])
+    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=admin-no-rank")])
       .then(async ([auth, service]) => ({ player: await auth.getPlayer(), service }))
       .catch(error => { connection = undefined; throw error; });
     return connection;
@@ -373,12 +373,13 @@
   setInterval(updateTime, 200);
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=home-label";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=result-actions";
 installGameNavigation("minesweeper", {"likeAnchor":"#show-ranking","rankTarget":"show-ranking","restart":"restart","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
 
 
 

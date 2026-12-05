@@ -1,5 +1,5 @@
 import { makeSudoku, makeStroke, makeBlankPath } from "./puzzle-boards.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=home-label";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=result-actions";
 
 const $=id=>document.getElementById(id);
 const gameId=document.body.dataset.puzzle;
@@ -290,7 +290,7 @@ function finishRun(reason){
   if(id)void save();
 }
 const record=score=>Math.floor(score/stride)+"단계 · "+format(stride-1-score%stride);
-const api=()=>import("./ranking.js?v=touch-ranking");
+const api=()=>import("./ranking.js?v=admin-no-rank");
 async function loadRank(){
   const request=++rankRequest, current=()=>ranking.open&&rankRequest===request;
   const list=$("rank-list"),status=$("rank-status");
@@ -330,5 +330,6 @@ $("show-rank").onclick=()=>showRanking();
 $("retry").onclick=save;
 ranking.addEventListener("close",()=>{if(runStart===null&&!$("start").hidden)$("start").focus();});
 installGameNavigation(gameId,{likeAnchor:"#show-rank",rankTarget:"show-rank",restart:"start",results:[{panel:"#ranking",restartByClose:true}]});
+
 
 

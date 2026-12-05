@@ -79,7 +79,7 @@ export function installGameNavigation(gameId, options = {}) {
   document.body.append(intro);
   document.body.dataset.arcadeView="intro";
   intro.showModal();
-  void import("./arcade-ranking-panel.js?v=rank-columns").then(({makeRankingPanel})=>{
+  void import("./arcade-ranking-panel.js?v=admin-no-rank").then(({makeRankingPanel})=>{
     const ranking=makeRankingPanel(gameId);
     ranks.append(ranking.panel);
     return ranking.refresh();
@@ -95,7 +95,7 @@ export function installGameNavigation(gameId, options = {}) {
     if(!anchor||panel.querySelector(".arcade-result-actions"))return;
     const row=document.createElement("div");row.className="arcade-result-actions";
     const originalClose=byId(config.close);
-    const originalRestart=anchor.querySelector("[data-arcade-restart]");
+    const originalRestart=anchor.matches("button") ? anchor : anchor.querySelector("[data-arcade-restart]");
     const close=()=>{
       if(panel.tagName==="DIALOG")panel.close();
       else if(originalClose)originalClose.click();
@@ -188,6 +188,8 @@ export function installGameNavigation(gameId, options = {}) {
   }
   sync();
 }
+
+
 
 
 

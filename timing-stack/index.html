@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>타이밍 스택 · 달콤한 오락실</title>
-<link rel="stylesheet" href="../js/game-theme.css?v=timing-stack">
+<link rel="stylesheet" href="../js/game-theme.css?v=result-actions">
 <link rel="stylesheet" href="../js/global-ui.css?v=rank-columns">
 <link rel="stylesheet" href="./stack.css">
 <script type="module" src="../js/locale.js"></script>
-<script type="module" src="./stack.js"></script>
+<script type="module" src="./stack.js?v=admin-no-rank></script>
 </head><body data-arcade-theme="stars"><main>
 <nav><a class="stack-button" href="../">홈</a></nav>
 <section id="intro" class="stack-panel">
@@ -27,10 +27,13 @@
 <dialog id="result" class="stack-panel" aria-labelledby="end-title">
 <h2 id="end-title">게임 종료</h2>
 <div class="stack-hud result-hud"><span>최종 층수 <strong id="end-layers"></strong></span><span>최고 콤보 <strong id="end-combo"></strong></span><span>달성 순위 <strong id="end-rank">—</strong></span></div>
-<p id="save-status" role="status"></p><button class="stack-button" type="button" id="retry-save" hidden>저장 다시 시도</button>
+<p id="save-status" role="status"></p>
 <div id="end-ranking"></div>
-<div class="stack-actions" id="end-actions"><button class="stack-button primary" id="restart" type="button">재시작</button><button class="stack-button" id="share" type="button">기록 공유</button><a class="stack-button" href="../">홈</a></div>
-<p id="share-status" role="status"></p>
+<div class="stack-actions" id="end-actions"><button class="stack-button primary" id="restart" type="button">재시작</button><span id="result-like"></span><a class="stack-button" href="../">홈</a></div>
+
 </dialog>
 </main></body></html>
+
+
+
 
