@@ -33,7 +33,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
 <style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
 <style>#left,#right,#launch,main>p{display:none!important} canvas#game{aspect-ratio:2/3;width:min(100%,calc((100svh - 155px)*.6667));max-height:none}</style>
 <style>.paddle-rail{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;width:min(100%,calc((100svh - 155px)*.6667));min-height:63px;margin:5px auto 0;padding:0 12px;border:1px solid #86b7ef80;border-radius:12px;background:linear-gradient(#233756,#161f39);color:#d7edff;font:750 13px system-ui;cursor:ew-resize;touch-action:none;user-select:none;overflow:hidden}.paddle-rail:focus-visible{outline:2px solid #aff4ff}.paddle-rail i{position:absolute;z-index:-1;left:clamp(0%,calc(var(--rail-position,50%) - 18px),calc(100% - 36px));top:0;width:36px;height:100%;background:#8aebff34;box-shadow:0 0 10px #76eeff4d;border-inline:1px solid #9dd7ff69}</style>
-</head>
+<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="prism">
 <main>
   <header><h1>벽돌깨기</h1><a class="button" href="../">오락실</a></header>
@@ -514,11 +514,12 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
       const {player,rankings}=await connect();
       if(!current())return;
       if(!player){status.textContent="오락실 메인에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";return;}
-      const board=rankings.getRanking(GAME_ID,10).then(entries=>{
+      const board=rankings.getRanking(GAME_ID,10).then(async entries=>{
+        const { rankCard } = await import("../js/rank-card.js");
         if(!current())return;
         status.textContent=entries.length?"":"아직 저장된 점수가 없어요.";
         for(const e of entries){
-          const item=document.createElement("li");item.textContent=e.rank+"위 · "+e.nickname+" · "+e.score+"점";
+          const item=document.createElement("li");rankCard(item, e.rank, e.nickname, e.score+"점");
           list.append(item);
         }
       }).catch(()=>{if(current())status.textContent="공용 랭킹을 불러오지 못했어요.";});
@@ -624,4 +625,7 @@ installGameNavigation("brick-breaker", {"likeAnchor":"#launch","rankTarget":"sho
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
+
 

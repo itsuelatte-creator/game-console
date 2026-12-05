@@ -23,7 +23,7 @@ form.addEventListener("submit", async event => {
     find("#code").textContent = await apply(player);
     find("#instructions").hidden = false;
     form.hidden = true;
-    status.textContent = "입금이 확인되면 " + player.nickname + "의 명패가 전시됩니다.";
+    status.textContent = "입금이 확인되면 명예의 전당에 명패가 전시됩니다.";
   } catch {
     status.textContent = "후원번호를 발급하지 못했어요. 잠시 후 다시 시도해 주세요.";
     button.disabled = false;
@@ -35,3 +35,4 @@ find("#copy").addEventListener("click", async () => {
     status.textContent = "후원번호를 복사했어요.";
   } catch { status.textContent = "화면의 후원번호를 길게 눌러 복사해 주세요."; }
 });
+

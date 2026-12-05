@@ -41,7 +41,7 @@
 <link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#rank,header a[href="../"]){display:none!important}</style>
-</head>
+<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="chrome">
 <main>
   <header><h1>핀볼</h1><a class="arcade-home" href="../">오락실</a></header>
@@ -404,12 +404,13 @@ async function loadBoard() {
   $("personal").textContent = "";
   if (!rankings) { $("board-status").textContent = $("player").textContent; return; }
   $("board-status").textContent = "순위표를 불러오고 있어요.";
-  const shared = rankings.getRanking("pinball", 10).then(rows => {
+  const shared = rankings.getRanking("pinball", 10).then(async rows => {
+        const { rankCard } = await import("../js/rank-card.js");
     if (!current()) return;
     $("board-status").textContent = rows.length ? "" : "아직 기록이 없어요.";
     for (const row of rows) {
       const item = document.createElement("li");
-      item.textContent = row.rank + "위 · " + row.nickname + " · " + row.score + "점";
+      rankCard(item, row.rank, row.nickname, row.score+"점");
       $("rows").append(item);
     }
   }).catch(() => { if (current()) $("board-status").textContent = "랭킹을 불러오지 못했어요."; });
@@ -425,7 +426,7 @@ async function connect() {
     const player = await auth.getPlayer();
     if (player) {
       rankings = service;
-      $("player").textContent = "게임 ID · " + player.nickname;
+      const accountName = document.createElement("span"); accountName.dataset.gameId = ""; accountName.textContent = player.nickname; $("player").replaceChildren("게임 ID · ", accountName);
     } else $("player").textContent = "오락실에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";
   } catch (error) {
     console.error(error);
@@ -510,4 +511,8 @@ installGameNavigation("pinball", {"likeAnchor":"#rank","rankTarget":"rank","rest
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
+
+
 

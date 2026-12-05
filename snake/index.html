@@ -67,7 +67,7 @@
 <style>body[data-arcade-phase=playing] :is(#startBtn,#pauseBtn,#restartBtn,#fullscreenBtn,#soundBtn,#hudRankBtn,header a[href="../"]){display:none!important}</style>
 <style>#startOverlay{display:none!important}#overlayStartBtn{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;z-index:86}body:is([data-arcade-phase=playing],[data-arcade-phase=result]) #overlayStartBtn{display:none!important}.hud .brand,.hud .side,.hud .stats .stat:not(:has(#scoreValue)){display:none!important}.hud .stats{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:4px 12px;min-width:76px;display:block}.hud .stats .stat{display:flex;align-items:center;gap:7px}</style>
 <style>.hud .stats{top:10px!important;bottom:auto!important;left:50%;transform:translateX(-50%);z-index:8}</style>
-</head>
+<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="jungle">
   <button class="arcade-standard arcade-start" id="overlayStartBtn" disabled>게임 시작</button>
   <div id="app">
@@ -555,12 +555,13 @@ async function loadRankings(overlay) {
   personal.textContent = "내 기록을 불러오고 있어요.";
 
   const { rankings } = session;
-  const boardRequest = rankings.getRanking(GAME_ID, 10).then(rows => {
+  const boardRequest = rankings.getRanking(GAME_ID, 10).then(async rows => {
+        const { rankCard } = await import("../js/rank-card.js");
     if (!current()) return;
     status.textContent = rows.length ? "" : "아직 점수 기록이 없습니다.";
     for (const row of rows) {
       const item = document.createElement("li");
-      item.textContent = row.rank + "위 · " + row.nickname + " · " + snakeRecord(row.score);
+      rankCard(item, row.rank, row.nickname, snakeRecord(row.score));
       list.append(item);
     }
   }).catch(error => {
@@ -612,7 +613,7 @@ async function connectPlayer() {
       return;
     }
     session = { rankings };
-    playerStatus.textContent = "게임 ID · " + player.nickname;
+    const accountName = document.createElement("span"); accountName.dataset.gameId = ""; accountName.textContent = player.nickname; playerStatus.replaceChildren("게임 ID · ", accountName);
     startButtons.forEach(button => { button.disabled = false; });
     if (rankDialog.open) void loadRankings(rankDialog);
   } catch (error) {
@@ -713,4 +714,8 @@ installGameNavigation("snake", {"likeAnchor":"#startRankBtn","how":"overlayHowBt
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
+
+
 

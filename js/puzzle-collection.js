@@ -303,7 +303,7 @@ async function loadRank(){
     status.textContent=continuous.length?"":"아직 연속 도전 기록이 없어요.";
     for(const row of continuous){
       const item=document.createElement("li");
-      item.textContent=row.rank+"위 · "+row.nickname+" · "+record(row.score);list.append(item);
+      (await import("./rank-card.js")).rankCard(item, row.rank, row.nickname, record(row.score));list.append(item);
     }
     $("personal").textContent=rank===null||best<stride?"아직 내 연속 도전 기록이 없어요.":"내 최고 기록 "+record(best)+" · "+rank+"위";
   }catch{if(current())status.textContent="공용 랭킹에 연결하지 못했어요.";}
@@ -330,3 +330,4 @@ $("show-rank").onclick=()=>showRanking();
 $("retry").onclick=save;
 ranking.addEventListener("close",()=>{if(runStart===null&&!$("start").hidden)$("start").focus();});
 installGameNavigation(gameId,{likeAnchor:"#show-rank",rankTarget:"show-rank",restart:"start",results:[{panel:"#ranking",restartByClose:true}]});
+

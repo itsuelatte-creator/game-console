@@ -1,3 +1,4 @@
+import { rankCard } from "./rank-card.js";
 import { getRanking, countRankingRecords } from "./ranking.js?v=touch-ranking";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
@@ -38,10 +39,7 @@ export function makeRankingPanel(game){
         const score=displayScore(game,row.score);
         if(score===null)continue;
         const item=document.createElement("li");
-        const name=document.createElement("span"), result=document.createElement("strong");
-        name.textContent=row.rank+"위 · "+row.nickname;
-        result.textContent=score;
-        item.append(name,result);list.append(item);
+        rankCard(item, row.rank, row.nickname, score); list.append(item);
       }
       status.textContent=list.childElementCount?"":"아직 등록된 기록이 없어요.";
     }catch{if(version===request)status.textContent="랭킹을 불러오지 못했어요. 오락실에서 게임 ID를 등록했는지 확인해 주세요.";}
@@ -59,3 +57,4 @@ export function getGameRankingCount(game) {
     game === "color-path" ? 4000000000000 : continuous.has(game) ? 100000000000 : 0;
   return countRankingRecords(rankingId(game),minimum);
 }
+

@@ -296,7 +296,7 @@ body[data-arcade-phase=start] #startBtn:not([hidden]){display:inline-flex}
 body[data-arcade-phase=result] #overlay{position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;height:100dvh;padding:12px;box-sizing:border-box}
 body[data-arcade-phase=result] #panelContent{margin:auto}
 </style>
-</head>
+<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="space">
   <a id="galaga-playing-home" class="arcade-standard" href="../">오락실</a>
   <div class="wrap">
@@ -440,27 +440,17 @@ body[data-arcade-phase=result] #panelContent{margin:auto}
       return connection;
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    function renderRankList(board) {
-      if (!board.length) {
-        return '<div class="rank-empty">아직 저장된 점수가 없습니다.</div>';
+    function renderRankList(board, rankCard) {
+      const list = document.createElement(board.length ? "ul" : "div");
+      list.className = board.length ? "rank-list" : "rank-empty";
+      if (!board.length) list.textContent = "아직 저장된 점수가 없습니다.";
+      for (const row of board) {
+        const item = document.createElement("li");
+        rankCard(item, row.rank, row.nickname || "익명", row.score + "점");
+        list.append(item);
       }
-
-      return '<ul class="rank-list">' + board.map(row =>
-        '<li><div class="rank-num">' + escapeHtml(row.rank) + '위</div>' +
-        '<div class="rank-name">' + escapeHtml(row.nickname || "익명") + '</div>' +
-        '<div class="rank-score">' + escapeHtml(row.score) + '점</div></li>'
-      ).join("") + '</ul>';
+      return list;
     }
-
     async function showRankings(area, count) {
       const message = area.querySelector('[role="status"]');
       const list = area.querySelector(".rank-results");
@@ -483,8 +473,9 @@ body[data-arcade-phase=result] #panelContent{margin:auto}
       message.textContent = "내 기록을 불러오고 있어요.";
       list.textContent = "공용 랭킹을 불러오고 있어요.";
 
-      const boardRequest = rankings.getRanking(GAME_ID, count).then(board => {
-        if (area.isConnected) list.innerHTML = renderRankList(board);
+      const boardRequest = rankings.getRanking(GAME_ID, count).then(async board => {
+        const { rankCard } = await import("../js/rank-card.js");
+        if (area.isConnected) list.replaceChildren(renderRankList(board, rankCard));
       }).catch(error => {
         console.error("갤러그 공용 랭킹 조회 실패", error);
         if (area.isConnected) list.textContent = "공용 랭킹을 불러오지 못했어요. 점수판을 다시 열어 주세요.";
@@ -1723,5 +1714,8 @@ installGameNavigation("galaga", {"likeAnchor":"#rankBtn","dynamicPanel":"#panelC
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
+
 
 

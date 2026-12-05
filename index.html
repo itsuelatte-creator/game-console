@@ -891,7 +891,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-</head>
+<link rel="stylesheet" href="./js/global-ui.css"><script type="module" src="./js/locale.js"></script></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -921,19 +921,29 @@
   </section>
 
   <main class="wrap" inert>
-    <div class="console-top"><aside class="console-stats" aria-label="오락실 방문 및 가입 통계">
+    <div class="console-top console-toolbar"><aside class="console-stats" aria-label="오락실 방문 및 가입 통계">
       <span><strong id="console-visit">—</strong> 방문자</span>
       <span class="subscribers"><strong id="console-members">—</strong> 가입자</span>
-    </aside></div>
-    <button id="admin-settings" class="player-id admin-settings-button" type="button">설정</button>
+    </aside>
+      <div class="console-tools">
+        <div class="console-toolbox">
+          <button id="profile-button" class="player-id console-tool" type="button" aria-label="프로필" aria-controls="profile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
+          <div id="profile-menu" class="console-popover" hidden><strong data-game-id id="profile-id"></strong><button id="player-id" class="player-id" type="button" aria-haspopup="dialog">게임 ID 수정</button></div>
+        </div>
+        <button id="share-app" class="player-id console-tool" type="button" aria-label="앱 공유" title="앱 공유"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M7 11H4v10h16V11h-3"/></svg></button>
+        <div class="console-toolbox">
+          <button id="language-button" class="player-id console-tool" type="button" aria-label="언어" aria-controls="language-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button>
+          <div id="language-menu" class="console-popover" hidden></div>
+        </div>
+      </div>
+    </div>
+    <button id="admin-settings" class="player-id admin-settings-button" type="button" hidden>관리자</button>
     <section class="hero">
       <h1 class="title-3d">달콤한 오락실</h1>
 
       <div class="hero-actions">
-        <button id="player-id" class="player-id" type="button" aria-haspopup="dialog" hidden></button>
         <button id="install-app" class="player-id install-app" type="button" hidden>앱 설치</button>
         <div class="hero-share-support">
-          <button id="share-app" class="player-id" type="button">앱 공유</button>
           <a class="support-gold" href="./support/"><span aria-hidden="true">🏆</span> 후원하기</a>
         </div>
       </div>
@@ -1227,19 +1237,42 @@
     })();
   </script>
   <script type="module">
+    import { markSupporter } from "./js/rank-card.js";
+    import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js";
     const arcade = document.querySelector("main.wrap");
+    const menus = [["profile-button","profile-menu"],["language-button","language-menu"]];
+    function openMenu(id) {
+      for (const [buttonId, menuId] of menus) {
+        const visible = menuId === id;
+        document.getElementById(menuId).hidden = !visible;
+        document.getElementById(buttonId).setAttribute("aria-expanded", String(visible));
+      }
+    }
+    for (const [buttonId, menuId] of menus) {
+      document.getElementById(buttonId).onclick = () => openMenu(document.getElementById(menuId).hidden ? menuId : "");
+    }
+    document.addEventListener("click", event => { if (!event.target.closest(".console-toolbox")) openMenu(""); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") openMenu(""); });
+    for (const [code, title] of Object.entries(languages)) {
+      const option = document.createElement("button");
+      option.type = "button"; option.className = "player-id";
+      option.dataset.noTranslate = ""; option.lang = code; option.textContent = title;
+      option.setAttribute("aria-current", String(code === selectedLanguage));
+      option.onclick = () => setLanguage(code);
+      document.querySelector("#language-menu").append(option);
+    }
     document.querySelector("#share-app").addEventListener("click", async () => {
       const url = location.protocol === "file:" ? "https://itsuelatte-creator.github.io/game-console/" : new URL("./",location.href).href;
       if(navigator.share){
-        try { await navigator.share({title:"달콤한 오락실",url});return; }
+        try { await navigator.share({title:translate("달콤한 오락실"),url});return; }
         catch(error) { if(error.name==="AbortError")return; }
       }
       try{
         await navigator.clipboard.writeText(url);
         const button=document.querySelector("#share-app");
-        button.textContent="링크 복사됨";
-        setTimeout(()=>{button.textContent="앱 공유";},1800);
-      }catch{window.prompt("달콤한 오락실 링크",url);}
+        button.setAttribute("aria-label", translate("링크 복사됨")); button.title=translate("링크 복사됨");
+        setTimeout(()=>{button.setAttribute("aria-label",translate("앱 공유")); button.title=translate("앱 공유");},1800);
+      }catch{window.prompt(translate("달콤한 오락실 링크"),url);}
     });
     const gate = document.querySelector("#login-gate");
     const status = document.querySelector("#login-status");
@@ -1336,8 +1369,8 @@
           if(result.status!=="fulfilled"||!result.value)return;
           const entry=document.createElement("span"), id=document.createElement("b");
           entry.className="leader-entry";
-          entry.append(cards[index].title+" · 1위 ");
-          id.textContent=result.value;
+          entry.append(translate(cards[index].title)+" · "+translate("1위")+" ");
+          id.textContent=result.value; markSupporter(id,result.value);
           entry.append(id);
           group.append(entry);
         });
@@ -1591,9 +1624,10 @@
     function showPlayer(player) {
       const changed=currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname;
       currentPlayer = player;
-      playerId.textContent = player.nickname + "  ✎";
-      playerId.setAttribute("aria-label", "게임 ID " + player.nickname + " 수정");
-      playerId.hidden = false;
+      const profileName = document.querySelector("#profile-id");
+      profileName.textContent = player.nickname;
+      markSupporter(profileName, player.nickname);
+      adminButton.hidden = player.nickname !== "itsuelatte";
 
       if(changed && likeButtonsMounted)mountConsoleLikes(player);
     }
@@ -1604,7 +1638,7 @@
       showPlayer(player);
       arcade.inert = false;
       gate.hidden = true;
-      playerId.focus();
+      document.querySelector("#profile-button").focus();
       void refreshGameOrder();
       void refreshLeaders();
       if(!likeButtonsMounted)mountConsoleLikes(player);
@@ -1710,6 +1744,7 @@
 
     playerId.addEventListener("click", () => {
       if (!currentPlayer || editDialog.open) return;
+      openMenu("");
       editInput.value = currentPlayer.nickname;
       editStatus.textContent = "게임 ID를 2~12자로 입력해 주세요.";
       editDialog.showModal();
@@ -1740,7 +1775,7 @@
       try {
         showPlayer(await (await loadStats()).registerConsolePlayer(currentUid, nickname));
         editDialog.close();
-        playerId.focus();
+        document.querySelector("#profile-button").focus();
       } catch (error) {
         console.error("게임 ID 수정 실패", error);
         editStatus.textContent = "게임 ID를 저장하지 못했어요. 다시 시도해 주세요.";
@@ -1757,6 +1792,9 @@
   </script>
 </body>
 </html>
+
+
+
 
 
 

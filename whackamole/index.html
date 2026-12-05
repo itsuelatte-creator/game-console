@@ -1026,7 +1026,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
 .hole.kind-crystal.up::after{content:"✦";position:absolute;right:11%;top:12%;z-index:4;color:#dbfffb;text-shadow:0 0 13px #81fff5;pointer-events:none}
 .hole.up .mole{filter:drop-shadow(0 4px 5px #0c102980)}
 .hole.hit .mole{filter:brightness(1.25) drop-shadow(0 0 12px #fee0ac90)}</style>
-</head>
+<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
 
 <body data-arcade-theme="garden">
   <div id="appShell">
@@ -1585,13 +1585,16 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
           return;
         }
 
-        const boardRequest = rankings.getRanking(GAME_ID, 10).then(rows => {
+        const boardRequest = rankings.getRanking(GAME_ID, 10).then(async rows => {
           if (request !== rankRequest) return;
           statusNode.textContent = rows.length ? "" : "아직 기록이 없습니다.";
-          listNode.innerHTML = rows.map(row =>
-            '<li><span><b>' + escapeHtml(row.rank) + '위</b> ' + escapeHtml(row.nickname) +
-            '</span><span><b>' + escapeHtml(row.score) + '</b>점</span></li>'
-          ).join("");
+          const { rankCard } = await import("../js/rank-card.js");
+          if (request !== rankRequest) return;
+          listNode.replaceChildren(...rows.map(row => {
+            const item = document.createElement("li");
+            rankCard(item, row.rank, row.nickname, row.score + "점");
+            return item;
+          }));
         }).catch(error => {
           console.error("두더지 공용 랭킹 조회 실패", error);
           if (request === rankRequest) statusNode.textContent = "랭킹을 불러오지 못했어요. 다시 열어 주세요.";
@@ -2359,4 +2362,6 @@ installGameNavigation("whackamole", {"likeAnchor":"#btnStart","how":"btnHow","ra
 <script>document.body.append(document.querySelector(".arcade-corner-home"));</script>
 </body>
 </html>
+
+
 

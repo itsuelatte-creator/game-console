@@ -1,0 +1,30 @@
+.arcade-rank-card{display:grid!important;grid-template-columns:2rem minmax(0,1fr) auto;align-items:center;gap:8px;margin:0 0 4px;padding:5px 9px;border:1px solid #8796d055;border-radius:8px;background:#202842;color:#fff;text-align:left;list-style:none}
+.arcade-rank-place{text-align:center;font-weight:800}
+.arcade-rank-id{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arcade-rank-score{color:#ffe5a2;white-space:nowrap;text-align:right}
+.supporter-medal{margin-inline-start:.28em;white-space:nowrap;font-size:.9em}
+.arcade-unified-result .arcade-rank-card{margin-bottom:0}
+.console-top.console-toolbar{justify-content:space-between;align-items:center}
+.console-toolbar .console-stats{position:static;inset:auto}
+.console-tools{display:flex;align-items:center;gap:5px;margin-left:auto}
+.console-tools button{margin:0}
+.console-tools .console-tool{display:grid;place-items:center;width:40px;height:40px;padding:0;line-height:1}
+.console-tool svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7}
+.console-popover{position:absolute;z-index:35;right:0;top:calc(100% + 6px);min-width:172px;max-width:min(290px,90vw);padding:12px;border:1px solid #a2a9d588;border-radius:12px;background:#22253c;color:#fff;box-shadow:0 10px 24px #0009}
+.console-toolbox{position:relative}
+.console-popover button{display:block;width:100%;margin-top:5px;text-align:left}
+.console-popover button[aria-current=true]{border-color:#ffe09c}
+.console-popover [data-game-id]{display:block;overflow-wrap:anywhere}
+@media(max-width:390px){.console-tools .console-tool{width:36px;height:36px}}
+.localized-hall-title{display:none}
+html:not([lang=ko]) .support-hall-hero .support-art-title{aspect-ratio:auto;overflow:visible;mask-image:none;background:linear-gradient(#fff4b0,#e6a849);background-clip:text}
+html:not([lang=ko]) .support-art-title img{display:none}
+html:not([lang=ko]) .localized-hall-title{display:block}
+#language-menu{width:min(235px,85vw);max-height:min(72dvh,620px);overflow:auto;padding:7px}
+#language-menu button{display:flex;justify-content:space-between;align-items:center;min-height:42px;background:transparent;border-color:transparent;box-shadow:none}
+#language-menu button[aria-current=true]{background:#403455;color:#fff1d7}
+#language-menu button[aria-current=true]::after{content:"✓";color:#e6c2ff}
+.arcade-rank-card{background:linear-gradient(115deg,#2d293b,#191c28);border-color:#80778d88;box-shadow:inset 0 1px #fff1}
+.arcade-inline-ranking .arcade-rank-card{min-height:45px;padding-inline:10px;margin-bottom:6px}
+.arcade-rank-place{font-variant-numeric:tabular-nums}
+.supporter-medal{display:inline-grid;place-items:center;width:1.2em;height:1.35em;background:linear-gradient(145deg,#ffe7a4,#ad712d);color:#39230c;clip-path:polygon(0 0,50% 9%,100% 0,95% 65%,80% 85%,50% 100%,20% 85%,5% 65%);vertical-align:middle;line-height:1}

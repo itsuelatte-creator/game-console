@@ -71,7 +71,7 @@
 <link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-rank,#reset,header a[href="../"]){display:none!important}</style>
-</head>
+<link rel="stylesheet" href="../js/global-ui.css"><script type="module" src="../js/locale.js"></script></head>
 <body data-arcade-theme="velvet">
 <main id="memory-game">
   <header><h1>기억력 챌린지</h1><a class="button" href="../">오락실</a></header>
@@ -188,12 +188,13 @@
       const {player,rankings}=await connectRankings();
       if(!current())return;
       if(!player){status.textContent="오락실 메인에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";return;}
-      const shared=rankings.getRanking(GAME_ID,10).then(entries=>{
+      const shared=rankings.getRanking(GAME_ID,10).then(async entries=>{
+        const { rankCard } = await import("../js/rank-card.js");
         if(!current())return;
         status.textContent=entries.length?"":"아직 저장된 점수가 없어요.";
         for(const entry of entries){
           const li=document.createElement("li");
-          li.textContent=entry.rank+"위 · "+entry.nickname+" · "+entry.score+"점";
+          rankCard(li, entry.rank, entry.nickname, entry.score+"점");
           rows.append(li);
         }
       }).catch(error=>{console.error(error);if(current())status.textContent="공용 랭킹을 불러오지 못했어요.";});
@@ -417,4 +418,7 @@ installGameNavigation("card-memory", {"likeAnchor":"#show-rank","rankTarget":"sh
 <script type="module" src="../js/game-controls.js"></script>
 </body>
 </html>
+
+
+
 
