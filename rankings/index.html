@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>게임 랭킹 · 달콤한 오락실</title>
-<link rel="stylesheet" href="../js/game-theme.css?v=arcade-hud">
+<link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;color:#fff;font:15px system-ui,sans-serif}
@@ -27,7 +27,7 @@ h1{font-size:clamp(25px,6vw,40px);letter-spacing:-.04em}
 <div id="panel" role="tabpanel"></div>
 </main>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount } from "../js/arcade-ranking-panel.js?v=play-layout";
+import { makeRankingPanel, getGameRankingCount } from "../js/arcade-ranking-panel.js?v=touch-ranking";
 const games=[["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","별빛 지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
 const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel");
 const views=new Map(), buttons=new Map(), counts=new Map();

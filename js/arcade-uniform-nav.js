@@ -79,7 +79,7 @@ export function installGameNavigation(gameId, options = {}) {
   document.body.append(intro);
   document.body.dataset.arcadeView="intro";
   intro.showModal();
-  void import("./arcade-ranking-panel.js?v=play-layout").then(({makeRankingPanel})=>{
+  void import("./arcade-ranking-panel.js?v=touch-ranking").then(({makeRankingPanel})=>{
     const ranking=makeRankingPanel(gameId);
     ranks.append(ranking.panel);
     return ranking.refresh();
@@ -148,6 +148,9 @@ export function installGameNavigation(gameId, options = {}) {
     for(const old of content.querySelectorAll(":scope > h1,:scope > h2,:scope > .eyebrow,:scope > .head,:scope > .sub"))old.classList.add("arcade-native-result-part");
     original?.classList.add("arcade-native-result-part");
     content.prepend(box);
+    for(const list of panel.querySelectorAll("ol,.rank-list,.rankList,.rank-rows")){
+      list.tabIndex=0;list.setAttribute("aria-label","랭킹 최대 10개. 아래로 스크롤해 더 볼 수 있어요.");
+    }
   }
   function sync(){
     const ending=document.body.dataset.arcadePhase==="result";
@@ -164,6 +167,19 @@ export function installGameNavigation(gameId, options = {}) {
         button.classList.add("arcade-flow-unused");
     }
   }
+  let listDrag=null;
+  document.addEventListener("pointerdown",event=>{
+    if(event.pointerType!=="mouse"||event.button!==0)return;
+    const list=event.target.closest?.(".arcade-unified-result :is(ol,.rank-list,.rankList,.rank-rows)");
+    if(!list||list.scrollHeight<=list.clientHeight)return;
+    listDrag={id:event.pointerId,list,y:event.clientY,top:list.scrollTop};
+  });
+  document.addEventListener("pointermove",event=>{
+    if(listDrag?.id!==event.pointerId||!event.buttons)return;
+    listDrag.list.scrollTop=listDrag.top+listDrag.y-event.clientY;
+    if(event.cancelable)event.preventDefault();
+  },{passive:false});
+  for(const name of ["pointerup","pointercancel"])window.addEventListener(name,event=>{if(listDrag?.id===event.pointerId)listDrag=null;});
   const observer=new MutationObserver(sync);
   observer.observe(document.body,{attributes:true,attributeFilter:["data-arcade-phase"]});
   if(options.dynamicPanel){

@@ -59,6 +59,7 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
   if (!Number.isSafeInteger(score) || score < 0) {
     throw new Error("올바르지 않은 점수입니다.");
   }
+  if (score === 0) return { recorded: false, updated: false, bestScore: await getMyBest(gameId) };
   if (typeof runId !== "string" || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(runId)) {
     throw new Error("올바르지 않은 게임 기록 ID입니다.");
   }
@@ -119,6 +120,7 @@ export async function getRanking(gameId, count = 10) {
 
   const rankingQuery = query(
     scoresRef(gameId),
+    where("score", ">", 0),
     orderBy("score", "desc"),
     limit(safeCount)
   );
@@ -170,6 +172,7 @@ export async function getMyRank(gameId) {
   }
 
   const myScore = snapshot.data().score;
+  if(myScore<=0)return null;
 
   const higherScores = query(
     scoresRef(gameId),
@@ -186,6 +189,6 @@ export async function getMyRank(gameId) {
 
 export async function countRankingRecords(gameId, minimumScore = 0) {
   await requirePlayer();
-  const records = query(scoresRef(gameId), where("score", ">=", minimumScore));
+  const records = query(scoresRef(gameId), where("score", ">=", Math.max(1,minimumScore)));
   return (await getCountFromServer(records)).data().count;
 }

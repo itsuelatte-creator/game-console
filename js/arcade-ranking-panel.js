@@ -1,4 +1,4 @@
-import { getRanking, countRankingRecords } from "./ranking.js?v=play-layout";
+import { getRanking, countRankingRecords } from "./ranking.js?v=touch-ranking";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
 const rankingId=game=>game==="snake"?"snake-points":game;

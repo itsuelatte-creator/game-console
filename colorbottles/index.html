@@ -32,7 +32,7 @@
   #status { min-height:2.8em; color:#ffe4a4; }
   @media (prefers-reduced-motion: reduce) { .bottle { transition:none; } }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=arcade-hud">
+<link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,#start-game,header a[href="../"]){display:none!important}</style>
 </head>
@@ -256,7 +256,7 @@
     personal.textContent = "";
     rankStatus.textContent = "랭킹을 불러오고 있어요.";
     try {
-      const api = await import("../js/ranking.js?v=play-layout");
+      const api = await import("../js/ranking.js?v=touch-ranking");
       const [rows, best, rank] = await Promise.all([
         api.getRanking(gameId,10), api.getMyBest(gameId), api.getMyRank(gameId)
       ]);
@@ -280,7 +280,7 @@
     const feedback = $("color-save-status");
     feedback.textContent = "기록을 저장하고 있어요.";
     try {
-      const api = await import("../js/ranking.js?v=play-layout");
+      const api = await import("../js/ranking.js?v=touch-ranking");
       while (pendingRuns.length) {
         const { score, id } = pendingRuns[0];
         await api.saveScore(gameId, score, id);
@@ -336,7 +336,7 @@
   status.textContent = "게임 시작을 누르면 병 퍼즐이 열려요.";
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=arcade-hud";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=touch-ranking";
 installGameNavigation("colorbottles", {"likeAnchor":"#start-game","rankTarget":"show-ranking","restart":"start-game","results":[{"panel":"#color-ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

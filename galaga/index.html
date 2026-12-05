@@ -274,7 +274,7 @@
       }
     }
   </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=arcade-hud">
+<link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#soundToggleBtn,header a[href="../"]){display:none!important}</style>
 <style>
@@ -293,6 +293,11 @@ body[data-arcade-phase=playing] #galaga-playing-home{
 body[data-arcade-phase=playing] #galaga-rail{display:flex}
 @media(max-width:600px){.hud-overlay{top:calc(48px + env(safe-area-inset-top))}}
 </style>
+<style>body[data-arcade-phase=playing] .wrap{display:flex;flex-direction:column;gap:4px;padding-bottom:max(5px,env(safe-area-inset-bottom))}
+body[data-arcade-phase=playing] .game-shell{height:min(calc(100dvh - 76px - env(safe-area-inset-bottom)),850px)}
+#galaga-rail{position:relative;inset:auto;width:min(96vw,620px);height:60px;flex:none;overflow:hidden;isolation:isolate;margin:0 auto;background:linear-gradient(#233756,#161f39);border-color:#86b7ef80}
+#galaga-rail i{position:absolute;z-index:-1;left:clamp(0%,calc(var(--rail-position,50%) - 18px),calc(100% - 36px));top:0;width:36px;height:100%;background:#8aebff34;border-inline:1px solid #9dd7ff69;box-shadow:0 0 10px #76eeff4d}
+@media(max-width:600px){body[data-arcade-phase=playing] .wrap{padding-left:0;padding-right:0}#galaga-rail{width:calc(100% - 14px)}}</style>
 </head>
 <body data-arcade-theme="space">
   <a id="galaga-playing-home" class="arcade-standard" href="../">오락실</a>
@@ -327,13 +332,14 @@ body[data-arcade-phase=playing] #galaga-rail{display:flex}
         </div>
       </div>
 
-      <div id="galaga-rail" aria-label="비행기 좌우 이동"><span aria-hidden="true">‹</span><span>좌우로 드래그</span><span aria-hidden="true">›</span></div>
+
       <div class="overlay" id="overlay">
         <div class="panel" id="panelContent"></div>
       </div>
 
 
     </div>
+    <div id="galaga-rail" aria-label="비행기 좌우 이동"><span aria-hidden="true">‹</span><span>좌우로 드래그</span><span aria-hidden="true">›</span><i aria-hidden="true"></i></div>
   </div>
 
   <script type="module">
@@ -426,7 +432,7 @@ body[data-arcade-phase=playing] #galaga-rail{display:flex}
     let connection;
 
     function connectRankings() {
-      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=play-layout")])
+      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=touch-ranking")])
         .then(async ([auth, rankings]) => ({ player: await auth.getPlayer(), rankings }))
         .catch(error => {
           connection = undefined;
@@ -622,7 +628,7 @@ body[data-arcade-phase=playing] #galaga-rail{display:flex}
 
     function resetPlayer() {
       player.x = W / 2 - player.w / 2;
-      player.y = H - 110;
+      player.y = H - 140;
       player.invincible = 1.8;
     }
 
@@ -699,7 +705,7 @@ body[data-arcade-phase=playing] #galaga-rail{display:flex}
       const ratioY = H / prevH;
 
       player.x *= ratioX;
-      player.y = H - 110;
+      player.y = H - 140;
       player.x = Math.max(8, Math.min(W - player.w - 8, player.x));
 
       for (const star of state.stars) {
@@ -1664,6 +1670,7 @@ body[data-arcade-phase=playing] #galaga-rail{display:flex}
     rail.addEventListener("pointermove",event=>{
       if(railDrag?.id!==event.pointerId||!state.running)return;
       player.x=Math.max(8,Math.min(W-player.w-8,railDrag.shipX+(event.clientX-railDrag.x)*W/rail.clientWidth));
+      rail.style.setProperty("--rail-position",(100*(player.x+player.w/2)/W)+"%");
     });
     for(const type of ["pointerup","pointercancel","lostpointercapture"])rail.addEventListener(type,event=>{
       if(railDrag?.id===event.pointerId){railDrag=null;player.autoFire=false;}
@@ -1728,7 +1735,7 @@ body[data-arcade-phase=playing] #galaga-rail{display:flex}
     requestAnimationFrame(loop);
   </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=arcade-hud";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=touch-ranking";
 installGameNavigation("galaga", {"likeAnchor":"#rankBtn","dynamicPanel":"#panelContent","sound":"soundToggleBtn","restartEvent":true,"results":[{"panel":"#panelContent:has(#restartBtn)","anchor":".btn-row","closeEvent":"arcade-galaga-close"},{"panel":"#panelContent:has(#goStartBtn)","anchor":".btn-row","close":"goStartBtn","restartByClose":true}],onRank:()=>document.dispatchEvent(new Event("arcade-galaga-rank"))});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

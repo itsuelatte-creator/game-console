@@ -1012,7 +1012,7 @@
       box-shadow: 0 0 0 4px rgba(255,77,109,.10);
     }
   </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=arcade-hud">
+<link rel="stylesheet" href="../js/game-theme.css?v=touch-ranking">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#btnStart,#btnHow,#btnRank,#btnFullscreen,#toggleSound,header a[href="../"],.wrap header a[href="../"]){display:none!important}</style>
 <style>.guide,.stageInfoCard #difficultyLabel,.stats .stat:has(#best){display:none!important}
@@ -1021,6 +1021,11 @@
 body{--mole-dark:#172744;--mole-light:#344b68}body[data-mole-stage="2"]{--mole-dark:#35203f;--mole-light:#653752}body[data-mole-stage="3"]{--mole-dark:#193b39;--mole-light:#34675d}body[data-mole-stage="4"]{--mole-dark:#382832;--mole-light:#724750}body[data-mole-stage="5"]{--mole-dark:#33294f;--mole-light:#625389}
 body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(ellipse at 50% 0,var(--mole-light),var(--mole-dark) 68%)!important;color:#f6efff}
 .field,.stageInfoCard,.stats .stat,header{background:#182039cc!important;color:#f7efff!important;border-color:#9c93b86b!important}</style>
+<style>.hole.kind-crystal .mole .body{background:linear-gradient(155deg,#e9d4ff,#a061ea 50%,#5138a6)!important}
+.hole.kind-crystal .mole .face{background:#f2dfed!important}
+.hole.kind-crystal.up::after{content:"✦";position:absolute;right:11%;top:12%;z-index:4;color:#dbfffb;text-shadow:0 0 13px #81fff5;pointer-events:none}
+.hole.up .mole{filter:drop-shadow(0 4px 5px #0c102980)}
+.hole.hit .mole{filter:brightness(1.25) drop-shadow(0 0 12px #fee0ac90)}</style>
 </head>
 
 <body data-arcade-theme="garden">
@@ -1556,7 +1561,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
     let rankRequest = 0;
 
     function connectRankings(){
-      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=play-layout")])
+      connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=touch-ranking")])
         .then(async ([auth, rankings]) => ({ player: await auth.getPlayer(), rankings }))
         .catch(error => {
           connection = undefined;
@@ -1951,7 +1956,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
 
     function clearHoleKind(idx){
       const h = holes[idx];
-      h.classList.remove("kind-normal","kind-gold","kind-bomb","kind-boss");
+      h.classList.remove("kind-normal","kind-gold","kind-bomb","kind-boss","kind-crystal");
       active[idx].kind = null;
       active[idx].bossHP = 0;
     }
@@ -1965,7 +1970,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
         h.classList.add("kind-boss");
         active[idx].bossHP = 3;
       }else{
-        h.classList.add("kind-normal");
+        h.classList.add(kind==="crystal"?"kind-crystal":"kind-normal");
       }
     }
 
@@ -1976,6 +1981,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
       cum += p.gold; if(x < cum) return "gold";
       cum += p.bomb; if(x < cum) return "bomb";
       cum += p.boss; if(x < cum) return "boss";
+      if(currentStage>=2&&x<cum+.12)return "crystal";
       return "normal";
     }
 
@@ -1998,7 +2004,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
       holes[idx].classList.add("up");
 
       const { upMin, upMax } = currentPace();
-      let stay = rndi(upMin, upMax);
+      let stay = Math.round(rndi(upMin, upMax)*1.35+180);
       if(kind === "gold") stay = Math.round(stay * 0.70);
       if(kind === "bomb") stay = Math.round(stay * 0.90);
       if(kind === "boss") stay = Math.round(stay * 1.40);
@@ -2023,9 +2029,9 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
       updateStage();
 
       const { spawnMin, spawnMax, stage } = currentPace();
-      const delay = rndi(spawnMin, spawnMax);
+      const delay = Math.round(rndi(spawnMin, spawnMax)*1.28);
 
-      const count = [1,1,2,2,3][stage-1];
+      const count = [1,1,1,2,2][stage-1];
       const bossEvent = shouldSpawnBossEvent();
 
       for(let k=0;k<count;k++){
@@ -2121,10 +2127,10 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
         else{
           combo++;
           maxCombo = Math.max(maxCombo, combo);
-          const gain = 10 + comboBonus();
+          const gain = (kind==="crystal"?30:10) + comboBonus();
           addScore(gain);
-          hitSound("normal");
-          setToast(`+${gain}`);
+          hitSound(kind==="crystal"?"gold":"normal");
+          setToast((kind==="crystal"?"보석 ":"")+"+"+gain);
           hide(idx);
         }
       }else{
@@ -2160,7 +2166,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
     function resetField(){
       upSet.clear();
       holes.forEach((h,i)=>{
-        h.classList.remove("up","hit","kind-gold","kind-bomb","kind-boss","kind-normal");
+        h.classList.remove("up","hit","kind-gold","kind-bomb","kind-boss","kind-crystal","kind-normal");
         active[i].kind = null;
         active[i].bossHP = 0;
       });
@@ -2346,7 +2352,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
     });
   </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=arcade-hud";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=touch-ranking";
 installGameNavigation("whackamole", {"likeAnchor":"#btnStart","how":"btnHow","rankTarget":"btnRank","restart":"btnStart","sound":"toggleSound","results":[{"panel":"#overlayRank","anchor":".rank-actions","close":"btnRankClose","restartByClose":true},{"panel":"#overlayEnd","anchor":"#btnRestart","close":"btnEndClose"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

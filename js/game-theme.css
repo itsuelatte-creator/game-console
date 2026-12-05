@@ -163,3 +163,7 @@ body.arcade-standard-flow dialog.arcade-unified-result,.arcade-unified-result:is
 .arcade-unified-result .arcade-result-actions button,.arcade-unified-result .arcade-result-actions a{background:#211b3a!important;border-color:#a48bd0!important;color:#f9f2ff!important}
 .arcade-unified-result .arcade-result-actions button:first-child{background:linear-gradient(145deg,#9df5ee,#6cd3dd)!important;border-color:#b4ffff!important;color:#15223b!important}
 .arcade-unified-result :is(.rank-wrap,.run-ranking,.shared-rank,.arcade-end-rank){color:#f3eaff!important;background:#11152e!important;border-color:#9a81cb73!important;border-radius:12px!important}
+
+.arcade-unified-result :is(ol,.rank-list,.rankList,.rank-rows){--finish-row:34px;max-height:calc(var(--finish-row)*5)!important;overflow-y:auto!important;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a19ad7 #181c3c;margin:0;padding:0;list-style:none}
+.arcade-unified-result :is(ol,.rank-list,.rankList,.rank-rows)>li,.arcade-unified-result .rank-list>.rank-item,.arcade-unified-result .rank-list>.rank-row{box-sizing:border-box;height:var(--finish-row);min-height:var(--finish-row);max-height:var(--finish-row);padding:4px 7px!important;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arcade-unified-result :is(.run-ranking,.arcade-end-rank,.shared-rank){max-height:none!important;overflow:visible!important}
