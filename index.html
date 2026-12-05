@@ -865,6 +865,14 @@
   .game-tile:hover .thumb svg,.game-tile:hover .thumb::before{transform:rotateX(7deg) translateY(-3px) scale(1.06);filter:drop-shadow(0 7px 7px #13142ae0) drop-shadow(0 0 7px #aa95f595)}
 }
 </style>
+<style>
+#login-gate{background:linear-gradient(180deg,#0c0a24a1 0%,#130c2d22 40%,#0b0a22ba 100%),url("./assets/arcade-room-login.png") center center/cover no-repeat;background-color:#120c26;align-items:safe center}
+#login-gate .intro-screen{width:min(100%,660px);padding:8svh 0}
+#login-gate .entry-brand{margin:0 0 clamp(54px,24svh,230px);text-align:center;color:#ffeaff;background:linear-gradient(100deg,#ffadef 14%,#ffd3dd 32%,#aafce1 55%,#9eeaff 69%,#fac0ff 90%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;font:950 clamp(44px,8vw,97px)/1.03 system-ui,sans-serif;letter-spacing:-.09em;filter:drop-shadow(0 3px 1px #220a35) drop-shadow(0 0 15px #eb70e8ab)}
+#login-gate .login-panel{margin:0 auto;background:linear-gradient(145deg,#302747f4,#15132cf2);box-shadow:0 16px 60px #060512d9}
+@media(max-width:620px){#login-gate{background:linear-gradient(180deg,#0a091f99 0%,transparent 38%,#0a091faf 72%),url("./assets/arcade-room-login.png") center 44%/auto 75% no-repeat,#120c26}#login-gate .entry-brand{margin-bottom:clamp(48px,20svh,175px)}}
+@media(max-height:550px){#login-gate .intro-screen{padding:2svh 0}#login-gate .entry-brand{margin-bottom:clamp(18px,10svh,55px)}}
+</style>
 </head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
@@ -877,12 +885,9 @@
 
   <section id="login-gate" class="login-gate" data-state="loading" aria-labelledby="login-title">
     <div class="intro-screen">
-      <div class="intro-art">
-        <div class="intro-fallback" hidden aria-hidden="true">달콤한 오락실</div>
-        <img class="intro-image" width="768" height="1376" src="./assets/arcade-entry.png" alt="" fetchpriority="high">
-      </div>
+      <p class="entry-brand" aria-hidden="true">달콤한 오락실</p>
       <div class="login-panel">
-      <h2 id="login-title">달콤한 오락실 입장</h2>
+      <h2 id="login-title">오락실 입장</h2>
       <p id="login-status" role="status">게임 ID를 확인하고 있어요.</p>
       <div id="login-wait" aria-hidden="true"><span class="intro-spinner"></span>잠시만 기다려 주세요</div>
       <form id="login-form" hidden>
@@ -1206,13 +1211,6 @@
       }catch{window.prompt("달콤한 오락실 링크",url);}
     });
     const gate = document.querySelector("#login-gate");
-    const introImage=gate.querySelector(".intro-image");
-    const showIntroFallback=()=>{
-      introImage.hidden=true;
-      gate.querySelector(".intro-fallback").hidden=false;
-    };
-    introImage.addEventListener("error",showIntroFallback);
-    if(introImage.complete&&!introImage.naturalWidth)showIntroFallback();
     const status = document.querySelector("#login-status");
     const form = document.querySelector("#login-form");
     const input = document.querySelector("#game-id");

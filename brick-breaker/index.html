@@ -31,13 +31,15 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
 <link rel="stylesheet" href="../js/game-theme.css?v=play-layout">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
-<style>#left,#right,#launch,main>p{display:none!important} canvas#game{aspect-ratio:2/3;width:min(100%,calc((100svh - 78px)*.6667));max-height:none}</style>
+<style>#left,#right,#launch,main>p{display:none!important} canvas#game{aspect-ratio:2/3;width:min(100%,calc((100svh - 137px)*.6667));max-height:none}</style>
+<style>.paddle-rail{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;width:min(100%,calc((100svh - 137px)*.6667));min-height:45px;margin:5px auto 0;padding:0 12px;border:1px solid #86b7ef80;border-radius:12px;background:linear-gradient(#233756,#161f39);color:#d7edff;font:750 13px system-ui;cursor:ew-resize;touch-action:none;user-select:none;overflow:hidden}.paddle-rail:focus-visible{outline:2px solid #aff4ff}.paddle-rail i{position:absolute;z-index:-1;left:clamp(0%,calc(var(--rail-position,50%) - 18px),calc(100% - 36px));top:0;width:36px;height:100%;background:#8aebff34;box-shadow:0 0 10px #76eeff4d;border-inline:1px solid #9dd7ff69}</style>
 </head>
 <body data-arcade-theme="prism">
 <main>
   <header><h1>벽돌깨기</h1><a class="button" href="../">오락실</a></header>
   <div class="hud"><span>단계 <strong id="stage">1</strong> <span id="layout">네온 통로</span></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><span>플레이 중 <strong id="active-balls">0</strong></span><button id="show-rank" type="button">랭킹</button><button id="launch" type="button" class="primary">게임 시작</button></div>
   <canvas tabindex="0" id="game" width="480" height="720" aria-label="벽돌깨기 게임판"></canvas>
+  <div id="paddle-rail" class="paddle-rail" aria-label="받침대 이동" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span aria-hidden="true">‹</span><span>좌우로 드래그</span><span aria-hidden="true">›</span><i aria-hidden="true"></i></div>
   <div class="actions controls">
     <button id="left" type="button" aria-label="왼쪽으로 이동">◀</button>
 
@@ -69,91 +71,167 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     {name:"패들 확장", icon:"↔", color:"#8affea"},
     {name:"공 감속", icon:"↓", color:"#c9a0ff"},
     {name:"추가 공", icon:"+", color:"#ffd27b"},
-    {name:"멀티볼", icon:"×2", color:"#ff8ec5"}
+    {name:"멀티볼", icon:"×2", color:"#ff8ec5"},
+    {name:"보호막", icon:"◇", color:"#72d8ff"},
+    {name:"관통 공", icon:"»", color:"#fb9b5c"},
+    {name:"보너스 점수", icon:"★", color:"#ffe590"}
   ];
-  let extraBalls=[], drops=[], wideTime=0, slowTime=0, sinceDrop=0;
+  let extraBalls=[], drops=[], wideTime=0, slowTime=0, sinceDrop=0, pierceTime=0, shield=false;
+  const particles=[];
+  const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function spark(x,y,color,count=10){
+    if(reducedMotion)return;
+    for(let i=0;i<count;i++){
+      const angle=Math.random()*Math.PI*2,speed=35+Math.random()*110;
+      particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,color,life:.22+Math.random()*.25});
+    }
+  }
   const held=new Set(), pointerDirections=new Map();
   let dragging=null, stage,score,lives,paddle,ball,bricks,remaining,phase;
   let previous=0,accumulator=0,rankRequest=0,session,saving=false,pending;
 
   const layouts=[
-    {name:"네온 통로",map:[
-      "111112211111",
-      "22222..22222",
-      "............",
-      "33333..33333",
-      ".4444..4444.",
-      "..555..555.."
-    ]},
-    {name:"하트",map:[
-      "..11....11..",
-      ".1111..1111.",
-      "111111111111",
-      "111111111111",
-      ".1111111111.",
-      "..11111111..",
-      "....1111....",
-      ".....11....."
-    ]},
-    {name:"빛나는 별",map:[
-      ".....22.....",
-      ".....22.....",
-      "....2222....",
-      "222222222222",
-      ".2222222222.",
-      "...222222...",
-      "..222..222..",
-      "..22....22.."
-    ]},
-    {name:"이중 터널",map:[
-      "55666..66655",
-      "55...22...55",
-      "5566....6655",
-      "............",
-      "66..1111..66",
-      "55..2222..55",
-      "55..3333..55"
-    ]},
-    {name:"스페이스 로켓",map:[
-      ".....22.....",
-      "....2222....",
-      "....4334....",
-      "....4334....",
-      "....4444....",
-      "...144441...",
-      "..11444411..",
-      ".....66....."
-    ]},
-    {name:"파도",map:[
+  {
+    "name": "네온 스타트",
+    "height": 36,
+    "map": [
+      ".123.",
+      ".4.5.",
+      "..6.."
+    ]
+  },
+  {
+    "name": "쌍둥이 섬",
+    "height": 29,
+    "map": [
+      "11..22",
+      "11..22",
+      ".3..4.",
+      "..55.."
+    ]
+  },
+  {
+    "name": "유성 날개",
+    "height": 25,
+    "map": [
+      "1......1",
+      "22....22",
+      ".33..33.",
+      "..4444..",
+      "...55..."
+    ]
+  },
+  {
+    "name": "강철 관문",
+    "height": 24,
+    "map": [
+      "111..222",
+      "111..222",
+      "##....##",
+      ".33..44.",
+      "..5555.."
+    ]
+  },
+  {
+    "name": "보석 왕관",
+    "height": 22,
+    "map": [
+      "1...11...1",
+      "11..22..11",
+      ".33.44.33.",
+      "##5....5##",
+      "..555555..",
+      "...6666..."
+    ]
+  },
+  {
+    "name": "우주 정거장",
+    "height": 20,
+    "map": [
+      "..111111..",
+      ".222..222.",
+      "333#..#333",
+      "44......44",
+      "44.5555.44",
+      ".66....66.",
+      "..666666.."
+    ]
+  },
+  {
+    "name": "교차 궤도",
+    "height": 18,
+    "map": [
+      "11........22",
+      ".11..33..22.",
+      "..11.33.22..",
+      "...##..##...",
+      "...44..55...",
+      "..44.66.55..",
+      ".44..66..55."
+    ]
+  },
+  {
+    "name": "쌍성 요새",
+    "height": 18,
+    "map": [
+      "1111..2222",
+      "1##1..2##2",
+      "1111..2222",
+      ".33....44.",
+      "..33..44..",
+      "###....###",
+      ".555..666."
+    ]
+  },
+  {
+    "name": "오로라 파도",
+    "height": 17,
+    "map": [
+      "3..........4",
       "33........44",
-      "333......444",
       ".333....444.",
       "..333..444..",
-      "...333444...",
+      "...33##44...",
       "66..3333..55",
       "666......555",
       "..66655555.."
-    ]}
-  ];
+    ]
+  },
+  {
+    "name": "별빛 로켓",
+    "height": 17,
+    "map": [
+      ".....11.....",
+      "....2222....",
+      "....2##2....",
+      "....4334....",
+      "....4444....",
+      "...155551...",
+      "..11555511..",
+      "....6..6....",
+      "...66..66..."
+    ]
+  }
+];
 
   function layoutFor(level){return layouts[(level-1)%layouts.length];}
   function stageConfig(level){
     return {
-      speed:Math.min(700,275+(level-1)*38),
+      speed:Math.min(745,365+(level-1)*35),
       paddleWidth:Math.max(65,116-(level-1)*6),
       armor:Math.min(.8,(level-1)*.12)
     };
   }
   function createBricks(level){
-    const config=stageConfig(level), columns=12, gap=4, width=(W-32-gap*(columns-1))/columns;
+    const config=stageConfig(level), layout=layoutFor(level), columns=Math.max(...layout.map.map(line=>line.length)), gap=5, width=(W-38-gap*(columns-1))/columns;
     const result=[];
     layoutFor(level).map.forEach((line,row)=>{
       [...line].forEach((tile,col)=>{
         if(tile===".")return;
         const armor=((row*19+col*13+Math.floor((level-1)/layouts.length)*7)%29)/29;
         result.push({
-          x:16+col*(width+gap),y:44+row*22,w:width,h:17,
-          hp:armor<config.armor?2:1,color:colors[Number(tile)-1]
+          x:19+col*(width+gap),y:48+row*(layout.height+6),w:width,h:layout.height,
+          steel:tile==="#",hp:tile==="#"?1:armor<config.armor?2:1,color:tile==="#"?"#72809f":colors[Number(tile)-1]
         });
       });
     });
@@ -175,8 +253,8 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   function newStage(){
     const {paddleWidth}=stageConfig(stage);
     paddle={x:(W-paddleWidth)/2,width:paddleWidth};
-    drops=[];wideTime=0;slowTime=0;sinceDrop=0;updateEffects();bricks=createBricks(stage);
-    remaining=bricks.length;
+    drops=[];wideTime=0;slowTime=0;sinceDrop=0;pierceTime=0;shield=false;particles.length=0;updateEffects();bricks=createBricks(stage);
+    remaining=bricks.filter(brick=>!brick.steel).length;
     park();phase="ready";updateHud();
     $("status").textContent=stage+"단계 · "+layoutFor(stage).name+" · 공을 발사하세요.";
   }
@@ -200,14 +278,17 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     return x*x+y*y<R*R;
   }
   function hitBrick(brick,oldX,oldY,active=ball){
-    if(oldY+R<=brick.y||oldY-R>=brick.y+brick.h){
+    const passes=pierceTime>0&&!brick.steel;
+    if(!passes&&(oldY+R<=brick.y||oldY-R>=brick.y+brick.h)){
       active.y=oldY;active.vy=-active.vy;
-    }else if(oldX+R<=brick.x||oldX-R>=brick.x+brick.w){
+    }else if(!passes&&(oldX+R<=brick.x||oldX-R>=brick.x+brick.w)){
       active.x=oldX;active.vx=-active.vx;
-    }else{
+    }else if(!passes){
       active.x=oldX;active.y=oldY;active.vy=-active.vy;
     }
-    brick.hp--;
+    spark(active.x,active.y,brick.color,brick.steel?5:12);
+    if(brick.steel)return;
+    brick.hp=passes?0:brick.hp-1;
     score+=brick.hp?5:10;
     if(!brick.hp){
       remaining--;
@@ -221,9 +302,10 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   }
   function maybeDrop(brick){
     sinceDrop++;
-    if(drops.length>=2 || (sinceDrop<6 && (sinceDrop<2 || Math.random()>=.22)))return;
+    if(drops.length>=3 || (sinceDrop<4 && (sinceDrop<2 || Math.random()>=.40)))return;
     sinceDrop=0;
-    const available=[0,1];
+    const available=[0,1,5,6];
+    if(!shield)available.push(4);
     if(lives<5)available.push(2);
     if(extraBalls.length<2)available.push(3);
     drops.push({x:brick.x+brick.w/2,y:brick.y+brick.h/2,type:available[Math.floor(Math.random()*available.length)]});
@@ -232,6 +314,8 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     const active=[];
     if(wideTime>0)active.push("패들 확장 "+Math.ceil(wideTime)+"초");
     if(slowTime>0)active.push("공 감속 "+Math.ceil(slowTime)+"초");
+    if(pierceTime>0)active.push("관통 "+Math.ceil(pierceTime)+"초");
+    if(shield)active.push("보호막");
     const el=$("effects");
     const text=active.join(" · ");
     if(el.textContent!==text)el.textContent=text;
@@ -261,6 +345,10 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     if(type===0){wideTime=10;resizePaddle(true);}
     if(type===1)slowTime=8;
     if(type===2){lives=Math.min(5,lives+1);updateHud();}
+    if(type===4)shield=true;
+    if(type===5)pierceTime=7;
+    if(type===6){score+=125;updateHud();}
+    spark(paddle.x+paddle.width/2,PADDLE_Y,itemTypes[type].color,18);
     $("status").textContent=itemTypes[type].name+" 아이템을 받았어요!";
     updateEffects();
   }
@@ -268,6 +356,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     const wasWide=wideTime>0;
     wideTime=Math.max(0,wideTime-dt);
     slowTime=Math.max(0,slowTime-dt);
+    pierceTime=Math.max(0,pierceTime-dt);
     if(wasWide&&wideTime===0)resizePaddle(false);
     updateEffects();
     drops=drops.filter(item=>{
@@ -328,6 +417,9 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     for(const brick of bricks){
       if(brick.hp&&overlap(active,brick)){hitBrick(brick,oldX,oldY,active);break;}
     }
+    if(shield&&active.vy>0&&active.y+R>=H-12){
+      shield=false;active.y=H-12-R;active.vy=-Math.abs(active.vy);spark(active.x,active.y,"#72d8ff",18);updateEffects();return;
+    }
     if(active.y>H+R){
       if(active!==ball){
         extraBalls=extraBalls.filter(other=>other!==active);
@@ -347,6 +439,8 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   }
   function movePaddle(x){
     paddle.x=clamp(x,0,W-paddle.width);
+    const rail=$("paddle-rail"), value=Math.round(100*paddle.x/(W-paddle.width));
+    if(rail.getAttribute("aria-valuenow")!==String(value)){rail.setAttribute("aria-valuenow",value);rail.style.setProperty("--rail-position",value+"%");}
     if(phase==="ready")park();
   }
   function step(dt){
@@ -365,7 +459,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   function box(x,y,w,h,r,color){
     ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
   }
-  function draw(){
+  function draw(dt){
     const prism=ctx.createLinearGradient(0,0,W,H);
     prism.addColorStop(0,"#152946");prism.addColorStop(.53,"#171931");prism.addColorStop(1,"#3c2350");
     ctx.fillStyle=prism;ctx.fillRect(0,0,W,H);
@@ -375,7 +469,8 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     for(const brick of bricks){
       if(!brick.hp)continue;
       box(brick.x,brick.y,brick.w,brick.h,5,brick.color);
-      if(brick.hp>1)box(brick.x+4,brick.y+5,brick.w-8,3,1,"#382856");
+      box(brick.x+3,brick.y+2,brick.w-6,Math.max(3,brick.h*.22),2,brick.steel?"#b3bed0":"#ffffff77");
+      if(brick.hp>1||brick.steel){ctx.strokeStyle=brick.steel?"#d5e3ff":"#342452";ctx.lineWidth=1.5;ctx.strokeRect(brick.x+4,brick.y+5,brick.w-8,brick.h-9);}
     }
     for(const item of drops){
       const type=itemTypes[item.type];
@@ -383,10 +478,18 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
       ctx.fillStyle="#211834";ctx.font="bold 15px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
       ctx.fillText(type.icon,item.x,item.y);
     }
+    if(shield)box(17,H-12,W-34,3,2,"#79e0ff");
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];p.life-=dt;if(p.life<=0){particles.splice(i,1);continue;}
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=135*dt;
+      ctx.globalAlpha=Math.min(1,p.life*4);box(p.x,p.y,4,4,1,p.color);
+    }
+    ctx.globalAlpha=1;
     box(paddle.x,PADDLE_Y,paddle.width,PADDLE_H,6,"#8affea");
     for(const active of phase==="playing"?[ball,...extraBalls]:[ball]){
       ctx.beginPath();ctx.arc(active.x,active.y,R,0,Math.PI*2);
-      ctx.fillStyle=active===ball?"#fff5c9":"#ff9bd0";ctx.fill();
+      ctx.fillStyle=pierceTime>0?"#ffad6a":active===ball?"#fff5c9":"#ff9bd0";
+      if(!reducedMotion){ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=14;}ctx.fill();ctx.shadowBlur=0;
     }
   }
   function frame(time){
@@ -395,7 +498,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     previous=time;
     accumulator=dialog.open||arcadeClock.paused?0:accumulator+dt;
     while(!dialog.open&&accumulator>=1/240){step(1/240);accumulator-=1/240;}
-    draw();requestAnimationFrame(frame);
+    draw(dt);requestAnimationFrame(frame);
   }
 
   function connect(){
@@ -474,6 +577,19 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
       button.addEventListener(type,event=>pointerDirections.delete(event.pointerId));
     }
   }
+  const rail=$("paddle-rail");
+  let railDrag=null;
+  rail.addEventListener("pointerdown",event=>{
+    if(event.button!==0||dialog.open)return;
+    railDrag={id:event.pointerId,x:event.clientX,paddleX:paddle.x};
+    rail.setPointerCapture(event.pointerId);
+  });
+  rail.addEventListener("pointermove",event=>{
+    if(railDrag?.id!==event.pointerId||dialog.open)return;
+    movePaddle(railDrag.paddleX+(event.clientX-railDrag.x)*W/rail.clientWidth);
+  });
+  for(const type of ["pointerup","pointercancel","lostpointercapture"])
+    rail.addEventListener(type,event=>{if(railDrag?.id===event.pointerId)railDrag=null;});
   function pointerMove(event){
     if(dialog.open)return;
     const bounds=canvas.getBoundingClientRect();
