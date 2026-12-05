@@ -1,12 +1,23 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>후원 명예의 전당 · 달콤한 오락실</title>
-<link rel="stylesheet" href="support.css?v=approval"></head>
+<link rel="stylesheet" href="support.css?v=hall-title"></head>
 <body class="support-page"><main class="support-wrap"><nav class="support-nav" aria-label="페이지 이동"><a href="../">오락실</a><a id="manage" href="./admin/" hidden>후원 관리</a></nav>
-<header class="support-hero"><div class="support-trophy" aria-hidden="true">🏆</div>
-<h1>후원 명예의 전당</h1><a class="support-gold" href="./give/"><span aria-hidden="true">🏆</span> 후원하기</a></header>
+<header class="support-hero support-hall-hero">
+  <h1 class="support-art-title"><img src="./hall-title-reference.png" alt="후원 명예의 전당"></h1>
+  <p>달콤한 오락실을 응원해주신 소중한 후원자님들입니다.</p>
+  <a class="support-gold" href="./give/"><span aria-hidden="true">♡</span> 후원하기</a>
+</header>
+<figure class="support-example" aria-labelledby="example-name">
+  <span class="support-example-screw top-left" aria-hidden="true"></span><span class="support-example-screw top-right" aria-hidden="true"></span>
+  <span class="support-example-screw bottom-left" aria-hidden="true"></span><span class="support-example-screw bottom-right" aria-hidden="true"></span>
+  <span class="support-example-crown" aria-hidden="true">♛</span>
+  <span class="support-example-tier">전설의 후원</span>
+  <figcaption id="example-name">달콤한 오락실</figcaption>
+  <small>예시 명패</small>
+</figure>
 <div id="support-tiers" class="support-tiers"></div></main>
-<script type="module">import { tiers } from "./tiers.js";
-import { isAdmin, listPlaques } from "./approval.js";
+<script type="module">import { tiers } from "./tiers.js?v=support-cards";
+import { isAdmin, listPlaques } from "./approval.js?v=support-cards";
 isAdmin().then(admin => { document.querySelector("#manage").hidden = !admin; }).catch(() => {});
 const holder=document.querySelector("#support-tiers");
 try {
@@ -27,3 +38,5 @@ for(const tier of tiers){
 }
 } catch { holder.textContent = "후원 명패를 불러오지 못했어요."; }
 </script></body></html>
+
+

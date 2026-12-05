@@ -2,16 +2,16 @@ import { db } from "../js/firebase-config.js";
 import { getPlayer } from "../js/auth.js";
 import { adminDb, getAdmin } from "../js/admin-auth.js";
 import { collection, doc, getDocs, query, where, setDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import { tierFor } from "./tiers.js";
+import { tierFor } from "./tiers.js?v=support-cards";
 
 export { getPlayer };
 export async function isAdmin() { return Boolean(await getAdmin()); }
 
-export async function apply(player, tier, method) {
+export async function apply(player, tier, method, requestedAmount) {
   const code = "SWEET-" + crypto.randomUUID().slice(0, 13).replace("-", "").toUpperCase();
   const ref = doc(db, "supportRequests", code);
   await setDoc(ref, {
-      uid: player.uid, nickname: player.nickname, requestedTier: tier, method,
+      uid: player.uid, nickname: player.nickname, requestedTier: tier, method, requestedAmount,
       status: "pending", createdAt: serverTimestamp()
     });
   return code;
@@ -42,5 +42,7 @@ export async function approve(code, amount, original, reference) {
     transaction.set(doc(adminDb, "supportPlaques", code), { nickname: request.nickname, tier: tier.id, approvedAt: serverTimestamp() });
   });
 }
+
+
 
 

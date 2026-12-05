@@ -14,8 +14,8 @@
 <button class="support-gold">입금 확인 및 명패 등록</button>
 </form></main>
 <script type="module">
-import { approve, isAdmin, listPending } from "../approval.js";
-import { tiers, tierFor } from "../tiers.js";
+import { approve, isAdmin, listPending } from "../approval.js?v=support-cards";
+import { tiers, tierFor, won } from "../tiers.js?v=support-cards";
 const status = document.querySelector("#status");
 const form = document.querySelector("form");
 const button = form.querySelector("button");
@@ -27,7 +27,8 @@ async function refresh() {
   request.replaceChildren(...pending.map(item => {
     const method = item.method === "coffee" ? "Buy Me a Coffee" : "카카오페이";
     const tier = tiers.find(entry => entry.id === item.requestedTier);
-    return new Option([item.code, item.nickname, method, tier?.title].join(" · "), item.code);
+    const selected = item.requestedAmount ? won(item.requestedAmount) : tier?.title;
+    return new Option([item.code, item.nickname, method, selected].join(" · "), item.code);
   }));
   form.hidden = pending.length === 0;
   return pending.length;
@@ -55,3 +56,5 @@ form.addEventListener("submit", async event => {
   } finally { button.disabled = false; }
 });
 </script></body></html>
+
+

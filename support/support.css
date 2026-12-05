@@ -46,3 +46,71 @@
 .support-form button{cursor:pointer}
 .support-form button:disabled{opacity:.55;cursor:default}
 #status{text-align:center}
+.support-hall-hero .support-art-title {
+  width: min(100%, 510px);
+  aspect-ratio: 428 / 105;
+  overflow: hidden;
+  margin: 0 auto 12px;
+  background: none;
+  mask-image: linear-gradient(#000 91%, transparent);
+}
+.support-art-title img { display: block; width: 100%; height: auto; }
+.support-hall-hero .support-gold {
+  min-width: min(100%, 240px);
+  border-radius: 999px;
+  font-size: 18px;
+}
+.support-example {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: min(100%, 475px);
+  margin: 0 auto 22px;
+  padding: 14px 25px;
+  overflow: hidden;
+  border: 5px double #fff1aa;
+  border-radius: 19px 9px;
+  color: #321900;
+  background:
+    repeating-linear-gradient(0deg, #6435060b 0 1px, transparent 1px 3px),
+    linear-gradient(112deg, #ad681c, #ffdb77 31%, #fff3b4 45%, #e3a63c 72%, #a45a17);
+  box-shadow: inset 0 0 0 2px #895315, inset 0 0 16px #8d490b90, 0 4px 0 #6c3b0d, 0 8px 24px #070412a0;
+}
+.support-example::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 36%, #fff8 50%, transparent 64%);
+  transform: translateX(-135%);
+  animation: support-shimmer 5s ease-in-out infinite;
+}
+.support-example-crown { font-size: 30px; line-height: 1; }
+.support-example-tier {
+  padding: 1px 16px;
+  border: 1px solid #ffec9e;
+  border-radius: 999px;
+  background: #4a290d;
+  color: #fff0c7;
+  font-weight: 800;
+}
+.support-example figcaption {
+  font-size: clamp(24px, 6vw, 40px);
+  font-weight: 950;
+  text-shadow: 0 1px #fff2aa;
+}
+.support-example small { font-weight: 750; }
+.support-example-screw {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #fff5c2, #cf9239 49%, #623709 78%);
+  box-shadow: 0 1px 3px #502700;
+}
+.support-example-screw.top-left { top: 10px; left: 10px; }
+.support-example-screw.top-right { top: 10px; right: 10px; }
+.support-example-screw.bottom-left { bottom: 10px; left: 10px; }
+.support-example-screw.bottom-right { bottom: 10px; right: 10px; }
+@media(prefers-reduced-motion:reduce){.support-example::after{animation:none}}
