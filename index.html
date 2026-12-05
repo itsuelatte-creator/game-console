@@ -789,9 +789,6 @@
     .game-tile .thumb svg{height:100%;width:100%}
     .game-tile .label .name{font-size:clamp(13px,1.65vw,18px);letter-spacing:-.035em;margin:0}
     .game-tile .arcade-like{padding:0 3px 3px}
-    .game-tag{position:absolute;left:7px;top:7px;z-index:2;border-radius:6px;padding:2px 5px;font:750 10px/1.2 system-ui;color:#ffd6fc;background:#57355ee8;border:1px solid #d391d17a;pointer-events:none}
-    .game-tag[data-category=arcade]{color:#aff5ff;background:#194652ed;border-color:#7ed7e780}
-    .game-tag[data-category=draw]{color:#e1d6ff;background:#403970ed;border-color:#ad9de780}
     .game-card.add-card{border-style:dashed;display:flex;justify-content:center}
     .game-card.add-card .plus{animation:none}
     @media(max-width:950px){.game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -859,7 +856,6 @@
   }
   .game-tile .label .name{font-size:16px;font-weight:850}
   .game-tile .arcade-like{min-height:32px}
-  .game-tag{top:6px;left:6px;font-size:10px;padding:3px 6px}
   .game-card.add-card{background:linear-gradient(130deg,#2b2d4580,#1c263c70)}
 }
 </style>
@@ -891,7 +887,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js?v=game-icons"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=game-icons"></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js?v=game-icons"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=poster-cards"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -942,12 +938,14 @@
           <div id="language-menu" class="console-popover" hidden></div>
         </div>
         <button id="install-app" class="player-id install-app toolbar-action" type="button" aria-label="앱 설치" hidden><span aria-hidden="true">↓</span><span class="toolbar-label">앱 설치</span></button>
-        <a class="support-gold toolbar-action" href="./support/" aria-label="후원하기"><span aria-hidden="true">🏆</span><span class="toolbar-label">후원하기</span></a>
       </div>
     </div>
     <button id="admin-settings" class="player-id admin-settings-button" type="button" hidden>관리자</button>
     <section class="hero">
-      <h1 class="title-3d">달콤한 오락실</h1>
+      <div class="hero-title-row">
+        <h1 class="title-3d">달콤한 오락실</h1>
+        <a class="support-gold hero-support" href="./support/"><span aria-hidden="true">🏆</span> 후원하기</a>
+      </div>
 
 <a class="marquee leader-marquee" href="./rankings/" aria-label="게임별 현재 1위와 전체 랭킹 열기">
         <div class="marquee-track" id="leader-track"></div><span id="leader-empty">게임별 랭킹</span>
@@ -1395,10 +1393,7 @@
 
     for(const card of gameCards){
       card.category=categories.arcade.has(card.id)?"arcade":categories.draw.has(card.id)?"draw":"puzzle";
-      const label=document.createElement("span");
-      label.className="game-tag";label.dataset.category=card.category;
-      label.textContent={arcade:"아케이드",draw:"추첨",puzzle:"퍼즐"}[card.category];
-      card.link.prepend(label);
+
     }
     let publishedGames = null;
     let verifiedAdmin = false;
@@ -1454,6 +1449,7 @@
     let havePlayCounts = false;
     let orderRequest = 0;
     let likeButtonsMounted = false;
+    let mountLikeControl;
 
     function loadActivity() {
       activityModule ??= import("./js/game-popularity.js");
@@ -1461,6 +1457,9 @@
     }
 
     const featured = new Map();
+    function updateLikeCounter(counter,count) {
+      counter.textContent="♡ "+(count==null?"—":count>99?"99+":String(count));
+    }
     function featureCard(card, index) {
       let entry=featured.get(card.id);
       if(!entry) {
@@ -1474,20 +1473,25 @@
         }
         const rank=document.createElement("span"), count=document.createElement("span");
         rank.className="shelf-rank";rank.setAttribute("aria-hidden","true");
-        count.className="shelf-plays";
+        count.className="game-like-count";
         tile.append(link,rank,count);
         bindGameLink(link,card.id);entry={tile,rank,count};featured.set(card.id,entry);
       }
       entry.rank.textContent=String(index+1);
-      entry.count.textContent=(playCounts.get(card.id)??0).toLocaleString()+"회 플레이";
+      updateLikeCounter(entry.count,likeCounts.get(card.id));
       return entry.tile;
     }
     function orderShelf(key, tiles) {
       const shelf=shelves.get(key), strip=shelf.querySelector(".shelf-strip");
       shelf.hidden=!tiles.length;
+      if(strip.children.length===tiles.length&&tiles.every((tile,i)=>strip.children[i]===tile))return;
+      const left=strip.scrollLeft;
+      strip.style.scrollSnapType="none";
       const wanted=new Set(tiles);
       for(const child of [...strip.children])if(!wanted.has(child))child.remove();
       tiles.forEach((tile,i)=>{if(strip.children[i]!==tile)strip.insertBefore(tile,strip.children[i]??null);});
+      strip.scrollLeft=left;
+      requestAnimationFrame(()=>{strip.style.scrollSnapType="";});
     }
     function sortGames() {
       const visible=gameCards.filter(card=>canShowGame(card.id));
@@ -1498,6 +1502,7 @@
       for(const category of ["arcade","puzzle","draw"])orderShelf(category,categoryOrder.filter(card=>card.category===category).map(card=>card.tile));
       const top=havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b)):[];
       orderShelf("recommended",top.map(featureCard));
+      reconcileFeaturedLikes(top);
     }
 
     for(const strip of document.querySelectorAll(".shelf-strip")){
@@ -1537,6 +1542,7 @@
           const count = likeCounts.get(id) ?? 0;
           counter.textContent = "♡ " + (count > 99 ? "99+" : String(count));
           likeButton?.updateCount(count);
+          featured.get(id)?.likeButton?.updateCount(count);
         } else if (!likeButton) {
           counter.textContent = "♡ 좋아요 · —";
         }
@@ -1774,23 +1780,46 @@
       if(!likeButtonsMounted)mountConsoleLikes(player);
     }
 
+    function addConsoleLike(gameId,tile,player) {
+      return mountLikeControl(gameId,tile,{
+        player,initialCount:likeCounts.get(gameId),compact:true,
+        onChange:count=>{
+          ++orderRequest;
+          likeCounts.set(gameId,count);
+          sortGames();
+          void refreshGameOrder();
+        }
+      });
+    }
+
+    function reconcileFeaturedLikes(top) {
+      if(!mountLikeControl||!currentPlayer)return;
+      const shown=new Set(top.map(card=>card.id));
+      for(const [id,entry] of featured){
+        const player=currentPlayer;
+        if(!shown.has(id)||entry.likePlayer!==player){
+          entry.likeButton?.dispose();
+          entry.likeButton=null;
+        }
+        if(shown.has(id)&&!entry.likeButton){
+          entry.likePlayer=player;
+          entry.likeButton=addConsoleLike(id,entry.tile,player);
+        }
+        entry.count.hidden=Boolean(entry.likeButton);
+      }
+    }
+
     function mountConsoleLikes(player){
       likeButtonsMounted=true;
       void import("./js/game-like-button.js?v=admin-login").then(({mountLikeButton})=>{
         if(currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname)return;
+        mountLikeControl=mountLikeButton;
         for(const card of gameCards){
           card.likeButton?.dispose();
-          card.likeButton=mountLikeButton(card.id,card.tile,{
-            player, initialCount:likeCounts.get(card.id), compact:true,
-            onChange:count=>{
-              ++orderRequest;
-              likeCounts.set(card.id,count);
-              sortGames();
-              void refreshGameOrder();
-            }
-          });
+          card.likeButton=addConsoleLike(card.id,card.tile,player);
           card.counter.hidden=true;
         }
+        sortGames();
       }).catch(error=>{
         likeButtonsMounted=false;
         console.warn("좋아요 모듈을 열 수 없어요.",error);
@@ -1953,6 +1982,9 @@
   </script>
 </body>
 </html>
+
+
+
 
 
 
