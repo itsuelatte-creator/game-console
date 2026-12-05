@@ -126,3 +126,22 @@ body[data-arcade-phase=result] .arcade-brick-close{display:none!important}
 .stroke-board.stuck .filled{opacity:.4}
 @keyframes arcade-star-start{to{fill:#fff;filter:drop-shadow(0 0 9px #ffe8a1)}}
 @media(prefers-reduced-motion:reduce){.stroke-board .starting{animation:none}}
+.arcade-standard-flow .arcade-flow-unused{display:none!important}
+.arcade-standard-flow a[href="../"]:not(.arcade-flow-home,.arcade-flow-intro-home,.arcade-result-actions a){display:none!important}
+.arcade-standard-flow .arcade-flow-home,.arcade-flow-intro-home{
+  position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:90;
+}
+.arcade-standard-flow[data-arcade-view="intro"] .arcade-flow-home{visibility:hidden}
+body.arcade-standard-flow dialog.arcade-flow-intro{
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;
+  box-sizing:border-box;border:0;border-radius:0;overflow:auto;text-align:center;padding:clamp(62px,12vh,125px) 15px 30px;
+  background:radial-gradient(ellipse at 48% 7%,var(--glow),transparent 60%),linear-gradient(155deg,var(--edge),var(--deep) 64%);
+}
+.arcade-flow-intro h1{margin:0;font:900 clamp(29px,7vw,58px)/1.12 system-ui;letter-spacing:-.06em;color:var(--accent);text-shadow:0 3px 15px #0009}
+.arcade-flow-intro>p{width:min(100%,530px);margin:12px auto;color:#eeeaf8;font:500 clamp(14px,2vw,17px)/1.55 system-ui}
+.arcade-flow-actions{display:flex;align-items:center;justify-content:center;min-height:48px;gap:10px;margin:18px auto 20px}
+.arcade-flow-ranks{width:min(100%,550px);margin:auto;text-align:left}
+.arcade-flow-ranks .arcade-inline-ranking ol{max-height:none}
+.arcade-standard-flow[data-arcade-view=game] #panelContent:has(#startBtn) .rank-wrap{display:none!important}
+.arcade-standard-flow[data-arcade-view=game]:not([data-arcade-phase=playing]) :is(.mobile-stick,.mobile-buttons){visibility:hidden}
+

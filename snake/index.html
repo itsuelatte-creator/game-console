@@ -62,7 +62,7 @@
     @media (max-width:980px){.row{flex-direction:column}.stats{min-width:0;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.brand{max-width:none;width:100%}}
     @media (max-width:780px){.bullet-grid{grid-template-columns:1fr}.mobile-stick,.mobile-buttons{display:flex}.minimap-wrap{width:116px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=gameplay-refresh">
+<link rel="stylesheet" href="../js/game-theme.css?v=standard-flow">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#startBtn,#pauseBtn,#restartBtn,#fullscreenBtn,#soundBtn,#hudRankBtn,header a[href="../"]){display:none!important}</style>
 </head>
@@ -703,7 +703,7 @@ requestAnimationFrame(function(ts){lastTime=ts;tick(ts);});
 
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=admin-reset";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=standard-flow";
 installGameNavigation("snake", {"likeAnchor":"#startRankBtn","how":"overlayHowBtn","rankTarget":"hudRankBtn","restart":"restartBtn","sound":"soundBtn","results":[{"panel":"#rankDialog"},{"panel":"#gameOverOverlay","anchor":".cta-row","close":"closeOverBtn"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

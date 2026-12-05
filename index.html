@@ -856,6 +856,15 @@
 #login-gate .intro-screen{width:min(100%,550px)}
 @media(max-width:600px) and (orientation:portrait){#login-gate .intro-art{width:min(100%,330px,39svh)}}
 </style>
+<style>
+.game-tile{perspective:650px}
+.game-tile .thumb svg,.game-tile .thumb::before{filter:drop-shadow(0 2px 0 #141630) drop-shadow(0 5px 1px #151230aa) drop-shadow(0 7px 8px #0a0b21bc)}
+.game-tile .thumb{transform-style:preserve-3d;background:radial-gradient(ellipse at 50% 76%,#9ea4e01c,transparent 65%)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .game-tile .thumb svg,.game-tile .thumb::before{transition:transform .2s,filter .2s}
+  .game-tile:hover .thumb svg,.game-tile:hover .thumb::before{transform:rotateX(7deg) translateY(-3px) scale(1.06);filter:drop-shadow(0 7px 7px #13142ae0) drop-shadow(0 0 7px #aa95f595)}
+}
+</style>
 </head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
@@ -1569,15 +1578,9 @@
       if(changed && likeButtonsMounted)mountConsoleLikes(player);
     }
 
-    const entryKey = "sweet-arcade-entered-uid";
-
-    function alreadyEntered(player) {
-      try { return Boolean(player?.uid) && sessionStorage.getItem(entryKey) === player.uid; }
-      catch { return false; }
-    }
+    function alreadyEntered(player) { return Boolean(player?.uid && player.nickname); }
 
     function enter(player) {
-      try { if (player.uid) sessionStorage.setItem(entryKey, player.uid); } catch {}
       showPlayer(player);
       arcade.inert = false;
       gate.hidden = true;

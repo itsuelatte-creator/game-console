@@ -1,177 +1,141 @@
 import { mountLikeButton } from "./game-like-button.js?v=admin-reset";
 
+const games = {
+  galaga: ["추억의 갤러그","비행기를 좌우로 움직이며 적을 맞히세요. PC는 방향키와 스페이스바, 휴대폰은 드래그와 자동 발사를 사용해요."],
+  whackamole: ["두더지를 잡아라","튀어나오는 두더지를 빠르게 눌러 점수를 모으세요. 폭탄은 피하고 연속으로 맞혀 콤보를 쌓으세요."],
+  snake: ["스네이크","방향키나 화면 조이스틱으로 이동하고 먹이를 모으세요. 상대의 몸과 위험물에 닿지 않도록 조심하세요."],
+  pinball: ["핀볼","공을 발사한 다음 좌우 플리퍼로 받아치세요. 범퍼와 타깃을 맞히면 점수가 올라가요."],
+  colorbottles: ["컬러병 맞추기","병 하나를 선택해 빈 병이나 맨 위 색이 같은 병에 부으세요. 병마다 한 가지 색만 남기면 클리어예요."],
+  minesweeper: ["별빛 지뢰찾기","숫자가 가리키는 주변 지뢰 수를 보고 안전한 칸을 모두 여세요. 의심되는 칸은 깃발로 표시할 수 있어요."],
+  "zodiac-run": ["장애물 달리기","캐릭터를 고르고 스페이스바나 화면을 눌러 점프하세요. 길게 누르면 더 높게 뛰어요."],
+  "brick-breaker": ["벽돌깨기","받침대를 움직여 공을 받아치고 벽돌을 모두 깨세요. 떨어지는 아이템은 받침대로 받아 효과를 얻을 수 있어요."],
+  "card-memory": ["기억력 챌린지","카드의 위치를 외우세요. 카드가 뒤집힌 뒤 공개되는 문제에 맞는 카드만 고르세요."],
+  "number-baseball": ["숫자 야구","서로 다른 숫자 세 개를 맞히세요. 위치까지 같으면 스트라이크, 숫자만 있으면 볼이에요."],
+  "thread-puzzle": ["실타래 풀기","실 끝을 빈 구멍으로 옮겨 교차를 없애세요. 제한시간 동안 최대한 많은 단계를 푸세요."],
+  "color-path": ["색길 채우기","색 블록에서 상하좌우로 길을 늘려 모든 칸을 채우세요. 다른 색의 길과 겹칠 수 없어요."],
+  sudoku: ["스도쿠","가로줄·세로줄·3×3 구역에 1부터 9까지 한 번씩 들어가도록 빈칸을 채우세요. 후보 숫자는 메모할 수 있어요."],
+  "one-stroke": ["별빛 한붓그리기","연결된 별을 따라 도형의 모든 선을 밝히세요. 화살표나 ×2 표시가 있는 선은 해당 규칙을 따라야 해요."],
+  "blank-path": ["빈칸 채우기","빛나는 시작점에서 상하좌우로 이어 모든 빈칸을 한 번씩 지나가세요. 단계마다 10초가 주어져요."]
+};
+
+const startSelectors = {
+  galaga:"#startBtn", whackamole:"#btnStart", snake:"#overlayStartBtn", pinball:"#launch",
+  colorbottles:"#start-game", minesweeper:"#restart", "zodiac-run":"#startBtn",
+  "brick-breaker":"#launch", "card-memory":"#action"
+};
+const unusedLabels = /^(시작|바로 시작|정지|일시정지|전체화면|전체화면 종료|사운드(?:\s+(?:ON|OFF))?|랭킹(?:\s*보기)?|게임방법|점수판\s*보기)$/i;
+const unusedIds = [
+  "hudRankBtn","btnRank","show-ranking","show-rank","showRunRank","startRankBtn",
+  "rankBtn","rank","btnFullscreen","fullscreenBtn","pauseBtn","soundBtn","soundToggleBtn",
+  "toggleSound","btnHow","overlayHowBtn","endRankBtn","btnEndRank"
+];
+
 export function installGameNavigation(gameId, options = {}) {
-  const clock = window.arcadeClock;
-  const byId = id => id && document.getElementById(id);
-  const make = (tag, text, action) => {
-    const element = document.createElement(tag);
-    element.className = "arcade-standard";
-    element.textContent = text;
-    if (tag === "button") {
-      element.type = "button";
-      element.addEventListener("click", action);
-    } else element.href = "../";
-    return element;
+  const [title,description]=games[gameId];
+  const clock=window.arcadeClock;
+  const select=selector=>document.querySelector(selector);
+  const byId=id=>id&&document.getElementById(id);
+  const make=(tag,label,action)=>{
+    const node=document.createElement(tag);
+    node.className="arcade-standard";
+    node.textContent=label;
+    if(tag==="a")node.href="../";
+    else {node.type="button";node.addEventListener("click",action);}
+    return node;
   };
-  const silenceEvents = element => {
-    for (const type of ["pointerdown", "pointerup", "mousedown", "touchstart", "click", "keydown", "keyup"]) {
-      element.addEventListener(type, event => event.stopPropagation());
-    }
-  };
-
-  const start = document.createElement("div");
-  start.className = "arcade-session-like arcade-start-extra";
-  silenceEvents(start);
-  mountLikeButton(gameId,start);
-  const startRanks = document.createElement("div");
-  startRanks.className = "arcade-start-ranks";
-  let rankPreview;
-  function placeStart() {
-    const anchor = document.querySelector(options.likeAnchor || "#rankBtn");
-    if (anchor && start.parentElement !== anchor.parentElement) anchor.after(start);
-    else if (!anchor && !start.isConnected) document.body.append(start);
-    if(!anchor||gameId==="galaga")return;
-    const group=anchor.closest(".cta-row,.actions,.stats,.hud,.btn-row") ?? anchor.parentElement;
-    if(group.nextElementSibling!==startRanks)group.after(startRanks);
-    const phase=document.body.dataset.arcadePhase;
-    if((!phase||phase==="start")&&!rankPreview){
-      rankPreview=import("./arcade-ranking-panel.js?v=snake-points").then(({makeRankingPanel})=>{
-        const view=makeRankingPanel(gameId);
-        startRanks.append(view.panel);
-        return view.refresh();
-      }).catch(()=>{rankPreview=undefined;startRanks.textContent="랭킹을 불러오지 못했어요.";});
-    }
+  function stopGameEvents(node){
+    for(const type of ["pointerdown","pointerup","mousedown","touchstart","click","keydown","keyup"])
+      node.addEventListener(type,event=>event.stopPropagation());
   }
-  placeStart();
-  if (options.how) byId(options.how)?.classList.add("arcade-original-control");
-
-  let soundOn = true, audio;
-  try { soundOn = localStorage.getItem("arcade-sound") !== "off"; } catch {}
-  function tone() {
-    if (!soundOn || options.sound) return;
-    try {
-      const Context = window.AudioContext || window.webkitAudioContext;
-      if (!Context) return;
-      audio ??= new Context();
-      void audio.resume().catch(() => {});
-      const osc = audio.createOscillator(), gain = audio.createGain(), time = audio.currentTime;
-      osc.frequency.value = 520;
-      gain.gain.setValueAtTime(.025,time);
-      gain.gain.exponentialRampToValueAtTime(.001,time+.09);
-      osc.connect(gain); gain.connect(audio.destination);
-      osc.start(time); osc.stop(time+.1);
-    } catch {}
-  }
-  if (!options.sound) document.addEventListener("click", event => {
-    if (document.body.dataset.arcadePhase === "playing" && event.target.closest("button,canvas") &&
-        !event.target.closest("dialog,.arcade-uniform-running,.arcade-result-actions")) tone();
-  });
-
-  const running = document.createElement("nav");
-  running.className = "arcade-uniform-running";
-  if(gameId==="galaga")running.classList.add("arcade-hide-in-fullscreen");
-  running.setAttribute("aria-label","게임 실행 메뉴");
-  function restart() {
-    clock.resume();
-    if (options.restartEvent) document.dispatchEvent(new Event("arcade-restart"));
-    else byId(options.restart)?.click();
-    sync();
-  }
-  const resume = make("button","시작",() => { clock.resume(); sync(); });
-  const pause = make("button","정지",() => { clock.pause(); sync(); });
-  const fullscreen = make("button","전체화면",async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-      else throw Error();
-    } catch { notice.textContent = "이 브라우저에서는 전체화면을 열 수 없어요."; }
-  });
-  const sound = make("button","사운드 ON",() => {
-    const native = byId(options.sound);
-    if (native) native.click();
-    else {
-      soundOn = !soundOn;
-      try { localStorage.setItem("arcade-sound",soundOn?"on":"off"); } catch {}
-      tone();
-    }
-    sync();
-  });
-  const rank = make("button","랭킹",() => {
-    if (options.onRank) options.onRank();
-    else byId(options.rankTarget)?.click();
-  });
-  const notice = document.createElement("span");
-  notice.className = "arcade-control-notice";
-  notice.setAttribute("role","status");
   const home=make("a","오락실");
-  running.append(resume,pause,fullscreen,sound,rank,notice);
-  if(["brick-breaker","colorbottles","blank-path","sudoku","card-memory","color-path"].includes(gameId)){
-    home.classList.add("arcade-playing-home");
-    document.body.append(home);
-  }else if(gameId!=="whackamole")running.insertBefore(home,notice);
-  silenceEvents(running);
-  document.body.prepend(running);
-  document.addEventListener("fullscreenchange",() => {
-    notice.textContent = "";
-    fullscreen.textContent = document.fullscreenElement ? "전체화면 종료" : "전체화면";
-  });
+  home.classList.add("arcade-flow-home");
+  stopGameEvents(home);
+  document.body.append(home);
+  document.body.classList.add("arcade-standard-flow");
 
-  function addResultActions(panel, config) {
-    const anchor = config.anchor ? panel.querySelector(config.anchor) : panel.querySelector('form[method="dialog"]');
-    if (!anchor || panel.querySelector(".arcade-result-actions")) return;
-    const row = document.createElement("div");
-    row.className = "arcade-result-actions";
-    const originalClose = byId(config.close);
-    const originalRestart = anchor.querySelector("[data-arcade-restart]");
-    const close = () => {
-      if (panel.tagName === "DIALOG") panel.close();
-      else if (originalClose) originalClose.click();
-      else document.dispatchEvent(new Event(config.closeEvent || "arcade-result-close"));
-    };
-    const restartButton = make("button","재시작",() => {
-      if (originalRestart) {
-        clock.resume();
-        originalRestart.click();
-      } else if (config.restartByClose) {
-        close();
-        restart();
-      } else restart();
-    });
-    row.append(restartButton);
-    const endOverlay=panel.id==="gameOverOverlay"||panel.id==="overlayEnd";
-    if(!(endOverlay&&["zodiac-run","whackamole"].includes(gameId)))row.append(make("a","오락실"));
-    mountLikeButton(gameId,row);
-    const closeButton=make("button","닫기",close);
-    if(gameId==="brick-breaker")closeButton.classList.add("arcade-brick-close");
-    if(!(gameId==="zodiac-run"&&endOverlay))row.append(closeButton);
-    silenceEvents(row);
-    anchor.after(row);
-    anchor.classList.add("arcade-original-control");
-    if (originalClose) originalClose.classList.add("arcade-original-control");
+  const intro=document.createElement("dialog");
+  intro.className="arcade-flow-intro";
+  intro.setAttribute("aria-labelledby","arcade-flow-title");
+  const heading=document.createElement("h1");
+  heading.id="arcade-flow-title";heading.textContent=title;
+  const copy=document.createElement("p");copy.textContent=description;
+  const actions=document.createElement("div");actions.className="arcade-flow-actions";
+  const gameStart=()=>select(startSelectors[gameId]||"#start");
+  const play=make("button","게임하기",()=>{
+    intro.close();
+    document.body.dataset.arcadeView="game";
+    const start=gameStart();
+    if(start&&!start.disabled)start.focus();
+  });
+  play.classList.add("arcade-start");
+  actions.append(play);mountLikeButton(gameId,actions);
+  const introHome=make("a","오락실");
+  introHome.classList.add("arcade-flow-intro-home");
+  const ranks=document.createElement("div");
+  ranks.className="arcade-flow-ranks";
+  intro.append(introHome,heading,copy,actions,ranks);
+  intro.addEventListener("cancel",event=>event.preventDefault());
+  stopGameEvents(intro);
+  document.body.append(intro);
+  document.body.dataset.arcadeView="intro";
+  intro.showModal();
+  void import("./arcade-ranking-panel.js?v=standard-flow").then(({makeRankingPanel})=>{
+    const ranking=makeRankingPanel(gameId);
+    ranks.append(ranking.panel);
+    return ranking.refresh();
+  }).catch(()=>{ranks.textContent="랭킹을 불러오지 못했어요.";});
+
+  function restart(){
+    clock?.resume();
+    if(options.restartEvent)document.dispatchEvent(new Event("arcade-restart"));
+    else byId(options.restart)?.click();
   }
-  const nativeSound = byId(options.sound);
-  function sync() {
-    if (document.body.dataset.arcadePhase !== "playing") clock.resume();
-    resume.disabled = !clock.paused;
-    pause.disabled = clock.paused;
-    sound.textContent = "사운드 " + (nativeSound
-      ? ((nativeSound.getAttribute("aria-pressed") ?? String(!nativeSound.textContent.trim().endsWith("OFF"))) === "true" ? "ON" : "OFF")
-      : (soundOn?"ON":"OFF"));
-    placeStart();
-    for (const config of options.results) {
-      const panel = document.querySelector(config.panel);
-      if (panel) addResultActions(panel,config);
+  function addResultActions(panel,config){
+    const anchor=config.anchor?panel.querySelector(config.anchor):panel.querySelector('form[method="dialog"]');
+    if(!anchor||panel.querySelector(".arcade-result-actions"))return;
+    const row=document.createElement("div");row.className="arcade-result-actions";
+    const originalClose=byId(config.close);
+    const originalRestart=anchor.querySelector("[data-arcade-restart]");
+    const close=()=>{
+      if(panel.tagName==="DIALOG")panel.close();
+      else if(originalClose)originalClose.click();
+      else document.dispatchEvent(new Event(config.closeEvent||"arcade-result-close"));
+    };
+    row.append(make("button","재시작",()=>{
+      if(originalRestart){clock?.resume();originalRestart.click();}
+      else if(config.restartByClose){close();restart();}
+      else restart();
+    }));
+    const end=panel.id==="gameOverOverlay"||panel.id==="overlayEnd";
+    if(!(end&&["zodiac-run","whackamole"].includes(gameId)))row.append(make("a","오락실"));
+    mountLikeButton(gameId,row);
+    if(!(end&&gameId==="zodiac-run")){
+      const button=make("button","닫기",close);
+      if(gameId==="brick-breaker")button.classList.add("arcade-brick-close");
+      row.append(button);
+    }
+    stopGameEvents(row);
+    anchor.after(row);anchor.classList.add("arcade-original-control");
+    if(originalClose)originalClose.classList.add("arcade-original-control");
+  }
+  function sync(){
+    for(const config of options.results??[]){
+      const panel=select(config.panel);
+      if(panel)addResultActions(panel,config);
+    }
+    const start=gameStart();
+    if(start)start.classList.add("arcade-flow-start");
+    for(const id of unusedIds)byId(id)?.classList.add("arcade-flow-unused");
+    for(const button of document.querySelectorAll('button,[role="button"]')){
+      if(button!==start&&!button.closest("dialog,.arcade-result-actions")&&unusedLabels.test(button.textContent.trim()))
+        button.classList.add("arcade-flow-unused");
     }
   }
-  const observer = new MutationObserver(sync);
+  const observer=new MutationObserver(sync);
   observer.observe(document.body,{attributes:true,attributeFilter:["data-arcade-phase"]});
-  if (options.dynamicPanel) observer.observe(document.querySelector(options.dynamicPanel),{childList:true});
-  sync();
-  for (const type of ["pointerdown","pointerup","touchstart","click","keydown"]) {
-    document.addEventListener(type,event => {
-      if (!event.isTrusted || !clock.paused || event.target.closest?.("button.arcade-standard,.arcade-uniform-running,dialog,.arcade-result-actions,#overlayRank,#panelContent")) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    },{capture:true,passive:false});
+  if(options.dynamicPanel){
+    const panel=select(options.dynamicPanel);
+    if(panel)observer.observe(panel,{childList:true});
   }
+  sync();
 }

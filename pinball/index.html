@@ -38,7 +38,7 @@
   dialog::backdrop { background: #060710bd; }
   li { margin-bottom: 8px; overflow-wrap: anywhere; }
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=gameplay-refresh">
+<link rel="stylesheet" href="../js/game-theme.css?v=standard-flow">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#rank,header a[href="../"]){display:none!important}</style>
 </head>
@@ -504,7 +504,7 @@ requestAnimationFrame(frame);
 void connect();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=admin-reset";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=standard-flow";
 installGameNavigation("pinball", {"likeAnchor":"#rank","rankTarget":"rank","restartEvent":true,"results":[{"panel":"#board"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>

@@ -51,7 +51,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
 @keyframes score-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="../js/game-theme.css?v=gameplay-refresh">
+<link rel="stylesheet" href="../js/game-theme.css?v=standard-flow">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,header a[href="../"]){display:none!important}</style>
 </head>
@@ -244,7 +244,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
 })();
 </script>
 <script type="module">
-import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=admin-reset";
+import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=standard-flow";
 installGameNavigation("number-baseball", {"likeAnchor":"#start","rankTarget":"show-ranking","restart":"start","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
