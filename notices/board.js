@@ -1,5 +1,5 @@
 import { db } from "../js/firebase-config.js";
-import { listNotices, noticeDate } from "./data.js";
+import { listNotices } from "./data.js";
 
 const list = document.querySelector("#notices");
 const status = document.querySelector("#status");
@@ -10,16 +10,13 @@ try {
     item.className = "notice-card";
     const summary = document.createElement("summary");
     const title = document.createElement("strong");
-    const date = document.createElement("time");
     const content = document.createElement("p");
     title.dataset.noTranslate = "";
     content.dataset.noTranslate = "";
     title.textContent = notice.title;
-    date.textContent = noticeDate(notice.createdAt);
-    if (notice.createdAt) date.dateTime = notice.createdAt.toDate().toISOString();
     content.className = "notice-body";
     content.textContent = notice.body;
-    summary.append(title, date);
+    summary.append(title);
     item.append(summary, content);
     list.append(item);
   }
@@ -28,3 +25,4 @@ try {
 } catch {
   status.textContent = "공지사항을 불러오지 못했어요. 다시 시도해 주세요.";
 }
+

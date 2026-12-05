@@ -1,0 +1,63 @@
+.console-top.console-toolbar{
+  --top-height:42px;display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:6px;
+}
+.console-top.console-toolbar .console-stats{
+  display:flex;align-items:center;justify-content:center;height:var(--top-height);gap:7px;
+  margin:0;padding:3px 8px;min-width:0;line-height:1.14;white-space:nowrap;
+}
+.console-toolbar .console-tools{display:flex;align-items:center;gap:5px;flex:none;margin:0}
+.console-toolbar .console-tools :is(.console-tool,.toolbar-action){
+  min-height:var(--top-height);height:var(--top-height);margin:0;
+}
+.console-toolbar .toolbar-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 9px;white-space:nowrap;font-size:13px}
+.console-toolbar .toolbar-action [aria-hidden=true]{font-size:17px;line-height:1}
+.console-toolbar .console-toolbox{flex:none}
+.console-toolbar .console-tool{width:var(--top-height)}
+.console-toolbar .install-app{border:1px solid #a0a9cf66;border-radius:10px;background:#282440;color:#f4ecff}
+.arcade-shelves{display:grid;gap:clamp(16px,3vw,30px);padding-bottom:12px}
+.arcade-shelf h2{margin:0 0 7px;font-size:clamp(17px,3.4vw,24px);letter-spacing:-.025em}
+.shelf-strip{
+  display:flex;align-items:stretch;gap:clamp(9px,2vw,16px);overflow-x:auto;
+  scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#a194c550 transparent;
+  padding:4px 2px 10px;overscroll-behavior-inline:contain;
+}
+.shelf-strip.shelf-dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.shelf-strip.shelf-dragging *{cursor:grabbing!important}
+.shelf-strip img,.shelf-strip svg{-webkit-user-drag:none}
+.arcade-shelf .shelf-strip>.game-tile{
+  flex:0 0 clamp(113px,31vw,166px);min-width:0;aspect-ratio:3/4;
+  scroll-snap-align:start;position:relative;border-radius:14px;
+  background:linear-gradient(155deg,#39304e,#1c1d35 70%);
+}
+.arcade-shelf .game-tile .thumb{min-height:0}
+.arcade-shelf .game-tile .thumb .saju-card-icon{max-width:88%}
+.arcade-shelf .game-tile .label .name{font-size:clamp(12px,3vw,16px)}
+.arcade-shelf .game-tile .game-card:focus-visible{outline-offset:-3px}
+.shelf-featured .shelf-strip>.game-tile{flex-basis:clamp(130px,38vw,180px);border-color:#bfa4f48a}
+.shelf-rank{
+  position:absolute;z-index:1;pointer-events:none;left:5px;bottom:16px;
+  font:950 clamp(34px,13vw,73px)/1 system-ui;color:#35235a;
+  -webkit-text-stroke:1.3px #ddcafc;text-shadow:0 3px 6px #110a29;
+}
+.shelf-featured .game-tile .label{margin-inline-start:18px}
+.shelf-plays{
+  display:block;text-align:right;padding:0 6px 5px 25px;
+  font:750 .7rem system-ui;color:#dac8f0;white-space:nowrap;
+}
+.shelf-featured .game-tile .game-card{overflow:hidden}
+.shelf-strip:focus-visible{outline:2px solid #f6deae;outline-offset:2px;border-radius:8px}
+@media(max-width:600px){
+  .console-top.console-toolbar{--top-height:36px;gap:4px}
+  .console-top.console-toolbar .console-stats{display:grid;justify-items:start;gap:0;padding:2px 5px;font-size:9px}
+  .console-toolbar .console-tools{gap:3px}
+  .console-toolbar .console-tool,.console-toolbar .toolbar-action{width:32px;min-width:32px;padding-inline:0}
+  .console-toolbar .toolbar-label{display:none}
+  .console-toolbar .console-tool svg{width:17px;height:17px}
+  .arcade-shelf .shelf-strip>.game-tile{flex-basis:clamp(104px,31vw,145px)}
+  .shelf-featured .shelf-strip>.game-tile{flex-basis:clamp(123px,36vw,156px)}
+}
+@media(max-width:345px){
+  .console-toolbar .console-tool,.console-toolbar .toolbar-action{width:29px;min-width:29px}
+}
+.arcade-shelves{grid-template-columns:minmax(0,1fr)}
+.arcade-shelf,.shelf-strip{min-width:0}

@@ -1,3 +1,4 @@
+import { resultPdf } from "./result-pdf.mjs";
 import { branchHours, calculate, compatibility, convertDate, elements, korean } from "./calculate.mjs";
 import { flow, reading, relationAdvice, summary, topicFor } from "./readings.mjs";
 
@@ -12,7 +13,6 @@ const form = select("question");
 const status = select("form-status");
 const results = select("results");
 const glossary = select("glossary");
-let shareCard;
 
 function createFields(container, prefix, heading, partner) {
   container.innerHTML = `<fieldset><legend>${heading}</legend><div class="fields">
@@ -188,7 +188,6 @@ form.addEventListener("submit", event => {
   event.preventDefault();
   status.textContent="";
   results.hidden=true;
-  shareCard=null;
   try {
     if(!globalThis.Solar) throw new Error("만세력 파일을 불러오지 못했어요. 새로고침해 주세요.");
     const person=self.read(), chart=calculate(globalThis.Solar,person), key=form.elements.topic.value;
@@ -199,20 +198,12 @@ form.addEventListener("submit", event => {
       blocks.push(pairing(chart,calculate(globalThis.Solar,partner),person,partner,key));
     }
     select("report").replaceChildren(...blocks);
-    shareCard={ title:key==="all"?"종합":topicFor(key).title, text:summary(chart).shares };
     results.hidden=false;
     title.focus();
   } catch(error) { status.textContent=error.message; }
 });
 
 form.querySelector("button[type=submit]").disabled = false;
-function shareLink() {
-  const url = new URL(location.href);
-  url.search = "";
-  // Only anonymized copy travels in the fragment; no birth data or IDs are serialized.
-  url.hash = "summary=" + encodeURIComponent(JSON.stringify(shareCard));
-  return url.href;
-}
 if(location.hash.startsWith("#summary=")) {
   try {
     const body=JSON.parse(decodeURIComponent(location.hash.slice(9)));
@@ -223,46 +214,29 @@ if(location.hash.startsWith("#summary=")) {
   } catch { /* Invalid shared link is ignored. */ }
 }
 const shareStatus = select("share-status");
-async function copy() {
-  if(!shareCard) return;
-  try { await navigator.clipboard.writeText(shareLink());shareStatus.textContent="요약 링크를 복사했어요."; }
-  catch { window.prompt("요약 링크",shareLink()); }
-}
-select("copy").addEventListener("click",copy);
-select("share").addEventListener("click",async()=>{
-  if(!shareCard) return;
-  if(navigator.share) {
-    try { await navigator.share({title:"사주운세",url:shareLink()});return; }
-    catch(error) { if(error.name==="AbortError") return; }
-  }
-  await copy();
-});
-select("image").addEventListener("click",()=>{
-  if(!shareCard) return;
-  const canvas=make("canvas");
-  canvas.width=1000;canvas.height=570;
-  const ctx=canvas.getContext("2d");
-  if(!ctx) return;
-  const shade=ctx.createLinearGradient(0,0,1000,570);
-  shade.addColorStop(0,"#42284b");shade.addColorStop(1,"#161021");
-  ctx.fillStyle=shade;ctx.fillRect(0,0,1000,570);
-  ctx.strokeStyle="#ffce83";ctx.strokeRect(28,28,944,514);
-  ctx.fillStyle="#ffdea0";ctx.font="bold 62px system-ui";ctx.fillText("사주운세",70,140);
-  ctx.fillStyle="#f6e9ff";ctx.font="bold 40px system-ui";ctx.fillText(shareCard.title+" 풀이 요약",70,228);
-  ctx.font="32px system-ui";
-  let line="", y=315;
-  for(const word of shareCard.text.split(" ")) {
-    const next=(line+" "+word).trim();
-    if(ctx.measureText(next).width>860 && line) { ctx.fillText(line,70,y);y+=48;line=word; }
-    else line=next;
-  }
-  ctx.fillText(line,70,y);
-  ctx.fillStyle="#e9cdbb";ctx.font="24px system-ui";ctx.fillText("달콤한 오락실 · 오락 및 참고용",70,495);
-  canvas.toBlob(blob=>{
-    if(!blob) return;
-    const href=URL.createObjectURL(blob), a=make("a");
-    a.href=href;a.download="sweet-arcade-saju.png";a.click();
+const shareButton = select("share");
+shareButton.addEventListener("click",async()=>{
+  if(results.hidden || shareButton.disabled)return;
+  shareButton.disabled=true;
+  shareStatus.textContent="";
+  try{
+    const pdf = resultPdf(select("report"),document.querySelector("footer"));
+    const filename="달콤한-오락실-사주운세.pdf";
+    const file=new File([pdf],filename,{type:"application/pdf"});
+    if(navigator.share && navigator.canShare?.({files:[file]})){
+      try{
+        await navigator.share({title:"사주운세 풀이 결과",files:[file]});
+        shareStatus.textContent="PDF 공유를 완료했어요.";
+        return;
+      }catch(error){if(error.name==="AbortError")return;}
+    }
+    const href=URL.createObjectURL(pdf),download=make("a");
+    download.href=href;download.download=filename;
+    document.body.append(download);download.click();download.remove();
     setTimeout(()=>URL.revokeObjectURL(href),30000);
-  },"image/png");
+    shareStatus.textContent="PDF를 저장했어요. 다운로드한 파일을 첨부해 공유할 수 있습니다.";
+  }catch(error){
+    console.error("사주 PDF 생성 실패",error);
+    shareStatus.textContent="PDF를 만들지 못했어요. 잠시 후 다시 시도해 주세요.";
+  }finally{shareButton.disabled=false;}
 });
-

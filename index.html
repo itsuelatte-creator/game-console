@@ -891,7 +891,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -941,34 +941,35 @@
           <button id="language-button" class="player-id console-tool" type="button" aria-label="언어" aria-controls="language-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button>
           <div id="language-menu" class="console-popover" hidden></div>
         </div>
+        <button id="install-app" class="player-id install-app toolbar-action" type="button" aria-label="앱 설치" hidden><span aria-hidden="true">↓</span><span class="toolbar-label">앱 설치</span></button>
+        <a class="support-gold toolbar-action" href="./support/" aria-label="후원하기"><span aria-hidden="true">🏆</span><span class="toolbar-label">후원하기</span></a>
       </div>
     </div>
     <button id="admin-settings" class="player-id admin-settings-button" type="button" hidden>관리자</button>
     <section class="hero">
       <h1 class="title-3d">달콤한 오락실</h1>
 
-      <div class="hero-actions">
-        <button id="install-app" class="player-id install-app" type="button" hidden>앱 설치</button>
-        <div class="hero-share-support">
-          <a class="support-gold" href="./support/"><span aria-hidden="true">🏆</span> 후원하기</a>
-        </div>
-      </div>
-
-      <a class="marquee leader-marquee" href="./rankings/" aria-label="게임별 현재 1위와 전체 랭킹 열기">
+<a class="marquee leader-marquee" href="./rankings/" aria-label="게임별 현재 1위와 전체 랭킹 열기">
         <div class="marquee-track" id="leader-track"></div><span id="leader-empty">게임별 랭킹</span>
       </a>
     </section>
 
-    <div class="section-head">
-      <div class="game-filters" role="group" aria-label="게임 분류">
-        <button type="button" data-filter="all" aria-pressed="true">전체</button>
-        <button type="button" data-filter="puzzle" aria-pressed="false">두뇌·퍼즐</button>
-        <button type="button" data-filter="arcade" aria-pressed="false">아케이드</button>
-        <button type="button" data-filter="draw" aria-pressed="false">운세·추첨</button>
-      </div>
+    <div class="arcade-shelves">
+      <section class="arcade-shelf shelf-featured" data-shelf="recommended" hidden>
+        <h2 id="shelf-recommended">추천 TOP 5</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-recommended"></div>
+      </section>
+      <section class="arcade-shelf" data-shelf="arcade" hidden>
+        <h2 id="shelf-arcade">아케이드</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-arcade"></div>
+      </section>
+      <section class="arcade-shelf" data-shelf="puzzle" hidden>
+        <h2 id="shelf-puzzle">두뇌·퍼즐</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-puzzle"></div>
+      </section>
+      <section class="arcade-shelf" data-shelf="draw" hidden>
+        <h2 id="shelf-draw">운세·추첨</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-draw"></div>
+      </section>
     </div>
 
-    <p id="visibility-status" role="status" hidden></p><section class="game-grid">
+    <p id="visibility-status" role="status" hidden></p><section id="game-source" class="game-grid" hidden>
       <a class="game-card" href="./galaga/" style="--sprite-x:-70px;--sprite-y:-479px">
         <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
  <linearGradient id="pearl-galaga" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
@@ -1170,11 +1171,7 @@
  </defs><path d="M31 15v53h44m-13-10 13 10-13 10" fill="none" stroke="#6af5bb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="label"><span class="name">빈칸 채우기</span></div>
 </a>
-      <div class="game-card add-card" aria-label="새로운 게임 준비중">
-        <div class="plus">+</div>
-        <span class="name">새로운 게임 준비중</span>
-      </div>
-    </section>
+</section>
 
   </main>
 
@@ -1292,6 +1289,7 @@
     })();
   </script>
   <script type="module">
+    import { rankRecommendations } from "./js/console-rails.mjs";
     import { isGameVisible, previewGameId } from "./js/game-visibility-policy.mjs";
     import { watchGameVisibility, setGameVisibility } from "./js/game-visibility-store.js";
     import { markSupporter } from "./js/rank-card.js?v=rank-columns";
@@ -1400,8 +1398,9 @@
       watchMembers();
     });
     let openingGame = false;
-    const gameGrid = document.querySelector(".game-grid");
-    const placeholder = gameGrid.querySelector(".add-card");
+    const gameGrid = document.querySelector("#game-source");
+    const shelves = new Map([...document.querySelectorAll("[data-shelf]")].map(shelf=>[shelf.dataset.shelf,shelf]));
+
     const gameCards = Array.from(gameGrid.querySelectorAll("a.game-card"), link => {
       const tile = document.createElement("div");
       tile.className = "game-tile"; tile.hidden = true;
@@ -1457,7 +1456,7 @@
       arcade: new Set(["galaga","whackamole","snake","pinball","zodiac-run","brick-breaker","timing-stack","sweet-target","reaction-test","rps-streak"]),
       draw: new Set(["lotto","saju","daily-tarot"])
     };
-    const filters=[...document.querySelectorAll(".game-filters button")];
+
     for(const card of gameCards){
       card.category=categories.arcade.has(card.id)?"arcade":categories.draw.has(card.id)?"draw":"puzzle";
       const label=document.createElement("span");
@@ -1467,19 +1466,10 @@
     }
     let publishedGames = null;
     let verifiedAdmin = false;
-    let activeCategory = "all";
+
     const visibilityStatus = document.querySelector("#visibility-status");
     const canPreview = () => verifiedAdmin || currentPlayer?.nickname === previewGameId;
     const canShowGame = id => isGameVisible(id, publishedGames, canPreview());
-    function filterGames(category){
-      activeCategory = category;
-      for(const card of gameCards){
-        card.tile.hidden=!canShowGame(card.id)||(category!=="all"&&card.category!==category);
-      }
-      placeholder.hidden=category!=="all";
-      for(const button of filters)button.setAttribute("aria-pressed",String(button.dataset.filter===category));
-    }
-    for(const button of filters)button.addEventListener("click",()=>filterGames(button.dataset.filter));
     const flightLayer = document.querySelector(".flight-layer");
     const motionSetting = matchMedia("(prefers-reduced-motion: reduce)");
     const flightPaths = [
@@ -1522,6 +1512,7 @@
     let likesModule;
     let playCounts = new Map();
     let likeCounts = new Map();
+    let havePlayCounts = false;
     let orderRequest = 0;
     let likeButtonsMounted = false;
 
@@ -1530,23 +1521,68 @@
       return activityModule;
     }
 
+    const featured = new Map();
+    function featureCard(card, index) {
+      let entry=featured.get(card.id);
+      if(!entry) {
+        const tile=document.createElement("div"), link=card.link.cloneNode(true);
+        tile.className="game-tile";
+        // Give cloned inline artwork unique definitions in the same document.
+        for(const svg of link.querySelectorAll("svg")){
+          const markup=svg.innerHTML;
+          const ids=[...svg.querySelectorAll("[id]")].map(node=>node.id);
+          svg.innerHTML=ids.reduce((content,id)=>content.replaceAll('id="'+id+'"','id="shelf-'+id+'"').replaceAll('url(#'+id+')','url(#shelf-'+id+')'),markup);
+        }
+        const rank=document.createElement("span"), count=document.createElement("span");
+        rank.className="shelf-rank";rank.setAttribute("aria-hidden","true");
+        count.className="shelf-plays";
+        tile.append(link,rank,count);
+        bindGameLink(link,card.id);entry={tile,rank,count};featured.set(card.id,entry);
+      }
+      entry.rank.textContent=String(index+1);
+      entry.count.textContent=(playCounts.get(card.id)??0).toLocaleString()+"회 플레이";
+      return entry.tile;
+    }
+    function orderShelf(key, tiles) {
+      const shelf=shelves.get(key), strip=shelf.querySelector(".shelf-strip");
+      shelf.hidden=!tiles.length;
+      const wanted=new Set(tiles);
+      for(const child of [...strip.children])if(!wanted.has(child))child.remove();
+      tiles.forEach((tile,i)=>{if(strip.children[i]!==tile)strip.insertBefore(tile,strip.children[i]??null);});
+    }
     function sortGames() {
-      gameCards.sort((a, b) =>
-        (likeCounts.get(b.id) ?? 0) - (likeCounts.get(a.id) ?? 0) ||
-        (playCounts.get(b.id) ?? 0) - (playCounts.get(a.id) ?? 0) ||
-        titleOrder.compare(a.title, b.title)
-      );
-      const focused = document.activeElement?.shadowRoot?.activeElement ?? document.activeElement;
-      let next = placeholder;
-      for (const { tile } of [...gameCards].reverse()) {
-        if (tile.nextElementSibling !== next) gameGrid.insertBefore(tile, next);
-        next = tile;
-      }
-      if (focused && (focused.matches("a.game-card") || focused.getRootNode().host?.classList.contains("arcade-like"))) {
-        focused.focus({ preventScroll: true });
-      }
+      const visible=gameCards.filter(card=>canShowGame(card.id));
+      const categoryOrder=[...visible].sort((a,b)=>(likeCounts.get(b.id)??0)-(likeCounts.get(a.id)??0)
+        ||(playCounts.get(b.id)??0)-(playCounts.get(a.id)??0)
+        ||titleOrder.compare(a.title,b.title));
+      for(const card of gameCards)card.tile.hidden=!canShowGame(card.id);
+      for(const category of ["arcade","puzzle","draw"])orderShelf(category,categoryOrder.filter(card=>card.category===category).map(card=>card.tile));
+      const top=havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b)):[];
+      orderShelf("recommended",top.map(featureCard));
     }
 
+    for(const strip of document.querySelectorAll(".shelf-strip")){
+      let drag=null, suppress=false;
+      strip.addEventListener("pointerdown", event=>{
+        if(event.pointerType!=="mouse"||event.button!==0||event.target.closest("button,.arcade-like")||strip.scrollWidth<=strip.clientWidth)return;
+        suppress=false;drag={id:event.pointerId,x:event.clientX,scroll:strip.scrollLeft,started:false};
+      });
+      strip.addEventListener("pointermove",event=>{
+        if(!drag||drag.id!==event.pointerId)return;
+        const dx=event.clientX-drag.x;
+        if(!drag.started&&Math.abs(dx)>6){drag.started=true;strip.setPointerCapture(event.pointerId);strip.classList.add("shelf-dragging");}
+        if(drag.started){event.preventDefault();strip.scrollLeft=drag.scroll-dx;}
+      });
+      function finish(event){
+        if(!drag||drag.id!==event.pointerId)return;
+        suppress=drag.started;drag=null;strip.classList.remove("shelf-dragging");
+        if(suppress)setTimeout(()=>{suppress=false;},0);
+      }
+      strip.addEventListener("pointercancel",finish);
+      window.addEventListener("pointerup",finish);
+      strip.addEventListener("dragstart",event=>event.preventDefault());
+      strip.addEventListener("click",event=>{if(suppress){event.preventDefault();event.stopImmediatePropagation();}},true);
+    }
     async function refreshGameOrder() {
       const version = ++orderRequest;
       likesModule ??= import("./js/game-likes.js?v=admin-login");
@@ -1555,7 +1591,7 @@
         likesModule.then(module => module.getLikeCounts())
       ]);
       if (version !== orderRequest) return;
-      if (plays.status === "fulfilled") playCounts = plays.value;
+      if (plays.status === "fulfilled") { playCounts = plays.value; havePlayCounts = true; }
       if (likes.status === "fulfilled") likeCounts = likes.value;
       for (const { id, counter, likeButton } of gameCards) {
         if (likes.status === "fulfilled") {
@@ -1578,7 +1614,7 @@
       }
     });
 
-    for (const { link, id } of gameCards) {
+    function bindGameLink(link,id) {
       const record = () => loadActivity()
         .then(({ recordPlay }) => recordPlay(id))
         .catch(error => console.warn("게임 입장을 집계하지 못했습니다.", error));
@@ -1604,6 +1640,7 @@
       });
     }
 
+    for(const {link,id} of gameCards)bindGameLink(link,id);
     const adminButton=document.querySelector("#admin-settings");
     const adminDialog=document.querySelector("#admin-dialog");
     const adminGame=document.querySelector("#admin-game");
@@ -1665,7 +1702,7 @@
       }
     }
     function applyVisibility() {
-      filterGames(activeCategory);
+      sortGames();
       updateFlights();
       syncVisibilityControls();
       if (!arcade.inert) void refreshLeaders();
@@ -1963,6 +2000,7 @@
   </script>
 </body>
 </html>
+
 
 
 
