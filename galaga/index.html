@@ -298,12 +298,19 @@ body[data-arcade-phase=playing] .game-shell{height:min(calc(100dvh - 76px - env(
 #galaga-rail{position:relative;inset:auto;width:min(96vw,620px);height:60px;flex:none;overflow:hidden;isolation:isolate;margin:0 auto;background:linear-gradient(#233756,#161f39);border-color:#86b7ef80}
 #galaga-rail i{position:absolute;z-index:-1;left:clamp(0%,calc(var(--rail-position,50%) - 18px),calc(100% - 36px));top:0;width:36px;height:100%;background:#8aebff34;border-inline:1px solid #9dd7ff69;box-shadow:0 0 10px #76eeff4d}
 @media(max-width:600px){body[data-arcade-phase=playing] .wrap{padding-left:0;padding-right:0}#galaga-rail{width:calc(100% - 14px)}}</style>
+<style>
+#startBtn{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;min-width:116px}
+body[data-arcade-phase=start] #startBtn{display:inline-flex}
+body[data-arcade-phase=result] #overlay{position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;height:100dvh;padding:12px;box-sizing:border-box}
+body[data-arcade-phase=result] #panelContent{margin:auto}
+</style>
 </head>
 <body data-arcade-theme="space">
   <a id="galaga-playing-home" class="arcade-standard" href="../">오락실</a>
   <div class="wrap">
     <div class="game-shell">
       <canvas id="game"></canvas>
+      <button class="arcade-standard arcade-start" id="startBtn" type="button" disabled>게임 시작</button>
 
       <div class="hud-overlay">
         <div class="hud-card">
@@ -628,7 +635,7 @@ body[data-arcade-phase=playing] .game-shell{height:min(calc(100dvh - 76px - env(
 
     function resetPlayer() {
       player.x = W / 2 - player.w / 2;
-      player.y = H - 140;
+      player.y = H - 54;
       player.invincible = 1.8;
     }
 
@@ -705,7 +712,7 @@ body[data-arcade-phase=playing] .game-shell{height:min(calc(100dvh - 76px - env(
       const ratioY = H / prevH;
 
       player.x *= ratioX;
-      player.y = H - 140;
+      player.y = H - 54;
       player.x = Math.max(8, Math.min(W - player.w - 8, player.x));
 
       for (const star of state.stars) {
@@ -839,40 +846,23 @@ body[data-arcade-phase=playing] .game-shell{height:min(calc(100dvh - 76px - env(
         '<p role="status">랭킹을 불러오고 있어요.</p><div class="rank-results"></div></div>';
     }
 
-    function showStartScreen() {
-    document.body.dataset.arcadePhase="start";
-      overlay.style.display = "flex";
-      panelContent.innerHTML =
-        '<h1>GALAGA STYLE</h1>' +
-        '<p>고전 갤러그 느낌의 우주 슈팅 게임입니다.</p>' +
-        '<p>PC: 방향키 또는 A/D 이동 · 스페이스 발사</p>' +
-        '<p>모바일: 아래쪽 드래그 이동 · 자동 발사</p>' +
-        '<p>FIRE, BOMB, LASER, SHIELD 아이템이 추가되었습니다.</p>' +
-        '<p id="player-status" role="status">게임 ID를 확인하고 있어요.</p>' +
-        '<div class="btn-row">' +
-        '<button class="start-btn" id="startBtn" disabled>게임 시작</button>' +
-        '<button class="ghost-btn" id="rankBtn">랭킹</button>' +
-        '<a class="ghost-btn arcade-home" href="../">오락실</a></div>' +
-        rankingPanel(10);
-
-      const start = document.getElementById("startBtn");
-      const status = document.getElementById("player-status");
-      start.addEventListener("click", resetGame);
-      document.getElementById("rankBtn").addEventListener("click", () => showScoreBoardScreen());
-      void connectRankings().then(({ player }) => {
-        if (!player) {
-          status.textContent = "오락실 메인에서 게임 ID를 먼저 등록해 주세요.";
-          return;
-        }
-        status.textContent = "게임 ID · " + player.nickname;
-        start.disabled = false;
-      }).catch(error => {
-        console.error("갤러그 로그인 연결 실패", error);
-        status.textContent = "게임 ID를 확인하지 못했어요. 페이지를 새로고침해 주세요.";
+    const startButton=document.getElementById("startBtn");
+    let startReady=false;
+    startButton.addEventListener("click",()=>{if(startReady)resetGame();else showStartScreen();});
+    function showStartScreen(){
+      document.body.dataset.arcadePhase="start";
+      overlay.style.display="none";
+      panelContent.replaceChildren();
+      startReady=false;startButton.disabled=true;startButton.textContent="게임 시작";
+      void connectRankings().then(({player})=>{
+        startReady=Boolean(player);
+        startButton.disabled=false;
+        if(!startReady)startButton.title="오락실에서 게임 ID를 등록한 뒤 시작해 주세요.";else startButton.removeAttribute("title");
+      }).catch(error=>{
+        console.warn("갤러그 로그인 연결 실패",error);
+        startButton.disabled=false;startButton.title="다시 누르면 연결을 재시도해요.";
       });
-      void showRankings(panelContent.querySelector(".rank-wrap"), 10);
     }
-
     document.addEventListener("arcade-galaga-rank", () => {
       if (!state.running) return;
       state.running = false;

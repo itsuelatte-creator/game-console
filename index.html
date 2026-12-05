@@ -875,6 +875,7 @@
 </style>
 <style>#login-gate{background:linear-gradient(180deg,#0b09235e 0%,#140c261c 38%,#0c0a24b5 100%),url("./assets/arcade-room-login.png?v=arcade-hud") center center/cover no-repeat,#120c26}</style>
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
+<style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 </head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
@@ -912,7 +913,6 @@
     <button id="admin-settings" class="player-id admin-settings-button" type="button" hidden>설정</button>
     <button id="admin-setup" class="player-id admin-settings-button" type="button" hidden>관리자 연결 안내</button>
     <section class="hero">
-      <div class="badge">RETRO ARCADE GAME CENTER</div>
       <h1 class="title-3d">달콤한 오락실</h1>
 
       <div class="hero-actions">
@@ -927,14 +927,12 @@
     </section>
 
     <div class="section-head">
-      <h2>PLAY LIST</h2>
       <div class="game-filters" role="group" aria-label="게임 분류">
         <button type="button" data-filter="all" aria-pressed="true">전체</button>
         <button type="button" data-filter="puzzle" aria-pressed="false">두뇌·퍼즐</button>
         <button type="button" data-filter="arcade" aria-pressed="false">아케이드</button>
         <button type="button" data-filter="draw" aria-pressed="false">운세·추첨</button>
       </div>
-      <span id="visible-games" role="status">지금은 16개의 게임이 준비되어 있어요</span>
     </div>
 
     <section class="game-grid">
@@ -1338,15 +1336,11 @@
       card.link.prepend(label);
     }
     function filterGames(category){
-      let visible=0;
       for(const card of gameCards){
         card.tile.hidden=category!=="all"&&card.category!==category;
-        if(!card.tile.hidden)visible++;
       }
       placeholder.hidden=category!=="all";
       for(const button of filters)button.setAttribute("aria-pressed",String(button.dataset.filter===category));
-      document.querySelector("#visible-games").textContent=category==="all"
-        ?"지금은 "+visible+"개의 게임이 준비되어 있어요":visible+"개의 게임";
     }
     for(const button of filters)button.addEventListener("click",()=>filterGames(button.dataset.filter));
     const flightLayer = document.querySelector(".flight-layer");
@@ -1571,7 +1565,7 @@
     function showPlayer(player) {
       const changed=currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname;
       currentPlayer = player;
-      playerId.textContent = "게임 ID · " + player.nickname + "  ✎";
+      playerId.textContent = player.nickname + "  ✎";
       playerId.setAttribute("aria-label", "게임 ID " + player.nickname + " 수정");
       playerId.hidden = false;
       void updateAdmin(player);
