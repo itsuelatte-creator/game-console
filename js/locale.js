@@ -162,11 +162,27 @@ const dictionary = new Map([
 ["빛나는 시작점에서 상하좌우로 이어 모든 빈칸을 한 번씩 지나가세요. 단계마다 10초가 주어져요.","Start at the glowing tile and visit each empty square once. Each stage has a 10-second limit.","光る始点から上下左右に進み、すべての空きマスを一度ずつ通ります。各ステージの制限時間は10秒です。","从发光的起点向上下左右移动，每个空格只经过一次。每关限时 10 秒。"],
 ["입금이 확인되면 명예의 전당에 명패가 전시됩니다.","Your plaque will appear in the Hall of Fame after payment is verified.","入金確認後、殿堂にプレートが掲載されます。","确认入账后，铭牌将展示在名人堂。"],
 ["후원번호를 복사했어요.","Support code copied.","支援コードをコピーしました。","已复制赞助编号。"],
+["공지사항","Announcements","お知らせ","公告"],
+["공지사항 관리","Manage announcements","お知らせの管理","管理公告"],
+["공지사항 등록","New announcement","お知らせを投稿","发布公告"],
+["공지사항 수정","Edit announcement","お知らせを編集","编辑公告"],
+["등록된 공지사항","Published announcements","公開済みのお知らせ","已发布的公告"],
+["등록된 공지사항이 없어요.","No announcements yet.","お知らせはまだありません。","暂无公告。"],
+["공지사항을 불러오고 있어요.","Loading announcements…","お知らせを読み込み中…","正在加载公告…"],
+["이 공지사항을 삭제할까요?","Delete this announcement?","このお知らせを削除しますか？","要删除此公告吗？"],
+["제목","Title","タイトル","标题"],
+["상세 글","Body","本文","正文"],
+["등록","Publish","投稿","发布"],
+["수정","Edit","編集","编辑"],
+["수정 저장","Save changes","変更を保存","保存修改"],
+["삭제","Delete","削除","删除"],
+["사주운세","Four Pillars Fortune","四柱推命","四柱运势"],
 ["순위","Rank","順位","排名"]
 ].map(([ko,en,ja,zh]) => [ko,[en,ja,zh]]));
 
 const extraLanguages = ["zh-TW","es","pt-BR","fr","de","it","id","th","vi"];
 const extra = new Map(`
+공지사항|公告|Anuncios|Avisos|Annonces|Ankündigungen|Annunci|Pengumuman|ประกาศ|Thông báo
 오락실|遊戲廳|Salón arcade|Arcade|Arcade|Spielhalle|Sala giochi|Arkade|อาร์เคด|Khu trò chơi
 언어|語言|Idioma|Idioma|Langue|Sprache|Lingua|Bahasa|ภาษา|Ngôn ngữ
 프로필|個人資料|Perfil|Perfil|Profil|Profil|Profilo|Profil|โปรไฟล์|Hồ sơ
@@ -264,6 +280,8 @@ if (column !== undefined) {
     }
   }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
 }
+
+
 
 
 

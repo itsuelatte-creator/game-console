@@ -891,7 +891,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css"><script type="module" src="./js/locale.js"></script></head>
+<link rel="stylesheet" href="./js/global-ui.css"><script type="module" src="./js/locale.js"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:grid;place-items:center;width:67px;aspect-ratio:1;border:2px solid #fbe6a8;border-radius:50%;background:radial-gradient(circle at 34% 20%,#fff3be,#bc7e46 55%,#594052);color:#261d39;font:55px/1 Georgia,serif;box-shadow:inset 0 2px 8px #fff7,0 5px 15px #110b2c88}</style></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -944,6 +944,7 @@
       <div class="hero-actions">
         <button id="install-app" class="player-id install-app" type="button" hidden>앱 설치</button>
         <div class="hero-share-support">
+          <a class="support-gold" href="./notices/">공지사항</a>
           <a class="support-gold" href="./support/"><span aria-hidden="true">🏆</span> 후원하기</a>
         </div>
       </div>
@@ -996,6 +997,10 @@
         </div>
       </a>
 
+      <a class="game-card" href="./saju/">
+        <div class="thumb saju-thumb" aria-hidden="true"><span class="saju-card-icon">☯</span></div>
+        <div class="label"><span class="name">사주운세</span></div>
+      </a>
       <a class="game-card" href="./lotto/" style="--sprite-x:-555px;--sprite-y:-330px">
         <div class="thumb" aria-hidden="true"><svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg"><defs>
  <linearGradient id="pearl-lotto" x2=".8" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d2c9e2"/></linearGradient>
@@ -1161,6 +1166,10 @@
     <section class="admin-section" aria-labelledby="admin-support-title">
       <h3 id="admin-support-title">후원 관리</h3>
       <a class="admin-action admin-primary" href="./support/admin/">후원 승인 관리</a>
+    </section>
+    <section class="admin-section" aria-labelledby="admin-notices-title">
+      <h3 id="admin-notices-title">공지사항</h3>
+      <a class="admin-action admin-primary" href="./notices/admin/">공지사항 관리</a>
     </section>
     <section class="admin-section" aria-labelledby="admin-game-title">
       <h3 id="admin-game-title">게임 기록 관리</h3>
@@ -1359,7 +1368,7 @@
       const version=++leaderVersion;
       try{
         const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=touch-ranking");
-        const cards=gameCards.filter(card=>card.id!=="lotto")
+        const cards=gameCards.filter(card=>card.id!=="lotto"&&card.id!=="saju")
           .sort((a,b)=>titleOrder.compare(a.title,b.title));
         const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));
         if(version!==leaderVersion)return;
@@ -1389,7 +1398,7 @@
     }
     const categories = {
       arcade: new Set(["galaga","whackamole","snake","pinball","zodiac-run","brick-breaker"]),
-      draw: new Set(["lotto"])
+      draw: new Set(["lotto","saju"])
     };
     const filters=[...document.querySelectorAll(".game-filters button")];
     for(const card of gameCards){
@@ -1540,7 +1549,7 @@
     for(const {id,title} of gameCards)adminGame.add(new Option(title,id));
     function resetControls(enabled){
       resetLikes.disabled=!enabled;
-      resetRanking.disabled=!enabled||adminGame.value==="lotto";
+      resetRanking.disabled=!enabled||["lotto","saju"].includes(adminGame.value);
     }
     adminGame.addEventListener("change",()=>resetControls(!resetLikes.disabled));
     const adminAuth = () => import("./js/admin-auth.js");
@@ -1792,6 +1801,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 

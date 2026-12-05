@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사주운세 · 달콤한 오락실</title><link rel="stylesheet" href="./saju.css">
+<script src="./vendor/lunar.js" defer></script><script type="module" src="./saju.mjs"></script>
+</head><body><main class="wrap">
+<nav><a href="../">오락실</a></nav>
+<header><span class="ornament" aria-hidden="true">✦</span><h1>사주운세</h1><p>사주 원국과 올해의 흐름으로 나에게 맞는 질문을 살펴보세요.</p></header>
+<section id="shared" class="panel" hidden aria-labelledby="shared-title"><h2 id="shared-title">공유된 사주운세 요약</h2><p id="shared-summary"></p></section>
+<form id="question" class="panel" method="post">
+<div id="self"></div>
+<label>궁금한 주제 <select name="topic"><option value="all">종합</option><option value="wealth">재물</option><option value="love">연애</option><option value="work">직업</option><option value="health">건강</option></select></label>
+<label class="toggle"><input type="checkbox" id="compare"> 궁합도 보기</label>
+<div id="other" hidden></div>
+<button class="primary" type="submit" disabled>사주 풀이 보기</button>
+<p id="form-status" role="alert"></p>
+</form>
+<section id="results" hidden aria-labelledby="result-title">
+<div id="report"></div>
+<div class="panel">
+<h2>결과 공유</h2>
+<p>공유용 요약에는 이름, 생년월일시, 성별, 원국, 상대방 정보가 포함되지 않아요.</p>
+<div class="actions"><button id="image" type="button">요약 이미지 저장</button><button id="copy" type="button">요약 링크 복사</button><button id="share" type="button">외부로 공유</button></div>
+<p id="share-status" role="status"></p>
+</div>
+</section>
+<dialog id="glossary"><h2 id="term-title"></h2><p id="term-info"></p><form method="dialog"><button>닫기</button></form></dialog>
+<footer><p>출생지에 따른 진태양시 보정은 적용하지 않았습니다.</p><p>한국 표준시(KST, UTC+9) 기준으로 계산합니다. 자시는 23:30부터 다음 날 01:30 전까지이며 일주는 00:00에 바뀝니다. 시주의 천간은 해당 민간일의 일간으로 산출합니다.</p><p>오락·참고용이며 의학·법률·투자 판단의 근거가 될 수 없습니다.</p></footer>
+</main></body></html>
+

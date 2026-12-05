@@ -1,0 +1,52 @@
+:root{color-scheme:dark;--bg:#130e1f;--panel:#251b32;--ink:#f4eafa;--muted:#d0bdd9;--edge:#b29ac04b;--gold:#ffdea0;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;color:var(--ink);background:radial-gradient(ellipse at top,#533256 0%,transparent 55%),var(--bg)}
+.wrap{width:min(780px,calc(100% - 26px));margin:auto;padding:16px 0 38px}
+nav{display:flex;justify-content:flex-end}
+a,button{color:inherit}
+nav a,button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:7px 13px;border:1px solid var(--edge);border-radius:10px;background:#382744;text-decoration:none;font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{text-align:center;margin:10px 0 24px}
+header h1{margin:0;color:var(--gold);font-size:clamp(37px,9vw,72px);line-height:1.12;letter-spacing:-.07em;text-shadow:0 2px #855b4c,0 0 32px #f8b88466}
+h2,h3,p{margin:0 0 9px}
+h2{font-size:1.25rem;color:var(--gold)}
+h3{font-size:1rem}
+p,li{overflow-wrap:anywhere}
+.ornament{color:var(--gold);font-size:24px}
+header p,footer p,.muted{color:var(--muted)}
+.panel,dialog{margin:0 0 13px;padding:clamp(12px,3vw,22px);border:1px solid var(--edge);border-radius:17px;background:linear-gradient(140deg,#322441,#21192d);box-shadow:inset 0 1px #fff1}
+fieldset{min-width:0;margin:0 0 14px;padding:10px 0 0;border:0;border-top:1px solid var(--edge)}
+legend{padding:0 7px 0 0;color:var(--gold);font-weight:800}
+label{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
+input:not([type=checkbox]),select{min-width:0;width:100%;min-height:42px;padding:7px 9px;background:#1d172a;color:var(--ink);border:1px solid var(--edge);border-radius:8px;font:inherit}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.date-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px}
+.full{grid-column:1/-1}
+.toggle{display:flex;align-items:center;gap:8px;margin:10px 0}
+.toggle input{accent-color:#f7cf89;width:17px;height:17px}
+.primary{width:100%;min-height:49px;background:linear-gradient(125deg,#fff0bf,#dda65b);color:#271928;font-weight:850}
+#form-status:not(:empty){margin:10px 0 0;color:#ffb6ba}
+.pillars{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:6px;text-align:center}
+.pillar{min-width:0;padding:8px 2px;border:1px solid var(--edge);border-radius:10px;background:#1c1528}
+.pillar.self{border-color:#ffdc98;box-shadow:0 0 12px #ffc26940}
+.pillar button{display:flex;flex-direction:column;gap:0;width:min(90%,90px);margin:4px auto;padding:3px 2px;font-size:1.35rem;font-weight:800;background:#2c2336}
+.pillar small{display:block;color:var(--muted);font-size:.74rem}
+.element-0{color:#b3e2ab}.element-1{color:#ffb4ae}.element-2{color:#f6d596}.element-3{color:#f1eefe}.element-4{color:#aacaef}
+.bars{display:grid;gap:7px;margin:10px 0}
+.bar{display:grid;grid-template-columns:3em 1fr 2em;align-items:center;gap:8px}
+meter{width:100%;height:18px;accent-color:#e5b372}
+.keywords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ul{margin:5px 0;padding-inline-start:1.3em}
+details{padding:10px 0;border-top:1px solid var(--edge)}
+summary{cursor:pointer;font-weight:750;padding:5px 0}
+.timeline{display:flex;gap:7px;overflow:auto;margin:10px 0;padding:2px 0 8px}
+.period{flex:0 0 105px;padding:7px;border:1px solid var(--edge);border-radius:9px;text-align:center}
+.period[aria-current=true]{border-color:var(--gold);background:#5d414f}
+.month-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.month-grid .bar{grid-template-columns:1fr;text-align:center;font-size:.78rem;gap:1px}
+.actions{display:flex;flex-wrap:wrap;gap:7px}
+dialog{color:var(--ink);max-width:min(440px,calc(100% - 24px))}
+dialog::backdrop{background:#090710b5}
+footer{font-size:.82rem;padding-top:7px}
+[hidden]{display:none!important}
+@media(max-width:380px){.month-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
