@@ -1,42 +1,41 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>후원 명예의 전당 · 달콤한 오락실</title>
-<link rel="stylesheet" href="support.css?v=hall-title"></head>
+<link rel="stylesheet" href="support.css?v=amount-order"></head>
 <body class="support-page"><main class="support-wrap"><nav class="support-nav" aria-label="페이지 이동"><a href="../">오락실</a><a id="manage" href="./admin/" hidden>후원 관리</a></nav>
 <header class="support-hero support-hall-hero">
   <h1 class="support-art-title"><img src="./hall-title-reference.png" alt="후원 명예의 전당"></h1>
   <p>달콤한 오락실을 응원해주신 소중한 후원자님들입니다.</p>
   <a class="support-gold" href="./give/"><span aria-hidden="true">♡</span> 후원하기</a>
 </header>
-<figure class="support-example" aria-labelledby="example-name">
-  <span class="support-example-screw top-left" aria-hidden="true"></span><span class="support-example-screw top-right" aria-hidden="true"></span>
-  <span class="support-example-screw bottom-left" aria-hidden="true"></span><span class="support-example-screw bottom-right" aria-hidden="true"></span>
-  <span class="support-example-crown" aria-hidden="true">♛</span>
-  <span class="support-example-tier">전설의 후원</span>
-  <figcaption id="example-name">달콤한 오락실</figcaption>
-  <small>예시 명패</small>
-</figure>
-<div id="support-tiers" class="support-tiers"></div></main>
-<script type="module">import { tiers } from "./tiers.js?v=support-cards";
-import { isAdmin, listPlaques } from "./approval.js?v=support-cards";
+<ol id="support-plaques" class="hall-plaques"></ol>
+<p id="hall-status" class="hall-status" role="status">후원 명패를 불러오고 있어요.</p>
+</main>
+<script type="module">
+import { isAdmin, listPlaques } from "./approval.js?v=amount-order";
 isAdmin().then(admin => { document.querySelector("#manage").hidden = !admin; }).catch(() => {});
-const holder=document.querySelector("#support-tiers");
+const list = document.querySelector("#support-plaques");
+const status = document.querySelector("#hall-status");
 try {
-const plaques = await listPlaques();
-const displayed = new Set();
-for(const tier of tiers){
-  const ids = [...new Set(plaques.filter(plaque => plaque.tier === tier.id).map(plaque => plaque.nickname))].filter(id => !displayed.has(id));
-  ids.forEach(id => displayed.add(id));
-  const section=document.createElement("section");section.className="support-tier "+tier.metal;
-  const heading=document.createElement("h2");heading.textContent=tier.title;
-  section.append(heading);
-  if(ids.length){
-    const list=document.createElement("ul");list.className="support-plaques";
-    for(const id of ids){const plaque=document.createElement("li");plaque.className="support-plaque";plaque.textContent=id;list.append(plaque);}
-    section.append(list);
-  }else{const empty=document.createElement("p");empty.className="support-empty";empty.textContent="아직 등록된 후원자가 없어요.";section.append(empty);}
-  holder.append(section);
-}
-} catch { holder.textContent = "후원 명패를 불러오지 못했어요."; }
+  const plaques = (await listPlaques())
+    .filter(plaque => Number.isSafeInteger(plaque.amount) && plaque.amount > 0)
+    .sort((a, b) => b.amount - a.amount
+      || (a.approvedAt?.seconds ?? 0) - (b.approvedAt?.seconds ?? 0)
+      || (a.approvedAt?.nanoseconds ?? 0) - (b.approvedAt?.nanoseconds ?? 0)
+      || a.nickname.localeCompare(b.nickname, "ko"));
+  const displayed = new Set();
+  for (const plaque of plaques) {
+    if (displayed.has(plaque.nickname)) continue;
+    const entry = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = plaque.nickname;
+    entry.append(name);
+    list.append(entry);
+    displayed.add(plaque.nickname);
+  }
+  status.textContent = displayed.size ? "" : "아직 등록된 후원자가 없어요.";
+  status.hidden = displayed.size > 0;
+} catch { status.textContent = "후원 명패를 불러오지 못했어요."; }
 </script></body></html>
+
 
 
