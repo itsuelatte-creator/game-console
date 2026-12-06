@@ -1,5 +1,6 @@
+import { packStageTime, rankMilliseconds, rankSeconds } from "../js/ranking-time.mjs";
 import { buildLaser, traceLaser, buildPairs, pairOpen, assignPairs, buildMaze, mazeCanMove, neighbors, spawnMerge, moveMerge, mergeMoves } from "./models.mjs";
-import { packedScore } from "./catalog.mjs?v=game-icons";
+import { packedScore } from "./catalog.mjs?v=timed-stage";
 
 const icons=["🍬","🕹️","⭐","🪐","🎲","🚀","💎","🍩","🔮","🎈","⚡","🎧"];
 const iconNames=["사탕","조이스틱","별","행성","주사위","로켓","보석","도넛","수정구","풍선","번개","헤드폰"];
@@ -124,7 +125,7 @@ export function pairs(ui) {
     return null;
   }
   function finish(){
-    const tie=clearedAt?1000000-Math.min(999999,Math.round(clearedAt-first)):0;
+    const tie=clearedAt?1000000-Math.min(999990,rankMilliseconds(clearedAt-first)):0;
     ui.end(packedScore("tile-pairs",score,tie),"총 "+score+"점 · "+(stage-1)+"단계 클리어");
   }
   function start(){
@@ -241,20 +242,21 @@ export function merge(ui) {
 }
 
 export function mazeGame(ui) {
-  let stage=1,cleared=0,perfect=0,board,current=0,steps=0,deadline=0,busy=false;
-  const finish=()=>ui.end(packedScore("mini-maze",cleared,perfect),cleared+"단계 · 퍼펙트 "+perfect);
+  let stage=1,cleared=0,clearedTime=0,board,current=0,steps=0,deadline=0,stageStart=0,busy=false;
+  const finish=()=>ui.end(packStageTime(cleared,clearedTime),cleared+"단계 · "+rankSeconds(clearedTime));
   ui.control("현재 단계 초기화",()=>{if(!busy){current=0;steps=0;render();}});
   ui.control("도전 종료",finish);
   function start(){
     board=buildMaze(stage);current=0;
-    deadline=performance.now()+Math.min(75,32+stage*4)*1000;steps=0;busy=false;render();
+    stageStart=performance.now();
+    deadline=stageStart+Math.min(75,32+stage*4)*1000;steps=0;busy=false;render();
   }
   function move(cell){
     if(busy||performance.now()>=deadline)return;
     if(!mazeCanMove(board,current,cell)){ui.message("벽 또는 일방통행 게이트로 막혔어요.");return;}
     current=cell;steps++;ui.pulse(370+steps%5*25);render();
     if(current===board.end){
-      busy=true;cleared++;if(steps===board.par)perfect++;
+      busy=true;cleared++;clearedTime+=performance.now()-stageStart;
       ui.message(steps===board.par?"퍼펙트 · 최소 이동 달성":"단계 클리어");
       ui.later(760,()=>{stage++;start();});
     }
@@ -262,11 +264,9 @@ export function mazeGame(ui) {
   function render(){
     ui.board.style.setProperty("--columns",board.size);ui.board.className="mini-board maze-board";
     ui.board.replaceChildren(...Array.from({length:board.size**2},(_,i)=>{
-      const gates=board.edges[i].filter(to=>board.gates.has(to+":"+i)).map(to=>to===i+1?"→":to===i-1?"←":to===i+board.size?"↓":"↑");
-      const tile=ui.node("button",i===current?"●":i===board.end?"⚑":gates.join(""),"maze-cell"+(i===current?" player":"")+(i===board.end?" exit":""));
+      const tile=ui.node("button",i===current?"●":i===board.end?"⚑":"","maze-cell"+(i===current?" player":"")+(i===board.end?" exit":""));
       const offsets=[-board.size,1,board.size,-1];
       ["Top","Right","Bottom","Left"].forEach((side,index)=>{if(board.edges[i].includes(i+offsets[index]))tile.style["border"+side+"Color"]="transparent";});
-      if(gates.length)tile.classList.add("gate");
       tile.setAttribute("aria-label",(i+1)+"번 칸");tile.onclick=()=>move(i);return tile;
     }));
   }
@@ -276,7 +276,7 @@ export function mazeGame(ui) {
   });
   start();ui.loop(now=>{
     const seconds=Math.max(0,Math.ceil((deadline-now)/1000));
-    ui.hud(["단계",stage],["이동",steps+" / Par "+board.par],["남은 시간",seconds+"초"]);
+    ui.hud(["단계",stage],["이동",steps+" / Par "+board.par],["남은 시간",seconds+"초"],["누적 시간",rankSeconds(clearedTime+(busy?0:Math.max(0,Math.min(now,deadline)-stageStart)))]);
     if(!seconds&&!busy)finish();
   });
 }

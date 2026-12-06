@@ -135,7 +135,7 @@
   let level = 1;
   const timedStride=100000000000, stageLimit=30000;
   let runStart=null,deadline=0,advanceAt=0,completed=0,finished=false;
-  const formatScore=score=>Math.floor(score/timedStride)+"단계 · "+((timedStride-1-score%timedStride)/1000).toFixed(3)+"초";
+  const formatScore=score=>Math.floor(score/timedStride)+"단계 · "+(Math.floor((timedStride-1-score%timedStride)/10)/100).toFixed(2)+"초";
   let initial, bottles, history, selected, won;
   const bestMoves = new Map();
 
@@ -301,13 +301,13 @@
   function endRun(){
     if(finished||runStart===null)return;
     finished=true;
-    const elapsed=Math.min(timedStride-1,Math.floor(performance.now()-runStart));
+    const elapsed=Math.min(timedStride-1,Math.floor((performance.now()-runStart)/10)*10);
     runStart=null;
     document.body.dataset.arcadePhase="result";
     $("color-time").textContent="0.0초";
     const id=completed&&globalThis.crypto?.randomUUID?.();
     if(id)pendingRuns.push({score:completed*timedStride+timedStride-1-elapsed,id});
-    showRanking("제한시간 종료 · "+completed+"단계 클리어 · "+(elapsed/1000).toFixed(3)+"초");
+    showRanking("제한시간 종료 · "+completed+"단계 클리어 · "+(elapsed/1000).toFixed(2)+"초");
     if(id)void saveRuns();
   }
   setInterval(()=>{

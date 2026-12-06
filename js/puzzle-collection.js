@@ -12,7 +12,7 @@ let stage=1,puzzle,values,notes,selected,history,path,visited,used,marked,cleare
 let runStart=null,completed=0,completedAt=0,advanceAt=null,deadline=null;
 let noteMode=false,saving=false,rankRequest=0;
 const pending=[];
-const format=ms=>(ms/1000).toFixed(3)+"초";
+const format=ms=>(Math.floor(ms/10)/100).toFixed(2)+"초";
 const canPlay=()=>runStart!==null&&!cleared&&!arcadeClock.paused&&!ranking.open;
 const edgeKey=(a,b)=>a<b?a+":"+b:b+":"+a;
 const svg=(name,attrs)=>{
@@ -251,7 +251,7 @@ setInterval(tick,80);
 
 function finish(){
   const now=performance.now();
-  completed=stage;completedAt=Math.min(stride-1,Math.floor(now-runStart));cleared=true;
+  completed=stage;completedAt=Math.min(stride-1,Math.floor((now-runStart)/10)*10);cleared=true;
   if(stage===stages)finishRun(stages+"단계 모두 클리어!");
   else {
     advanceAt=now+450;

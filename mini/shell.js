@@ -1,6 +1,6 @@
-import { catalog, miniScoreText } from "./catalog.mjs?v=game-icons";
-import { laser, pairs, merge, mazeGame } from "./puzzles.js?v=dec06";
-import { targetGame, reaction, rps } from "./arcade.js?v=dec06";
+import { catalog, miniScoreText } from "./catalog.mjs?v=timed-stage";
+import { laser, pairs, merge, mazeGame } from "./puzzles.js?v=timed-stage";
+import { targetGame, reaction, rps } from "./arcade.js?v=timed-stage";
 
 const gameId=document.body.dataset.game;
 const game=catalog[gameId];
@@ -26,7 +26,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=dec06");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=timed-stage");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
@@ -126,7 +126,8 @@ function createUI(controller){
 function showResult(score,text,id=crypto.randomUUID()){
   run={ score,text,id,game:rankingId };
   el("result-text").textContent=text;
-  el("finish-score").textContent=miniScoreText(rankingId,score).split(" · ")[0];
+  const scoreParts=miniScoreText(rankingId,score).split(" · ");
+  el("finish-score").textContent=rankingId==="mini-maze" ? (scoreParts[1] ?? "—") : scoreParts[0];
   const stage=text.match(/(?:라운드|단계)\s*(\d+)|([\d,]+)단계/);
   el("finish-stage").textContent=stage ? (stage[1] ?? stage[2])+"단계" : "—";
   el("finish-rank").textContent="—";

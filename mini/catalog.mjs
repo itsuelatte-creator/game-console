@@ -1,3 +1,4 @@
+import { rankSeconds, stageTimeText } from "../js/ranking-time.mjs";
 export const catalog = {
   "light-reflection": { name:"빛의 반사", icon:"🔆", group:"puzzle", description:"반사판을 돌리거나 끌어 레이저를 모든 목표에 연결하세요." },
   "sweet-target": { name:"과녁 맞추기", icon:"🎯", group:"arcade", description:"움직이는 과녁의 중심을 맞히세요. 불스아이 3회 연속이면 피버가 시작됩니다." },
@@ -18,12 +19,12 @@ export function miniScoreText(game, score) {
   const base = scoreMultipliers[game];
   const main = base ? Math.floor(score / base) : score, detail = base ? score % base : 0;
   switch(game) {
-    case "reaction-test": return (inverseReaction-score)+" ms";
+    case "reaction-test": return rankSeconds(inverseReaction-score);
     case "sweet-target": return main+"점 · 콤보 "+detail;
     case "number-merge": return main+"점 · "+2**detail+" 타일";
-    case "tile-pairs": return main+"점 · "+(detail ? ((1000000-detail)/1000).toFixed(1)+"초" : "미완주");
+    case "tile-pairs": return main+"점 · "+(detail ? rankSeconds(1000000-detail) : "미완주");
     case "lights-maze":
-    case "mini-maze": return main+"단계 · 퍼펙트 "+detail;
+    case "mini-maze": return stageTimeText(score,1000);
     case "rps-streak": return main+"연승";
     default: return main+"점";
   }

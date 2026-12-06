@@ -1,0 +1,109 @@
+body.neon-play[data-arcade-theme]{
+  background:radial-gradient(ellipse at 45% 15%,#15365890,transparent 58%),#0e142c!important;
+  color:#e3edff;
+}
+body.neon-play>main>header{
+  min-height:44px;padding:0 75px 0 0;background:none;border:0;box-shadow:none;
+}
+body.neon-play>main>header h1{
+  margin:0;font:950 clamp(25px,6.6vw,43px)/1.15 system-ui;letter-spacing:-.065em;text-shadow:none;
+  color:#a3ecff;
+}
+.brick-neon>main>header h1,.baseball-neon>main>header h1{
+  background:linear-gradient(#c1ffef,#87e3ff 49%,#6a9fea);background-clip:text;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px #304d95) drop-shadow(0 0 9px #67dcff6b);
+}
+.baseball-neon>main>header h1{
+  background-image:linear-gradient(104deg,#ffdc91 12%,#ffab71 31%,#b4fff0 47%,#75bdff 82%);
+  filter:drop-shadow(0 2px #96522d) drop-shadow(0 0 9px #ffb57160);
+}
+body.neon-play .arcade-flow-home{
+  right:max(10px,env(safe-area-inset-right),calc((100vw - 640px)/2));top:max(12px,env(safe-area-inset-top));
+  display:inline-flex;align-items:center;gap:.4em;border:1px solid #9da9f7;border-radius:999px;
+  background:linear-gradient(150deg,#333d65,#1b2445);color:#e2e8ff;
+  box-shadow:inset 0 0 0 2px #adb7ff37,0 0 12px #8c9aff55;
+}
+body.neon-play .arcade-flow-home::before{
+  content:"";width:1.1em;height:1.1em;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m3 11 9-8 9 8m-2-1v10h-5v-6h-4v6H5V10' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.brick-neon main{
+  --board-span:min(100%,max(241px,calc((100svh - 164px)*.6667)));
+  padding-top:12px;
+}
+.brick-neon main>header,.brick-neon .hud{width:var(--board-span);margin-inline:auto}
+.brick-neon .hud{margin-block:7px 9px;font-size:clamp(.78rem,3.6vw,1rem);gap:4px}
+.brick-neon .hud strong{color:#91f3dd}
+.brick-neon .hud span:last-of-type strong{color:#ffd38b}
+.brick-neon .hud-symbol{color:#b7a6ff;text-shadow:0 0 8px #98d5ff66}
+.brick-neon .hud>span:nth-child(2) .hud-symbol{color:#ffcd60}
+.brick-neon .hud>span:nth-child(3) .hud-symbol{color:#ff9edf}
+.brick-neon canvas#game{
+  width:var(--board-span);border:1px solid #a1c9ff;border-radius:16px;
+  box-shadow:inset 0 0 11px #b2dcff58,0 0 14px #6bc5ff75;
+}
+.brick-neon #paddle-rail{
+  width:var(--board-span);min-height:clamp(52px,12vw,65px);margin-top:8px;border:1px solid #99add8;
+  color:#b0fff1;background:linear-gradient(160deg,#324464,#18233d 70%);box-shadow:inset 0 0 10px #8ea3ff33;
+}
+.brick-neon #paddle-rail span[aria-hidden]{font-size:1.8em;line-height:1;color:#bef1ff}
+.brick-neon #paddle-rail i{background:linear-gradient(90deg,#66e8ff34,#4eaff564);border-inline-color:#a3f7ff;box-shadow:0 0 13px #5ae0ff82}
+body.baseball-neon>main{
+  width:min(100% - 20px,610px);margin:0 auto;padding:13px 0 24px;
+  border:0;background:none;box-shadow:none;
+}
+.baseball-neon>main>header{margin-bottom:12px}
+.baseball-play{
+  padding:clamp(11px,3vw,20px);border:1px solid #a496e0;border-radius:20px;
+  background:radial-gradient(ellipse at 24% 0%,#497c9863,transparent 72%),linear-gradient(145deg,#302d54,#172542 57%,#2a2750);
+  box-shadow:inset 0 0 13px #b4a5ff4d,0 0 16px #95adff53;
+}
+.baseball-play>p:first-child{margin:0;color:#e1eafc;font-size:clamp(.83rem,3.4vw,1.06rem);word-break:keep-all}
+.baseball-play .metrics{
+  display:flex;flex-wrap:nowrap;gap:5px;margin:12px 0;padding:9px clamp(6px,2vw,15px);
+  border:1px solid #9a90c4;border-radius:12px;background:#16243e;color:#ffdf87;
+  font-size:clamp(.72rem,3vw,1.1rem);box-shadow:inset 0 0 8px #a0afe428;
+}
+.baseball-play .metrics span+span,.baseball-play #attempts{color:#96f7e8}
+.baseball-play .metrics strong{font:900 1.05em system-ui;color:inherit}
+.baseball-play #start{background:linear-gradient(145deg,#a5ffde,#62cfff);color:#082740;border:1px solid #c3ffff;box-shadow:0 0 12px #58d5fa71;border-radius:999px}
+.baseball-play #guess-form{display:grid;grid-template-columns:auto minmax(44px,1fr) auto auto;align-items:center;gap:clamp(4px,1.8vw,11px)}
+.baseball-play #guess-form label{font-size:clamp(.72rem,3.4vw,.98rem);white-space:nowrap}
+.baseball-play #guess{
+  width:100%;min-width:0;padding-inline:4px;text-align:center;color:#cffff3;
+  border:1px solid #a6ffed;border-radius:11px;background:#111c32;
+  box-shadow:inset 0 0 0 2px #77eed694,0 0 8px #6bffe576;
+}
+.baseball-play #guess-form>button{
+  min-width:clamp(47px,11.7vw,67px);min-height:0;aspect-ratio:1;padding:3px;border-radius:50%;
+  border:1px solid #ecc1ff;color:white;font:850 clamp(.68rem,3.2vw,1rem) system-ui;text-shadow:0 1px 2px #2d143b;
+  background:radial-gradient(circle at 36% 20%,#e69cfb,#a34dda 48%,#493080 80%);
+  box-shadow:inset 0 0 7px #dfacffbf,0 0 8px #d378fa6b;
+}
+.baseball-play #guess-form>#erase{
+  border-color:#ffe3b3;background:radial-gradient(circle at 34% 20%,#ffe7a8,#f48778 51%,#774b8e 80%);
+  box-shadow:inset 0 0 7px #ffd8abcf,0 0 8px #ffbd7873;
+}
+.baseball-play .keypad{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,2vw,12px);margin:8px 0 0}
+.baseball-play .keypad button,.baseball-play .baseball{
+  isolation:isolate;position:relative;border:2px solid #ade9ff;border-bottom-color:#bd9ef7;
+  background:radial-gradient(circle at 38% 28%,#fff,#e5f1fc 47%,#a0b4cf 76%,#75839d);
+  color:#101e39;box-shadow:inset 0 -3px 6px #596e9488,0 0 10px #8ad7ff7a;
+}
+.baseball-play .keypad button{
+  width:min(100%,clamp(52px,15vw,80px));height:auto;aspect-ratio:1;
+  font:950 clamp(1.25rem,6vw,2rem) system-ui;
+}
+.baseball-play .keypad button[data-digit="0"]{grid-column:2}
+.baseball-play .keypad button::before,.baseball-play .keypad button::after{
+  content:"";position:absolute;top:14%;bottom:14%;width:23%;border-radius:50%;pointer-events:none;
+  border:1.5px dashed #5eabd5;opacity:.92;
+}
+.baseball-play .keypad button::before{left:9%;border-right:0;border-top-color:transparent;border-bottom-color:transparent}
+.baseball-play .keypad button::after{right:9%;border-left:0;border-top-color:transparent;border-bottom-color:transparent}
+.baseball-play #guesses{background:#131f36;border-color:#8298c8}
+.baseball-play #status{min-height:0;text-align:center;color:#b3f9ea}
+@media(forced-colors:active){
+  .brick-neon>main>header h1,.baseball-neon>main>header h1{-webkit-text-fill-color:CanvasText;filter:none}
+}

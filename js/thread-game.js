@@ -179,7 +179,7 @@ $("start").onclick=()=>{
 };
 setInterval(tick,80);
 
-const format=ms=>(ms/1000).toFixed(3)+"초";
+const format=ms=>(Math.floor(ms/10)/100).toFixed(2)+"초";
 
 const api=()=>import("./ranking.js?v=admin-no-rank");
 async function loadRank(){

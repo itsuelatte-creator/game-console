@@ -1,3 +1,4 @@
+import { rankMilliseconds, rankSeconds } from "./ranking-time.mjs";
 export const threadStageLimit = 30000;
 export const threadStages = 24;
 const totalBudget = threadStageLimit * threadStages;
@@ -6,11 +7,11 @@ const version = 1000000000;
 export const threadRankMinimum = 300001;
 
 export function encodeThreadScore(stages, elapsed) {
-  return version + stages * stride + totalBudget - elapsed;
+  return version + stages * stride + totalBudget - rankMilliseconds(elapsed);
 }
 
 export function formatThreadScore(score) {
   if (score < threadRankMinimum) return null;
   const time = score >= version ? totalBudget - (score - version) % stride : 300000 - score % threadRankMinimum;
-  return (time / 1000).toFixed(3) + "초";
+  return rankSeconds(time);
 }

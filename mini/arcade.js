@@ -1,5 +1,6 @@
+import { rankMilliseconds, rankSeconds } from "../js/ranking-time.mjs";
 import { randInt, duelResult, reactionGrade, reactionAverage, clamp } from "./models.mjs";
-import { inverseReaction, packedScore } from "./catalog.mjs?v=game-icons";
+import { inverseReaction, packedScore } from "./catalog.mjs?v=timed-stage";
 
 export function targetGame(ui){
   let stage=1,score=0,roundScore=0,combo=0,best=0,bulls=0,feverEnd=0,deadline=0,targets=[],lastSpawn=0;
@@ -99,7 +100,7 @@ export function reaction(ui){
     ui.hud(["유효 시도",results.length+"/5"],["부정 출발",warnings]);
     const average=reactionAverage(results);
     if(average!==null) {
-      ui.later(400,()=>ui.end(inverseReaction-average,"평균 "+average+" ms · "+reactionGrade(average)+" · 개별 "+results.join(", ")+" ms"));
+      ui.later(400,()=>ui.end(inverseReaction-rankMilliseconds(average),"평균 "+rankSeconds(average)+" · "+reactionGrade(average)+" · 개별 "+results.join(", ")+" ms"));
     }else ui.later(700,next);
   };
   pad.addEventListener("pointerdown",event=>{if(event.isPrimary&&event.button===0){event.preventDefault();tap();}});

@@ -33,11 +33,11 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
 <style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
 <style>#left,#right,#launch,main>p{display:none!important} canvas#game{aspect-ratio:2/3;width:min(100%,calc((100svh - 155px)*.6667));max-height:none}</style>
 <style>.paddle-rail{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;width:min(100%,calc((100svh - 155px)*.6667));min-height:63px;margin:5px auto 0;padding:0 12px;border:1px solid #86b7ef80;border-radius:12px;background:linear-gradient(#233756,#161f39);color:#d7edff;font:750 13px system-ui;cursor:ew-resize;touch-action:none;user-select:none;overflow:hidden}.paddle-rail:focus-visible{outline:2px solid #aff4ff}.paddle-rail i{position:absolute;z-index:-1;left:clamp(0%,calc(var(--rail-position,50%) - 18px),calc(100% - 36px));top:0;width:36px;height:100%;background:#8aebff34;box-shadow:0 0 10px #76eeff4d;border-inline:1px solid #9dd7ff69}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
-<body data-arcade-theme="prism">
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/neon-play.css?v=1"></head>
+<body data-arcade-theme="prism" class="neon-play brick-neon">
 <main>
   <header><h1>벽돌깨기</h1><a class="button" href="../">홈</a></header>
-  <div class="hud"><span>단계 <strong id="stage">1</strong></span><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="lives">3</strong></span><button id="show-rank" type="button">랭킹</button><button id="launch" type="button" class="primary">게임 시작</button></div>
+  <div class="hud"><span>단계 <span class="hud-symbol" aria-hidden="true">✦</span> <strong id="stage">1</strong></span><span>점수 <span class="hud-symbol" aria-hidden="true">●</span> <strong id="score">0</strong></span><span>남은 공 <span class="hud-symbol" aria-hidden="true">♥</span> <strong id="lives">3</strong></span><button id="show-rank" type="button">랭킹</button><button id="launch" type="button" class="primary">게임 시작</button></div>
   <canvas tabindex="0" id="game" width="480" height="720" aria-label="벽돌깨기 게임판"></canvas>
   <div id="paddle-rail" class="paddle-rail" aria-label="받침대 이동" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span aria-hidden="true">‹</span><span>좌우로 드래그</span><span aria-hidden="true">›</span><i aria-hidden="true"></i></div>
   <div class="actions controls">
@@ -459,15 +459,25 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   }
   function draw(dt){
     const prism=ctx.createLinearGradient(0,0,W,H);
-    prism.addColorStop(0,"#152946");prism.addColorStop(.53,"#171931");prism.addColorStop(1,"#3c2350");
+    prism.addColorStop(0,"#172644");prism.addColorStop(.53,"#0e1830");prism.addColorStop(1,"#16152d");
     ctx.fillStyle=prism;ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle="#292148";ctx.lineWidth=1;
+    ctx.strokeStyle="#8ebeff35";ctx.lineWidth=1;
     for(let x=16;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
     for(let y=16;y<H;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
     for(const brick of bricks){
       if(!brick.hp)continue;
-      box(brick.x,brick.y,brick.w,brick.h,5,brick.color);
-      box(brick.x+3,brick.y+2,brick.w-6,Math.max(3,brick.h*.22),2,brick.steel?"#b3bed0":"#ffffff77");
+      const {x,y,w,h,color,steel} = brick;
+      const glass = ctx.createLinearGradient(x,y,x,y+h);
+      glass.addColorStop(0,steel?"#b8c7dc":"#fff8");
+      glass.addColorStop(.24,color);
+      glass.addColorStop(.76,color);
+      glass.addColorStop(1,steel?"#4a5c77":"#e7faffbb");
+      ctx.save();
+      if(!reducedMotion){ctx.shadowColor=color;ctx.shadowBlur=steel?4:10;}
+      box(x,y,w,h,Math.min(8,h/3),glass);
+      ctx.shadowBlur=0;ctx.lineWidth=1.5;ctx.strokeStyle=steel?"#d9e8ff":"#fcffffae";ctx.stroke();
+      box(x+4,y+3,w-8,Math.max(2,h*.16),3,"#ffffff63");
+      ctx.restore();
       if(brick.hp>1||brick.steel){ctx.strokeStyle=brick.steel?"#d5e3ff":"#342452";ctx.lineWidth=1.5;ctx.strokeRect(brick.x+4,brick.y+5,brick.w-8,brick.h-9);}
     }
     for(const item of drops){
@@ -483,11 +493,29 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
       ctx.globalAlpha=Math.min(1,p.life*4);box(p.x,p.y,4,4,1,p.color);
     }
     ctx.globalAlpha=1;
-    box(paddle.x,PADDLE_Y,paddle.width,PADDLE_H,6,"#8affea");
+    const metal = ctx.createLinearGradient(0,PADDLE_Y,0,PADDLE_Y+PADDLE_H);
+    metal.addColorStop(0,"#ecffff");metal.addColorStop(.28,"#79a7bb");metal.addColorStop(.68,"#1f5c78");metal.addColorStop(1,"#80cfe0");
+    box(paddle.x,PADDLE_Y,paddle.width,PADDLE_H,6,metal);
+    const paddleGlass = ctx.createLinearGradient(paddle.x,0,paddle.x+paddle.width,0);
+    paddleGlass.addColorStop(0,"#8dffe3");paddleGlass.addColorStop(1,"#54baff");
+    ctx.shadowBlur=reducedMotion?0:10;ctx.shadowColor="#76ffc9";
+    box(paddle.x+7,PADDLE_Y+2,paddle.width-14,PADDLE_H-5,4,paddleGlass);
+    ctx.shadowBlur=0;
     for(const active of phase==="playing"?[ball,...extraBalls]:[ball]){
-      ctx.beginPath();ctx.arc(active.x,active.y,R,0,Math.PI*2);
-      ctx.fillStyle=pierceTime>0?"#ffad6a":active===ball?"#fff5c9":"#ff9bd0";
-      if(!reducedMotion){ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=14;}ctx.fill();ctx.shadowBlur=0;
+      const {x,y,vx,vy} = active;
+      const tint = pierceTime>0?"#ffb06b":active===ball?"#76eeff":"#ffa9eb";
+      const speed = Math.hypot(vx,vy);
+      if(!reducedMotion && phase==="playing" && speed>0){
+        const tx=x-vx/speed*32, ty=y-vy/speed*32;
+        const trail=ctx.createLinearGradient(tx,ty,x,y);
+        trail.addColorStop(0,"transparent");trail.addColorStop(1,tint);
+        ctx.strokeStyle=trail;ctx.lineWidth=R;ctx.lineCap="round";
+        ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();
+      }
+      const shine=ctx.createRadialGradient(x-R*.32,y-R*.42,1,x,y,R);
+      shine.addColorStop(0,"#fff");shine.addColorStop(.59,tint);shine.addColorStop(1,"#fff5b8");
+      ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fillStyle=shine;
+      if(!reducedMotion){ctx.shadowColor=tint;ctx.shadowBlur=14;}ctx.fill();ctx.shadowBlur=0;
     }
   }
   function frame(time){
