@@ -2,7 +2,7 @@ import { rankSeconds as seconds, stageTimeText } from "./ranking-time.mjs";
 import { formatThreadScore, threadRankMinimum } from "./thread-score.mjs";
 import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=dec07";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs";
-import { rankCard } from "./rank-card.js?v=dec07";
+import { rankCard } from "./rank-card.js?v=medal-shine";
 import { getRanking, countRankingRecords } from "./ranking.js?v=guest-console";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);

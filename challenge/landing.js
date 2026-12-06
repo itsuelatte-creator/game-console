@@ -1,4 +1,4 @@
-import { challengeGames, challengeScore, outcome } from "./model.mjs";
+import { challengeGames, challengeLifetime, challengeScore, outcome } from "./model.mjs";
 
 const id = new URLSearchParams(location.search).get("id");
 const el = key => document.getElementById(key);
@@ -21,9 +21,16 @@ try {
     } else el("challenge-result").textContent=entry.nickname+"님의 기록에 도전해 보세요.";
     addRecord(entry.nickname,challengeScore(entry.game,entry.score));
     const start=el("challenge-start");
+    if(entry.createdAt?.toMillis){
+      const expiry=new Date(entry.createdAt.toMillis()+challengeLifetime);
+      el("challenge-expiry").textContent="도전 가능 기간 · "+new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Seoul"}).format(expiry)+"까지";
+    }
     start.href=entry.expired ? "../"+entry.game+"/" : "../?challenge="+encodeURIComponent(id)+"&game="+encodeURIComponent(entry.game);
     start.textContent=entry.expired ? "게임하기" : parent ? "재도전" : "도전 시작";
     status.textContent=entry.expired ? "이 도전장은 만료됐어요." : "";
     el("challenge-detail").hidden=false;
+    if(!entry.expired)void import("../js/auth.js").then(({getPlayer})=>getPlayer()).then(player=>{
+      if(player?.nickname)start.href="../"+entry.game+"/?challenge="+encodeURIComponent(id);
+    }).catch(()=>{});
   }
 } catch { status.textContent="도전장을 불러오지 못했어요. 잠시 후 다시 시도해 주세요."; }

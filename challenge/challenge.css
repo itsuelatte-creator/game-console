@@ -11,3 +11,13 @@
 .challenge-result-box .challenge-share{min-height:41px;padding:6px 13px;border:1px solid #9feeff;border-radius:999px;background:#25446c;color:#e3fbff;font:850 .85rem system-ui;cursor:pointer}
 .arcade-unified-result .challenge-result-box .challenge-share{display:inline-flex!important;align-items:center}
 .challenge-target{position:fixed;z-index:22;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:95vw;margin:0;padding:4px 12px;border-radius:999px;background:#162546ed;color:#d9fbff;font:750 .76rem system-ui;pointer-events:none;text-align:center}
+
+.challenge-result-box{
+  padding:9px;max-width:100%;border:1px solid #93c8ef8c;border-radius:12px;background:#1b3151c7;
+}
+.challenge-box-title{display:block;color:#def9ff;font:900 .94rem system-ui}
+.challenge-result-box .challenge-share{display:inline-flex!important;align-items:center;margin-top:7px}
+.challenge-result-box .challenge-share:disabled{opacity:.65;cursor:default}
+.challenge-result-box .challenge-copy-field{width:100%;margin-top:7px;padding:5px;border-radius:6px;border:1px solid #7898c0;background:#172642;color:#ebf6ff;font:inherit}
+.challenge-result-box [hidden]{display:none!important}
+#challenge-expiry{font-size:.83rem;color:#cbdcf0}
