@@ -528,7 +528,7 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
   }
 
   function connect(){
-    session??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=admin-no-rank")])
+    session??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=guest-console")])
       .then(async ([auth,rankings])=>({player:await auth.getPlayer(),rankings}))
       .catch(error=>{session=undefined;throw error;});
     return session;

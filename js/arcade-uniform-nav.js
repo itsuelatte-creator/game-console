@@ -81,7 +81,7 @@ export function installGameNavigation(gameId, options = {}) {
   document.body.append(intro);
   document.body.dataset.arcadeView="intro";
   intro.showModal();
-  void import("./arcade-ranking-panel.js?v=timed-stage").then(({makeRankingPanel})=>{
+  void import("./arcade-ranking-panel.js?v=guest-console").then(({makeRankingPanel})=>{
     const ranking=makeRankingPanel(gameId);
     ranks.append(ranking.panel);
     return ranking.refresh();

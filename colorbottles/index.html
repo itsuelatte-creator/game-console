@@ -256,7 +256,7 @@
     personal.textContent = "";
     rankStatus.textContent = "랭킹을 불러오고 있어요.";
     try {
-      const api = await import("../js/ranking.js?v=admin-no-rank");
+      const api = await import("../js/ranking.js?v=guest-console");
       const [rows, best, rank] = await Promise.all([
         api.getRanking(gameId,10), api.getMyBest(gameId), api.getMyRank(gameId)
       ]);
@@ -280,7 +280,7 @@
     const feedback = $("color-save-status");
     feedback.textContent = "기록을 저장하고 있어요.";
     try {
-      const api = await import("../js/ranking.js?v=admin-no-rank");
+      const api = await import("../js/ranking.js?v=guest-console");
       while (pendingRuns.length) {
         const { score, id } = pendingRuns[0];
         await api.saveScore(gameId, score, id);

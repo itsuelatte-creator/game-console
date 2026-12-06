@@ -1,4 +1,4 @@
-import { GAME_IDS } from "./ranking.js?v=admin-no-rank";
+import { GAME_IDS } from "./ranking.js?v=guest-console";
 import { cleanupNames } from "./ranking-policy.mjs";
 import { adminDb as db } from "./admin-auth.js";
 import {

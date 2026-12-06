@@ -290,7 +290,7 @@ function finishRun(reason){
   if(id)void save();
 }
 const record=score=>Math.floor(score/stride)+"단계 · "+format(stride-1-score%stride);
-const api=()=>import("./ranking.js?v=admin-no-rank");
+const api=()=>import("./ranking.js?v=guest-console");
 async function loadRank(){
   const request=++rankRequest, current=()=>ranking.open&&rankRequest===request;
   const list=$("rank-list"),status=$("rank-status");

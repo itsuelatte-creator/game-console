@@ -173,7 +173,7 @@
   const pendingRuns=[];
   let rankingSession, rankRequest=0, saving=false;
   function connectRankings(){
-    rankingSession??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=admin-no-rank")])
+    rankingSession??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=guest-console")])
       .then(async ([auth,rankings])=>({player:await auth.getPlayer(),rankings}))
       .catch(error=>{rankingSession=undefined;throw error;});
     return rankingSession;

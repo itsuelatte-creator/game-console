@@ -14,7 +14,7 @@ export function hasUnreadNotice(notices, id, now = Date.now()) {
   });
 }
 export function markNoticeRead(id, noticeId) {
-  if (!id || !noticeId) return;
+  if (typeof id !== "string" || !noticeId) return;
   const read = readIds(id);
   read.add(noticeId);
   try { localStorage.setItem(key(id), JSON.stringify([...read])); } catch {}

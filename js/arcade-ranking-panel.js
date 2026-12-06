@@ -3,7 +3,7 @@ import { formatThreadScore, threadRankMinimum } from "./thread-score.mjs";
 import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=timed-stage";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs";
 import { rankCard } from "./rank-card.js?v=rank-columns";
-import { getRanking, countRankingRecords } from "./ranking.js?v=admin-no-rank";
+import { getRanking, countRankingRecords } from "./ranking.js?v=guest-console";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
 const rankingId=game=>game==="snake"?"snake-points":game==="lights-maze"?"mini-maze":game;

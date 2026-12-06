@@ -243,3 +243,30 @@ html:not([lang=ko]) .console-toolbar .console-brand {font-size:clamp(14px,4vw,46
 
 .shelf-previous{left:0;right:auto;border-radius:0 13px 13px 0;background:linear-gradient(270deg,#6978a46e,#7c739fc7)}
 .shelf-previous::before{transform:rotate(225deg)}
+
+#login-gate{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:#fff}
+#login-gate:not([open]){display:none}
+#login-cancel{position:absolute;right:10px;top:10px;width:40px;height:40px;min-height:0;padding:0;border:1px solid #a593c7;border-radius:12px;background:#2d2744;color:#fff;font-size:24px;cursor:pointer}
+#login-title{padding-right:39px}
+#console-action-status:empty{display:none}
+#console-action-status{margin:8px 0;color:#ffe0ae}
+.arcade-shelf .game-tile>button.game-like-count{border:0;cursor:pointer;background:none;min-width:44px}
+.arcade-shelf .game-tile>button.game-like-count:focus-visible{outline:2px solid #ffd3f3;outline-offset:1px}
+.shelf-featured .shelf-rank{
+  display:grid;place-items:center;left:7px;top:7px;min-width:1.28em;height:1.29em;padding:0 .12em;
+  border:1px solid #b5ecff;border-radius:7px;background:linear-gradient(155deg,#34496c,#181c36);
+  color:#f2f8ff;font:950 clamp(18px,5.1vw,31px)/1 system-ui;-webkit-text-stroke:0;
+  text-shadow:0 1px 2px #060715;box-shadow:inset 0 0 0 2px #8ad6f530,0 0 7px #58b9ff9e;
+}
+.shelf-featured .game-tile:nth-child(2) .shelf-rank{border-color:#f3b7ff;box-shadow:inset 0 0 0 2px #ffa7ec30,0 0 7px #d276f29e}
+
+.category-tabs{display:flex;gap:7px;min-width:0;overflow-x:auto;padding:5px 2px 12px;margin:4px 0 9px;scrollbar-width:thin;scrollbar-color:#7165a2 transparent}
+.category-tabs [role=tab]{
+  flex:none;min-height:40px;padding:0 clamp(10px,2.3vw,19px);border:1px solid #8e7bb18f;border-radius:999px;
+  color:#d9d1f3;background:linear-gradient(145deg,#282748,#141830);font:800 clamp(.75rem,2.6vw,.95rem) system-ui;white-space:nowrap;cursor:pointer;
+}
+.category-tabs [aria-selected=true]{color:#0c2842;background:linear-gradient(140deg,#a5fff1,#5bccff);border-color:#b6fbff;box-shadow:0 0 10px #62dcff6d}
+.category-tabs [role=tab]:focus-visible{outline:2px solid #e6ffff;outline-offset:2px}
+.arcade-category-view>.category-tabs,.arcade-category-tab-view .arcade-shelf:not(.shelf-expanded){display:none}
+.arcade-category-tab-view .shelf-expanded .shelf-heading{margin-bottom:12px}
+.shelf-empty{margin:8px 0 0;padding:15px 12px;border:1px solid #9d89d45c;border-radius:12px;color:#e3dbfa;text-align:center}

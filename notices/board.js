@@ -13,7 +13,7 @@ try {
     const item = document.createElement("details");
     item.className = "notice-card";
     item.addEventListener("toggle", async () => {
-      if (item.open) markNoticeRead((await player)?.nickname, notice.id);
+      if (item.open) markNoticeRead((await player)?.nickname ?? "", notice.id);
     });
     const summary = document.createElement("summary");
     const title = document.createElement("strong");

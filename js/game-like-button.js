@@ -103,7 +103,7 @@ ${intro ? `
     }
   }
   button.addEventListener("click", () => void act(true));
-  void act(false);
-  return { updateCount, dispose(){listeners?.delete(receive);host.remove();} };
+  const ready = act(false);
+  return { updateCount, toggle: () => ready.then(() => act(true)), dispose(){listeners?.delete(receive);host.remove();} };
 }
 

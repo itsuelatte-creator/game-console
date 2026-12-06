@@ -159,7 +159,7 @@ $("end-run").onclick=()=>finishRun("게임 종료");
 setInterval(tick,80);
 
 const record=score=>(score-cohort)+"단계";
-const api=()=>import("./ranking.js?v=admin-no-rank");
+const api=()=>import("./ranking.js?v=guest-console");
 async function loadRank(){
   const request=++rankRequest, current=()=>ranking.open&&request===rankRequest;
   const status=$("rank-status"), list=$("rank-list");

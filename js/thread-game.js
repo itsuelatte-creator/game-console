@@ -181,7 +181,7 @@ setInterval(tick,80);
 
 const format=ms=>(Math.floor(ms/10)/100).toFixed(2)+"초";
 
-const api=()=>import("./ranking.js?v=admin-no-rank");
+const api=()=>import("./ranking.js?v=guest-console");
 async function loadRank(){
   const request=++rankRequest, current=()=>ranking.open&&rankRequest===request;
   const status=$("rank-status"), list=$("rank-list");

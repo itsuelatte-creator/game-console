@@ -10,10 +10,17 @@ export function setLanguage(code) {
 }
 
 const dictionary = new Map([
+["실시간 랭킹","Live Rankings","リアルタイムランキング","实时排行榜"],
+["표시할 게임이 없어요.","No games to show.","表示できるゲームがありません。","暂无可显示的游戏。"],
 ["실시간 게임 랭킹 정보","Live Game Rankings","リアルタイムゲームランキング","实时游戏排行榜"],
 ["챔피언","Champions","チャンピオン","冠军"],
 ["종목별 1위 현황","Leaders by Game","ゲーム別首位","各游戏领先者"],
 ["게임별 1등","Game Leaders","ゲーム別1位","各游戏第一名"],
+["게임 ID 등록","Register Game ID","ゲームIDを登録","注册游戏 ID"],
+["게스트","Guest","ゲスト","游客"],
+["게임을 시작하려면 게임 ID를 등록해 주세요.","Register a Game ID to play.","プレイするにはゲームIDを登録してください。","请注册游戏 ID 后开始游戏。"],
+["좋아요를 누르려면 게임 ID를 등록해 주세요.","Register a Game ID to like a game.","いいねするにはゲームIDを登録してください。","请注册游戏 ID 后点赞。"],
+["후원하려면 게임 ID를 등록해 주세요.","Register a Game ID to support the arcade.","支援するにはゲームIDを登録してください。","请注册游戏 ID 后赞助。"],
 ["전체보기","View all","すべて表示","查看全部"],
 ["오른쪽 카드 더 보기","See more cards on the right","右のカードをもっと見る","查看更多右侧卡片"],
 ["이전","Back","戻る","返回"],

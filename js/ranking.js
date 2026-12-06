@@ -1,7 +1,7 @@
 import { getAdmin } from "./admin-auth.js";
 import { cleanupNames, maySubmitScore, visibleRankingEntries } from "./ranking-policy.mjs";
 import { db } from "./firebase-config.js";
-import { getPlayer } from "./auth.js";
+import { getPlayer, initAuth } from "./auth.js";
 
 import {
   collection,
@@ -114,7 +114,7 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
 
 // 게임별 TOP 10 랭킹 조회
 export async function getRanking(gameId, count = 10) {
-  await requirePlayer();
+  await initAuth();
 
   const safeCount = Math.max(
     1,
@@ -188,7 +188,7 @@ export async function getMyRank(gameId) {
 
 
 export async function countRankingRecords(gameId, minimumScore = 0) {
-  await requirePlayer();
+  await initAuth();
   const records = query(scoresRef(gameId), where("score", ">=", Math.max(1,minimumScore)));
   return (await getCountFromServer(records)).data().count;
 }
