@@ -301,3 +301,7 @@ html:not([lang=ko]) .console-toolbar .console-brand {font-size:clamp(14px,4vw,46
 .admin-game-id-list :is(td,th){padding:5px;text-align:left;border-bottom:1px solid #a697c949;overflow-wrap:anywhere}
 .admin-game-id-list button{min-height:34px;padding:4px 9px;border:1px solid #bf7b9a;border-radius:8px;background:#49304e;color:#ffe7ed;cursor:pointer}
 #admin-game-ids-status:empty{display:none}
+
+.shelf-rail{touch-action:pan-y pinch-zoom}
+.shelf-expanded .shelf-rail{touch-action:auto}
+.shelf-rail:has(.shelf-dragging){cursor:grabbing;user-select:none}
