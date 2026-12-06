@@ -107,3 +107,14 @@ body.baseball-neon>main{
 @media(forced-colors:active){
   .brick-neon>main>header h1,.baseball-neon>main>header h1{-webkit-text-fill-color:CanvasText;filter:none}
 }
+
+.baseball-play .keypad button,.baseball-play .baseball{
+  background:radial-gradient(circle at 29% 21%,#fff 6%,#fffaf0 41%,#dfd8cb 71%,#9c9384);
+  border-color:#f8e5c5;color:#211d28;box-shadow:inset -3px -5px 9px #574b455f,0 0 9px #b9d7ff65;
+}
+.baseball-play .keypad button::before,.baseball-play .keypad button::after{
+  border-color:#9f2836;border-width:2px;border-style:dashed;border-top-color:transparent;border-bottom-color:transparent;
+  filter:drop-shadow(0 1px #ffeae2)
+}
+.baseball-play .keypad button::before{border-right:0;transform:rotate(-11deg)}
+.baseball-play .keypad button::after{border-left:0;transform:rotate(11deg)}

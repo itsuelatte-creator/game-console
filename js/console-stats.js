@@ -48,7 +48,7 @@ export function registerConsolePlayer(uid, nickname) {
       transaction.set(profile, { nickname, createdAt: now, lastLoginAt: now });
     }
     if (newId) {
-      transaction.set(registry, { names: { ...names, [nickname]: true } });
+      transaction.set(registry, { names: { ...names, [nickname]: now } });
       transaction.set(registrations, { count: (snapshot.data()?.count ?? 0) + 1 });
     }
     return { uid, nickname };

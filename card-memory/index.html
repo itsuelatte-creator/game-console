@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W6P96PNF"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date());</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>기억력 챌린지 · 달콤한 오락실</title>
@@ -71,7 +74,7 @@
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-rank,#reset,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=dec07"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
 <body data-arcade-theme="velvet">
 <main id="memory-game">
   <header><h1>기억력 챌린지</h1><a class="button" href="../">홈</a></header>
@@ -189,7 +192,7 @@
       if(!current())return;
       if(!player){status.textContent="오락실 메인에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";return;}
       const shared=rankings.getRanking(GAME_ID,10).then(async entries=>{
-        const { rankCard } = await import("../js/rank-card.js?v=rank-columns");
+        const { rankCard } = await import("../js/rank-card.js?v=dec07");
         if(!current())return;
         status.textContent=entries.length?"":"아직 저장된 점수가 없어요.";
         for(const entry of entries){
@@ -416,7 +419,7 @@ import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=neon-back";
 installGameNavigation("card-memory", {"likeAnchor":"#show-rank","rankTarget":"show-rank","restart":"reset","results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
-</body>
+<script type="module" src="../js/record-play-entry.js?v=fast-console"></script></body>
 </html>
 
 

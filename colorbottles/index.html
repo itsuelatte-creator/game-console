@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W6P96PNF"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date());</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>컬러병 맞추기 · 달콤한 오락실</title>
@@ -35,7 +38,7 @@
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,#start-game,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=dec07"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
 <body data-arcade-theme="glass">
 <main>
   <header><h1>컬러병 맞추기</h1><a class="home" href="../">홈</a></header>
@@ -265,7 +268,7 @@
       rankStatus.textContent = timed.length ? "" : "아직 시간제 기록이 없어요.";
       for (const row of timed) {
         const item = document.createElement("li");
-        (await import("../js/rank-card.js?v=rank-columns")).rankCard(item, row.rank, row.nickname, formatScore(row.score));
+        (await import("../js/rank-card.js?v=dec07")).rankCard(item, row.rank, row.nickname, formatScore(row.score));
         list.append(item);
       }
       personal.textContent = rank === null || best<timedStride ? "아직 내 기록이 없어요." : "내 최고 기록 " + formatScore(best) + " · " + rank + "위";
@@ -340,7 +343,7 @@ import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=neon-back";
 installGameNavigation("colorbottles", {"likeAnchor":"#start-game","rankTarget":"show-ranking","restart":"start-game","results":[{"panel":"#color-ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
-</body>
+<script type="module" src="../js/record-play-entry.js?v=fast-console"></script></body>
 </html>
 
 

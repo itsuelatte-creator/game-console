@@ -32,3 +32,9 @@ html:not([lang=ko]) .localized-hall-title{display:block}
 .arcade-rank-medal{text-align:center;line-height:1}
 .console-tools .console-notices{border:1px solid #a0a9cf66;border-radius:10px;background:#282440;color:#f4ecff;text-decoration:none}
 .console-tools .console-notices:focus-visible{outline:2px solid #ffdf99;outline-offset:2px}
+
+.gold-medal{
+  display:inline-block;width:1.14em;height:1.34em;vertical-align:middle;
+  background:url("../assets/rank-gold.svg") center/contain no-repeat;
+  filter:drop-shadow(0 1px 2px #533100a0);
+}

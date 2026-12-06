@@ -31,7 +31,8 @@ export function rankCard(element, rank, nickname, score) {
   place.textContent = String(rank);
   const medal = document.createElement("span");
   medal.className = "arcade-rank-medal";
-  medal.textContent = [null, "🥇", "🥈", "🥉"][Number(rank)] ?? "";
+  if(Number(rank)===1)medal.classList.add("gold-medal");
+  else medal.textContent = [null, "", "🥈", "🥉"][Number(rank)] ?? "";
   medal.setAttribute("aria-hidden", "true");
   place.setAttribute("aria-label", translate("순위") + " " + rank);
   const name = document.createElement("span");

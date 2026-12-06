@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W6P96PNF"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date());</script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>갤러그 스타일 우주 비행기 게임</title>
@@ -296,7 +299,7 @@ body[data-arcade-phase=start] #startBtn:not([hidden]){display:inline-flex}
 body[data-arcade-phase=result] #overlay{position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;height:100dvh;padding:12px;box-sizing:border-box}
 body[data-arcade-phase=result] #panelContent{margin:auto}
 </style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=dec07"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
 <body data-arcade-theme="space">
   <a id="galaga-playing-home" class="arcade-standard" href="../">홈</a>
   <div class="wrap">
@@ -474,7 +477,7 @@ body[data-arcade-phase=result] #panelContent{margin:auto}
       list.textContent = "공용 랭킹을 불러오고 있어요.";
 
       const boardRequest = rankings.getRanking(GAME_ID, count).then(async board => {
-        const { rankCard } = await import("../js/rank-card.js?v=rank-columns");
+        const { rankCard } = await import("../js/rank-card.js?v=dec07");
         if (area.isConnected) list.replaceChildren(renderRankList(board, rankCard));
       }).catch(error => {
         console.error("갤러그 공용 랭킹 조회 실패", error);
@@ -1712,7 +1715,7 @@ import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=neon-back";
 installGameNavigation("galaga", {"likeAnchor":"#rankBtn","dynamicPanel":"#panelContent","sound":"soundToggleBtn","restartEvent":true,"results":[{"panel":"#panelContent:has(#restartBtn)","anchor":".btn-row","closeEvent":"arcade-galaga-close"},{"panel":"#panelContent:has(#goStartBtn)","anchor":".btn-row","close":"goStartBtn","restartByClose":true}],onRank:()=>document.dispatchEvent(new Event("arcade-galaga-rank"))});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
-</body>
+<script type="module" src="../js/record-play-entry.js?v=fast-console"></script></body>
 </html>
 
 

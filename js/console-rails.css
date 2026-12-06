@@ -270,3 +270,34 @@ html:not([lang=ko]) .console-toolbar .console-brand {font-size:clamp(14px,4vw,46
 .arcade-category-view>.category-tabs,.arcade-category-tab-view .arcade-shelf:not(.shelf-expanded){display:none}
 .arcade-category-tab-view .shelf-expanded .shelf-heading{margin-bottom:12px}
 .shelf-empty{margin:8px 0 0;padding:15px 12px;border:1px solid #9d89d45c;border-radius:12px;color:#e3dbfa;text-align:center}
+
+.console-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:108px}
+.console-loading i,.console-stats strong[data-state=loading]::before{
+  display:inline-block;box-sizing:border-box;border:2px solid #65c8fb4a;border-top-color:#a9f0ff;
+  border-radius:50%;animation:console-load-spin .8s linear infinite;
+}
+.console-loading i{width:30px;height:30px;box-shadow:0 0 12px #8ee5ff38}
+.console-stats strong[data-state=loading]::before{
+  content:"";width:.68em;height:.68em;margin-inline-end:.28em;vertical-align:.015em
+}
+.console-stats strong[data-state=unavailable]{opacity:.8}
+@keyframes console-load-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.console-loading i,.console-stats strong[data-state=loading]::before{animation:none}}
+
+#navigation-loading{position:fixed;z-index:95;inset:0;background:#0e1229c9;color:#e5f7ff}
+
+#login-gate[open]{
+  inset:0;width:min(100% - 26px,460px);height:auto;max-height:calc(100dvh - 28px);
+  margin:auto;padding:0;border:1px solid #aaa4ed;border-radius:21px;
+  background:linear-gradient(140deg,#362c50,#161b37);overflow:auto;box-shadow:0 0 32px #7777dc58;
+}
+#login-gate::backdrop{background:#090b20b7;backdrop-filter:blur(3px)}
+#login-gate .intro-screen,#login-gate .login-panel{width:100%;padding:0;margin:0}
+#login-gate .login-panel{border:0;padding:clamp(15px,4vw,25px);box-shadow:none}
+#login-gate .entry-brand{display:none}
+
+.admin-game-id-list{max-height:250px;overflow:auto}
+.admin-game-id-list table{width:100%;border-collapse:collapse;font-size:.83rem}
+.admin-game-id-list :is(td,th){padding:5px;text-align:left;border-bottom:1px solid #a697c949;overflow-wrap:anywhere}
+.admin-game-id-list button{min-height:34px;padding:4px 9px;border:1px solid #bf7b9a;border-radius:8px;background:#49304e;color:#ffe7ed;cursor:pointer}
+#admin-game-ids-status:empty{display:none}

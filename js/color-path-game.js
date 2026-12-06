@@ -172,7 +172,7 @@ async function loadRank(){
     status.textContent=continuous.length?"":"아직 연속 도전 기록이 없어요.";
     for(const row of continuous){
       const item=document.createElement("li");
-      (await import("./rank-card.js?v=rank-columns")).rankCard(item, row.rank, row.nickname, record(row.score));
+      (await import("./rank-card.js?v=dec07")).rankCard(item, row.rank, row.nickname, record(row.score));
       list.append(item);
     }
     $("personal").textContent=rank===null||best<cohort?"아직 내 연속 도전 기록이 없어요.":"내 최고 기록 "+record(best)+" · "+rank+"위";

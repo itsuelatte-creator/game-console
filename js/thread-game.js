@@ -194,7 +194,7 @@ async function loadRank(){
     status.textContent=timedRows.length?"":"아직 시간제 기록이 없어요.";
     for(const row of timedRows){
       const item=document.createElement("li");
-      (await import("./rank-card.js?v=rank-columns")).rankCard(item, row.rank, row.nickname, record(row.score));
+      (await import("./rank-card.js?v=dec07")).rankCard(item, row.rank, row.nickname, record(row.score));
       list.append(item);
     }
     $("personal").textContent=rank===null||best<stride?"아직 내 시간제 기록이 없어요.":"내 최고 기록 "+record(best)+" · "+rank+"위";
