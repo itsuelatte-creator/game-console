@@ -126,3 +126,14 @@ body.ranking-screen[data-arcade-theme]{
 .ranking-screen header h1{text-align:center}
 
 .podium-name{margin-bottom:7px}
+
+.podium-card,.podium-card[data-place]{background:none;border:0;box-shadow:none;min-height:0;padding:0;gap:0;align-content:end}
+.podium-identity{display:grid;justify-items:center;gap:3px;padding:0 3px 6px;width:100%}
+.podium-step{
+  width:100%;min-height:53px;padding:5px;display:grid;place-items:center;border-radius:10px 10px 4px 4px;
+  border:1px solid #a8bbd0;background:linear-gradient(155deg,#8296b3,#384763);
+  box-shadow:inset 0 2px #fff4,0 6px 8px #050e2460
+}
+[data-place="1"] .podium-step{min-height:90px;border-color:#ffdb76;background:linear-gradient(150deg,#e7b842,#755120)}
+[data-place="3"] .podium-step{min-height:39px;border-color:#eab789;background:linear-gradient(150deg,#a88168,#62423d)}
+.podium-rank{margin:0}

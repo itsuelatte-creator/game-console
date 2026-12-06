@@ -1,6 +1,6 @@
 import { packStageTime, rankMilliseconds, rankSeconds } from "../js/ranking-time.mjs";
 import { buildLaser, traceLaser, buildPairs, pairOpen, assignPairs, buildMaze, mazeCanMove, neighbors, spawnMerge, moveMerge, mergeMoves } from "./models.mjs";
-import { packedScore } from "./catalog.mjs?v=timed-stage";
+import { packedScore } from "./catalog.mjs?v=dec07";
 
 const icons=["🍬","🕹️","⭐","🪐","🎲","🚀","💎","🍩","🔮","🎈","⚡","🎧"];
 const iconNames=["사탕","조이스틱","별","행성","주사위","로켓","보석","도넛","수정구","풍선","번개","헤드폰"];

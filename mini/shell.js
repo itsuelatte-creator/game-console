@@ -1,6 +1,6 @@
-import { catalog, miniScoreText } from "./catalog.mjs?v=timed-stage";
+import { catalog, miniScoreText } from "./catalog.mjs?v=dec07";
 import { laser, pairs, merge, mazeGame } from "./puzzles.js?v=timed-stage";
-import { targetGame, reaction, rps } from "./arcade.js?v=timed-stage";
+import { targetGame, reaction, rps } from "./arcade.js?v=dec07";
 
 const gameId=document.body.dataset.game;
 const game=catalog[gameId];

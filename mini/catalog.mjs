@@ -19,7 +19,7 @@ export function miniScoreText(game, score) {
   const base = scoreMultipliers[game];
   const main = base ? Math.floor(score / base) : score, detail = base ? score % base : 0;
   switch(game) {
-    case "reaction-test": return rankSeconds(inverseReaction-score);
+    case "reaction-test": return (inverseReaction-score)+" ms";
     case "sweet-target": return main+"점 · 콤보 "+detail;
     case "number-merge": return main+"점 · "+2**detail+" 타일";
     case "tile-pairs": return main+"점 · "+(detail ? rankSeconds(1000000-detail) : "미완주");

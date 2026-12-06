@@ -93,3 +93,21 @@ body[data-arcade-theme="garden"] .arcade-flow-home::before{
 @media(max-height:750px) and (min-width:600px){#appScale .wrap{max-width:510px}}
 @media(prefers-reduced-motion:reduce){#appScale .hole.up :is(.mole,.bomb){animation:none}}
 @media(forced-colors:active){#appScale header .title{-webkit-text-fill-color:CanvasText;filter:none}}
+
+#appScale .hole::before{
+  background:radial-gradient(circle at 50% 56%,#263c50 0 24%,#0e1c2a 31%,transparent 33%),
+    repeating-conic-gradient(from 0deg,#111a29 0deg 2deg,transparent 2deg 44deg),
+    radial-gradient(circle,#142339 35%,#4a697f 38%,#162c43 43%,#87efff 48%,#95f5ff 49%,#385c75 52%,#102239 56%,#5b6d86 65%,#152334 70%);
+}
+#appScale .hole.up .mole{filter:drop-shadow(0 5px 4px #051322a8)}
+#appScale .mole .body{
+  background:radial-gradient(ellipse at 35% 23%,#e3a972,#ad7147 48%,#5a3629 82%);
+  box-shadow:inset 1px 2px 4px #fff7,inset -4px -4px 7px #3b261c9e;
+}
+#appScale .mole .face{background:radial-gradient(ellipse at 44% 23%,#ffd6ac,#ae7354 80%);box-shadow:inset 0 -3px #58352055}
+#appScale .mole .face::after{content:"";position:absolute;left:43%;bottom:7%;width:14%;height:25%;border-radius:0 0 40% 40%;background:#fff5df}
+#appScale .mole .nose{background:radial-gradient(circle at 35% 20%,#ffc2d4,#c5476c 56%,#761f36)}
+#appScale .kind-gold .mole .body{background:radial-gradient(ellipse at 35% 23%,#fff6a5,#f5b93f 49%,#9b5b20 84%)}
+#appScale .kind-boss .mole .body{background:radial-gradient(ellipse at 30% 23%,#e5b7ff,#8b53d9 52%,#45226e 84%)}
+#appScale .kind-boss .mole .nose{background:radial-gradient(circle at 35% 20%,#8effd1,#239c91 55%,#165a60)}
+#appScale .stats .stat:has(#hitmiss){border-color:#d6b97da7!important}

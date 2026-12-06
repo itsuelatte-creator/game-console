@@ -4,7 +4,7 @@ import { doc, getDoc, runTransaction, serverTimestamp, updateDoc } from "https:/
 import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible } from "../js/game-visibility-policy.mjs";
 import { kstDate } from "./models.mjs";
-import { catalog } from "./catalog.mjs?v=timed-stage";
+import { catalog } from "./catalog.mjs?v=dec07";
 
 const deck=[
  ["바보","⋆","가볍게 새 시도를 시작하는 날이에요. 완벽한 준비를 기다리기보다 작은 첫걸음을 내디뎌 보세요.","레몬빛","#ffe88b","열쇠고리"],
