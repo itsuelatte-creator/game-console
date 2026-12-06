@@ -887,7 +887,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js?v=new-games"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=both-arrows"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js?v=new-games"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=category-tabs"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -897,11 +897,12 @@
     <div class="flight-layer"></div>
   </div>
 
-  <section id="login-gate" class="login-gate" data-state="loading" aria-labelledby="login-title">
+  <dialog id="login-gate" class="login-gate" hidden data-state="loading" aria-labelledby="login-title">
     <div class="intro-screen">
       <p class="entry-brand" aria-hidden="true">달콤한 오락실</p>
       <div class="login-panel">
-      <h2 id="login-title">오락실 입장</h2>
+      <button id="login-cancel" type="button" aria-label="닫기">×</button>
+      <h2 id="login-title">게임 ID 등록</h2>
       <p id="login-status" role="status">게임 ID를 확인하고 있어요.</p>
       <div id="login-wait" aria-hidden="true"><span class="intro-spinner"></span>잠시만 기다려 주세요</div>
       <form id="login-form" method="post" hidden>
@@ -919,9 +920,9 @@
       <noscript><style>#login-gate #login-wait{display:none}</style><p>오락실에 입장하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
       </div>
     </div>
-  </section>
+  </dialog>
 
-  <main class="wrap" inert>
+  <main class="wrap">
     <div class="console-top console-toolbar"><h1 class="title-3d console-brand">
         <svg viewBox="0 0 54 54" aria-hidden="true">
           <defs>
@@ -937,7 +938,7 @@
         <a href="./notices/" class="player-id console-tool console-notices" aria-label="공지사항" title="공지사항"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v5h4l9 4V6l-9 4H4zm4 5 2 5m9-10 2-2m-2 7 2 2"/></svg><span id="notice-new" aria-hidden="true" hidden></span></a>
         <div class="console-toolbox">
           <button id="profile-button" class="player-id console-tool" type="button" aria-label="프로필" aria-controls="profile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
-          <div id="profile-menu" class="console-popover" hidden><strong data-game-id id="profile-id"></strong><button id="player-id" class="player-id" type="button" aria-haspopup="dialog">게임 ID 수정</button><button id="profile-admin-login" class="player-id" type="button">관리자 로그인</button></div>
+          <div id="profile-menu" class="console-popover" hidden><strong id="profile-id">게스트</strong><button id="player-id" class="player-id" type="button" aria-haspopup="dialog">게임 ID 등록</button><button id="profile-admin-login" class="player-id" type="button">관리자 로그인</button></div>
         </div>
         
 
@@ -963,7 +964,9 @@
       </a>
     </section>
 
-    <div class="arcade-shelves">
+    <p id="console-action-status" role="status"></p>
+    <div id="category-tabs" class="category-tabs" role="tablist" aria-label="게임 카테고리"></div>
+    <div id="category-panel" class="arcade-shelves" role="tabpanel" aria-labelledby="category-tab-all">
       <section class="arcade-shelf shelf-featured" data-shelf="recommended" hidden>
         <h2 id="shelf-recommended">추천 TOP 5</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-recommended"></div>
       </section>
@@ -1252,7 +1255,7 @@
     import { isGameVisible, previewGameId } from "./js/game-visibility-policy.mjs";
     import { watchGameVisibility, setGameVisibility } from "./js/game-visibility-store.js";
     import { markSupporter } from "./js/rank-card.js?v=rank-columns";
-    import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=game-icons";
+    import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=category-tabs";
     const arcade = document.querySelector("main.wrap");
     const menus = [["profile-button","profile-menu"],["language-button","language-menu"]];
     function openMenu(id) {
@@ -1363,16 +1366,19 @@
     const gameCards = Array.from(gameGrid.querySelectorAll("a.game-card"), link => {
       const tile = document.createElement("div");
       tile.className = "game-tile"; tile.hidden = true;
-      const counter = document.createElement("span");
+      const counter = document.createElement("button");
+      counter.type = "button";
       counter.className = "game-like-count";
-      counter.textContent = "♡ 좋아요 · …";
+      updateLikeCounter(counter,null);
       link.before(tile);
       const play = document.createElement("span");
       play.className = "console-play";
       play.textContent = "플레이";
       link.append(play);
       tile.append(link, counter);
-      return { link, tile, counter, id: link.getAttribute("href").split("/")[1],
+      const id = link.getAttribute("href").split("/")[1];
+      bindGuestLike(counter,id);
+      return { link, tile, counter, id,
         title: link.querySelector(".name").textContent.trim() };
     });
     const leaderTrack=document.querySelector("#leader-track");
@@ -1386,7 +1392,7 @@
     async function refreshLeaders(){
       const version=++leaderVersion;
       try{
-        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=timed-stage");
+        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=guest-console");
         const cards=gameCards.filter(card=>!["lotto","saju","daily-tarot"].includes(card.id)&&canShowGame(card.id))
           .sort((a,b)=>titleOrder.compare(a.title,b.title));
         const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));
@@ -1478,7 +1484,7 @@
     let havePlayCounts = false;
     let orderRequest = 0;
     let likeButtonsMounted = false;
-    let mountLikeControl;
+    let mountLikeControl, likeMountPromise;
 
     function loadActivity() {
       activityModule ??= import("./js/game-popularity.js");
@@ -1489,6 +1495,7 @@
     const newTiles = new Map();
     const newGameKey = id => "shelf-new-" + id;
     function updateLikeCounter(counter,count) {
+      counter.setAttribute("aria-label",translate("좋아요"));
       counter.textContent="♡ "+(count==null?"—":count>99?"99+":String(count));
     }
     function copyShelfCard(card, entries, shelfKey, position) {
@@ -1502,7 +1509,9 @@
           const ids=[...svg.querySelectorAll("[id]")].map(node=>node.id);
           svg.innerHTML=ids.reduce((content,id)=>content.replaceAll('id="'+id+'"','id="'+shelfKey+'-'+id+'"').replaceAll('url(#'+id+')','url(#'+shelfKey+'-'+id+')'),markup);
         }
-        const rank=document.createElement("span"), count=document.createElement("span");
+        const rank=document.createElement("span"), count=document.createElement("button");
+        count.type="button";
+        bindGuestLike(count,card.id);
         rank.className="shelf-rank";rank.setAttribute("aria-hidden","true");
         count.className="game-like-count";
         tile.append(link,rank,count);
@@ -1513,8 +1522,7 @@
       updateLikeCounter(entry.count,likeCounts.get(card.id));
       return entry.tile;
     }
-    let expandedShelf = null;
-    let recommendationCount = 0;
+    let expandedShelf = null, selectedShelf = null;
     let homeScroll = 0;
     let shelfScroll = 0;
     const shelfControls = new Map();
@@ -1522,10 +1530,9 @@
 
     function updateShelfControls(shelf) {
       const {strip, next, previous, all, back} = shelfControls.get(shelf);
-      const expanded = shelf === expandedShelf;
-      const count = shelf.dataset.shelf === "recommended" ? recommendationCount : strip.children.length;
-      all.hidden = expanded || count < 6;
-      back.hidden = !expanded;
+      const expanded = shelf === expandedShelf || shelf === selectedShelf;
+      all.hidden = expanded || strip.children.length < 7;
+      back.hidden = shelf !== expandedShelf;
       previous.hidden = expanded || strip.clientWidth === 0 || strip.scrollLeft <= 2;
       next.hidden = expanded || strip.clientWidth === 0 ||
         strip.scrollWidth - strip.clientWidth - strip.scrollLeft <= 2;
@@ -1542,7 +1549,6 @@
       arcade.classList.toggle("arcade-category-view",Boolean(shelf));
       previous?.classList.remove("shelf-expanded");
       shelf?.classList.add("shelf-expanded");
-      if (shelf?.dataset.shelf === "recommended" || previous?.dataset.shelf === "recommended") sortGames();
       for (const item of shelves.values()) updateShelfControls(item);
       if (shelf) {
         window.scrollTo(0,0);
@@ -1596,6 +1602,56 @@
       }
     });
 
+    const categoryTabs = document.querySelector("#category-tabs");
+    const categoryPanel = document.querySelector("#category-panel");
+    const emptyCategory = document.createElement("p");
+    emptyCategory.className = "shelf-empty";
+    emptyCategory.textContent = "표시할 게임이 없어요.";
+    emptyCategory.hidden = true;
+    categoryPanel.append(emptyCategory);
+    const categoryButtons = new Map();
+
+    function syncCategoryEmpty() {
+      emptyCategory.hidden = !selectedShelf || shelfControls.get(selectedShelf).strip.children.length > 0;
+    }
+
+    function selectCategory(key, focus = false) {
+      selectedShelf?.classList.remove("shelf-expanded");
+      selectedShelf = shelves.get(key) ?? null;
+      selectedShelf?.classList.add("shelf-expanded");
+      arcade.classList.toggle("arcade-category-tab-view",Boolean(selectedShelf));
+      for(const [id,button] of categoryButtons){
+        button.setAttribute("aria-selected",String(id===key));
+        button.tabIndex = id===key ? 0 : -1;
+      }
+      const button = categoryButtons.get(key);
+      categoryPanel.setAttribute("aria-labelledby",button.id);
+      for(const shelf of shelves.values())updateShelfControls(shelf);
+      syncCategoryEmpty();
+      if(focus)button.focus({preventScroll:true});
+    }
+
+    for(const [key,shelf] of [["all",null],...shelves]){
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.id = "category-tab-"+key;
+      tab.textContent = shelf ? shelf.querySelector("h2").textContent : "전체";
+      tab.setAttribute("role","tab");
+      tab.setAttribute("aria-controls",categoryPanel.id);
+      tab.addEventListener("click",()=>selectCategory(key));
+      categoryButtons.set(key,tab);categoryTabs.append(tab);
+    }
+    categoryTabs.addEventListener("keydown",event=>{
+      const keys=[...categoryButtons.keys()];
+      const index=[...categoryButtons.values()].indexOf(event.target);
+      if(index<0)return;
+      const next={ArrowLeft:(index+keys.length-1)%keys.length,ArrowRight:(index+1)%keys.length,Home:0,End:keys.length-1}[event.key];
+      if(next===undefined)return;
+      event.preventDefault();
+      selectCategory(keys[next],true);
+    });
+    selectCategory("all");
+
     function orderShelf(key, tiles) {
       const shelf=shelves.get(key), strip=shelf.querySelector(".shelf-strip");
       shelf.hidden=!tiles.length;
@@ -1614,22 +1670,20 @@
       const categoryOrder=shuffledCards.filter(card=>canShowGame(card.id));
       for(const card of gameCards)card.tile.hidden=!canShowGame(card.id);
       for(const category of ["arcade","puzzle","draw"])orderShelf(category,categoryOrder.filter(card=>card.category===category).map(card=>card.tile));
-      recommendationCount = havePlayCounts ? visible.length : 0;
-      const limit = expandedShelf?.dataset.shelf === "recommended" ? recommendationCount : 5;
-      const top=havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b),limit):[];
-      updateShelfControls(shelves.get("recommended"));
+      const top=havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b)):[];
       orderShelf("recommended",top.map((card,index)=>copyShelfCard(card,featured,"recommended",index+1)));
       const newGames = visible.filter(card => publishedGames?.get(newGameKey(card.id)) === true)
         .sort((a,b)=>titleOrder.compare(a.title,b.title));
       orderShelf("new",newGames.map(card => copyShelfCard(card,newTiles,"new")));
       reconcileShelfLikes(featured,top);
       reconcileShelfLikes(newTiles,newGames);
+      syncCategoryEmpty();
     }
 
     for(const strip of document.querySelectorAll(".shelf-strip")){
       let drag=null, suppress=false;
       strip.addEventListener("pointerdown", event=>{
-        if(expandedShelf||event.pointerType!=="mouse"||event.button!==0||event.target.closest("button,.arcade-like")||strip.scrollWidth<=strip.clientWidth)return;
+        if(expandedShelf||selectedShelf||event.pointerType!=="mouse"||event.button!==0||event.target.closest("button,.arcade-like")||strip.scrollWidth<=strip.clientWidth)return;
         suppress=false;drag={id:event.pointerId,x:event.clientX,scroll:strip.scrollLeft,started:false};
       });
       strip.addEventListener("pointermove",event=>{
@@ -1666,7 +1720,7 @@
           featured.get(id)?.likeButton?.updateCount(count);
           newTiles.get(id)?.likeButton?.updateCount(count);
         } else if (!likeButton) {
-          counter.textContent = "♡ 좋아요 · —";
+          updateLikeCounter(counter,null);
         }
       }
       sortGames();
@@ -1687,15 +1741,25 @@
         .then(({ recordPlay }) => recordPlay(id))
         .catch(error => console.warn("게임 입장을 집계하지 못했습니다.", error));
       link.addEventListener("auxclick", event => {
-        if (event.button === 1 && !event.defaultPrevented) void record();
+        if (event.button !== 1 || event.defaultPrevented) return;
+        if (!alreadyEntered(currentPlayer)) {
+          event.preventDefault();requestGameId(translate("게임을 시작하려면 게임 ID를 등록해 주세요."), navigate, link);
+        } else void record();
       });
       link.addEventListener("click", async event => {
         if (event.defaultPrevented) return;
+        if (!alreadyEntered(currentPlayer)) {
+          event.preventDefault();requestGameId(translate("게임을 시작하려면 게임 ID를 등록해 주세요."), navigate, link);
+          return;
+        }
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
           void record();
           return;
         }
         event.preventDefault();
+        void navigate();
+      });
+      async function navigate() {
         if (openingGame) return;
         openingGame = true;
         let deadline;
@@ -1705,7 +1769,7 @@
         ]);
         clearTimeout(deadline);
         window.location.assign(link.href);
-      });
+      }
     }
 
     for(const {link,id} of gameCards)bindGameLink(link,id);
@@ -1770,6 +1834,14 @@
     }
     const supportKey = "console-support";
     const supportLink = document.querySelector("#console-support");
+    const gateSupport = event=>{
+      if(event.type==="auxclick"&&event.button!==1)return;
+      if(alreadyEntered(currentPlayer))return;
+      event.preventDefault();
+      requestGameId(translate("후원하려면 게임 ID를 등록해 주세요."),()=>location.assign(supportLink.href),supportLink);
+    };
+    supportLink.addEventListener("click",gateSupport);
+    supportLink.addEventListener("auxclick",gateSupport);
     const supportToggle = document.querySelector("#admin-support-toggle");
     const supportFeedback = document.querySelector("#admin-support-status");
     supportToggle.addEventListener("change", async () => {
@@ -1928,10 +2000,10 @@
       }
     }
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && currentPlayer?.nickname) void updateNoticeBadge(currentPlayer.nickname);
+      if (!document.hidden) void updateNoticeBadge(currentPlayer?.nickname ?? "");
     });
     window.addEventListener("storage", event => {
-      if (event.key?.startsWith("sweet-arcade:read-notices:") && currentPlayer?.nickname) void updateNoticeBadge(currentPlayer.nickname);
+      if (event.key?.startsWith("sweet-arcade:read-notices:")) void updateNoticeBadge(currentPlayer?.nickname ?? "");
     });
 
     function showPlayer(player) {
@@ -1940,6 +2012,7 @@
       void updateNoticeBadge(player.nickname);
       const profileName = document.querySelector("#profile-id");
       profileName.textContent = player.nickname;
+      playerId.textContent = translate("게임 ID 수정");
       markSupporter(profileName, player.nickname);
       adminButton.hidden = !canPreview();
       applyVisibility();
@@ -1950,18 +2023,65 @@
     function alreadyEntered(player) { return Boolean(player?.uid && player.nickname); }
 
     window.addEventListener("pageshow", event => {
-      if (event.persisted) { shuffledCards = shuffleCards(gameCards); sortGames(); if (currentPlayer?.nickname) void updateNoticeBadge(currentPlayer.nickname); }
+      if (event.persisted) { shuffledCards = shuffleCards(gameCards); sortGames(); void updateNoticeBadge(currentPlayer?.nickname ?? ""); }
     });
-    function enter(player) {
-      shuffledCards = shuffleCards(gameCards);
-      sortGames();
-      showPlayer(player);
-      arcade.inert = false;
+    let pendingIntent, gateAnchor, playerConnection;
+    function closeGameId() {
+      if(gate.open)gate.close();
       gate.hidden = true;
-      document.querySelector("#profile-button").focus();
-      void refreshGameOrder();
-      void refreshLeaders();
+      pendingIntent = null;
+      entryPassword.value = "";
+      if(gateAnchor?.isConnected)gateAnchor.focus({preventScroll:true});
+      gateAnchor = null;
+    }
+    document.querySelector("#login-cancel").onclick = () => {if(!submit.disabled)closeGameId();};
+    gate.addEventListener("cancel",event=>{event.preventDefault();if(!submit.disabled)closeGameId();});
+
+    function requestGameId(message, action, anchor) {
+      if(alreadyEntered(currentPlayer)){action?.(currentPlayer);return;}
+      if(gate.open)return;
+      pendingIntent = { message, action };
+      gateAnchor = anchor;
+      status.textContent = message;
+      gate.hidden = false;
+      gate.showModal();
+      if(currentUid)showIdForm();
+      else {
+        gate.dataset.state = "loading";
+        form.hidden = true;
+        retry.hidden = true;
+        void connect();
+      }
+    }
+    function showIdForm() {
+      if(!gate.open)return;
+      gate.dataset.state = "entry";
+      retry.hidden = true;
+      form.hidden = false;
+      status.textContent = pendingIntent?.message ?? translate("게임 ID를 2~12자로 입력해 주세요.");
+      input.focus();
+    }
+
+    function enter(player) {
+      const action = pendingIntent?.action;
+      showPlayer(player);
+      closeGameId();
       if(!likeButtonsMounted)mountConsoleLikes(player);
+      void action?.(player);
+    }
+
+    function bindGuestLike(button,id) {
+      button.addEventListener("click",()=>{
+        const vote = async player => {
+          if(!likeMountPromise)mountConsoleLikes(player);
+          await likeMountPromise;
+          if(currentPlayer!==player)return;
+          const control = gameCards.find(card=>card.id===id)?.likeButton;
+          if(control?.toggle)await control.toggle();
+          else document.querySelector("#console-action-status").textContent = translate("좋아요를 저장하지 못했어요. 다시 눌러 주세요.");
+        };
+        requestGameId(translate("좋아요를 누르려면 게임 ID를 등록해 주세요."),vote,button);
+      });
     }
 
     function addConsoleLike(gameId,tile,player) {
@@ -1995,7 +2115,7 @@
 
     function mountConsoleLikes(player){
       likeButtonsMounted=true;
-      void import("./js/game-like-button.js?v=console-order").then(({mountLikeButton})=>{
+      likeMountPromise = import("./js/game-like-button.js?v=guest-console").then(({mountLikeButton})=>{
         if(currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname)return;
         mountLikeControl=mountLikeButton;
         for(const card of gameCards){
@@ -2006,6 +2126,7 @@
         sortGames();
       }).catch(error=>{
         likeButtonsMounted=false;
+        likeMountPromise=undefined;
         console.warn("좋아요 모듈을 열 수 없어요.",error);
       });
     }
@@ -2019,36 +2140,33 @@
       return null;
     }
 
-    async function connect() {
-      gate.dataset.state="loading";
-      retry.hidden = true;
-      form.hidden = true;
-      status.textContent = "게임 ID를 확인하고 있어요.";
-
-      try {
+    function connect() {
+      playerConnection ??= (async () => {
         auth = await import("./js/auth.js");
         currentUid = (await auth.initAuth()).uid;
         countPageVisit();
         watchMembers();
-        currentPlayer = await auth.getPlayer();
-        if (alreadyEntered(currentPlayer)) {
-          enter(currentPlayer);
-          void (await adminAuth()).getAdmin().then(admin => setAdminMode(Boolean(admin))).catch(() => {});
-          return;
+        void refreshGameOrder();
+        void refreshLeaders();
+        const savedPlayer = await auth.getPlayer();
+        if (alreadyEntered(savedPlayer)) {
+          enter(savedPlayer);
+          void adminAuth().then(module=>module.getAdmin()).then(admin=>setAdminMode(Boolean(admin))).catch(()=>{});
+        } else {
+          void updateNoticeBadge("");
+          showIdForm();
         }
-        input.value = currentPlayer?.nickname ?? "";
-        status.textContent = currentPlayer
-          ? "게임 ID를 확인하거나 수정한 뒤 입장하세요."
-          : "처음 입장하려면 게임 ID를 2~12자로 입력해 주세요.";
-        gate.dataset.state="entry";
-        form.hidden = false;
-      } catch (error) {
-        console.error("오락실 로그인 연결 실패", error);
-        status.textContent = "오락실에 연결하지 못했어요. 다시 연결해 주세요.";
-        gate.dataset.state="error";
+      })().catch(error => {
+        playerConnection = undefined;
+        currentUid = undefined;
+        console.error("오락실 연결 실패",error);
+        if(!gate.open)return;
+        status.textContent = translate("오락실에 연결하지 못했어요. 다시 연결해 주세요.");
+        gate.dataset.state = "error";
         retry.hidden = false;
         retry.focus();
-      }
+      });
+      return playerConnection;
     }
 
     form.addEventListener("submit", async event => {
@@ -2117,8 +2235,9 @@
     });
 
     playerId.addEventListener("click", () => {
-      if (!currentPlayer || editDialog.open) return;
+      if (editDialog.open) return;
       openMenu("");
+      if(!alreadyEntered(currentPlayer)){requestGameId(translate("게임 ID를 2~12자로 입력해 주세요."),null,document.querySelector("#profile-button"));return;}
       editInput.value = currentPlayer.nickname;
       editStatus.textContent = "게임 ID를 2~12자로 입력해 주세요.";
       editDialog.showModal();
@@ -2161,7 +2280,7 @@
       }
     });
 
-    retry.addEventListener("click", connect);
+    retry.addEventListener("click",()=>{gate.dataset.state="loading";retry.hidden=true;void connect();});
     void connect();
   </script>
 </body>

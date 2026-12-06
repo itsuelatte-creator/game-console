@@ -422,7 +422,7 @@ async function loadBoard() {
 }
 async function connect() {
   try {
-    const [auth, service] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=admin-no-rank")]);
+    const [auth, service] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=guest-console")]);
     const player = await auth.getPlayer();
     if (player) {
       rankings = service;

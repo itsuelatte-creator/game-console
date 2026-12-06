@@ -180,7 +180,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
   });
 
   function connect(){
-    session??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=admin-no-rank")])
+    session??=Promise.all([import("../js/auth.js"),import("../js/ranking.js?v=guest-console")])
       .then(async ([auth,ranks])=>({player:await auth.getPlayer(),ranks}))
       .catch(error=>{session=undefined;throw error;});
     return session;

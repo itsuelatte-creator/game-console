@@ -6,7 +6,7 @@ const canvas = el("stack-canvas"), ctx = canvas.getContext("2d");
 const board = el("board"), result = el("result");
 let rankingModule;
 function rankingAPI() {
-  rankingModule ??= import("../js/arcade-ranking-panel.js?v=timed-stage").catch(error => {
+  rankingModule ??= import("../js/arcade-ranking-panel.js?v=guest-console").catch(error => {
     rankingModule = undefined;
     throw error;
   });
@@ -230,7 +230,7 @@ async function commit(entry) {
   entry.score=score;
   el("save-status").textContent="기록을 저장하고 있어요.";
   try {
-    const { saveScore } = await import("../js/ranking.js?v=admin-no-rank");
+    const { saveScore } = await import("../js/ranking.js?v=guest-console");
     const saved=await saveScore(game,score,entry.id);
     if(run!==entry || mode!=="result") return;
     el("save-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":"";
@@ -244,7 +244,7 @@ async function commit(entry) {
 }
 async function showPersonal(entry) {
   try {
-    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=admin-no-rank");
+    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=guest-console");
     const [best,rank] = await Promise.all([getMyBest(game),getMyRank(game)]);
     if(run===entry && result.open && rank!==null)
       el("end-personal").textContent="내 최고 기록 "+formatStackScore(best)+" · 내 순위 "+rank+"위";

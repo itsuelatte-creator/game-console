@@ -995,7 +995,7 @@
   let saving = false;
 
   function connectRankings() {
-    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=admin-no-rank")])
+    connection ??= Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=guest-console")])
       .then(async ([auth, rankings]) => ({ player: await auth.getPlayer(), rankings }))
       .catch(error => { connection = undefined; throw error; });
     return connection;

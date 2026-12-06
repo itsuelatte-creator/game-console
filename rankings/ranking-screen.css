@@ -124,3 +124,5 @@ body.ranking-screen[data-arcade-theme]{
 
 .ranking-screen header{display:grid;grid-template-columns:clamp(42px,8vw,50px) minmax(0,1fr) clamp(42px,8vw,50px);gap:5px}
 .ranking-screen header h1{text-align:center}
+
+.podium-name{margin-bottom:7px}

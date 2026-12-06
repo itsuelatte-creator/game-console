@@ -606,7 +606,7 @@ async function saveResult() {
 async function connectPlayer() {
   startButtons.forEach(button => { button.disabled = true; });
   try {
-    const [auth, rankings] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=admin-no-rank")]);
+    const [auth, rankings] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=guest-console")]);
     const player = await auth.getPlayer();
     if (!player) {
       playerStatus.textContent = "오락실 메인에서 게임 ID를 먼저 등록해 주세요.";

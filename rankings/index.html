@@ -2,18 +2,18 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>실시간 게임 랭킹 정보 · 달콤한 오락실</title>
+<title>실시간 랭킹 · 달콤한 오락실</title>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=champion-podium"></script><link rel="stylesheet" href="./ranking-screen.css?v=timed-stage">
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=short-ranking"></script><link rel="stylesheet" href="./ranking-screen.css?v=short-ranking">
 <link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
 <body data-arcade-theme="stars" class="ranking-screen">
 <main>
-<header><a href="../" class="arcade-back" aria-label="이전" title="이전"></a><h1><span aria-hidden="true">🏆</span> <span>실시간 게임 랭킹 정보</span></h1></header>
+<header><a href="../" class="arcade-back" aria-label="이전" title="이전"></a><h1><span aria-hidden="true">🏆</span> <span>실시간 랭킹</span></h1></header>
 <div id="tabs" role="tablist" aria-label="랭킹을 확인할 게임"></div>
 <div id="panel" role="tabpanel"></div>
 </main>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=timed-stage";
+import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=guest-console";
 import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible, previewGameId } from "../js/game-visibility-policy.mjs";
 import { getPlayer } from "../js/auth.js";
@@ -117,16 +117,15 @@ function makeChampionsPanel(){
     status.textContent = "랭킹을 불러오는 중이에요.";
     const results = await Promise.allSettled(games.map(async ([id,title]) => ({ title, leader:await getGameLeaderRow(id) })));
     if (version !== request) return;
-    const titlesByPlayer = new Map();
+    const medalsByPlayer = new Map();
     for (const result of results) {
       if (result.status !== "fulfilled" || !result.value.leader) continue;
       const { title, leader } = result.value;
       list.append(makeCard(title,leader));
-      if(!titlesByPlayer.has(leader.nickname))titlesByPlayer.set(leader.nickname,[]);
-      titlesByPlayer.get(leader.nickname).push(title);
+      medalsByPlayer.set(leader.nickname,(medalsByPlayer.get(leader.nickname) ?? 0)+1);
     }
-    const winners = [...titlesByPlayer].sort((a,b)=>b[1].length-a[1].length||alphabet.compare(a[0],b[0])).slice(0,3);
-    winners.forEach(([nickname,titles],index)=>{
+    const winners = [...medalsByPlayer].sort((a,b)=>b[1]-a[1]||alphabet.compare(a[0],b[0])).slice(0,3);
+    winners.forEach(([nickname,count],index)=>{
       const row = element("li","podium-card");
       row.dataset.place = String(index+1);
       const badge = element("span","podium-rank",String(index+1)+"위");
@@ -134,7 +133,7 @@ function makeChampionsPanel(){
       crown.setAttribute("aria-hidden","true");
       const name = element("strong","podium-name",nickname);
       markSupporter(name,nickname);
-      row.append(crown,badge,name,element("p","podium-games",titles.join(" · ")),element("span","podium-total","🥇 "+titles.length+"관왕"));
+      row.append(crown,badge,name,element("span","podium-total","🥇 "+count+"관왕"));
       topThree.append(row);
     });
     podium.hidden = winners.length===0;
