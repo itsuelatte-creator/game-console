@@ -2281,6 +2281,14 @@
     });
 
     retry.addEventListener("click",()=>{gate.dataset.state="loading";retry.hidden=true;void connect();});
+    const challengeParams = new URLSearchParams(location.search);
+    const challengeId = challengeParams.get("challenge"), challengeGame = challengeParams.get("game");
+    if(["brick-breaker","whackamole","reaction-test"].includes(challengeGame) && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(challengeId ?? "")){
+      history.replaceState(history.state,"",new URL("./",location.href));
+      requestGameId("친구에게 도전하려면 게임 ID를 등록해 주세요.",()=>{
+        location.assign("./"+challengeGame+"/?challenge="+encodeURIComponent(challengeId));
+      },document.querySelector("#profile-button"));
+    }
     void connect();
   </script>
 </body>

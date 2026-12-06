@@ -2264,7 +2264,9 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
 
       try {
         const { rankings } = await connectRankings();
-        const result = await rankings.saveScore(GAME_ID, pendingRun.score, pendingRun.id);
+        const run=pendingRun;
+        const result = await rankings.saveScore(GAME_ID, run.score, run.id);
+        if(!result.excluded && run.score>0 && overlayEnd.classList.contains("show"))window.dispatchEvent(new CustomEvent("arcade-challenge-run",{detail:run}));
         pendingSaved = true;
         if (overlayEnd.classList.contains("show")) void renderRank(endRanking);
         best = result.bestScore;
@@ -2362,7 +2364,7 @@ installGameNavigation("whackamole", {"likeAnchor":"#btnStart","how":"btnHow","ra
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 <script>document.body.append(document.querySelector(".arcade-corner-home"));</script>
-</body>
+<link rel="stylesheet" href="../challenge/challenge.css?v=1"><script type="module" src="../challenge/game.js?v=1"></script></body>
 </html>
 
 
