@@ -141,10 +141,6 @@ main.wrap{padding-top:max(24px,calc(env(safe-area-inset-top) + 14px))}
 
 /* Neon console */
 .console-toolbar .console-brand{display:flex;align-items:center;gap:clamp(4px,1vw,12px);white-space:nowrap;min-width:0;font-size:clamp(16px,4.7vw,50px);letter-spacing:-.065em;background:none;-webkit-text-fill-color:initial}
-.console-brand span{color:#e2c5fc;-webkit-text-stroke:.45px #ffeaff;text-shadow:0 0 .12em #fff5ff,0 0 .33em #e964ff,0 0 .58em #646bfc}
-.console-brand svg{width:1.28em;flex:none;overflow:visible;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.brand-base{stroke:#89dfff;filter:drop-shadow(0 0 3px #1caeff)}
-.brand-stick{stroke:#ffa4da;filter:drop-shadow(0 0 3px #ff3698)}
 .console-top.console-toolbar{--top-height:clamp(28px,8vw,52px);gap:5px}
 .console-toolbar .console-tools {gap:clamp(3px,1vw,9px)}
 .console-toolbar .console-tools .console-tool {display:grid;place-items:center;min-width:var(--top-height);padding:0;border:1px solid #72628c;border-radius:clamp(8px,2vw,15px);background:linear-gradient(155deg,#252141,#100f27 75%);box-shadow:inset 0 1px 2px #d4c8ff40,inset 0 -2px 5px #60589540;color:#fff3ff}
@@ -171,7 +167,6 @@ main.wrap{padding-top:max(24px,calc(env(safe-area-inset-top) + 14px))}
 
 
 .console-toolbar .console-brand{font-size:clamp(15px,4.45vw,50px);filter:none}
-.console-brand span{color:#cfb5ee;-webkit-text-stroke:0;text-shadow:0 0 .28em #b367e780}
 .console-top.console-toolbar{--top-height:clamp(26px,7.6vw,52px)}
 .hero-title-row{position:relative;justify-content:center;min-height:32px}
 .hero-title-row .console-account{position:absolute;right:0;margin:0}
@@ -181,3 +176,34 @@ main.wrap{padding-top:max(24px,calc(env(safe-area-inset-top) + 14px))}
 #notice-new{position:absolute;top:12%;right:12%;width:8px;height:8px;border-radius:50%;background:#ff4262;box-shadow:0 0 0 1px #371228,0 0 6px #ff466a}
 @media(prefers-reduced-motion:reduce){.console-coffee::after{animation:none}}
 @media(max-width:360px){.console-toolbar .console-tools{gap:2px}.console-toolbar .console-brand{font-size:15px}}
+
+.console-brand svg {
+  width:1.42em;flex:none;overflow:visible;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.console-brand .brand-base {--tube:#72e4ce;--tube-core:#d9fff3}
+.console-brand .brand-stick {--tube:#fa8e80;--tube-core:#ffe0d7}
+.console-brand svg g {filter:drop-shadow(0 0 3px var(--tube))}
+.console-brand svg use:first-child {stroke:var(--tube);stroke-width:2.55}
+.console-brand svg use:last-child {stroke:var(--tube-core);stroke-width:1.04}
+.console-brand span {
+  color:#f5bcba;font-weight:800;letter-spacing:-.065em;
+  background-image:linear-gradient(95deg,#f79789 6%,#f4a3b3 32%,#cbb5fa 60%,#a5eddd 98%);
+  background-clip:text;-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;-webkit-text-stroke:.028em #fff1f0a6;
+  filter:drop-shadow(-.05em 0 .17em #ff9b7855) drop-shadow(.06em 0 .2em #a7efda55);
+}
+html:not([lang=ko]) .console-toolbar .console-brand {font-size:clamp(14px,4vw,46px)}
+@media(forced-colors:active){
+  .console-brand span{background:none;filter:none;-webkit-text-fill-color:CanvasText;-webkit-text-stroke:0}
+  .console-brand svg use{stroke:CanvasText}
+}
+
+.console-top.console-toolbar {--top-height:clamp(32px,9.5vw,58px)}
+.console-toolbar .console-tools {flex-wrap:nowrap}
+.console-toolbar .console-tool svg {width:58%;height:58%}
+.hero-title-row .console-stats {font-size:clamp(13px,3.7vw,21px);line-height:1.3}
+@media(max-width:360px){
+  .console-toolbar .console-brand {font-size:14px}
+  .console-toolbar .console-tools {gap:2px}
+}

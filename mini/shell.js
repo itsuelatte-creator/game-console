@@ -1,4 +1,4 @@
-import { catalog } from "./catalog.mjs?v=game-icons";
+import { catalog, miniScoreText } from "./catalog.mjs?v=game-icons";
 import { laser, pairs, merge, mazeGame } from "./puzzles.js?v=dec06";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec06";
 
@@ -16,7 +16,7 @@ const boardHeading=el("rank-intro"), boardResult=el("rank-result");
 let session, run, audio;
 const rankingId=gameId==="lights-maze"?"mini-maze":gameId;
 function addLikes(container){
-  void import("../js/game-like-button.js?v=admin-login").then(({mountLikeButton})=>mountLikeButton(gameId,container)).catch(()=>{
+  void import("../js/game-like-button.js?v=glass-result").then(({mountLikeButton})=>mountLikeButton(gameId,container,{intro:true})).catch(()=>{
     const unavailable=node("button","좋아요","mini-button");unavailable.disabled=true;
     unavailable.title="좋아요 서비스를 불러오지 못했어요.";
     container.append(unavailable);
@@ -126,13 +126,18 @@ function createUI(controller){
 function showResult(score,text,id=crypto.randomUUID()){
   run={ score,text,id,game:rankingId };
   el("result-text").textContent=text;
+  el("finish-score").textContent=miniScoreText(rankingId,score).split(" · ")[0];
+  const stage=text.match(/(?:라운드|단계)\s*(\d+)|([\d,]+)단계/);
+  el("finish-stage").textContent=stage ? (stage[1] ?? stage[2])+"단계" : "—";
+  el("finish-rank").textContent="—";
+  el("finish-personal").textContent="";
   el("result-status").textContent="";
   el("placement").textContent="";
 
 
   dialog.showModal();
   if(score>0) void persist(run);
-  else void showRanking(boardResult,rankingId);
+  else { void showRanking(boardResult,rankingId); void showPersonal(run); }
 }
 async function persist(entry){
 el("result-status").textContent="기록을 저장하고 있어요.";
@@ -141,6 +146,7 @@ el("result-status").textContent="기록을 저장하고 있어요.";
     const saved=await saveScore(entry.game,entry.score,entry.id);
     if(run!==entry||!dialog.open)return;
     el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);
+    if(!saved.excluded)void showPersonal(entry);
     if(entry.game==="reaction-test"&&!saved.excluded){
       const [ahead,total]=await Promise.all([countRankingRecords(entry.game,entry.score+1),countRankingRecords(entry.game,1)]);
       if(run===entry&&dialog.open&&total>0)el("placement").textContent="등록 기록 "+total+"건 중 상위 "+Math.ceil(100*(ahead+1)/total)+"%";
@@ -150,6 +156,14 @@ el("result-status").textContent="기록을 저장하고 있어요.";
     el("result-status").textContent="기록 저장 또는 순위 확인에 실패했어요.";
     void showRanking(boardResult,entry.game);
   }
+}
+async function showPersonal(entry) {
+  try {
+    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=admin-no-rank");
+    const [best,rank] = await Promise.all([getMyBest(entry.game),getMyRank(entry.game)]);
+    if(run===entry && dialog.open && rank!==null)
+      el("finish-personal").textContent="내 최고 기록 "+miniScoreText(entry.game,best)+" · 내 순위 "+rank+"위";
+  } catch {}
 }
 async function shareText(title,text){
   const url=new URL("./",location.href).href;
@@ -189,7 +203,7 @@ function saveImage(title,text){
 el("start").onclick=start;
 el("restart").onclick=start;
 window.addEventListener("arcade-run-rank",event=>{
-  if(dialog.open&&event.detail.gameId===run?.game&&event.detail.score===run.score&&run.game!=="reaction-test")el("placement").textContent="달성 순위 "+event.detail.rank+"위";
+  if(dialog.open&&event.detail.gameId===run?.game&&event.detail.score===run.score)el("finish-rank").textContent=event.detail.rank+"위";
 });
 dialog.addEventListener("close",()=>{
   if(session?.signal.aborted){play.hidden=true;intro.hidden=false;el("play-home").hidden=true;if(gameId!=="daily-tarot")void showRanking(boardHeading,rankingId);}

@@ -1,4 +1,4 @@
-import { mountLikeButton } from "./game-like-button.js?v=admin-login";
+import { mountLikeButton } from "./game-like-button.js?v=glass-result";
 
 const games = {
   galaga: ["추억의 갤러그","비행기를 좌우로 움직이며 적을 맞히세요. PC는 방향키와 스페이스바, 휴대폰은 드래그와 자동 발사를 사용해요."],
@@ -68,13 +68,14 @@ export function installGameNavigation(gameId, options = {}) {
     if(start&&!start.disabled)start.focus();
   });
   play.classList.add("arcade-start");
-  actions.append(play);mountLikeButton(gameId,actions);
-  const introHome=make("a","홈");
-  introHome.classList.add("arcade-flow-intro-home");
+  actions.append(play);mountLikeButton(gameId,actions,{intro:true});
+  const introHome=make("a","");
+  introHome.setAttribute("aria-label","이전");
+  introHome.title="이전";
+  introHome.className="arcade-flow-intro-home arcade-back";
   const ranks=document.createElement("div");
   ranks.className="arcade-flow-ranks";
-  actions.append(introHome);
-  intro.append(heading,copy,actions,ranks);
+  intro.append(introHome,heading,copy,actions,ranks);
   intro.addEventListener("cancel",event=>event.preventDefault());
   stopGameEvents(intro);
   document.body.append(intro);
@@ -109,7 +110,7 @@ export function installGameNavigation(gameId, options = {}) {
     }));
     const end=panel.id==="gameOverOverlay"||panel.id==="overlayEnd";
     const endHome=make("a","홈");endHome.classList.add("arcade-result-home");
-    mountLikeButton(gameId,row);row.append(endHome);
+    mountLikeButton(gameId,row,{intro:true});row.append(endHome);
     if(!(end&&gameId==="zodiac-run")){
       const button=make("button","닫기",close);
       button.classList.add("arcade-result-close");
@@ -150,6 +151,8 @@ export function installGameNavigation(gameId, options = {}) {
     original?.classList.add("arcade-native-result-part");
     content.prepend(box);
     for(const list of panel.querySelectorAll("ol,.rank-list,.rankList,.rank-rows")){
+      const personal = list.parentElement.querySelector(":scope > p[id*=personal],:scope > p[id*=Personal]");
+      if(personal && (personal.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING))list.after(personal);
       list.tabIndex=0;list.setAttribute("aria-label","랭킹 최대 10개. 아래로 스크롤해 더 볼 수 있어요.");
     }
   }

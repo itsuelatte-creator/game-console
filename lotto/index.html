@@ -416,11 +416,11 @@
   </style>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <script src="../js/arcade-clock.js"></script>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
 <body data-arcade-theme="lotto">
   <div class="wrap">
     <div class="card" role="application" aria-label="로또번호 생성기">
-      <header>
+      <nav class="arcade-back-nav" aria-label="페이지 이동"><a class="arcade-back" href="../" aria-label="이전" title="이전"></a></nav><header class="arcade-direct-intro">
         
         <h1>로또 번호 생성기</h1>
         <div class="sub">1부터 45까지 중복 없는 번호 6개를 무작위로 뽑아요.</div>
@@ -661,7 +661,7 @@
 
     reset();
   </script>
-<script>document.querySelector("#btnGen").parentElement.insertAdjacentHTML("beforeend", '<a class="arcade-standard arcade-corner-home" href="../">홈</a>');</script>
+
 </body>
 </html>
 

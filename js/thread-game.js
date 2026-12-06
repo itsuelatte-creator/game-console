@@ -1,5 +1,5 @@
 import { createPuzzle, intersections, suggestedMove } from "./thread-puzzle.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=dec06";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=neon-back";
 
 import { threadStages as stages, threadStageLimit as limit, threadRankMinimum as stride, formatThreadScore as record, encodeThreadScore } from "./thread-score.mjs";
 

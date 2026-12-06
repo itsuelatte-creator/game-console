@@ -5,7 +5,7 @@ let playerPromise;
 const gameStates = new Map();
 const observers = new Map();
 
-export function mountLikeButton(gameId, container, { onChange, player, initialCount, compact = false } = {}) {
+export function mountLikeButton(gameId, container, { onChange, player, initialCount, compact = false, intro = false } = {}) {
   const host = document.createElement("div");
   host.className = "arcade-like";
   const root = host.attachShadow({ mode: "open" });
@@ -27,6 +27,12 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
       .compact button{min-height:35px;min-width:44px;padding:0 6px;border:0;background:transparent;box-shadow:none;color:#fff}
       .compact button[aria-pressed="true"]{color:#fff;background:transparent;box-shadow:none}
       .compact .count{padding:0 2px;font-size:15px;color:#f4eafa}.compact .heart{color:#ff537d;text-shadow:0 0 6px #ff456c;font-size:22px}.compact button[aria-pressed="true"] .heart{color:#ffb5ce;text-shadow:0 0 12px #ff6da6}
+${intro ? `
+      button{min-height:var(--intro-button-height,46px);border-radius:999px;padding:0 clamp(8px,2vw,16px);background:linear-gradient(145deg,#382041,#21102e);border:1px solid #fa74dd;box-shadow:inset 0 0 0 2px #ff98e82b,0 0 12px #fa58ca5e;color:#ffd1f5}
+      .heart{color:#ff83e3;font-size:1.45rem;text-shadow:0 0 7px #ff60d6}
+      .count{font-size:clamp(.86rem,2.8vw,1.08rem);padding:0 1px;color:inherit}
+      p{max-width:13rem}
+` : ""}
     </style>
     <div class="${compact ? "compact" : ""}"><button type="button" aria-label="좋아요" aria-pressed="false" disabled><span class="heart" aria-hidden="true">♡</span><span class="count">—</span></button>
 

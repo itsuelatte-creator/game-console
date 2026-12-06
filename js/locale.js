@@ -10,6 +10,8 @@ export function setLanguage(code) {
 }
 
 const dictionary = new Map([
+["실시간 게임 랭킹 정보","Live Game Rankings","リアルタイムゲームランキング","实时游戏排行榜"],
+["게임별 1등","Game Leaders","ゲーム別1位","各游戏第一名"],
 ["달콤한 오락실","Sweet Arade","Sweet Arade","Sweet Arade"],
 ["오락실","Arcade","ゲームセンター","游戏厅"],
 ["홈","Home","ホーム","首页"],
