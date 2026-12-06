@@ -1,6 +1,10 @@
 import { db } from "../js/firebase-config.js";
 import { listNotices } from "./data.js";
 
+import { getPlayer } from "../js/auth.js";
+import { markNoticeRead } from "./read-state.mjs";
+
+const player = getPlayer().catch(() => null);
 const list = document.querySelector("#notices");
 const status = document.querySelector("#status");
 try {
@@ -8,6 +12,9 @@ try {
   for (const notice of notices) {
     const item = document.createElement("details");
     item.className = "notice-card";
+    item.addEventListener("toggle", async () => {
+      if (item.open) markNoticeRead((await player)?.nickname, notice.id);
+    });
     const summary = document.createElement("summary");
     const title = document.createElement("strong");
     const content = document.createElement("p");

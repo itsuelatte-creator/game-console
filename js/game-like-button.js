@@ -26,7 +26,7 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
       button[aria-pressed="true"] .heart{color:#ffe0f0}
       .compact button{min-height:35px;min-width:44px;padding:0 6px;border:0;background:transparent;box-shadow:none;color:#fff}
       .compact button[aria-pressed="true"]{color:#fff;background:transparent;box-shadow:none}
-      .compact .count{padding:0 2px;font-size:15px;color:#f4eafa}.compact .heart{color:#ff6e9b;text-shadow:0 0 8px #ff559a;font-size:22px}.compact button[aria-pressed="true"] .heart{color:#ffb5ce;text-shadow:0 0 12px #ff6da6}
+      .compact .count{padding:0 2px;font-size:15px;color:#f4eafa}.compact .heart{color:#ff537d;text-shadow:0 0 6px #ff456c;font-size:22px}.compact button[aria-pressed="true"] .heart{color:#ffb5ce;text-shadow:0 0 12px #ff6da6}
     </style>
     <div class="${compact ? "compact" : ""}"><button type="button" aria-label="좋아요" aria-pressed="false" disabled><span class="heart" aria-hidden="true">♡</span><span class="count">—</span></button>
 
@@ -39,12 +39,11 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
     count.textContent = value == null ? "—" : value > 99 ? "99+" : String(value);
     button.setAttribute("aria-label", value == null ? "좋아요" : "좋아요 "+value+"개");
   }
-  if (compact) icon.textContent = "♥";
   updateCount(initialCount);
   function render(next) {
     state = next;
     button.setAttribute("aria-pressed", String(next.liked));
-    icon.textContent = next.liked || compact ? "♥" : "♡";
+    icon.textContent = next.liked ? "♥" : "♡";
     updateCount(next.count);
   }
   function publish(next) {

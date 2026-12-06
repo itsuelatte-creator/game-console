@@ -49,9 +49,15 @@ export function makeRankingPanel(game){
   return {panel,refresh};
 }
 
-export async function getGameLeader(game){
-  const [leader]=await getRanking(rankingId(game),1);
-  return leader&&displayScore(game,leader.score)!==null?leader.nickname:null;
+export async function getGameLeaderRow(game) {
+  const [leader] = await getRanking(rankingId(game), 1);
+  if (!leader) return null;
+  const score = displayScore(game, leader.score);
+  return score === null ? null : { nickname: leader.nickname, score };
+}
+
+export async function getGameLeader(game) {
+  return (await getGameLeaderRow(game))?.nickname ?? null;
 }
 
 export function getGameRankingCount(game) {
