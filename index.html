@@ -890,7 +890,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=dec07"><script type="module" src="./js/locale.js?v=new-games"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=dec07"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=dec07"><script type="module" src="./js/locale.js?v=new-games"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=drag-both"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -1745,27 +1745,41 @@
       syncCategoryEmpty();
     }
 
-    for(const strip of document.querySelectorAll(".shelf-strip")){
-      let drag=null, suppress=false;
-      strip.addEventListener("pointerdown", event=>{
-        if(expandedShelf||selectedShelf||event.pointerType!=="mouse"||event.button!==0||event.target.closest("button,.arcade-like")||strip.scrollWidth<=strip.clientWidth)return;
-        suppress=false;drag={id:event.pointerId,x:event.clientX,scroll:strip.scrollLeft,started:false};
-      });
-      strip.addEventListener("pointermove",event=>{
-        if(!drag||drag.id!==event.pointerId)return;
-        const dx=event.clientX-drag.x;
-        if(!drag.started&&Math.abs(dx)>6){drag.started=true;strip.setPointerCapture(event.pointerId);strip.classList.add("shelf-dragging");}
-        if(drag.started){event.preventDefault();strip.scrollLeft=drag.scroll-dx;}
-      });
+    for(const {strip} of shelfControls.values()){
+      const rail=strip.parentElement;
+      let drag=null, suppressClick=false;
+      rail.addEventListener("pointerdown",event=>{
+        if(!event.isPrimary||event.button!==0)return;
+        suppressClick=false;
+        if(expandedShelf||selectedShelf||strip.scrollWidth<=strip.clientWidth+2)return;
+        drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:strip.scrollLeft,active:false};
+      },true);
+      window.addEventListener("pointermove",event=>{
+        if(drag?.id!==event.pointerId)return;
+        const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
+        if(!drag.active){
+          if(Math.max(Math.abs(dx),Math.abs(dy))<=7)return;
+          if(Math.abs(dy)>=Math.abs(dx)){drag=null;return;}
+          drag.active=true;
+          rail.setPointerCapture(event.pointerId);
+          strip.classList.add("shelf-dragging");
+        }
+        if(event.cancelable)event.preventDefault();
+        strip.scrollLeft=drag.left-dx;
+      },{passive:false});
       function finish(event){
-        if(!drag||drag.id!==event.pointerId)return;
-        suppress=drag.started;drag=null;strip.classList.remove("shelf-dragging");
-        if(suppress)setTimeout(()=>{suppress=false;},0);
+        if(drag?.id!==event.pointerId)return;
+        suppressClick=drag.active;
+        drag=null;
+        strip.classList.remove("shelf-dragging");
       }
-      strip.addEventListener("pointercancel",finish);
-      window.addEventListener("pointerup",finish);
-      strip.addEventListener("dragstart",event=>event.preventDefault());
-      strip.addEventListener("click",event=>{if(suppress){event.preventDefault();event.stopImmediatePropagation();}},true);
+      for(const type of ["pointerup","pointercancel"])window.addEventListener(type,finish,true);
+      rail.addEventListener("lostpointercapture",finish);
+      rail.addEventListener("dragstart",event=>event.preventDefault());
+      rail.addEventListener("click",event=>{
+        if(!suppressClick||event.detail===0)return;
+        suppressClick=false;event.preventDefault();event.stopImmediatePropagation();
+      },true);
     }
     async function refreshGameOrder() {
       const version = ++orderRequest;
