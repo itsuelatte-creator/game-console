@@ -2,36 +2,24 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>게임 랭킹 · 달콤한 오락실</title>
+<title>실시간 게임 랭킹 정보 · 달콤한 오락실</title>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100dvh;color:#fff;font:15px system-ui,sans-serif}
-main{width:min(100% - 22px,650px);margin:auto;padding:22px 0 40px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:clamp(25px,6vw,40px);letter-spacing:-.04em}
-#tabs{display:flex;overflow-x:auto;gap:6px;padding:6px 3px 12px}
-[role=tab]{white-space:nowrap;cursor:pointer}
-[role=tab]{border:1px solid #8797c36b;color:#d3dcf4}
-[role=tab][aria-selected=true]{background:linear-gradient(145deg,#e9dcff,#95dcf6);color:#14213c;font-weight:900;border:1px solid #fff;box-shadow:0 2px 0 #c3f3ff,0 0 14px #95d8ff89}
-[role=tab]:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#panel{margin-top:8px}
-#panel .arcade-inline-ranking ol{max-height:none}
-</style>
-<style>#tabs button[aria-selected=true]{background:#a7ebff!important;color:#152849!important;border:1px solid #d4f7ff!important;box-shadow:inset 0 -3px #3896d6,0 2px 12px #4ec8ff6b!important}#tabs button[aria-selected=false]{background:#202942!important;color:#d7def4!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script></head>
-<body data-arcade-theme="stars">
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=ranking-glass"></script><link rel="stylesheet" href="./ranking-screen.css?v=glass">
+</head>
+<body data-arcade-theme="stars" class="ranking-screen">
 <main>
-<header><h1>게임 랭킹</h1><a class="arcade-standard" href="../">홈</a></header>
+<header><h1><span aria-hidden="true">🏆</span> <span>실시간 게임 랭킹 정보</span></h1><a class="arcade-standard ranking-home" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8m-2-1v10h-5v-6h-4v6H5V10"/></svg><span>홈</span></a></header>
 <div id="tabs" role="tablist" aria-label="랭킹을 확인할 게임"></div>
 <div id="panel" role="tabpanel"></div>
 </main>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount } from "../js/arcade-ranking-panel.js?v=dec06";
+import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=champions";
 import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible, previewGameId } from "../js/game-visibility-policy.mjs";
 import { getPlayer } from "../js/auth.js";
 import { getAdmin } from "../js/admin-auth.js";
+import { rankCard } from "../js/rank-card.js?v=rank-columns";
+const champions = ["game-champions", "게임별 1등"];
 const catalog=[["light-reflection","빛의 반사"],["sweet-target","과녁 맞추기"],["number-merge","2048"],["tile-pairs","같은 그림 찾기"],["mini-maze","미니 미로"],["reaction-test","반응속도"],["rps-streak","가위바위보"],["timing-stack","타이밍 스택"],["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
 const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel");
 const [visibility,player,admin]=await Promise.allSettled([getGameVisibility(),getPlayer(),getAdmin()]);
@@ -42,7 +30,7 @@ const views=new Map(), buttons=new Map(), counts=new Map();
 const alphabet=new Intl.Collator("ko");
 let activeId;
 games.sort((a,b)=>alphabet.compare(a[1],b[1]));
-for(const [id,title] of games){
+for(const [id,title] of [champions,...games]){
   const button=document.createElement("button");
   button.type="button";button.className="arcade-standard";button.id="tab-"+id;
   button.setAttribute("role","tab");button.setAttribute("aria-controls","panel");button.textContent=title;
@@ -57,16 +45,17 @@ function select(id, focus=false){
     tab.setAttribute("aria-selected",String(game===id));tab.tabIndex=game===id?0:-1;
   }
   panel.setAttribute("aria-labelledby",button.id);
-  if(!views.has(id))views.set(id,makeRankingPanel(id));
+  if(!views.has(id))views.set(id,id===champions[0]?makeChampionsPanel():makeRankingPanel(id));
   const view=views.get(id);
   panel.replaceChildren(view.panel);void view.refresh();
   if(focus)button.focus();
 }
 tabs.addEventListener("keydown",event=>{
-  const index=games.findIndex(([id])=>buttons.get(id)===event.target);
+  const ordered = [champions,...games];
+  const index=ordered.findIndex(([id])=>buttons.get(id)===event.target);
   if(index<0)return;
-  const next={ArrowLeft:(index+games.length-1)%games.length,ArrowRight:(index+1)%games.length,Home:0,End:games.length-1}[event.key];
-  if(next!==undefined){event.preventDefault();select(games[next][0],true);}
+  const next={ArrowLeft:(index+ordered.length-1)%ordered.length,ArrowRight:(index+1)%ordered.length,Home:0,End:ordered.length-1}[event.key];
+  if(next!==undefined){event.preventDefault();select(ordered[next][0],true);}
 });
 async function orderByRecords(){
   tabs.setAttribute("aria-busy","true");
@@ -77,9 +66,38 @@ async function orderByRecords(){
   tabs.append(...games.map(([id])=>buttons.get(id)));
   tabs.removeAttribute("aria-busy");
   if(tabs.contains(focused))focused.focus({preventScroll:true});
-  if(!activeId)select(games[0][0]);
+  
 }
-if(games.length){buttons.get(games[0][0]).tabIndex=0;void orderByRecords();}
+function makeChampionsPanel(){
+  const panel = document.createElement("section"), list = document.createElement("ol"), status = document.createElement("p");
+  panel.className = "arcade-inline-ranking champions-panel";
+  status.setAttribute("role","status");
+  const heading = document.createElement("h2");
+  heading.textContent = "게임별 1등";
+  panel.append(heading,status,list);
+  let request = 0;
+  return { panel, async refresh() {
+    const version = ++request;
+    list.replaceChildren();
+    status.textContent = "랭킹을 불러오는 중이에요.";
+    const results = await Promise.allSettled(games.map(async ([id,title]) => ({ title, leader:await getGameLeaderRow(id) })));
+    if (version !== request) return;
+    for (const result of results) {
+      if (result.status !== "fulfilled" || !result.value.leader) continue;
+      const { title, leader } = result.value;
+      const row = document.createElement("li"), name = document.createElement("span");
+      rankCard(row,1,leader.nickname,leader.score);
+      name.className = "champion-game";
+      name.textContent = title;
+      row.insertBefore(name,row.querySelector(".arcade-rank-id"));
+      list.append(row);
+    }
+    status.textContent = results.some(result => result.status === "rejected") ? "일부 랭킹을 불러오지 못했어요." :
+      list.childElementCount ? "" : "아직 등록된 기록이 없어요.";
+  }};
+}
+select(champions[0]);
+if(games.length) void orderByRecords();
 </script>
 </body>
 </html>

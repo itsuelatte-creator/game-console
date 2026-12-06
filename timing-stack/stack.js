@@ -1,4 +1,4 @@
-import { BASE_Y, HEIGHT, ROW, WIDTH, newStack, advanceStack, placeBlock, encodeStackScore } from "./stack-model.mjs";
+import { BASE_Y, HEIGHT, ROW, WIDTH, newStack, advanceStack, placeBlock, encodeStackScore, formatStackScore } from "./stack-model.mjs";
 
 const game = "timing-stack";
 const el = id => document.getElementById(id);
@@ -214,10 +214,11 @@ function showResult() {
   el("end-layers").textContent=run.layers;
   el("end-combo").textContent=run.combo;
   el("end-rank").textContent="—";
+  el("end-personal").textContent="";
   el("save-status").textContent="";
   result.showModal();
   if(run.layers>0) void commit(run);
-  else void refreshRanking("end-ranking");
+  else { void refreshRanking("end-ranking"); void showPersonal(run); }
 }
 result.addEventListener("cancel", event=>{
   event.preventDefault();
@@ -234,11 +235,20 @@ async function commit(entry) {
     if(run!==entry || mode!=="result") return;
     el("save-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":"";
     void refreshRanking("end-ranking");
+    if(!saved.excluded)void showPersonal(entry);
   } catch {
     if(run!==entry || mode!=="result") return;
     el("save-status").textContent="기록을 저장하지 못했어요.";
     void refreshRanking("end-ranking");
   }
+}
+async function showPersonal(entry) {
+  try {
+    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=admin-no-rank");
+    const [best,rank] = await Promise.all([getMyBest(game),getMyRank(game)]);
+    if(run===entry && result.open && rank!==null)
+      el("end-personal").textContent="내 최고 기록 "+formatStackScore(best)+" · 내 순위 "+rank+"위";
+  } catch {}
 }
 window.addEventListener("arcade-run-rank",event=>{
   if(mode==="result" && event.detail.gameId===game && event.detail.score===run?.score) {
@@ -251,9 +261,9 @@ window.addEventListener("arcade-run-rank",event=>{
 
 
 void refreshRanking("intro-ranking");
-void import("../js/game-like-button.js?v=admin-login").then(({ mountLikeButton }) => {
-  mountLikeButton(game, el("intro-like"));
-  mountLikeButton(game, el("result-like"));
+void import("../js/game-like-button.js?v=glass-intro").then(({ mountLikeButton }) => {
+  mountLikeButton(game, el("intro-like"), { intro: true });
+  mountLikeButton(game, el("result-like"), { intro: true });
 }).catch(() => {
   for (const id of ["intro-like", "result-like"]) {
     const button = document.createElement("button");

@@ -887,7 +887,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js?v=neon-console"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=neon-console"></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js?v=neon-console"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=neon-logo"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -922,10 +922,24 @@
   </section>
 
   <main class="wrap" inert>
-    <div class="console-top console-toolbar"><h1 class="title-3d console-brand"><svg viewBox="0 0 52 48" aria-hidden="true"><path class="brand-base" d="M4 35 14 23h25l9 12v9H4zM4 35h44M13 30h4m18 0h5"/><path class="brand-stick" d="M24 13v15m5-15v15m-9 0c0 3 13 3 13 0"/><circle class="brand-stick" cx="26.5" cy="8" r="7"/></svg><span>달콤한 오락실</span></h1>
+    <div class="console-top console-toolbar"><h1 class="title-3d console-brand">
+        <svg viewBox="0 0 54 54" aria-hidden="true">
+          <defs>
+            <path id="console-logo-base" d="M21 31h-7a3 3 0 0 0-2.5 1.2L4 43v7a2 2 0 0 0 2 2h42a2 2 0 0 0 2-2v-7l-7.5-10.8a3 3 0 0 0-2.5-1.2h-7M4 43h46M13 38h4m20 0h4"/>
+            <path id="console-logo-stick" d="M24.5 20v16m5-16v16m-5-2c-8 1-4 5 2.5 5s10.5-4 2.5-5M27 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm-5-8a5 5 0 0 1 5-5"/>
+          </defs>
+          <g class="brand-base"><use href="#console-logo-base"/><use href="#console-logo-base"/></g>
+          <g class="brand-stick"><use href="#console-logo-stick"/><use href="#console-logo-stick"/></g>
+        </svg><span>달콤한 오락실</span>
+      </h1>
       <div class="console-tools">
-        <a href="./notices/" class="player-id console-tool console-notices" aria-label="공지사항" title="공지사항"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v5h4l9 4V6l-9 4H4zm4 5 2 5m9-10 2-2m-2 7 2 2"/></svg></a>
         <a id="console-support" class="player-id console-tool console-coffee" href="./support/" aria-label="후원하기" title="후원하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h12v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zm12 1h2a2 2 0 0 1 0 4h-2M3 21h17M9 7c-2-2 2-2 0-4m4 4c-2-2 2-2 0-4"/></svg></a>
+        <a href="./notices/" class="player-id console-tool console-notices" aria-label="공지사항" title="공지사항"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v5h4l9 4V6l-9 4H4zm4 5 2 5m9-10 2-2m-2 7 2 2"/></svg><span id="notice-new" aria-hidden="true" hidden></span></a>
+        <div class="console-toolbox">
+          <button id="profile-button" class="player-id console-tool" type="button" aria-label="프로필" aria-controls="profile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
+          <div id="profile-menu" class="console-popover" hidden><strong data-game-id id="profile-id"></strong><button id="player-id" class="player-id" type="button" aria-haspopup="dialog">게임 ID 수정</button><button id="profile-admin-login" class="player-id" type="button">관리자 로그인</button></div>
+        </div>
+        
 
         <button id="share-app" class="player-id console-tool" type="button" aria-label="앱 공유" title="앱 공유"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M7 11H4v10h16V11h-3"/></svg></button>
         <div class="console-toolbox">
@@ -941,10 +955,7 @@
       <span><strong id="console-visit">—</strong> 방문자</span>
       <span class="subscribers"><strong id="console-members">—</strong> 가입자</span>
     </aside>
-        <div class="console-tools console-account"><div class="console-toolbox">
-          <button id="profile-button" class="player-id console-tool" type="button" aria-label="프로필" aria-controls="profile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
-          <div id="profile-menu" class="console-popover" hidden><strong data-game-id id="profile-id"></strong><button id="player-id" class="player-id" type="button" aria-haspopup="dialog">게임 ID 수정</button><button id="profile-admin-login" class="player-id" type="button">관리자 로그인</button></div>
-        </div><button id="install-app" class="player-id install-app toolbar-action" type="button" aria-label="앱 설치" hidden><span aria-hidden="true">↓</span><span class="toolbar-label">앱 설치</span></button></div>
+        <div class="console-tools console-account"><button id="install-app" class="player-id install-app toolbar-action" type="button" aria-label="앱 설치" hidden><span aria-hidden="true">↓</span><span class="toolbar-label">앱 설치</span></button></div>
       </div>
 
 <a class="marquee leader-marquee" href="./rankings/" aria-label="게임별 현재 1위와 전체 랭킹 열기">
@@ -1786,9 +1797,36 @@
     resetLikes.onclick=()=>initializeGame("likes");
     resetRanking.onclick=()=>initializeGame("ranking");
 
+    let noticeRequest = 0;
+    async function updateNoticeBadge(nickname) {
+      const version = ++noticeRequest;
+      const dot = document.querySelector("#notice-new");
+      const button = dot.parentElement;
+      const render = unread => {
+        dot.hidden = !unread;
+        button.setAttribute("aria-label", unread ? "공지사항 · 새 공지" : "공지사항");
+      };
+      try {
+        const [{ db }, { listNotices }, { hasUnreadNotice }] = await Promise.all([
+          import("./js/firebase-config.js"), import("./notices/data.js"), import("./notices/read-state.mjs")
+        ]);
+        const notices = await listNotices(db);
+        if (version === noticeRequest) render(hasUnreadNotice(notices,nickname));
+      } catch {
+        if (version === noticeRequest) render(false);
+      }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && currentPlayer?.nickname) void updateNoticeBadge(currentPlayer.nickname);
+    });
+    window.addEventListener("storage", event => {
+      if (event.key?.startsWith("sweet-arcade:read-notices:") && currentPlayer?.nickname) void updateNoticeBadge(currentPlayer.nickname);
+    });
+
     function showPlayer(player) {
       const changed=currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname;
       currentPlayer = player;
+      void updateNoticeBadge(player.nickname);
       const profileName = document.querySelector("#profile-id");
       profileName.textContent = player.nickname;
       markSupporter(profileName, player.nickname);
@@ -1801,7 +1839,7 @@
     function alreadyEntered(player) { return Boolean(player?.uid && player.nickname); }
 
     window.addEventListener("pageshow", event => {
-      if (event.persisted) { shuffledCards = shuffleCards(gameCards); sortGames(); }
+      if (event.persisted) { shuffledCards = shuffleCards(gameCards); sortGames(); if (currentPlayer?.nickname) void updateNoticeBadge(currentPlayer.nickname); }
     });
     function enter(player) {
       shuffledCards = shuffleCards(gameCards);
@@ -1846,7 +1884,7 @@
 
     function mountConsoleLikes(player){
       likeButtonsMounted=true;
-      void import("./js/game-like-button.js?v=neon-console").then(({mountLikeButton})=>{
+      void import("./js/game-like-button.js?v=console-order").then(({mountLikeButton})=>{
         if(currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname)return;
         mountLikeControl=mountLikeButton;
         for(const card of gameCards){

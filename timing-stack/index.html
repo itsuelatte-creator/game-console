@@ -5,14 +5,14 @@
 <link rel="stylesheet" href="../js/global-ui.css?v=rank-columns">
 <link rel="stylesheet" href="./stack.css">
 <script type="module" src="../js/locale.js?v=game-icons"></script>
-<script type="module" src="./stack.js?v=launch-fix"></script>
-</head><body data-arcade-theme="stars"><main>
+<script type="module" src="./stack.js?v=glass-result"></script>
+<link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head><body data-arcade-theme="stars"><main>
 <nav id="play-home" hidden><a class="stack-button" href="../">홈</a></nav>
-<section id="intro" class="stack-panel">
+<section id="intro" class="arcade-glass-intro stack-panel"><a class="arcade-back" href="../" aria-label="이전" title="이전"></a>
 <div class="stack-emblem" aria-hidden="true"><i></i><i></i><i></i></div>
 <h1>타이밍 스택</h1>
 <p>움직이는 블록이 아래 블록과 겹칠 때 탭하세요. 퍼펙트가 5번 이어지면 줄어든 너비가 회복돼요.</p>
-<div class="stack-actions" id="intro-actions"><button class="stack-button primary" type="button" id="play">게임하기</button><span id="intro-like"></span><a class="stack-button" href="../">홈</a></div>
+<div class="stack-actions" id="intro-actions"><button class="stack-button primary" type="button" id="play">게임하기</button><span id="intro-like"></span></div>
 <div id="intro-ranking"></div>
 </section>
 <section id="playfield" hidden>
@@ -24,7 +24,7 @@
 </div>
 <p class="stack-tip">탭 · 클릭 · 스페이스바</p>
 </section>
-<dialog id="result" class="stack-panel" aria-labelledby="end-title">
+<dialog id="result" class="stack-panel glass-result" aria-labelledby="end-title">
 <h2 id="end-title">게임 종료</h2>
 <div class="stack-hud result-hud"><span>최종 층수 <strong id="end-layers"></strong></span><span>최고 콤보 <strong id="end-combo"></strong></span><span>달성 순위 <strong id="end-rank">—</strong></span></div>
 <p id="save-status" role="status"></p>

@@ -126,7 +126,7 @@ html:not([lang=ko]) .support-hall-hero .hall-banner h1 {font-size:clamp(19px,5.7
   color:#402014;text-align:center;background:url("./plaque-bronze.svg?v=metal") center/100% 100% no-repeat;
   filter:drop-shadow(0 7px 5px #070417bb)
 }
-.hall-plaque[data-metal="gold"] {min-height:clamp(127px,35vw,200px);color:#382000;background-image:url("./plaque-gold.svg?v=metal");filter:drop-shadow(0 7px 5px #070417bb) drop-shadow(0 -2px 8px #ffb64e3b)}
+.hall-plaque[data-metal="gold"] {min-height:clamp(127px,35vw,200px);color:#382000;background-image:url("./plaque-gold.svg?v=hall-neon");filter:drop-shadow(0 7px 5px #070417bb) drop-shadow(0 -2px 8px #ffb64e3b)}
 .hall-plaque[data-metal="silver"] {color:#252635;background-image:url("./plaque-silver.svg?v=metal")}
 .hall-plaque > span {max-width:100%;font-size:clamp(22px,6.9vw,48px);font-weight:950;line-height:1.08;text-shadow:0 1px #fff2dccc;overflow-wrap:anywhere}
 .hall-plaque[data-metal="gold"] > span {font-size:clamp(24px,7.6vw,53px)}
@@ -144,3 +144,37 @@ html:not([lang=ko]) .support-hall-hero .hall-banner h1 {font-size:clamp(19px,5.7
 .hall-coffee {display:inline-flex;margin-top:4px}
 
 @media(max-width:350px){.support-hall-hero .hall-banner h1{font-size:clamp(17px,7.4vw,26px)}}
+
+.support-hall-hero .hall-banner h1{
+  background-image:linear-gradient(110deg,#e7a63b 0%,#ffe39a 30%,#fff9d8 46%,#ffcf69 55%,#df8e2e 75%);
+  background-size:240% 100%;
+  text-shadow:none;filter:drop-shadow(0 2px #864914) drop-shadow(0 0 7px #ef9f4c65);
+  animation:hall-title-shimmer 5s ease-in-out infinite;
+}
+@keyframes hall-title-shimmer{0%,20%{background-position:100% 50%}65%,100%{background-position:0 50%}}
+@media(prefers-reduced-motion:reduce){.support-hall-hero .hall-banner h1{animation:none}}
+
+body.support-page.hall-page{
+  background:
+    radial-gradient(circle at 29% 64%,#76d7ff60 0 1px,transparent 2px) 4px 0/109px 131px,
+    radial-gradient(circle at 73% 25%,#acefff60 0 .7px,transparent 1.7px) 15px 19px/163px 177px,
+    repeating-linear-gradient(90deg,transparent 0 84px,#91c5ff0c 84px 85px),
+    repeating-linear-gradient(0deg,transparent 0 84px,#91c5ff0c 84px 85px),
+    radial-gradient(ellipse at 48% 9%,#222849,transparent 58%),#111731;
+}
+.hall-page .support-wrap {width:min(100% - 24px,680px)}
+.hall-page .support-hall-hero {padding-top:8px;padding-bottom:clamp(21px,5.5vw,43px)}
+.hall-page .support-hall-hero > p {max-width:17ch;font-size:clamp(.96rem,3.55vw,1.35rem);margin-bottom:clamp(18px,4vw,30px);line-height:1.4}
+.hall-page .support-hall-hero .hall-banner h1 {filter:drop-shadow(0 2px #b65914) drop-shadow(0 4px #6b341a) drop-shadow(0 0 12px #f0a33b9a)}
+.hall-page .hall-give > summary.support-gold{
+  width:min(87%,475px);min-height:clamp(49px,11.5vw,74px);
+  background:linear-gradient(#fff1b8,#edc678 43%,#dca04b 45%,#ffdf88 77%,#c38438);
+  color:#412400;border:1px solid #ffebac;box-shadow:inset 0 0 0 3px #b98044,inset 0 0 0 5px #ffda90,0 0 19px #ffb35772;
+}
+.hall-page .hall-plaque[data-metal="gold"]{min-height:clamp(140px,35vw,225px);padding-top:clamp(39px,11vw,74px)}
+.hall-page .hall-plaque[data-metal="gold"] > span{text-shadow:0 1px #fdf2c9,0 3px 2px #784a21;letter-spacing:-.06em}
+.hall-page .hall-example small{
+  bottom:9%;color:#fff7d8;border:1px solid #fff1b7;background:linear-gradient(#7d541e,#c5903d);
+  box-shadow:0 0 8px #ffe287;
+}
+.hall-page .hall-status{color:#e1dafa;font-size:clamp(.9rem,3vw,1.22rem);margin-top:clamp(14px,4vw,24px)}
