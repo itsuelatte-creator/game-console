@@ -1,0 +1,62 @@
+#gameWrap .hud{top:max(48px,calc(env(safe-area-inset-top) + 43px));gap:clamp(4px,2vw,14px)}
+#gameWrap .hud .panel{
+  position:relative;min-width:0;flex:0 1 clamp(84px,24vw,177px);
+  padding:clamp(6px,2vw,12px);border:1px solid #f1f6ffc2;border-radius:clamp(13px,4vw,23px);
+  background:radial-gradient(ellipse at 20% 0%,#fffaff82,transparent 60%),linear-gradient(145deg,#a4d7eddb,#7a7ad7de 88%);
+  box-shadow:inset 0 2px 6px #fff8,0 5px 12px #19203962;color:#152346;
+}
+#gameWrap .hud .panel:first-child{background:linear-gradient(140deg,#f9d9efed,#a4d7efdd)}
+#gameWrap .hud .stage-panel{flex-basis:clamp(106px,33vw,210px);background:linear-gradient(140deg,#b4f1f2f2,#818bdedc 54%,#77d3bdea)}
+#gameWrap .hud .label{color:#1a2248;font:850 clamp(.59rem,2.45vw,.92rem) system-ui;white-space:nowrap}
+#gameWrap .hud .value{color:#fff;font:950 clamp(18px,5.2vw,35px)/1.04 system-ui;text-shadow:0 2px 3px #26315cbc}
+.hud-emblem{position:absolute;top:8%;right:8%;font-size:clamp(.82rem,4vw,1.45rem);filter:drop-shadow(0 2px 3px #6b44176b)}
+.stage-panel .hud-emblem{top:-.67em;right:calc(50% - .5em)}
+#gameWrap .hud .panel:last-child .hud-emblem{right:auto;left:7%}
+body[data-arcade-theme=sunset] .arcade-flow-home{
+  min-height:34px;padding:4px 8px;border-radius:11px;color:#ffe4bb;
+  background:linear-gradient(145deg,#795271,#49265d);border:1px solid #ffdb9d;
+  box-shadow:inset 0 0 0 2px #ed9dde5e,0 2px 8px #483049ba;
+}
+body[data-arcade-theme=sunset] .arcade-flow-home::before{content:"⌂";font-size:1.26em;margin-inline-end:.2em}
+#startOverlay{padding:clamp(95px,calc(101px + env(safe-area-inset-top)),145px) 9px 9px}
+#startOverlay>.card{
+  position:relative;width:min(100%,630px);max-height:100%;
+  padding:clamp(10px,3vw,26px);
+  border:2px solid #ffe4a0;border-radius:clamp(18px,5vw,30px);
+  background:linear-gradient(150deg,#ffeff0e8,#fff6dbce 53%,#a4cbacd9);
+  box-shadow:inset 0 0 0 2px #fff8,0 0 15px #ffda6882,0 10px 25px #42261a66;
+  color:#202840;backdrop-filter:blur(7px);
+}
+#startOverlay .title{
+  display:inline-block;margin:0 0 7px;font:950 clamp(23px,6.5vw,45px)/1.12 system-ui;letter-spacing:-.055em;
+  color:#c75819;background:linear-gradient(#fff5a8,#ffcc5d 52%,#f68a27);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.55px #743d15;filter:drop-shadow(0 2px #673519) drop-shadow(0 0 5px #ffbf70);
+}
+#startOverlay .desc,#startOverlay .sub{margin:0;color:#222a46;font:730 clamp(.7rem,2.8vw,.95rem)/1.35 system-ui;word-break:keep-all}
+#startOverlay .chars{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0;gap:clamp(5px,1.6vw,12px)}
+#startOverlay .charBtn{
+  min-width:0;padding:4px 2px;border-radius:clamp(10px,3vw,17px);border:2px solid #fff8;
+  background:linear-gradient(145deg,#fff9,color-mix(in srgb,var(--animal-card,#8a86bb) 40%,#ffeee6));
+  color:#33223c;box-shadow:inset 0 1px 4px #fff7,0 2px 6px #684c3e57;
+}
+#startOverlay .charBtn.active{border-color:#ad50e2;box-shadow:inset 0 0 9px #fff,0 0 0 1px #f4c0ff,0 0 12px #bd59ffb5}
+#startOverlay .charBtn:focus-visible{outline:2px solid #392b73;outline-offset:2px}
+#startOverlay .animalIcon{
+  height:clamp(28px,8vw,49px);margin:0;background:none;font-size:clamp(23px,6.5vw,39px);
+  filter:drop-shadow(0 3px 2px #3a2d4452);
+}
+#startOverlay .charName{font-size:clamp(.63rem,2.7vw,.9rem);color:inherit}
+#startOverlay .mystery{
+  min-height:39px;background:radial-gradient(ellipse at 35% 15%,#cafbf0,#ae9dcc 52%,#776b9d);
+  color:#28384c;font:950 clamp(17px,5vw,25px) system-ui;
+}
+#startOverlay .mystery::after{content:" 🔒";font-size:.55em}
+#startOverlay #startBtn{
+  min-height:42px;padding:5px clamp(14px,7vw,46px);border:2px solid #ffeaa6;border-radius:17px;color:#4e230b;
+  background:linear-gradient(#fff1a1,#ffc34a 49%,#f78c22);font:950 clamp(.98rem,4.4vw,1.4rem) system-ui;
+  box-shadow:inset 0 0 0 2px #fff1948f,0 3px 0 #ae5a1c,0 0 12px #f8bd5b8f;
+}
+#startOverlay .sub{margin-top:10px}
+@media(prefers-reduced-motion:reduce){#startOverlay .charBtn{transition:none}}
+@media(forced-colors:active){#startOverlay .title{-webkit-text-fill-color:CanvasText;filter:none;-webkit-text-stroke:0}}

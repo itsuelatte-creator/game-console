@@ -191,22 +191,22 @@
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(header a[href="../"]){display:none!important}</style>
 <style>#tapHint{display:none!important} #gameWrap .hud{top:calc(34px + env(safe-area-inset-top))}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="./forest-play.css?v=sunset"></head>
 <body data-arcade-theme="sunset">
 <div id="gameWrap">
   <canvas id="game"></canvas>
 
   <div class="hud">
     <div class="panel">
-      <div class="label">점수</div>
+      <div class="label">점수</div><span class="hud-emblem" aria-hidden="true">🪙</span>
       <div class="value" id="score">0</div>
     </div>
-    <div class="panel stage-panel">
+    <div class="panel stage-panel"><span class="hud-emblem" aria-hidden="true">⭐</span>
       <div class="label" id="stageTimer">다음 단계까지 18초</div>
       <div class="value" id="runStage" role="status">1단계</div>
     </div>
     <div class="panel" style="text-align:right;">
-      <div class="label">최고기록</div>
+      <div class="label">최고기록</div><span class="hud-emblem" aria-hidden="true">🏆</span>
       <div class="value" id="best">0</div>
     </div>
   </div>
@@ -298,6 +298,7 @@
     button.type = 'button';
     button.className = index === 0 ? 'charBtn active' : 'charBtn';
     button.dataset.char = String(index);
+    button.style.setProperty("--animal-card", color);
     button.setAttribute('aria-pressed', String(index === 0));
     const icon = document.createElement('span');
     icon.className = 'animalIcon';
@@ -390,6 +391,7 @@
       button.type = 'button';
       button.className = 'charBtn';
       button.dataset.char = String(animalIndex);
+      button.style.setProperty("--animal-card", color);
       button.setAttribute('aria-pressed','false');
       const icon = document.createElement('span');
       icon.className = 'animalIcon secretIcon';
@@ -663,52 +665,86 @@
     return paint;
   }
 
-  function drawSky() {
-    ctx.fillStyle = gradient(0, groundY, '#465b9a', '#ffce9e');
-    ctx.fillRect(0, 0, w, h);
-    const sunY = groundY * .33;
-    const glow = ctx.createRadialGradient(w*.75,sunY,13,w*.75,sunY,116);
-    glow.addColorStop(0,'#fff6bd');
-    glow.addColorStop(.35,'#ffd980a0');
-    glow.addColorStop(1,'#ffd98000');
-    oval(w*.75,sunY,116,116,glow);
-    oval(w*.75,sunY,24,24,'#fff4c1');
+  function pine(x, y, size, distant) {
+    const lean = size*.03;
+    ctx.fillStyle = distant ? "#394f53" : "#604739";
+    ctx.fillRect(x-size*.048,y-size*.19,size*.096,size*.19);
+    const paint = gradient(y-size,y,distant?"#718c7c":"#b1d064",distant?"#3b626c":"#244e43");
+    for(let tier=0;tier<3;tier++){
+      const spread=size*(.2+tier*.064), top=y-size+tier*size*.22;
+      const bottom=y-size*.28+tier*size*.056;
+      shape(paint,[x+lean,top],[x-spread*.53,bottom-size*.06],[x-spread,bottom],
+        [x,bottom-size*.068],[x+spread,bottom],[x+spread*.53,bottom-size*.06]);
+    }
+  }
 
-    const travel = running && !gameOver ? performance.now() * .015 : 0;
-    for (let layer=0; layer<3; layer++) {
-      const span = [310,240,186][layer];
-      const offset = travel * [0.16,.32,.63][layer] % span;
-      const base = groundY + 9;
-      const ridge = Math.min(groundY*.76, [254,184,122][layer]);
-      const paint = gradient(base-ridge,base,['#8b93ba','#677b99','#476978'][layer],['#e6af9c','#a39eae','#375761'][layer]);
-      for (let x=-span-offset; x<w+span; x+=span) {
-        shape(paint,[x,base],[x+span*.32,base-ridge*.54],[x+span*.57,base-ridge],[x+span,base]);
-        shape('#eff4ff22',[x+span*.57,base-ridge],[x+span*.67,base-ridge*.77],[x+span*.59,base-ridge*.64],[x+span*.52,base-ridge*.77]);
-      }
+  function drawSky() {
+    const sky=ctx.createLinearGradient(0,0,0,groundY);
+    sky.addColorStop(0,"#405c9a");sky.addColorStop(.39,"#797cad");sky.addColorStop(.74,"#ffba90");sky.addColorStop(1,"#eddba1");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    const sunX=w*.77,sunY=groundY*.36,sunRadius=Math.min(49,w*.108);
+    const glow=ctx.createRadialGradient(sunX,sunY,sunRadius*.53,sunX,sunY,sunRadius*3.3);
+    glow.addColorStop(0,"#fffdd9");glow.addColorStop(.36,"#fff0a7a9");glow.addColorStop(1,"#ffcb8a00");
+    oval(sunX,sunY,sunRadius*3.3,sunRadius*3.3,glow);
+    oval(sunX,sunY,sunRadius,sunRadius,"#fff7d6");
+
+    const travel=running&&!gameOver?performance.now():0;
+    for(let i=0;i<6;i++){
+      const spread=Math.min(160,w*.37), x=((w*(.17+i*.29)-travel*.009)%(w+spread*2)+w+spread*2)%(w+spread*2)-spread;
+      const y=groundY*(.15+i*.085);
+      const cloud=gradient(y-spread*.23,y+spread*.18,"#fdf1e9a3","#f7bfa448");
+      oval(x,y,spread,spread*.12,cloud);oval(x-spread*.33,y-spread*.09,spread*.38,spread*.19,cloud);
+      oval(x+spread*.09,y-spread*.12,spread*.30,spread*.23,cloud);
     }
 
-    for(let i=0;i<Math.ceil(w/68)+2;i++){
-      const x=i*68-(travel*1.4%68), y=groundY-8;
-      const size=26+(i*23%39);
-      ctx.fillStyle='#283f47';ctx.fillRect(x-2,y-10,4,18);
-      shape(gradient(y-size,y,'#709b87','#2c5357'),[x,y-size],[x-size*.32,y-4],[x+size*.32,y-4]);
-      shape('#b0c5a445',[x,y-size],[x-size*.32,y-4],[x-2,y-4]);
+    for(let layer=0;layer<3;layer++){
+      const span=Math.max(184,Math.min(w*.85,380))*(1-layer*.12), offset=travel*(.003+layer*.004)%span;
+      const base=groundY+8, ridge=groundY*[.55,.46,.28][layer];
+      const paint=gradient(base-ridge,base,["#746987","#8e838e","#527779"][layer],["#b4a1ab","#b4ada6","#416b65"][layer]);
+      for(let x=-span-offset;x<w+span;x+=span){
+        const peak=x+span*.55;
+        shape(paint,[x,base],[x+span*.31,base-ridge*.48],[peak,base-ridge],[x+span*.71,base-ridge*.69],[x+span,base]);
+        shape(layer===0?"#fbc69663":"#ead2b4a0",[peak,base-ridge],[x+span*.71,base-ridge*.69],[x+span*.91,base-ridge*.25],[x+span*.63,base-ridge*.61]);
+        shape("#282e5145",[peak,base-ridge],[x+span*.44,base-ridge*.54],[x+span*.46,base-ridge*.28],[x+span*.30,base-ridge*.41]);
+      }
+    }
+    oval(w*.25,groundY+4,Math.max(w*.65,230),groundY*.15,gradient(groundY*.83,groundY,"#83a35d","#42765b"));
+    oval(w*.83,groundY+9,Math.max(w*.5,190),groundY*.115,gradient(groundY*.88,groundY,"#a4bc65","#516d43"));
+    for(let pass=0;pass<2;pass++){
+      const spacing=pass?78:49, offset=travel*(pass?.023:.011)%spacing;
+      for(let i=-1;i<Math.ceil(w/spacing)+2;i++){
+        const x=i*spacing-offset, size=(pass?48:29)+(Math.abs(i*29+pass*15)%39)*(pass?1.65:1);
+        pine(x,groundY-(pass?6:33+(Math.abs(i*13)%28)),size,!pass);
+      }
+    }
+    for(let i=0;i<24;i++){
+      const x=((i*123.7-travel*.013)%w+w)%w, y=groundY*(.27+(i*29%67)/100);
+      const radius=i%5===0?2:1;
+      oval(x,y,radius,radius,i%3?"#ffedb790":"#fff4d0d0");
     }
   }
 
   function drawGround() {
-    ctx.fillStyle = gradient(groundY,h,'#697778','#283d4b');
-    ctx.fillRect(0, groundY, w, h-groundY);
-    ctx.fillStyle='#cfd6bd';ctx.fillRect(0,groundY,w,3);
-    ctx.fillStyle='#101d2e66';ctx.fillRect(0,groundY+4,w,6);
-    const step = running && !gameOver ? performance.now() * .047 * speed : 0;
-    for(let row=0;row<4;row++){
-      const y=groundY+14+row*31, tile=54+row*24;
-      const shift=step*(.53+row*.18)%tile;
+    ctx.fillStyle=gradient(groundY,h,"#ac734e","#302938");
+    ctx.fillRect(0,groundY,w,h-groundY);
+    const step=running&&!gameOver?performance.now()*.047*speed:0;
+    const depth=h-groundY, top=depth*.56;
+    for(let row=0;row<5;row++){
+      const tile=48+row*13, shift=step%tile+row*tile*.43;
+      const band=row<3?top/3:(depth-top)/2;
+      const y=groundY+(row<3?row*band:top+(row-3)*band);
       for(let x=-tile-shift;x<w+tile;x+=tile){
-        shape(row%2?'#aeb9af28':'#c1d0c429',[x,y],[x+tile-3,y],[x+tile+8,y+26],[x+7,y+26]);
-        shape('#192e3c64',[x+7,y+26],[x+tile+8,y+26],[x+tile+8,y+28],[x+7,y+28]);
+        const shades=row<3?["#d69663","#bf815b","#e1ad7a","#b47754"]:["#806251","#695451","#947464","#56434b"];
+        const fill=shades[(Math.abs(Math.floor((x+shift)/tile))*7+row)%shades.length];
+        shape(fill,[x+2,y+1],[x+tile-3,y+1],[x+tile+2,y+band-2],[x+5,y+band-2]);
+        shape(row<3?"#ffe2af81":"#d6a0855c",[x+2,y+1],[x+tile-3,y+1],[x+tile-3,y+3],[x+3,y+3]);
       }
+    }
+    ctx.fillStyle="#f2c380";ctx.fillRect(0,groundY,w,2);
+    ctx.fillStyle="#3a302e90";ctx.fillRect(0,groundY+top,w,3);
+    for(let x=-12;x<w+13;x+=16){
+      const n=8+(Math.abs(x*13)%14), edge=h-2;
+      shape(x%3?"#315a3b":"#4a7041",[x-7,edge],[x-4,edge-n*.67],[x+1,edge-n*.34],[x+5,edge-n],[x+7,edge],[x+12,h]);
     }
   }
   function drawObstacles() {
@@ -733,10 +769,14 @@
         ctx.lineTo(o.x+o.width,o.y+o.height);
         ctx.fill();
       } else if(o.type==='fence'){
-        ctx.fillStyle='#814f45';
-        ctx.fillRect(o.x,o.y+o.height*.2,o.width,7);
-        ctx.fillRect(o.x,o.y+o.height*.64,o.width,7);
-        for(const shift of [0,.72])ctx.fillRect(o.x+o.width*shift,o.y,o.width*.28,o.height);
+        const bar=o.y+o.height*.29, post=Math.max(4,o.width*.16);
+        for(const [i,color] of ["#50c9c4","#ffcc62","#f29972","#5bb5dd"].entries())
+          shape(color,[o.x+o.width*i/4,bar],[o.x+o.width*(i+1)/4,bar+2],[o.x+o.width*(i+1)/4,bar+9],[o.x+o.width*i/4,bar+7]);
+        for(const shift of [0,o.width-post]){
+          ctx.fillStyle=gradient(o.y,o.y+o.height,"#f9bc75","#9b4e41");
+          roundRect(ctx,o.x+shift,o.y,post,o.height,2,true,false);
+          ctx.fillStyle="#4ea7ac";roundRect(ctx,o.x+shift-2,o.y+o.height-4,post+4,4,1,true,false);
+        }
       } else if(o.type==='barrel'||o.type==='crate'){
         ctx.fillStyle=o.type==='barrel'?'#a15a62':'#b17746';
         roundRect(ctx,o.x,o.y,o.width,o.height,o.type==='barrel'?12:3,true,false);
