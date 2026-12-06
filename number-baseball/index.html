@@ -54,12 +54,12 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
-<body data-arcade-theme="stadium">
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/neon-play.css?v=1"></head>
+<body data-arcade-theme="stadium" class="neon-play baseball-neon">
 <main>
 <header><h1>숫자 야구</h1><a class="button" href="../">홈</a></header>
-<p>서로 다른 숫자 3개를 맞히세요. 숫자와 자리가 모두 맞으면 스트라이크(S), 숫자만 맞으면 볼(B)이에요. 첫 숫자는 0이 아니에요. 10번 안에 맞히세요.</p>
-<div class="metrics"><span>기록 <strong id="time">0.000초</strong></span><span>남은 기회 <strong id="attempts">10</strong></span></div>
+<section class="baseball-play"><p>서로 다른 숫자 3개를 맞히세요. 숫자와 자리가 모두 맞으면 스트라이크(S), 숫자만 맞으면 볼(B)이에요. 첫 숫자는 0이 아니에요. 10번 안에 맞히세요.</p>
+<div class="metrics"><span><span aria-hidden="true">◴</span> 기록 <strong id="time">0.00초</strong></span><span><span aria-hidden="true">⚾</span> 남은 기회 <strong id="attempts">10</strong></span></div>
 <div class="actions"><button class="primary" id="start" type="button">게임 시작</button><button id="show-ranking" type="button">랭킹</button></div>
 <form id="guess-form" class="actions" hidden>
   <label for="guess">예상 숫자</label>
@@ -67,16 +67,17 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
   <button type="submit" class="primary">확인</button>
   <button id="erase" type="button">지우기</button>
   <div class="keypad" role="group" aria-label="숫자 키패드">
-    <button type="button" data-digit="0">0</button><button type="button" data-digit="1">1</button>
+    <button type="button" data-digit="1">1</button>
     <button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
     <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button>
     <button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button>
     <button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+    <button type="button" data-digit="0">0</button>
   </div>
 </form>
 <p id="status" role="status">시작 버튼을 누르면 시간이 흐르기 시작해요.</p>
 <ol id="guesses" aria-label="추측 기록"></ol>
-</main>
+</section></main>
 <dialog id="ranking" aria-labelledby="rank-title">
   <h2 id="rank-title">최단 시간 TOP 10</h2>
   <p id="result"></p><p id="rank-status" role="status"></p>
@@ -92,7 +93,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
   const dialog=$("ranking"), start=$("start"), form=$("guess-form"), guess=$("guess"), retry=$("retry");
   let secret="",phase="ready",started=0,elapsed=0,used=0,request=0,session,saving=false;
   const pending=[];
-  const seconds=ms=>(ms/1000).toFixed(3)+"초";
+  const seconds=ms=>(Math.floor(ms/10)/100).toFixed(2)+"초";
   function createSecret(){
     const first=String(1+Math.floor(Math.random()*9));
     const remaining="0123456789".split("").filter(digit=>digit!==first);
@@ -134,7 +135,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
     $("status").textContent=result;
     if(won){
       const id=globalThis.crypto?.randomUUID?.();
-      if(id)pending.push({score:LIMIT-elapsed,id});
+      if(id)pending.push({score:LIMIT-Math.floor(elapsed/10)*10,id});
       else $("save-status").textContent="배포된 오락실에서 플레이하면 기록을 저장할 수 있어요.";
       showRank(result);
       void saveRuns();

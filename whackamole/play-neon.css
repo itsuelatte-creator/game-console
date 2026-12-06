@@ -1,0 +1,95 @@
+body[data-arcade-theme="garden"]{
+  --mole-halo:#498ddd30;
+  background:#101830!important;
+}
+body[data-mole-stage="2"]{--mole-halo:#7178fa47}
+body[data-mole-stage="3"]{--mole-halo:#38d7a344}
+body[data-mole-stage="4"]{--mole-halo:#a05ada47}
+body[data-mole-stage="5"]{--mole-halo:#fa749247}
+#appShell,#appScale{
+  background:radial-gradient(ellipse at 42% 28%,var(--mole-halo),transparent 64%),#101830!important;
+}
+#appScale>.wrap{width:min(100%,650px);margin-inline:auto;gap:clamp(10px,2vw,17px);padding:clamp(9px,2.8vw,19px)}
+#appScale .wrap>header{
+  flex-direction:column;align-items:flex-start;gap:9px;padding:0 80px 0 0;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#appScale header .title{
+  font:950 clamp(20px,5.5vw,39px)/1.15 system-ui;letter-spacing:-.06em;
+  color:#9cefff;background:linear-gradient(#b8fff3,#61c8ff 75%,#a7a5fb);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px #213e87) drop-shadow(0 0 8px #5eddff80);
+}
+#appScale #btnStart{
+  min-height:42px;padding-inline:clamp(12px,3vw,21px);border:1px solid #b9ffd3!important;border-radius:999px;
+  color:#063725!important;background:linear-gradient(145deg,#9bffce,#75d9ab)!important;
+  box-shadow:inset 0 0 0 2px #d5ffe66b,0 0 13px #66ffb773;
+}
+body[data-arcade-theme="garden"] .arcade-flow-home{
+  top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right),calc((100vw - 620px)/2));
+  display:inline-flex;align-items:center;gap:.35em;border:1px solid #a1a8ed;border-radius:999px;
+  background:linear-gradient(145deg,#2c3660,#1a2444);box-shadow:inset 0 0 0 2px #b1aef137,0 0 10px #9aa5ef55;
+  color:#d5deff;
+}
+body[data-arcade-theme="garden"] .arcade-flow-home::before{
+  content:"";width:1em;height:1em;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m3 11 9-8 9 8m-2-1v10h-5v-6h-4v6H5V10' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#appScale .wrap>.panel{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 38px,#8bb7ea13 38px 39px),
+    repeating-linear-gradient(0deg,transparent 0 38px,#8bb7ea13 38px 39px),
+    radial-gradient(ellipse at 29% 14%,var(--mole-halo),transparent 67%),
+    linear-gradient(140deg,#263550,#161f3c 74%);
+  border:1px solid #a1bad9b2;border-radius:clamp(15px,4vw,23px);
+  box-shadow:inset 0 0 14px #a9c6ec26,0 0 14px #62adff35;
+}
+#appScale .topbar{display:grid;gap:clamp(8px,2vw,13px);padding:clamp(9px,2.5vw,16px);background:none;border-bottom:1px solid #94b7df6b}
+#appScale .topbarLeft{display:grid;gap:8px;width:100%;max-width:none;min-width:0}
+#appScale .meterWrap{display:grid;grid-template-columns:minmax(0,1fr) auto;place-items:center stretch;gap:9px;min-width:0;width:100%}
+#appScale .meter{width:100%;height:clamp(8px,1.8vw,13px);background:#0b172e;border:0;box-shadow:0 0 9px #47c8ff38}
+#appScale #timeFill{background:linear-gradient(90deg,#5af4cd,#49b8ff 75%,#679dff);box-shadow:inset 0 0 6px #e0fff49c}
+#appScale #timeLabel{min-width:5ch;color:#e6efff;font-weight:700;text-align:right}
+#appScale .stageInfoCard{width:100%;min-width:0;padding:8px 10px;background:linear-gradient(125deg,#4a688978,#252b53a8)!important;border:1px solid #97bde0b0!important;border-radius:12px;box-shadow:inset 0 0 9px #bbc9ff24,0 0 8px #74cffc38}
+#appScale #modeLabel:empty{display:none}
+#appScale .stats{width:100%;margin:0;gap:clamp(5px,1.4vw,10px)}
+#appScale .stats .stat{width:auto;padding:7px clamp(4px,2vw,11px);border:1px solid #9aa9d08c!important;border-radius:12px;background:linear-gradient(145deg,#314765ad,#161e3fba)!important;box-shadow:none}
+#appScale .stats .stat .k{font-size:clamp(.66rem,2.55vw,.85rem);color:#d1daec!important}
+#appScale .stats .stat .v{font-size:clamp(.92rem,4vw,1.4rem);color:#72eaff!important}
+#appScale #combo{color:#7cf8d4!important}
+#appScale #hits-value{color:#c2b0ff}
+#appScale #miss-value{color:#ffcd78}
+#appScale #field{padding:clamp(8px,2.5vw,20px);background:none!important}
+#appScale .grid{width:100%;gap:clamp(6px,2.3vw,18px)}
+#appScale .hole{
+  min-width:0;padding:0;border:1px solid #92c6f3;
+  border-radius:clamp(12px,4vw,23px);
+  background:radial-gradient(ellipse at 49% 23%,#6f9cbb55,#1b294d87 72%);
+  box-shadow:inset 0 0 0 1px #bedfff30,inset 0 -8px 13px #506dd14d,0 3px 7px #080c2552;
+}
+#appScale .hole::before{
+  inset:10%;opacity:1;
+  background:
+    radial-gradient(circle,#17253b 26%,#0e192f 31%,#56718b 32%,#152237 35% 45%,#83e7fc 48%,#95f1ff 49%,#355977 51% 55%,#172a45 56% 62%,#475871 65%,#142139 69%);
+  box-shadow:inset 0 3px 6px #b3ddff76,0 3px 6px #02081bbb,0 0 8px #58c3f580;
+}
+#appScale .hole:focus-visible{outline:2px solid #b5ffff;outline-offset:2px}
+#appScale .hole.up{border-color:#a3e9ff}
+#appScale .hole.hit{box-shadow:inset 0 0 15px #fff7b991,0 0 15px #85e9ff94}
+#appScale .mole,#appScale .bomb{bottom:13%;width:78%;height:76%}
+.mole .paw{
+  position:absolute;bottom:10%;width:23%;height:23%;border-radius:65% 65% 42% 42%;
+  background:radial-gradient(circle at 38% 22%,#edbc84,#a66c43 65%,#62452f);box-shadow:0 2px 4px #0a0d246b;
+}
+.mole .paw.left{left:11%;rotate:12deg}
+.mole .paw.right{right:11%;rotate:-12deg}
+.hole.kind-gold .paw{background:radial-gradient(circle at 38% 22%,#fff3a4,#e2a42a 65%,#9e6013)}
+.hole:is(.kind-boss,.kind-crystal) .paw{background:radial-gradient(circle at 38% 22%,#e3b9ff,#9861df 65%,#58368c)}
+#appScale .legend{gap:6px;padding:8px clamp(7px,2.5vw,15px);border-top:1px solid #90aed361;background:#151f3cb0}
+#appScale .chip{gap:5px;padding:4px 6px;border:1px solid #8e9fc877;background:#212e49;color:#deebff;font-size:clamp(.62rem,2.5vw,.8rem);font-weight:750}
+#appScale .chip i{width:8px;height:8px;box-shadow:0 0 7px currentColor}
+#appScale .chip .g{background:#9be7ff;color:#68dafc}
+#appScale .chip .y{color:#ffd46b}#appScale .chip .b{color:#ff6885}#appScale .chip .boss{color:#b599ff}
+@media(max-height:750px) and (min-width:600px){#appScale .wrap{max-width:510px}}
+@media(prefers-reduced-motion:reduce){#appScale .hole.up :is(.mole,.bomb){animation:none}}
+@media(forced-colors:active){#appScale header .title{-webkit-text-fill-color:CanvasText;filter:none}}

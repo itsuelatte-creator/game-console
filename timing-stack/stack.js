@@ -6,7 +6,7 @@ const canvas = el("stack-canvas"), ctx = canvas.getContext("2d");
 const board = el("board"), result = el("result");
 let rankingModule;
 function rankingAPI() {
-  rankingModule ??= import("../js/arcade-ranking-panel.js?v=dec06").catch(error => {
+  rankingModule ??= import("../js/arcade-ranking-panel.js?v=timed-stage").catch(error => {
     rankingModule = undefined;
     throw error;
   });

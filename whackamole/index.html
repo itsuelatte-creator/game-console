@@ -1026,7 +1026,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
 .hole.kind-crystal.up::after{content:"✦";position:absolute;right:11%;top:12%;z-index:4;color:#dbfffb;text-shadow:0 0 13px #81fff5;pointer-events:none}
 .hole.up .mole{filter:drop-shadow(0 4px 5px #0c102980)}
 .hole.hit .mole{filter:brightness(1.25) drop-shadow(0 0 12px #fee0ac90)}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="./play-neon.css?v=glass"></head>
 
 <body data-arcade-theme="garden">
   <div id="appShell">
@@ -1100,7 +1100,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
               </div>
             </div>
 
-            <div class="stats" aria-label="점수 통계 4개">
+            <div class="stats" aria-label="점수, 콤보, 명중 및 놓침">
               <div class="stat">
                 <div class="k">점수</div>
                 <div class="v" id="score">0</div>
@@ -1111,7 +1111,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
               </div>
               <div class="stat">
                 <div class="k">명중 / 놓침</div>
-                <div class="v" id="hitmiss">0 / 0</div>
+                <div class="v" id="hitmiss"><span id="hits-value">0</span> / <span id="miss-value">0</span></div>
               </div>
               <div class="stat">
                 <div class="k">최고점수</div>
@@ -1297,7 +1297,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
 
     const scoreEl = $("#score");
     const comboEl = $("#combo");
-    const hitmissEl = $("#hitmiss");
+    const hitValue = $("#hits-value"), missValue = $("#miss-value");
     const bestEl = $("#best");
     const timeLabel = $("#timeLabel");
     const timeFill = $("#timeFill");
@@ -1496,6 +1496,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
           <div class="eye left"></div>
           <div class="eye right"></div>
           <div class="nose"></div>
+          <div class="paw left"></div><div class="paw right"></div>
         </div>
 
         <div class="bomb" aria-hidden="true">
@@ -1545,7 +1546,8 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
     function renderStats(){
       scoreEl.textContent = score;
       comboEl.textContent = combo;
-      hitmissEl.textContent = `${hits} / ${miss}`;
+      hitValue.textContent = hits;
+      missValue.textContent = miss;
       bestEl.textContent = best;
     }
     function setMode(text){ modeLabel.textContent = /^(대기|플레이 중|종료)$/.test(text) ? "" : text; }

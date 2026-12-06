@@ -178,3 +178,31 @@ body.support-page.hall-page{
   box-shadow:0 0 8px #ffe287;
 }
 .hall-page .hall-status{color:#e1dafa;font-size:clamp(.9rem,3vw,1.22rem);margin-top:clamp(14px,4vw,24px)}
+
+.hall-page .support-hall-hero .hall-banner{width:min(100%,590px);margin-inline:auto}
+.hall-page .support-hall-hero .hall-banner h1{
+  font-size:clamp(21px,7vw,48px);
+  background-image:linear-gradient(110deg,#eaa13b,#ffe17a 33%,#fff5be 46%,#ffcb52 60%,#d98a23);
+}
+.hall-page .support-hall-hero > :is(.hall-appeal,.hall-introduction){
+  max-width:none;line-height:1.55;word-break:keep-all;margin-inline:auto;
+  font-size:clamp(.8rem,3.75vw,1.2rem);font-weight:750;
+}
+.hall-appeal span:first-child,.hall-introduction span:first-child{display:block}
+.hall-page .support-hall-hero > .hall-appeal{color:#fff1bf;margin-block:2px 16px}
+.hall-page .support-hall-hero > .hall-introduction{color:#e3e9ff;margin-block:0}
+.hall-decoration{font-size:.92em;white-space:nowrap}
+.hall-page .hall-give > summary.support-gold{
+  width:min(84%,460px);min-width:0;min-height:clamp(48px,15vw,70px);
+  border:2px solid #ffe8a0;color:#352000;
+  background:linear-gradient(#fff5b9,#f9cc66 48%,#e6a737 83%,#d1912e);
+  box-shadow:0 0 0 1px #755023,inset 0 0 0 2px #ffe9a886,inset 0 -3px #89581e7d,0 0 16px #e8aa364f;
+  font-size:clamp(1rem,4.7vw,1.5rem);
+}
+.hall-divider{
+  display:flex;align-items:center;gap:10px;width:min(90%,550px);margin:17px auto 12px;
+  color:#ffd468;font-size:.72rem;line-height:1;text-shadow:0 0 7px #ffd06481;
+}
+.hall-divider::before,.hall-divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#debb527a)}
+.hall-divider::after{transform:scaleX(-1)}
+html:not([lang=ko]) .hall-page .support-hall-hero .hall-banner h1{font-size:clamp(17px,5.7vw,42px)}

@@ -4,22 +4,28 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>실시간 게임 랭킹 정보 · 달콤한 오락실</title>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
-<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=ranking-glass"></script><link rel="stylesheet" href="./ranking-screen.css?v=glass">
-</head>
+<link rel="stylesheet" href="../js/global-ui.css?v=rank-columns"><script type="module" src="../js/locale.js?v=champion-podium"></script><link rel="stylesheet" href="./ranking-screen.css?v=timed-stage">
+<link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
 <body data-arcade-theme="stars" class="ranking-screen">
 <main>
-<header><h1><span aria-hidden="true">🏆</span> <span>실시간 게임 랭킹 정보</span></h1><a class="arcade-standard ranking-home" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8m-2-1v10h-5v-6h-4v6H5V10"/></svg><span>홈</span></a></header>
+<header><a href="../" class="arcade-back" aria-label="이전" title="이전"></a><h1><span aria-hidden="true">🏆</span> <span>실시간 게임 랭킹 정보</span></h1></header>
 <div id="tabs" role="tablist" aria-label="랭킹을 확인할 게임"></div>
 <div id="panel" role="tabpanel"></div>
 </main>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=champions";
+import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=timed-stage";
 import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible, previewGameId } from "../js/game-visibility-policy.mjs";
 import { getPlayer } from "../js/auth.js";
 import { getAdmin } from "../js/admin-auth.js";
-import { rankCard } from "../js/rank-card.js?v=rank-columns";
-const champions = ["game-champions", "게임별 1등"];
+import { markSupporter } from "../js/rank-card.js?v=rank-columns";
+const champions = ["game-champions", "챔피언"];
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if(className)node.className = className;
+  if(text!==undefined)node.textContent = text;
+  return node;
+}
 const catalog=[["light-reflection","빛의 반사"],["sweet-target","과녁 맞추기"],["number-merge","2048"],["tile-pairs","같은 그림 찾기"],["mini-maze","미니 미로"],["reaction-test","반응속도"],["rps-streak","가위바위보"],["timing-stack","타이밍 스택"],["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
 const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel");
 const [visibility,player,admin]=await Promise.allSettled([getGameVisibility(),getPlayer(),getAdmin()]);
@@ -34,6 +40,7 @@ for(const [id,title] of [champions,...games]){
   const button=document.createElement("button");
   button.type="button";button.className="arcade-standard";button.id="tab-"+id;
   button.setAttribute("role","tab");button.setAttribute("aria-controls","panel");button.textContent=title;
+  if(id===champions[0])button.prepend(element("span","tab-medal","🥇"));
   button.setAttribute("aria-selected","false");button.tabIndex=-1;
   button.addEventListener("click",()=>select(id));
   buttons.set(id,button);tabs.append(button);
@@ -69,29 +76,69 @@ async function orderByRecords(){
   
 }
 function makeChampionsPanel(){
-  const panel = document.createElement("section"), list = document.createElement("ol"), status = document.createElement("p");
-  panel.className = "arcade-inline-ranking champions-panel";
+  const panel = element("section","champions-panel");
+  const status = element("p","champions-status");
   status.setAttribute("role","status");
-  const heading = document.createElement("h2");
-  heading.textContent = "게임별 1등";
-  panel.append(heading,status,list);
+  const heading = element("h2","champions-title","챔피언");
+  const subtitle = element("p","champions-subtitle","각 종목 최고 기록 보유자 명예의 전당");
+  const podium = element("section","champion-podium");
+  const topThree = element("ol","podium-list");
+  podium.append(element("h3","","🏅 금메달 다관왕 TOP 3"),topThree);
+  const gamesSection = element("section","champion-games");
+  const list = element("ul","champion-grid");
+  gamesSection.append(element("h3","","종목별 1위 현황"),list);
+  panel.append(heading,subtitle,status,podium,gamesSection);
+
+  function makeCard(title, leader){
+    const card = element("li","champion-card");
+    const medal = element("span","champion-medal","🥇");
+    medal.setAttribute("aria-hidden","true");
+    const name = element("strong","champion-id",leader.nickname);
+    markSupporter(name,leader.nickname);
+    const identity = element("div","champion-identity");
+    identity.append(element("span","champion-kicker","CHAMPION"),element("h4","",title));
+    const header = element("div","champion-card-head");
+    header.append(medal,identity);
+    const stats = element("dl","champion-stats");
+    for(const [label,value] of [["아이디",name],["기록",element("strong","champion-score",leader.score)]]){
+      const column = element("div");
+      const valueCell = element("dd");
+      valueCell.append(value);column.append(element("dt","",label),valueCell);stats.append(column);
+    }
+    card.append(header,stats);
+    return card;
+  }
+
   let request = 0;
   return { panel, async refresh() {
     const version = ++request;
-    list.replaceChildren();
+    topThree.replaceChildren(); list.replaceChildren();
+    podium.hidden = gamesSection.hidden = true;
     status.textContent = "랭킹을 불러오는 중이에요.";
     const results = await Promise.allSettled(games.map(async ([id,title]) => ({ title, leader:await getGameLeaderRow(id) })));
     if (version !== request) return;
+    const titlesByPlayer = new Map();
     for (const result of results) {
       if (result.status !== "fulfilled" || !result.value.leader) continue;
       const { title, leader } = result.value;
-      const row = document.createElement("li"), name = document.createElement("span");
-      rankCard(row,1,leader.nickname,leader.score);
-      name.className = "champion-game";
-      name.textContent = title;
-      row.insertBefore(name,row.querySelector(".arcade-rank-id"));
-      list.append(row);
+      list.append(makeCard(title,leader));
+      if(!titlesByPlayer.has(leader.nickname))titlesByPlayer.set(leader.nickname,[]);
+      titlesByPlayer.get(leader.nickname).push(title);
     }
+    const winners = [...titlesByPlayer].sort((a,b)=>b[1].length-a[1].length||alphabet.compare(a[0],b[0])).slice(0,3);
+    winners.forEach(([nickname,titles],index)=>{
+      const row = element("li","podium-card");
+      row.dataset.place = String(index+1);
+      const badge = element("span","podium-rank",String(index+1)+"위");
+      const crown = element("span","podium-icon","♛");
+      crown.setAttribute("aria-hidden","true");
+      const name = element("strong","podium-name",nickname);
+      markSupporter(name,nickname);
+      row.append(crown,badge,name,element("p","podium-games",titles.join(" · ")),element("span","podium-total","🥇 "+titles.length+"관왕"));
+      topThree.append(row);
+    });
+    podium.hidden = winners.length===0;
+    gamesSection.hidden = !list.childElementCount;
     status.textContent = results.some(result => result.status === "rejected") ? "일부 랭킹을 불러오지 못했어요." :
       list.childElementCount ? "" : "아직 등록된 기록이 없어요.";
   }};

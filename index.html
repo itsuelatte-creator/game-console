@@ -887,7 +887,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js?v=neon-console"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=neon-logo"></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=rank-columns"><script type="module" src="./js/locale.js?v=new-games"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=new-games"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -966,6 +966,9 @@
     <div class="arcade-shelves">
       <section class="arcade-shelf shelf-featured" data-shelf="recommended" hidden>
         <h2 id="shelf-recommended">추천 TOP 5</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-recommended"></div>
+      </section>
+      <section class="arcade-shelf" data-shelf="new" hidden>
+        <h2 id="shelf-new">신규</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-new"></div>
       </section>
       <section class="arcade-shelf" data-shelf="arcade" hidden>
         <h2 id="shelf-arcade">아케이드</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-arcade"></div>
@@ -1159,6 +1162,12 @@
       <label class="admin-visibility-row"><span>콘솔에 후원하기 아이콘 표시</span><input id="admin-support-toggle" type="checkbox" disabled></label>
       <p id="admin-support-status" role="status"></p>
     </section>
+    <section class="admin-section" aria-labelledby="admin-new-title">
+      <h3 id="admin-new-title">신규 게임 등록</h3>
+      <p>신규에 등록한 공개 게임이 추천 TOP 5 아래에 표시됩니다.</p>
+      <p id="admin-new-status" role="status"></p>
+      <div id="admin-new-list"></div>
+    </section>
     <section class="admin-section" aria-labelledby="admin-visibility-title">
       <h3 id="admin-visibility-title">게임 공개 설정</h3>
       <p id="admin-visibility-status" role="status"></p>
@@ -1239,7 +1248,7 @@
     })();
   </script>
   <script type="module">
-    import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs";
+    import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=shelf-browser";
     import { isGameVisible, previewGameId } from "./js/game-visibility-policy.mjs";
     import { watchGameVisibility, setGameVisibility } from "./js/game-visibility-store.js";
     import { markSupporter } from "./js/rank-card.js?v=rank-columns";
@@ -1377,7 +1386,7 @@
     async function refreshLeaders(){
       const version=++leaderVersion;
       try{
-        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=admin-no-rank");
+        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=timed-stage");
         const cards=gameCards.filter(card=>!["lotto","saju","daily-tarot"].includes(card.id)&&canShowGame(card.id))
           .sort((a,b)=>titleOrder.compare(a.title,b.title));
         const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));
@@ -1477,11 +1486,13 @@
     }
 
     const featured = new Map();
+    const newTiles = new Map();
+    const newGameKey = id => "shelf-new-" + id;
     function updateLikeCounter(counter,count) {
       counter.textContent="♡ "+(count==null?"—":count>99?"99+":String(count));
     }
-    function featureCard(card, index) {
-      let entry=featured.get(card.id);
+    function copyShelfCard(card, entries, shelfKey, position) {
+      let entry=entries.get(card.id);
       if(!entry) {
         const tile=document.createElement("div"), link=card.link.cloneNode(true);
         tile.className="game-tile";
@@ -1489,21 +1500,101 @@
         for(const svg of link.querySelectorAll("svg")){
           const markup=svg.innerHTML;
           const ids=[...svg.querySelectorAll("[id]")].map(node=>node.id);
-          svg.innerHTML=ids.reduce((content,id)=>content.replaceAll('id="'+id+'"','id="shelf-'+id+'"').replaceAll('url(#'+id+')','url(#shelf-'+id+')'),markup);
+          svg.innerHTML=ids.reduce((content,id)=>content.replaceAll('id="'+id+'"','id="'+shelfKey+'-'+id+'"').replaceAll('url(#'+id+')','url(#'+shelfKey+'-'+id+')'),markup);
         }
         const rank=document.createElement("span"), count=document.createElement("span");
         rank.className="shelf-rank";rank.setAttribute("aria-hidden","true");
         count.className="game-like-count";
         tile.append(link,rank,count);
-        bindGameLink(link,card.id);entry={tile,rank,count};featured.set(card.id,entry);
+        bindGameLink(link,card.id);entry={tile,rank,count};entries.set(card.id,entry);
       }
-      entry.rank.textContent=String(index+1);
+      entry.rank.textContent=position ?? "";
+      entry.rank.hidden=position==null||position>5;
       updateLikeCounter(entry.count,likeCounts.get(card.id));
       return entry.tile;
     }
+    let expandedShelf = null;
+    let recommendationCount = 0;
+    let homeScroll = 0;
+    let shelfScroll = 0;
+    const shelfControls = new Map();
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+    function updateShelfControls(shelf) {
+      const {strip, next, all, back} = shelfControls.get(shelf);
+      const expanded = shelf === expandedShelf;
+      const count = shelf.dataset.shelf === "recommended" ? recommendationCount : strip.children.length;
+      all.hidden = expanded || count < 6;
+      back.hidden = !expanded;
+      next.hidden = expanded || strip.clientWidth === 0 ||
+        strip.scrollWidth - strip.clientWidth - strip.scrollLeft <= 2;
+    }
+
+    function showShelf(shelf) {
+      if (shelf === expandedShelf) return;
+      if (shelf) {
+        homeScroll = window.scrollY;
+        shelfScroll = shelfControls.get(shelf).strip.scrollLeft;
+      }
+      const previous = expandedShelf;
+      expandedShelf = shelf;
+      arcade.classList.toggle("arcade-category-view",Boolean(shelf));
+      previous?.classList.remove("shelf-expanded");
+      shelf?.classList.add("shelf-expanded");
+      if (shelf?.dataset.shelf === "recommended" || previous?.dataset.shelf === "recommended") sortGames();
+      for (const item of shelves.values()) updateShelfControls(item);
+      if (shelf) {
+        window.scrollTo(0,0);
+        shelfControls.get(shelf).back.focus({preventScroll:true});
+      } else {
+        window.scrollTo(0,homeScroll);
+        const controls = shelfControls.get(previous);
+        controls.strip.scrollLeft = shelfScroll;
+        updateShelfControls(previous);
+        (controls.all.hidden ? controls.strip : controls.all).focus({preventScroll:true});
+      }
+    }
+
+    const shelfResize = typeof ResizeObserver === "function" ? new ResizeObserver(entries => {
+      for (const {target} of entries) updateShelfControls(target.closest("[data-shelf]"));
+    }) : null;
+    if (!shelfResize) window.addEventListener("resize",()=>{
+      for (const shelf of shelves.values()) updateShelfControls(shelf);
+    });
+    for (const shelf of shelves.values()) {
+      const heading = shelf.querySelector("h2"), strip = shelf.querySelector(".shelf-strip");
+      strip.id = heading.id + "-cards";
+      const header = document.createElement("div"), rail = document.createElement("div");
+      header.className = "shelf-heading";rail.className = "shelf-rail";
+      const all = document.createElement("button"), next = document.createElement("button"), back = document.createElement("button");
+      all.type = next.type = back.type = "button";
+      all.className = "shelf-view-all";all.textContent = "전체보기";
+      next.className = "shelf-next";next.setAttribute("aria-label","오른쪽 카드 더 보기");
+      back.className = "arcade-back shelf-back";back.setAttribute("aria-label","이전");back.title = "이전";
+      all.hidden = next.hidden = back.hidden = true;
+      all.setAttribute("aria-controls",strip.id);
+      next.setAttribute("aria-controls",strip.id);
+      heading.before(header);header.append(back,heading,all);
+      strip.before(rail);rail.append(strip,next);
+      shelfControls.set(shelf,{strip,all,next,back});
+      all.addEventListener("click",()=>showShelf(shelf));
+      back.addEventListener("click",()=>showShelf(null));
+      next.addEventListener("click",()=>{
+        strip.scrollBy({left:Math.max(1,Math.floor(strip.clientWidth*.82)),behavior:reduceMotion.matches?"instant":"smooth"});
+      });
+      strip.addEventListener("scroll",()=>updateShelfControls(shelf),{passive:true});
+      shelfResize?.observe(strip);
+    }
+    arcade.addEventListener("keydown",event=>{
+      if(event.key==="Escape" && expandedShelf && !event.target.closest("dialog")){
+        event.preventDefault();showShelf(null);
+      }
+    });
+
     function orderShelf(key, tiles) {
       const shelf=shelves.get(key), strip=shelf.querySelector(".shelf-strip");
       shelf.hidden=!tiles.length;
+      if(!tiles.length && expandedShelf===shelf)showShelf(null);
       if(strip.children.length===tiles.length&&tiles.every((tile,i)=>strip.children[i]===tile))return;
       const left=strip.scrollLeft;
       strip.style.scrollSnapType="none";
@@ -1511,22 +1602,29 @@
       for(const child of [...strip.children])if(!wanted.has(child))child.remove();
       tiles.forEach((tile,i)=>{if(strip.children[i]!==tile)strip.insertBefore(tile,strip.children[i]??null);});
       strip.scrollLeft=left;
-      requestAnimationFrame(()=>{strip.style.scrollSnapType="";});
+      requestAnimationFrame(()=>{strip.style.scrollSnapType="";updateShelfControls(shelf);});
     }
     function sortGames() {
       const visible=gameCards.filter(card=>canShowGame(card.id));
       const categoryOrder=shuffledCards.filter(card=>canShowGame(card.id));
       for(const card of gameCards)card.tile.hidden=!canShowGame(card.id);
       for(const category of ["arcade","puzzle","draw"])orderShelf(category,categoryOrder.filter(card=>card.category===category).map(card=>card.tile));
-      const top=havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b)):[];
-      orderShelf("recommended",top.map(featureCard));
-      reconcileFeaturedLikes(top);
+      recommendationCount = havePlayCounts ? visible.length : 0;
+      const limit = expandedShelf?.dataset.shelf === "recommended" ? recommendationCount : 5;
+      const top=havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b),limit):[];
+      updateShelfControls(shelves.get("recommended"));
+      orderShelf("recommended",top.map((card,index)=>copyShelfCard(card,featured,"recommended",index+1)));
+      const newGames = visible.filter(card => publishedGames?.get(newGameKey(card.id)) === true)
+        .sort((a,b)=>titleOrder.compare(a.title,b.title));
+      orderShelf("new",newGames.map(card => copyShelfCard(card,newTiles,"new")));
+      reconcileShelfLikes(featured,top);
+      reconcileShelfLikes(newTiles,newGames);
     }
 
     for(const strip of document.querySelectorAll(".shelf-strip")){
       let drag=null, suppress=false;
       strip.addEventListener("pointerdown", event=>{
-        if(event.pointerType!=="mouse"||event.button!==0||event.target.closest("button,.arcade-like")||strip.scrollWidth<=strip.clientWidth)return;
+        if(expandedShelf||event.pointerType!=="mouse"||event.button!==0||event.target.closest("button,.arcade-like")||strip.scrollWidth<=strip.clientWidth)return;
         suppress=false;drag={id:event.pointerId,x:event.clientX,scroll:strip.scrollLeft,started:false};
       });
       strip.addEventListener("pointermove",event=>{
@@ -1561,6 +1659,7 @@
           counter.textContent = "♡ " + (count > 99 ? "99+" : String(count));
           likeButton?.updateCount(count);
           featured.get(id)?.likeButton?.updateCount(count);
+          newTiles.get(id)?.likeButton?.updateCount(count);
         } else if (!likeButton) {
           counter.textContent = "♡ 좋아요 · —";
         }
@@ -1631,7 +1730,13 @@
     const visibilityFeedback = document.querySelector("#admin-visibility-status");
     const visibilityControls = new Map();
     const savingVisibility = new Set();
+    const newList = document.querySelector("#admin-new-list");
+    const newFeedback = document.querySelector("#admin-new-status");
     for (const {id,title} of gameCards) {
+      addGameSetting(id,title,visibilityList,visibilityFeedback);
+      addGameSetting(newGameKey(id),title,newList,newFeedback,true);
+    }
+    function addGameSetting(id,title,list,feedback,isNew=false) {
       const label = document.createElement("label");
       const name = document.createElement("span");
       const toggle = document.createElement("input");
@@ -1640,8 +1745,8 @@
       toggle.type = "checkbox";
       toggle.disabled = true;
       label.append(name,toggle);
-      visibilityList.append(label);
-      visibilityControls.set(id,toggle);
+      list.append(label);
+      visibilityControls.set(id,{toggle,isNew});
       toggle.addEventListener("change", async () => {
         const next = toggle.checked;
         savingVisibility.add(id);
@@ -1650,10 +1755,11 @@
           await setGameVisibility(id,next);
           publishedGames?.set(id,next);
           applyVisibility();
-          visibilityFeedback.textContent = next ? "공개로 저장했어요." : "숨김으로 저장했어요.";
+          feedback.textContent = isNew
+            ? (next ? "신규에 등록했어요." : "신규에서 해제했어요.")
+            : (next ? "공개로 저장했어요." : "숨김으로 저장했어요.");
         } catch {
-          toggle.checked = isGameVisible(id,publishedGames);
-          visibilityFeedback.textContent = "설정을 저장하지 못했어요. 다시 시도해 주세요.";
+          feedback.textContent = "설정을 저장하지 못했어요. 다시 시도해 주세요.";
         } finally { savingVisibility.delete(id); syncVisibilityControls(); }
       });
     }
@@ -1681,9 +1787,9 @@
       supportLink.hidden = !showSupport;
       supportToggle.disabled = !publishedGames || savingVisibility.has(supportKey);
       if (!savingVisibility.has(supportKey)) supportToggle.checked = showSupport;
-      for (const [id, toggle] of visibilityControls) {
+      for (const [id, {toggle,isNew}] of visibilityControls) {
         if (savingVisibility.has(id)) continue;
-        toggle.checked = isGameVisible(id,publishedGames);
+        toggle.checked = isNew ? publishedGames?.get(id) === true : isGameVisible(id,publishedGames);
         toggle.disabled = !publishedGames;
       }
     }
@@ -1865,10 +1971,10 @@
       });
     }
 
-    function reconcileFeaturedLikes(top) {
+    function reconcileShelfLikes(entries,cards) {
       if(!mountLikeControl||!currentPlayer)return;
-      const shown=new Set(top.map(card=>card.id));
-      for(const [id,entry] of featured){
+      const shown=new Set(cards.map(card=>card.id));
+      for(const [id,entry] of entries){
         const player=currentPlayer;
         if(!shown.has(id)||entry.likePlayer!==player){
           entry.likeButton?.dispose();
