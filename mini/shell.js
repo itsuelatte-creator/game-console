@@ -148,6 +148,7 @@ el("result-status").textContent="기록을 저장하고 있어요.";
     if(run!==entry||!dialog.open)return;
     el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);
     if(!saved.excluded)void showPersonal(entry);
+    if(entry.game==="reaction-test" && !saved.excluded && entry.score>0)window.dispatchEvent(new CustomEvent("arcade-challenge-run",{detail:entry}));
     if(entry.game==="reaction-test"&&!saved.excluded){
       const [ahead,total]=await Promise.all([countRankingRecords(entry.game,entry.score+1),countRankingRecords(entry.game,1)]);
       if(run===entry&&dialog.open&&total>0)el("placement").textContent="등록 기록 "+total+"건 중 상위 "+Math.ceil(100*(ahead+1)/total)+"%";

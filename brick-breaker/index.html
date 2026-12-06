@@ -575,7 +575,9 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
         $("save-status").textContent="게임 ID를 등록하면 다음 판부터 저장돼요.";
         return;
       }
-      const result=await rankings.saveScore(GAME_ID,pending.score,pending.id);
+      const run=pending;
+      const result=await rankings.saveScore(GAME_ID,run.score,run.id);
+      if(!result.excluded && run.score>0 && dialog.open)window.dispatchEvent(new CustomEvent("arcade-challenge-run",{detail:run}));
       pending=undefined;
       $("save-status").textContent=result.updated?"새 최고점이 저장됐어요.":"이번 점수가 순위표에 저장됐어요.";
       if(dialog.open)void loadRank();
@@ -651,7 +653,7 @@ import { installGameNavigation } from "../js/arcade-uniform-nav.js?v=neon-back";
 installGameNavigation("brick-breaker", {"likeAnchor":"#launch","rankTarget":"show-rank","restartEvent":true,"results":[{"panel":"#ranking"}]});
 </script>
 <script type="module" src="../js/game-controls.js"></script>
-</body>
+<link rel="stylesheet" href="../challenge/challenge.css?v=1"><script type="module" src="../challenge/game.js?v=1"></script></body>
 </html>
 
 
