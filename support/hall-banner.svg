@@ -1,12 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 170">
 <defs>
- <radialGradient id="a"><stop stop-color="#986045" stop-opacity=".7"/><stop offset="1" stop-color="#52406e" stop-opacity="0"/></radialGradient>
- <linearGradient id="b"><stop stop-color="#b27336" stop-opacity=".05"/><stop offset=".5" stop-color="#ffdf8d"/><stop offset="1" stop-color="#b27336" stop-opacity=".05"/></linearGradient>
- <path id="star" d="M0 -12Q2 -2 12 0Q2 2 0 12Q-2 2-12 0Q-2 -2 0 -12Z"/>
- <g id="branch"><path d="M47 146Q24 132 25 94Q25 68 45 51" stroke="#9b653b" fill="none"/><path d="M44 140Q28 142 24 131Q38 133 44 140ZM36 128Q20 125 18 113Q33 119 36 128ZM30 114Q16 109 17 95Q28 101 30 114ZM29 97Q19 91 22 78Q30 86 29 97ZM32 80Q26 71 32 61Q38 67 32 80ZM38 66Q37 53 49 49Q48 58 38 66Z" fill="#e9b969"/></g>
+ <linearGradient id="line"><stop stop-color="#8b5025" stop-opacity="0"/><stop offset=".42" stop-color="#ffcb57"/><stop offset=".5" stop-color="#fff3bf"/><stop offset=".58" stop-color="#ffcb57"/><stop offset="1" stop-color="#8b5025" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gold" x2=".25" y2="1"><stop stop-color="#fff7c8"/><stop offset=".38" stop-color="#ffe98d"/><stop offset=".62" stop-color="#d38a2b"/><stop offset="1" stop-color="#ffe5a1"/></linearGradient>
+ <filter id="glow" x="-.2" y="-2" width="1.4" height="5"><feGaussianBlur stdDeviation="3"/></filter>
+ 
+<g id="laurel">
+ <path d="M61 143C23 132 12 95 27 61" fill="none" stroke="currentColor" stroke-width="1.8"/>
+ <path fill="currentColor" stroke="#fff6cd" stroke-opacity=".56" stroke-width=".7" d="M56 140Q34 145 25 130Q44 129 56 140ZM44 133Q28 130 23 112Q38 115 44 133ZM34 119Q18 113 17 98Q31 101 34 119ZM28 105Q14 95 17 81Q29 86 28 105ZM26 90Q18 79 24 68Q32 77 26 90ZM30 75Q25 63 34 54Q38 65 30 75ZM37 64Q38 52 50 47Q49 60 37 64ZM46 131Q34 113 43 104Q52 116 46 131ZM35 115Q29 97 38 89Q45 101 35 115ZM30 96Q29 82 40 76Q43 89 30 96ZM34 80Q36 67 47 64Q46 76 34 80Z"/>
+</g>
 </defs>
-<ellipse cx="360" cy="95" rx="360" ry="95" fill="url(#a)"/>
-<path d="M78 40H642M78 152H642" stroke="url(#b)" stroke-width="2"/>
-<g fill="#ffdc86"><use href="#star" x="360" y="40"/><use href="#star" transform="translate(100 132) scale(.44)"/><use href="#star" transform="translate(618 60) scale(.55)"/></g>
-<use href="#branch"/><use href="#branch" transform="translate(720 0) scale(-1 1)"/>
+<g stroke="url(#line)"><path d="M84 28H234M306 28H456M67 145H473" stroke-width="5" filter="url(#glow)"/><path d="M84 28H234M306 28H456M67 145H473" stroke-width="2"/></g>
+<path d="M0 -13 3.9 -4.4 13 -3.8 6 2.6 8 12 0 7 -8 12 -6 2.6 -13 -3.8 -3.9 -4.4Z" transform="translate(270 27)" fill="url(#gold)" stroke="#ffe9a8" stroke-width=".7"/>
+<use href="#laurel" transform="translate(5 -7)" color="#ecae47"/>
+<use href="#laurel" transform="translate(535 -7) scale(-1 1)" color="#ecae47"/>
 </svg>

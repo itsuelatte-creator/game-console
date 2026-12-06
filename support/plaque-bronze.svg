@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 186" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="rim" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffe1c5"/><stop offset=".24" stop-color="#a76343"/><stop offset=".43" stop-color="#ffe1c5"/><stop offset=".66" stop-color="#5a2a17"/><stop offset=".88" stop-color="#e0a178"/><stop offset="1" stop-color="#a76343"/></linearGradient>
+  <linearGradient id="face" x1="0" x2="1" y1="0" y2=".38"><stop stop-color="#a76343"/><stop offset=".16" stop-color="#ffe1c5"/><stop offset=".36" stop-color="#e0a178"/><stop offset=".68" stop-color="#a76343"/><stop offset=".92" stop-color="#ffe1c5"/><stop offset="1" stop-color="#a76343"/></linearGradient>
+  <radialGradient id="screw" cx=".34" cy=".3" r=".66"><stop stop-color="#ffe1c5"/><stop offset=".42" stop-color="#e0a178"/><stop offset=".8" stop-color="#5a2a17"/><stop offset="1" stop-color="#a76343"/></radialGradient>
+  <pattern id="brush" width="19" height="7" patternUnits="userSpaceOnUse"><path d="M0 1H12M4 5H19" stroke="#422014" stroke-opacity=".10" stroke-width=".6"/><path d="M0 2H19M1 6H15" stroke="#ffe1c5" stroke-opacity=".2" stroke-width=".6"/></pattern>
+  <path id="body" d="M46 8H494Q504 32 529 39V143Q505 151 494 174H46Q35 151 11 143V39Q36 32 46 8Z"/>
+  <g id="stud"><circle cy="1.5" r="9" fill="#5a2a17" opacity=".5"/><circle r="8" fill="url(#screw)" stroke="#e0a178" stroke-width="1"/><path d="M-3 2 3-2" stroke="#5a2a17" stroke-width="1.4" stroke-linecap="round"/></g>
+  
+<g id="laurel">
+ <path d="M61 143C23 132 12 95 27 61" fill="none" stroke="currentColor" stroke-width="1.8"/>
+ <path fill="currentColor" stroke="#fff6cd" stroke-opacity=".56" stroke-width=".7" d="M56 140Q34 145 25 130Q44 129 56 140ZM44 133Q28 130 23 112Q38 115 44 133ZM34 119Q18 113 17 98Q31 101 34 119ZM28 105Q14 95 17 81Q29 86 28 105ZM26 90Q18 79 24 68Q32 77 26 90ZM30 75Q25 63 34 54Q38 65 30 75ZM37 64Q38 52 50 47Q49 60 37 64ZM46 131Q34 113 43 104Q52 116 46 131ZM35 115Q29 97 38 89Q45 101 35 115ZM30 96Q29 82 40 76Q43 89 30 96ZM34 80Q36 67 47 64Q46 76 34 80Z"/>
+</g>
+ </defs>
+ <use href="#body" transform="translate(0 5)" fill="#5a2a17"/>
+ <use href="#body" fill="url(#rim)" stroke="#e0a178" stroke-width="2.2"/>
+ <use href="#body" transform="translate(11 8) scale(.959 .91)" fill="#5a2a17" stroke="#ffe1c5" stroke-width="2"/>
+ <use href="#body" transform="translate(16 12) scale(.941 .865)" fill="url(#face)" stroke="#a76343" stroke-width="2"/>
+ <use href="#body" transform="translate(16 12) scale(.941 .865)" fill="url(#brush)"/>
+ <path d="M49 10H491M49 172H491" stroke="#ffe1c5" stroke-opacity=".85" stroke-width="2"/>
+ <g color="#422014"><use href="#laurel" transform="translate(48 17) scale(.9)"/><use href="#laurel" transform="translate(492 17) scale(-.9 .9)"/></g>
+ <path d="M0 -13 3.9 -4.4 13 -3.8 6 2.6 8 12 0 7 -8 12 -6 2.6 -13 -3.8 -3.9 -4.4Z" transform="translate(270 36)" fill="#422014" stroke="#ffe1c5" stroke-width="1"/>
+ <use href="#stud" x="45" y="48"/><use href="#stud" x="495" y="48"/><use href="#stud" x="45" y="137"/><use href="#stud" x="495" y="137"/>
+ </svg>
