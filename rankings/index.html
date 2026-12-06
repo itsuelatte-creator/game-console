@@ -7,7 +7,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>실시간 랭킹 · 달콤한 오락실</title>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
-<link rel="stylesheet" href="../js/global-ui.css?v=dec07"><script type="module" src="../js/locale.js?v=short-ranking"></script><link rel="stylesheet" href="./ranking-screen.css?v=dec07">
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=short-ranking"></script><link rel="stylesheet" href="./ranking-screen.css?v=crystal-podium">
 <link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
 <body data-arcade-theme="stars" class="ranking-screen">
 <main>
@@ -21,7 +21,7 @@ import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible, previewGameId } from "../js/game-visibility-policy.mjs";
 import { getPlayer } from "../js/auth.js";
 import { getAdmin } from "../js/admin-auth.js";
-import { markSupporter } from "../js/rank-card.js?v=dec07";
+import { markSupporter } from "../js/rank-card.js?v=medal-shine";
 const champions = ["game-champions", "챔피언"];
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -137,8 +137,9 @@ function makeChampionsPanel(){
       const name = element("strong","podium-name",nickname);
       markSupporter(name,nickname);
       const identity=element("div","podium-identity");
-      identity.append(crown,name,element("span","podium-total",count+"관왕"));
-      const step=element("div","podium-step");step.append(badge);
+      identity.append(crown,name);
+      const step=element("div","podium-step");
+      step.append(element("span","podium-total",count+"관왕"),badge);
       row.append(identity,step);
       topThree.append(row);
     });

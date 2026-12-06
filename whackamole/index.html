@@ -1029,7 +1029,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
 .hole.kind-crystal.up::after{content:"✦";position:absolute;right:11%;top:12%;z-index:4;color:#dbfffb;text-shadow:0 0 13px #81fff5;pointer-events:none}
 .hole.up .mole{filter:drop-shadow(0 4px 5px #0c102980)}
 .hole.hit .mole{filter:brightness(1.25) drop-shadow(0 0 12px #fee0ac90)}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=dec07"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="./play-neon.css?v=dec07"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="./play-neon.css?v=dec07"></head>
 
 <body data-arcade-theme="garden">
   <div id="appShell">
@@ -1593,7 +1593,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
         const boardRequest = rankings.getRanking(GAME_ID, 10).then(async rows => {
           if (request !== rankRequest) return;
           statusNode.textContent = rows.length ? "" : "아직 기록이 없습니다.";
-          const { rankCard } = await import("../js/rank-card.js?v=dec07");
+          const { rankCard } = await import("../js/rank-card.js?v=medal-shine");
           if (request !== rankRequest) return;
           listNode.replaceChildren(...rows.map(row => {
             const item = document.createElement("li");
@@ -2237,7 +2237,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
       btnStart.textContent = "게임 시작";
       endSound();
 
-      pendingRun = { score, id: crypto.randomUUID() };
+      pendingRun = { score, id: globalThis.crypto?.randomUUID?.() };
       endScoreEl.textContent = score;
       endMaxComboEl.textContent = maxCombo;
       endHitsEl.textContent = hits;
@@ -2246,6 +2246,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
 
       overlayEnd.classList.add("show");
     document.body.dataset.arcadePhase="result";
+      window.dispatchEvent(new CustomEvent("arcade-challenge-run",{detail:pendingRun}));
       void renderRank(endRanking);
       setToast("게임 종료 · " + score + "점");
       void saveScoreToRanking();
@@ -2269,7 +2270,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
         const { rankings } = await connectRankings();
         const run=pendingRun;
         const result = await rankings.saveScore(GAME_ID, run.score, run.id);
-        if(!result.excluded && run.score>0 && overlayEnd.classList.contains("show"))window.dispatchEvent(new CustomEvent("arcade-challenge-run",{detail:run}));
+        if(!result.excluded && run.score>0 && overlayEnd.classList.contains("show"))window.dispatchEvent(new CustomEvent("arcade-challenge-saved",{detail:run}));
         pendingSaved = true;
         if (overlayEnd.classList.contains("show")) void renderRank(endRanking);
         best = result.bestScore;
@@ -2367,7 +2368,7 @@ installGameNavigation("whackamole", {"likeAnchor":"#btnStart","how":"btnHow","ra
 </script>
 <script type="module" src="../js/game-controls.js"></script>
 <script>document.body.append(document.querySelector(".arcade-corner-home"));</script>
-<link rel="stylesheet" href="../challenge/challenge.css?v=1"><script type="module" src="../challenge/game.js?v=1"></script><script type="module" src="../js/record-play-entry.js?v=fast-console"></script></body>
+<link rel="stylesheet" href="../challenge/challenge.css?v=2"><script type="module" src="../challenge/game.js?v=2"></script><script type="module" src="../js/record-play-entry.js?v=fast-console"></script></body>
 </html>
 
 

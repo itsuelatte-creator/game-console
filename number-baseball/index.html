@@ -57,7 +57,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=dec07"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/neon-play.css?v=dec07"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=glass"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/neon-play.css?v=dec07"></head>
 <body data-arcade-theme="stadium" class="neon-play baseball-neon">
 <main>
 <header><h1>숫자 야구</h1><a class="button" href="../">홈</a></header>
@@ -198,7 +198,7 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
       if(!current())return;
       if(!player){status.textContent="오락실 메인에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";return;}
       const shared=ranks.getRanking(GAME_ID,10).then(async records=>{
-        const { rankCard } = await import("../js/rank-card.js?v=dec07");
+        const { rankCard } = await import("../js/rank-card.js?v=medal-shine");
         if(!current())return;
         status.textContent=records.length?"":"아직 성공 기록이 없어요.";
         for(const record of records){
