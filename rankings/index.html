@@ -16,7 +16,7 @@
 <div id="panel" role="tabpanel"></div>
 </main>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=guest-console";
+import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=maze-season";
 import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible, previewGameId } from "../js/game-visibility-policy.mjs";
 import { getPlayer } from "../js/auth.js";
@@ -29,11 +29,11 @@ function element(tag, className, text) {
   if(text!==undefined)node.textContent = text;
   return node;
 }
-const catalog=[["light-reflection","빛의 반사"],["sweet-target","과녁 맞추기"],["number-merge","2048"],["tile-pairs","같은 그림 찾기"],["mini-maze","미니 미로"],["reaction-test","반응속도"],["rps-streak","가위바위보"],["timing-stack","타이밍 스택"],["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
+const catalog=[["light-reflection","빛의 반사"],["sweet-target","과녁 맞추기"],["number-merge","2048"],["tile-pairs","같은 그림 찾기"],["mini-maze-season-2","미니 미로"],["reaction-test","반응속도"],["rps-streak","가위바위보"],["timing-stack","타이밍 스택"],["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
 const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel");
 const [visibility,player,admin]=await Promise.allSettled([getGameVisibility(),getPlayer(),getAdmin()]);
 const preview=Boolean(admin.status==="fulfilled" && admin.value) || (player.status==="fulfilled" && player.value?.nickname===previewGameId);
-const games=catalog.filter(([id])=>isGameVisible(id==="mini-maze"?"lights-maze":id,visibility.status==="fulfilled"?visibility.value:null,preview));
+const games=catalog.filter(([id])=>isGameVisible(id==="mini-maze-season-2"?"lights-maze":id,visibility.status==="fulfilled"?visibility.value:null,preview));
 if(!games.length) panel.textContent=visibility.status==="fulfilled" ? "공개된 게임 랭킹이 없어요." : "게임 공개 목록을 불러오지 못했어요.";
 const views=new Map(), buttons=new Map(), counts=new Map();
 const alphabet=new Intl.Collator("ko");

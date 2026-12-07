@@ -150,8 +150,8 @@ export function buildLights(stage) {
   if(!initial)initial=masks.find(Boolean);
   return {masks,initial,par:minimumLights(masks,initial)};
 }
-export function buildMaze(stage) {
-  const size=Math.min(10,4+stage), random=seeded(stage*28127);
+export function buildMaze(stage,size=Math.min(10,4+stage),seed=stage*28127) {
+  const random=seeded(seed);
   const parent=Array(size*size).fill(-2), edges=Array.from({length:size*size},()=>[]);
   parent[0]=-1;
   function carve(cell){

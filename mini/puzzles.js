@@ -1,5 +1,5 @@
-import { packStageTime, rankMilliseconds, rankSeconds } from "../js/ranking-time.mjs";
-import { buildLaser, traceLaser, buildPairs, pairOpen, assignPairs, buildMaze, mazeCanMove, neighbors, spawnMerge, moveMerge, mergeMoves } from "./models.mjs";
+import { rankMilliseconds } from "../js/ranking-time.mjs";
+import { buildLaser, traceLaser, buildPairs, pairOpen, assignPairs, spawnMerge, moveMerge, mergeMoves } from "./models.mjs";
 import { packedScore } from "./catalog.mjs?v=dec07";
 
 const icons=["🍬","🕹️","⭐","🪐","🎲","🚀","💎","🍩","🔮","🎈","⚡","🎧"];
@@ -239,44 +239,4 @@ export function merge(ui) {
   for(const [arrow,direction] of [["←","left"],["↑","up"],["↓","down"],["→","right"]])ui.control(arrow,()=>play(direction));
   ui.directions(play);render();store();
   if(!mergeMoves(game.board))review();
-}
-
-export function mazeGame(ui) {
-  let stage=1,cleared=0,clearedTime=0,board,current=0,steps=0,deadline=0,stageStart=0,busy=false;
-  const finish=()=>ui.end(packStageTime(cleared,clearedTime),cleared+"단계 · "+rankSeconds(clearedTime));
-  ui.control("현재 단계 초기화",()=>{if(!busy){current=0;steps=0;render();}});
-  ui.control("도전 종료",finish);
-  function start(){
-    board=buildMaze(stage);current=0;
-    stageStart=performance.now();
-    deadline=stageStart+Math.min(75,32+stage*4)*1000;steps=0;busy=false;render();
-  }
-  function move(cell){
-    if(busy||performance.now()>=deadline)return;
-    if(!mazeCanMove(board,current,cell)){ui.message("벽 또는 일방통행 게이트로 막혔어요.");return;}
-    current=cell;steps++;ui.pulse(370+steps%5*25);render();
-    if(current===board.end){
-      busy=true;cleared++;clearedTime+=performance.now()-stageStart;
-      ui.message(steps===board.par?"퍼펙트 · 최소 이동 달성":"단계 클리어");
-      ui.later(760,()=>{stage++;start();});
-    }
-  }
-  function render(){
-    ui.board.style.setProperty("--columns",board.size);ui.board.className="mini-board maze-board";
-    ui.board.replaceChildren(...Array.from({length:board.size**2},(_,i)=>{
-      const tile=ui.node("button",i===current?"●":i===board.end?"⚑":"","maze-cell"+(i===current?" player":"")+(i===board.end?" exit":""));
-      const offsets=[-board.size,1,board.size,-1];
-      ["Top","Right","Bottom","Left"].forEach((side,index)=>{if(board.edges[i].includes(i+offsets[index]))tile.style["border"+side+"Color"]="transparent";});
-      tile.setAttribute("aria-label",(i+1)+"번 칸");tile.onclick=()=>move(i);return tile;
-    }));
-  }
-  ui.directions(direction=>{
-    const next={up:current-board.size,down:current+board.size,left:current-1,right:current+1}[direction];
-    if(neighbors(current,board.size).includes(next))move(next);
-  });
-  start();ui.loop(now=>{
-    const seconds=Math.max(0,Math.ceil((deadline-now)/1000));
-    ui.hud(["단계",stage],["이동",steps+" / Par "+board.par],["남은 시간",seconds+"초"],["누적 시간",rankSeconds(clearedTime+(busy?0:Math.max(0,Math.min(now,deadline)-stageStart)))]);
-    if(!seconds&&!busy)finish();
-  });
 }

@@ -1,0 +1,66 @@
+.sudoku-main{
+  --panel:#17243b;--cell:#192740;--line:#435b79;--box:#9cbbe1;--ink:#edf6ff;
+  --given:#aff0ff;--related:#273d5b;--match:#30536d;--selected:#3e6297;--accent:#8be9ff;
+  width:min(100%,645px);margin:0 auto;padding:clamp(10px,2vw,22px);color:var(--ink);
+}
+.sudoku-main h1{margin:0;color:var(--accent);font-size:clamp(1.55rem,5vw,2.3rem)}
+.sudoku-main header{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.sudoku-launch,.sudoku-actions,.sudoku-footer{display:flex;flex-wrap:wrap;gap:5px}
+.sudoku-main :is(.sudoku-launch,.sudoku-actions,.sudoku-footer,.sudoku-numbers) button{
+  margin:0;min-height:40px;padding:5px 8px;border:1px solid var(--line);border-radius:9px;
+  color:var(--ink);background:var(--panel);font-weight:750;box-shadow:none;
+}
+.sudoku-main :is(button[aria-pressed=true],#next){border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.sudoku-main button:disabled{opacity:.45}
+.sudoku-main [hidden]{display:none!important}
+.sudoku-stats{
+  display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:5px;margin-top:9px;
+}
+.sudoku-stats span{
+  padding:6px 4px;text-align:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:9px;font-size:clamp(.68rem,2.7vw,.85rem);
+}
+.sudoku-stats b{display:block;margin-top:2px;color:var(--accent);font-variant-numeric:tabular-nums;font-size:clamp(.72rem,3.4vw,1.1rem)}
+.sudoku-goal,.sudoku-instructions{font-size:clamp(.68rem,2.65vw,.88rem);line-height:1.35;margin:6px 0}
+.sudoku-instructions p{margin:2px 0}
+#hint-text{padding:6px;border-inline-start:3px solid var(--accent);background:var(--panel)}
+.sudoku-board{
+  display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:min(100%,min(500px,56dvh));
+  margin:auto;aspect-ratio:1;border:2px solid var(--box);border-radius:9px;overflow:hidden;
+}
+.sudoku-main .sudoku-cell{
+  position:relative;display:grid;place-items:center;width:100%;min-width:0;min-height:0;aspect-ratio:1;
+  padding:0;margin:0;border:0;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line);
+  border-radius:0;background:var(--cell);box-shadow:none;color:var(--ink);font:750 clamp(.85rem,4.2vw,1.55rem) system-ui;
+  touch-action:manipulation;
+}
+.sudoku-main .sudoku-cell:nth-child(9n){border-inline-end:0}
+.sudoku-main .sudoku-cell:nth-last-child(-n+9){border-bottom:0}
+.sudoku-main .sudoku-cell.box-right{border-inline-end:2px solid var(--box)}
+.sudoku-main .sudoku-cell.box-bottom{border-bottom:2px solid var(--box)}
+.sudoku-main .sudoku-cell.given{color:var(--given);font-weight:900}
+.sudoku-main .sudoku-cell.related{background:var(--related)}
+.sudoku-main .sudoku-cell.match{background:var(--match)}
+.sudoku-main .sudoku-cell.selected{background:var(--selected);box-shadow:inset 0 0 0 2px var(--accent)}
+.sudoku-main .sudoku-cell.hinted{outline:2px dashed #ffce72;outline-offset:-4px}
+.sudoku-main .sudoku-cell.wrong{background:#7b2f45;color:#fff}
+.sudoku-notes{
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  width:94%;height:94%;font-size:clamp(.42rem,2.1vw,.74rem);line-height:1;color:var(--ink);
+}
+.sudoku-notes span{display:grid;place-items:center}
+.sudoku-notes .note-match:not(:empty){background:var(--accent);color:var(--cell);border-radius:2px}
+.sudoku-numbers{
+  display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;margin:6px 0;
+}
+.sudoku-main .sudoku-numbers button{min-width:0;padding-inline:0;font-size:1.06rem}
+.sudoku-settings{margin-top:8px;font-size:.85rem}
+.sudoku-settings label{display:block;margin-top:5px}
+.sudoku-settings input{width:auto;accent-color:#6acaf1}
+body.sudoku-light .sudoku-main{
+  --panel:#edf5ff;--cell:#f7fbff;--line:#99adc3;--box:#486581;--ink:#183651;
+  --given:#135985;--related:#e1eef9;--match:#c2e5f1;--selected:#b5d7f7;--accent:#135985;
+  background:#fff;border-radius:16px;
+}
+body[data-arcade-phase=playing] .sudoku-launch{display:none}
+#save-status:empty,#result:empty,#personal:empty,#rank-status:empty{display:none}

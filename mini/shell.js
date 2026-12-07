@@ -1,5 +1,7 @@
-import { catalog, miniScoreText } from "./catalog.mjs?v=dec07";
-import { laser, pairs, merge, mazeGame } from "./puzzles.js?v=timed-stage";
+import { catalog, miniScoreText } from "./catalog.mjs?v=maze-season";
+import { laser, pairs, merge } from "./puzzles.js?v=maze-season";
+import { mazeGame } from "./maze-game.js";
+import { mazeSeasonRanking } from "./maze-season.mjs";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec07";
 
 const gameId=document.body.dataset.game;
@@ -14,7 +16,7 @@ const intro=el("intro"), play=el("play"), dialog=el("result");
 const header=el("play-title"), board=el("board"), hud=el("hud"), controls=el("controls"), feedback=el("feedback");
 const boardHeading=el("rank-intro"), boardResult=el("rank-result");
 let session, run, audio;
-const rankingId=gameId==="lights-maze"?"mini-maze":gameId;
+const rankingId=gameId==="lights-maze"?mazeSeasonRanking:gameId;
 function addLikes(container){
   void import("../js/game-like-button.js?v=glass-result").then(({mountLikeButton})=>mountLikeButton(gameId,container,{intro:true})).catch(()=>{
     const unavailable=node("button","좋아요","mini-button");unavailable.disabled=true;
@@ -26,7 +28,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=guest-console");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=maze-season");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
@@ -127,7 +129,7 @@ function showResult(score,text,id=crypto.randomUUID()){
   run={ score,text,id,game:rankingId };
   el("result-text").textContent=text;
   const scoreParts=miniScoreText(rankingId,score).split(" · ");
-  el("finish-score").textContent=rankingId==="mini-maze" ? (scoreParts[1] ?? "—") : scoreParts[0];
+  el("finish-score").textContent=rankingId===mazeSeasonRanking ? (scoreParts[1] ?? "—") : scoreParts[0];
   const stage=text.match(/(?:라운드|단계)\s*(\d+)|([\d,]+)단계/);
   el("finish-stage").textContent=stage ? (stage[1] ?? stage[2])+"단계" : "—";
   el("finish-rank").textContent="—";
@@ -144,7 +146,7 @@ function showResult(score,text,id=crypto.randomUUID()){
 async function persist(entry){
 el("result-status").textContent="기록을 저장하고 있어요.";
   try{
-    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=guest-console");
+    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=maze-season");
     const saved=await saveScore(entry.game,entry.score,entry.id);
     if(run!==entry||!dialog.open)return;
     el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);
@@ -162,7 +164,7 @@ el("result-status").textContent="기록을 저장하고 있어요.";
 }
 async function showPersonal(entry) {
   try {
-    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=guest-console");
+    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=maze-season");
     const [best,rank] = await Promise.all([getMyBest(entry.game),getMyRank(entry.game)]);
     if(run===entry && dialog.open && rank!==null)
       el("finish-personal").textContent="내 최고 기록 "+miniScoreText(entry.game,best)+" · 내 순위 "+rank+"위";

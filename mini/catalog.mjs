@@ -24,6 +24,7 @@ export function miniScoreText(game, score) {
     case "number-merge": return main+"점 · "+2**detail+" 타일";
     case "tile-pairs": return main+"점 · "+(detail ? rankSeconds(1000000-detail) : "미완주");
     case "lights-maze":
+    case "mini-maze-season-2":
     case "mini-maze": return stageTimeText(score,1000);
     case "rps-streak": return main+"연승";
     default: return main+"점";

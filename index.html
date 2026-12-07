@@ -890,7 +890,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=new-games"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=all-shelf-drag"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=new-games"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=native-shelf-swipe"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -1751,7 +1751,8 @@
       rail.addEventListener("pointerdown",event=>{
         if(!event.isPrimary||event.button!==0)return;
         suppressClick=false;
-        if(event.target.closest(".shelf-next"))return;
+        // Touch uses the scroll container directly, including browser momentum.
+        if(event.pointerType==="touch"||event.target.closest(".shelf-next"))return;
         if(shelf.classList.contains("shelf-expanded")||strip.scrollWidth<=strip.clientWidth+2)return;
         drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:strip.scrollLeft,active:false};
       },true);
@@ -1985,7 +1986,7 @@
     async function loadAdminIds(){
       idStatus.textContent="등록된 게임 ID를 불러오는 중이에요.";
       try{
-        const {listRegisteredIds,deleteRegisteredId}=await import("./js/admin-game-ids.js?v=dec07");
+        const {listRegisteredIds,deleteRegisteredId}=await import("./js/admin-game-ids.js?v=maze-season");
         const ids=await listRegisteredIds();
         idRows.replaceChildren();
         for(const {id,registeredAt,pending} of ids){
@@ -2072,7 +2073,7 @@
       }
     };
     async function initializeGame(kind){
-      const id=kind==="ranking" && adminGame.value==="lights-maze" ? "mini-maze" : adminGame.value;
+      const id=kind==="ranking" && adminGame.value==="lights-maze" ? "mini-maze-season-2" : adminGame.value;
       const title=adminGame.selectedOptions[0]?.textContent;
       if(!title||!window.confirm(title+"의 "+(kind==="likes"?"좋아요":"랭킹")+" 기록을 모두 초기화할까요? 삭제한 기록은 복구할 수 없어요."))return;
       resetControls(false);
@@ -2095,7 +2096,7 @@
       cleanAdminScores.disabled=true;
       adminStatus.textContent="관리자 랭킹 기록을 정리하는 중이에요.";
       try{
-        const {removeOldAdminScores}=await import("./js/arcade-admin-reset.js?v=admin-no-rank");
+        const {removeOldAdminScores}=await import("./js/arcade-admin-reset.js?v=maze-season");
         const deleted=await removeOldAdminScores();
         adminStatus.textContent=deleted ? deleted+"개의 관리자 기록을 삭제했어요." : "삭제할 관리자 기록이 없어요.";
         void refreshLeaders();
