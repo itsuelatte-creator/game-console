@@ -14,7 +14,7 @@
 .console-toolbar .console-toolbox{flex:none}
 .console-toolbar .console-tool{width:var(--top-height)}
 .console-toolbar .install-app{border:1px solid #a0a9cf66;border-radius:10px;background:#282440;color:#f4ecff}
-.arcade-shelves{display:grid;gap:clamp(16px,3vw,30px);padding-bottom:12px}
+.arcade-shelves{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,3vw,30px);padding-bottom:12px}
 .arcade-shelf h2{margin:0 0 7px;font-size:clamp(17px,3.4vw,24px);letter-spacing:-.025em}
 .shelf-strip{
   display:flex;align-items:stretch;gap:clamp(9px,2vw,16px);overflow-x:auto;
@@ -310,3 +310,10 @@ html:not([lang=ko]) .console-toolbar .console-brand{font-size:clamp(15px,4.35vw,
   .console-toolbar .console-brand{font-size:16px}
   html:not([lang=ko]) .console-toolbar .console-brand{font-size:15px}
 }
+
+/* The row scrolls inside the category panel, including when cards have wide titles. */
+.arcade-shelf:not(.shelf-expanded) :is(.shelf-rail,.shelf-strip){
+  inline-size:100%;min-inline-size:0;max-inline-size:100%;
+  box-sizing:border-box;touch-action:pan-y pinch-zoom;
+}
+.arcade-shelf:not(.shelf-expanded) .shelf-strip{overflow-x:auto;overflow-y:hidden}
