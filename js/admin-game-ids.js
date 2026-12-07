@@ -1,5 +1,5 @@
 import {adminDb as db,getAdmin} from "./admin-auth.js";
-import {GAME_IDS} from "./ranking.js?v=guest-console";
+import {GAME_IDS} from "./ranking.js?v=maze-season";
 import {collection,doc,deleteDoc,getDocsFromServer,limit,query,runTransaction,setDoc,where,writeBatch} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 async function requireAdmin(){
@@ -81,7 +81,10 @@ export async function deleteRegisteredId(nickname,gameIds){
   const active=new Map(profiles.map(entry=>[entry.id,entry.data().nickname]));
   for(const [uid,names] of histories)if(Object.hasOwn(names,nickname))uidSet.add(uid);
 
-  for(const game of GAME_IDS)await deletePages(collection(db,"games",game,"scores"),where("nickname","==",nickname));
+  const dailyGames=await getDocsFromServer(query(collection(db,"games"),where("dailySudoku","==",true)));
+  for(const game of [...GAME_IDS,...dailyGames.docs.map(day=>day.id)]){
+    await deletePages(collection(db,"games",game,"scores"),where("nickname","==",nickname));
+  }
   for(const game of gameIds)await deleteVote(game,nickname,admin);
   const owned=where("nickname","==",nickname);
   await deletePages(collection(db,"arcadeChallenges"),owned);

@@ -27,11 +27,13 @@ export const GAME_IDS = [
   "brick-breaker",
   "card-memory",
   "number-baseball",
-  "colorbottles", "thread-puzzle", "color-path", "sudoku", "one-stroke", "blank-path", "timing-stack", "light-reflection", "sweet-target", "number-merge", "tile-pairs", "lights-maze", "mini-maze", "reaction-test", "rps-streak"
+  "colorbottles", "thread-puzzle", "color-path", "sudoku", "one-stroke", "blank-path", "timing-stack", "light-reflection", "sweet-target", "number-merge", "tile-pairs", "lights-maze", "mini-maze", "mini-maze-season-2", "reaction-test", "rps-streak"
 ];
 
+const isDailySudoku = gameId => /^sudoku-daily-[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(gameId);
+
 function validateGameId(gameId) {
-  if (!GAME_IDS.includes(gameId)) {
+  if (!GAME_IDS.includes(gameId) && !isDailySudoku(gameId)) {
     throw new Error("등록되지 않은 게임입니다.");
   }
 }
@@ -72,6 +74,7 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
   const bestRef = doc(scores, player.uid);
   const runRef = doc(scores, player.uid + "~" + runId);
 
+  const daily = isDailySudoku(gameId);
   const saved = await runTransaction(db, async transaction => {
     const [bestSnapshot, runSnapshot] = await Promise.all([
       transaction.get(bestRef),
@@ -93,14 +96,16 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
     };
 
     if (!previous || score > bestScore) {
-      if (previous && !cleanupNames.includes(previous.nickname)) {
+      if (previous && !daily && !cleanupNames.includes(previous.nickname)) {
         const previousRef = doc(scores, player.uid + "~" + (previous.runId ?? "legacy"));
         transaction.set(previousRef, previous);
       }
+      if (daily) transaction.set(doc(db, "games", gameId), {dailySudoku:true});
       transaction.set(bestRef, entry);
       return { recorded: true, updated: true, bestScore: score };
     }
 
+    if (daily) return { recorded:false, updated:false, bestScore };
     transaction.set(runRef, entry);
     return { recorded: true, updated: false, bestScore };
   });

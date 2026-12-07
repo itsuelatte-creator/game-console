@@ -18,7 +18,7 @@
 .arcade-shelf h2{margin:0 0 7px;font-size:clamp(17px,3.4vw,24px);letter-spacing:-.025em}
 .shelf-strip{
   display:flex;align-items:stretch;gap:clamp(9px,2vw,16px);overflow-x:auto;
-  scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#a194c550 transparent;
+  scrollbar-width:thin;scrollbar-color:#a194c550 transparent;
   padding:4px 2px 10px;overscroll-behavior-inline:contain;
 }
 .shelf-strip.shelf-dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
@@ -302,8 +302,6 @@ html:not([lang=ko]) .console-toolbar .console-brand {font-size:clamp(14px,4vw,46
 .admin-game-id-list button{min-height:34px;padding:4px 9px;border:1px solid #bf7b9a;border-radius:8px;background:#49304e;color:#ffe7ed;cursor:pointer}
 #admin-game-ids-status:empty{display:none}
 
-.shelf-rail,.shelf-strip{touch-action:pan-y pinch-zoom}
-.shelf-expanded .shelf-rail{touch-action:auto}
 .shelf-rail:has(.shelf-dragging){cursor:grabbing;user-select:none}
 
 .console-toolbar .console-brand{font-size:clamp(16px,4.95vw,54px)}
