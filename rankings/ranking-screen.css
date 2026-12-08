@@ -85,24 +85,41 @@ body.ranking-screen[data-arcade-theme]{
 .podium-list,.champion-grid{margin:0;padding:0;list-style:none}
 .champion-games h3{display:flex;align-items:center;gap:8px;margin:16px 0 11px;color:#c4d5e5}
 .champion-games h3::before,.champion-games h3::after{content:"";flex:1;height:1px;background:#7798b24d}
-.champion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.5vw,12px)}
-.champion-card{min-width:0}
-.territory-rule{margin:0 0 12px;text-align:center;color:#afc4df;font-size:.85rem}
-.champion-card .champion-territory{
-  --territory-edge:hsl(var(--territory-hue) 60% 62% / .75);
-  display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"medal title" "medal owner";
-  align-items:center;gap:3px 9px;width:100%;height:100%;min-height:68px;padding:9px;
-  border:1px solid var(--territory-edge);border-inline-start:4px solid var(--territory-edge);
-  border-radius:10px;background:linear-gradient(135deg,hsl(var(--territory-hue) 36% 27%),#17243b 82%);
-  text-align:start;cursor:pointer;
+.champion-grid{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+:is(.champion-card,.territory-total){--territory-hue:215}
+:is(.champion-card,.territory-total)[data-place="1"]{--territory-hue:43}
+:is(.champion-card,.territory-total)[data-place="2"]{--territory-hue:207}
+:is(.champion-card,.territory-total)[data-place="3"]{--territory-hue:23}
+.champion-card{
+  display:grid;grid-template-columns:auto minmax(0,1.25fr) minmax(0,1fr) clamp(58px,15vw,94px);
+  align-items:center;gap:clamp(4px,1.8vw,14px);min-height:50px;padding:6px clamp(5px,1.8vw,13px);
+  border:1px solid hsl(var(--territory-hue) 36% 52% / .68);border-radius:9px;
+  background:linear-gradient(110deg,hsl(var(--territory-hue) 30% 23%),#172335);
 }
-.champion-territory .champion-medal{grid-area:medal}
-.champion-game-name{grid-area:title;font-size:clamp(.73rem,2.6vw,.95rem);color:#c4d4ea;overflow-wrap:anywhere}
-.champion-territory .champion-id{grid-area:owner;color:#fff;font-size:clamp(.83rem,3vw,1.1rem);overflow-wrap:anywhere}
-.champion-territory:focus-visible{outline:2px solid #e6f3ff;outline-offset:2px}
+.champion-game-name,.champion-id{min-width:0;overflow-wrap:anywhere;font-size:clamp(.7rem,2.8vw,.96rem)}
+.champion-game-name{color:#edf4ff;font-weight:800;text-decoration:none}
+.champion-id{color:hsl(var(--territory-hue) 75% 86%)}
+.territory-challenge{
+  justify-self:end;color:#ffe5a2;border:1px solid #d3a557;border-radius:7px;
+  padding:6px 5px;text-decoration:none;white-space:nowrap;font-size:clamp(.66rem,2.6vw,.85rem);
+  font-weight:800;background:linear-gradient(140deg,#51422d,#242835)
+}
+.territory-overview{border:1px solid #3c536e;border-radius:12px;background:#1b2a3d;padding:11px}
+.champion-games .territory-overview h3,.champion-games .territory-list-title{display:block;text-align:start;color:#f3f6ff;margin:0}
+.champion-games :is(.territory-overview h3,.territory-list-title)::before,
+.champion-games :is(.territory-overview h3,.territory-list-title)::after{content:none}
+.territory-overview p{margin:6px 0 0;color:#b8c9dc;font-size:.82rem}
+.territory-totals{display:flex;flex-wrap:wrap;gap:5px 10px;padding:6px 8px;background:#28394e;border-radius:7px}
+.territory-total{color:hsl(var(--territory-hue) 77% 84%)}
+.territory-filters{display:flex;gap:4px;margin:13px 0 12px}
+.territory-filters button{padding:6px 10px;background:#1b293d;color:#c3d4e9;border:1px solid #475f7b;border-radius:7px;cursor:pointer}
+.territory-filters button[aria-pressed="true"]{background:#365370;color:white}
+.champion-games .territory-list-title{margin-bottom:8px}
+.territory-empty{color:#bbcadc;font-size:.86rem;text-align:center;padding:12px}
+.champion-games :is(a,button):focus-visible{outline:2px solid #e7f6ff;outline-offset:2px}
 .tab-medal{margin-inline-end:.25em}
 .ranking-screen [hidden]{display:none!important}
-@media(max-width:430px){.champion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 
 .ranking-screen header{display:grid;grid-template-columns:clamp(42px,8vw,50px) minmax(0,1fr) clamp(42px,8vw,50px);gap:5px}
 .ranking-screen header h1{text-align:center}
@@ -193,3 +210,7 @@ body.ranking-screen[data-arcade-theme]{
   font-size:clamp(.63rem,2.35vw,1rem);font-weight:900;white-space:nowrap;text-shadow:0 1px 2px #000;
 }
 [data-place="1"] .podium-rank{margin-top:clamp(2px,1.4vw,12px)}
+
+.podium-step{min-height:calc(42px + var(--height))}
+.podium-share{width:62%;height:5px;accent-color:var(--glow)}
+.podium-percent{font-size:.67rem;color:var(--metal);font-variant-numeric:tabular-nums}
