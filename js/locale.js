@@ -10,6 +10,12 @@ export function setLanguage(code) {
 }
 
 const dictionary = new Map([
+["게임별 영역 차지 현황","Territory Overview","領地の獲得状況","领地概况"],
+["게임별 챔피언","Champions by Game","ゲーム別チャンピオン","各游戏冠军"],
+["내 금메달","My Gold Medals","自分の金メダル","我的金牌"],
+["도전하기","Challenge","挑戦する","挑战"],
+["아직 내가 획득한 금메달이 없어요.","You have no gold medals yet.","まだ金メダルを獲得していません。","你还没有获得金牌。"],
+["내 금메달을 보려면 게임 ID로 접속해 주세요.","Sign in with your Game ID to see your gold medals.","ゲームIDでログインすると金メダルを確認できます。","请使用游戏 ID 登录以查看金牌。"],
 ["챔피언 영역","Champion Territories","チャンピオンの領地","冠军领地"],
 ["게임에서 1위가 되면 그 영역의 챔피언이 됩니다.","Take first place in a game to claim its territory.","ゲームで1位になると、その領地のチャンピオンになります。","获得游戏第一名即可占领对应领地。"],
     ["추천 TOP 5", "Recommended Top 5", "おすすめ TOP 5", "推荐 TOP 5"],
