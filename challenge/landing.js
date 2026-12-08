@@ -1,13 +1,24 @@
 import { challengeGames, challengeLifetime, challengeScore, outcome } from "./model.mjs";
 
-const id = new URLSearchParams(location.search).get("id");
+import { cleanRecord, shareGames } from "./share-model.mjs";
+const params = new URLSearchParams(location.search);
+const id = params.get("id");
+const game = params.get("game");
 const el = key => document.getElementById(key);
 const status = el("challenge-status");
 function addRecord(name,value){
   const row=document.createElement("div"), label=document.createElement("dt"), score=document.createElement("dd");
   label.textContent=name;score.textContent=value;row.append(label,score);el("challenge-records").append(row);
 }
-try {
+if(!id && Object.hasOwn(shareGames,game)){
+  const record=cleanRecord(params.get("record"));
+  el("challenge-game").textContent=shareGames[game];
+  el("challenge-result").textContent="친구가 도전장을 보냈어요.";
+  if(record)addRecord("친구 기록",record);
+  el("challenge-start").href="../"+game+"/";
+  status.textContent="";
+  el("challenge-detail").hidden=false;
+}else try {
   const {readChallenge}=await import("./data.js");
   const entry=await readChallenge(id);
   if(!entry)status.textContent="도전장을 찾을 수 없어요.";

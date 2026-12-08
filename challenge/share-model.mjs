@@ -1,0 +1,12 @@
+export const shareGames = {
+  "galaga":"추억의 갤러그", "whackamole":"두더지를 잡아라", "snake":"스네이크",
+  "pinball":"핀볼", "colorbottles":"컬러병 맞추기", "minesweeper":"지뢰찾기",
+  "zodiac-run":"장애물 달리기", "brick-breaker":"벽돌깨기", "card-memory":"기억력 챌린지",
+  "number-baseball":"숫자 야구", "thread-puzzle":"실타래 풀기", "color-path":"색길 채우기",
+  "sudoku":"스도쿠", "one-stroke":"별빛 한붓그리기", "blank-path":"빈칸 채우기",
+  "timing-stack":"타이밍 스택", "light-reflection":"빛의 반사", "sweet-target":"과녁 맞추기",
+  "number-merge":"2048", "tile-pairs":"같은 그림 찾기", "lights-maze":"미니 미로",
+  "reaction-test":"반응속도", "rps-streak":"가위바위보", "daily-tarot":"오늘의 타로",
+  "saju":"사주운세", "lotto":"로또 번호 생성기"
+};
+export const cleanRecord = record => String(record??'').replace(/\s+/g,' ').trim().slice(0,80);

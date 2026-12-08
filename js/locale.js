@@ -10,6 +10,10 @@ export function setLanguage(code) {
 }
 
 const dictionary = new Map([
+["챔피언 영역","Champion Territories","チャンピオンの領地","冠军领地"],
+["게임에서 1위가 되면 그 영역의 챔피언이 됩니다.","Take first place in a game to claim its territory.","ゲームで1位になると、その領地のチャンピオンになります。","获得游戏第一名即可占领对应领地。"],
+    ["추천 TOP 5", "Recommended Top 5", "おすすめ TOP 5", "推荐 TOP 5"],
+    ["🏅 금메달 다관왕 TOP 3", "🏅 Top 3 Gold Medal Winners", "🏅 金メダル獲得数 TOP 3", "🏅 金牌榜 TOP 3"],
 ["실시간 랭킹","Live Rankings","リアルタイムランキング","实时排行榜"],
 ["표시할 게임이 없어요.","No games to show.","表示できるゲームがありません。","暂无可显示的游戏。"],
 ["실시간 게임 랭킹 정보","Live Game Rankings","リアルタイムゲームランキング","实时游戏排行榜"],
@@ -220,6 +224,10 @@ const dictionary = new Map([
 
 const extraLanguages = ["zh-TW","es","pt-BR","fr","de","it","id","th","vi"];
 const extra = new Map(`
+챔피언 영역|冠軍領地|Territorios de campeones|Territórios dos campeões|Territoires des champions|Gebiete der Champions|Territori dei campioni|Wilayah juara|อาณาเขตแชมเปียน|Lãnh địa nhà vô địch
+게임에서 1위가 되면 그 영역의 챔피언이 됩니다.|獲得遊戲第一名即可佔領對應領地。|Queda primero en un juego para conquistar su territorio.|Fique em primeiro em um jogo para conquistar seu território.|Prenez la première place à un jeu pour conquérir son territoire.|Belege Platz eins in einem Spiel, um sein Gebiet zu erobern.|Arriva primo in un gioco per conquistare il suo territorio.|Raih peringkat pertama dalam game untuk menguasai wilayahnya.|คว้าอันดับหนึ่งในเกมเพื่อครองอาณาเขตของเกมนั้น|Đứng đầu một trò chơi để chiếm lãnh địa của trò đó.
+추천 TOP 5|推薦 TOP 5|5 recomendados|Top 5 recomendados|Top 5 recommandé|Top 5 Empfehlungen|Top 5 consigliati|5 rekomendasi|5 เกมแนะนำ|5 trò chơi đề xuất
+🏅 금메달 다관왕 TOP 3|🏅 金牌榜 TOP 3|🏅 Top 3 en medallas de oro|🏅 Top 3 em medalhas de ouro|🏅 Top 3 des médaillés d’or|🏅 Top 3 nach Goldmedaillen|🏅 Top 3 per medaglie d’oro|🏅 Top 3 peraih medali emas|🏅 3 อันดับผู้ได้เหรียญทองสูงสุด|🏅 Top 3 người giành nhiều huy chương vàng nhất
 공지사항|公告|Anuncios|Avisos|Annonces|Ankündigungen|Annunci|Pengumuman|ประกาศ|Thông báo
 홈|首頁|Inicio|Início|Accueil|Startseite|Home|Beranda|หน้าแรก|Trang chủ
 오락실|遊戲廳|Salón arcade|Arcade|Arcade|Spielhalle|Sala giochi|Arkade|อาร์เคด|Khu trò chơi

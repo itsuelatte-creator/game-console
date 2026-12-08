@@ -92,3 +92,10 @@ dialog.glass-result :is(#result-text,#placement,#save-status,#result-status):emp
 @media(forced-colors:active){
   :is(.arcade-unified-result .arcade-finish-summary,dialog.glass-result)>h2{-webkit-text-fill-color:CanvasText;filter:none}
 }
+
+:is(.arcade-result-actions,#result-actions,#end-actions) > .friend-challenge{
+  flex:1 0 100%;border-color:#8de5ff;color:#d2f5ff;
+  background:linear-gradient(165deg,#26395c,#182442);
+}
+.friend-challenge-status:not([hidden]){flex-basis:100%;text-align:center;font-size:.85rem}
+.friend-challenge-status input{max-width:100%;color:inherit;background:#17243b}

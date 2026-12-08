@@ -665,7 +665,15 @@
     reset();
   </script>
 
-<script type="module" src="../js/record-play-entry.js?v=fast-console"></script></body>
+<script type="module" src="../js/record-play-entry.js?v=fast-console"></script><script type="module">
+import { mountChallengeShare } from "../challenge/share.js";
+const balls=document.getElementById("balls"), actions=document.getElementById("btnGen").parentElement;
+function sync(){
+  if(balls.children.length===6)mountChallengeShare(actions,"lotto");
+  else for(const node of actions.querySelectorAll(".friend-challenge,.friend-challenge-status"))node.remove();
+}
+new MutationObserver(sync).observe(balls,{childList:true});sync();
+</script></body>
 </html>
 
 

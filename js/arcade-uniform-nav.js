@@ -1,3 +1,4 @@
+import { mountChallengeShare } from "../challenge/share.js";
 import { mountLikeButton } from "./game-like-button.js?v=glass-result";
 
 const games = {
@@ -161,7 +162,12 @@ export function installGameNavigation(gameId, options = {}) {
     if(!ending){awardedRank=null;for(const node of document.querySelectorAll(".arcade-finish-summary"))node.remove();}
     for(const config of options.results??[]){
       const panel=select(config.panel);
-      if(panel){addResultActions(panel,config);resultStyle(panel,ending);}
+      if(panel){
+        addResultActions(panel,config);resultStyle(panel,ending);
+        const actions=panel.querySelector(".arcade-result-actions");
+        if(ending)mountChallengeShare(actions,gameId,{record:()=>panel.querySelector(".arcade-finish-summary dd")?.textContent});
+        else for(const node of actions?.querySelectorAll(".friend-challenge,.friend-challenge-status")??[])node.remove();
+      }
     }
     const start=gameStart();
     if(start)start.classList.add("arcade-flow-start");

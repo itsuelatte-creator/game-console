@@ -1,5 +1,5 @@
 import { makeSudoku, makeStroke, makeBlankPath } from "./puzzle-boards.js";
-import { installGameNavigation } from "./arcade-uniform-nav.js?v=neon-back";
+import { installGameNavigation } from "./arcade-uniform-nav.js?v=friend-share";
 
 const $=id=>document.getElementById(id);
 const gameId=document.body.dataset.puzzle;

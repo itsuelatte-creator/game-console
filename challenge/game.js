@@ -37,7 +37,7 @@ async function shareOrCopy(url,title,message,status){
 }
 
 function mountRun(run){
-  if(!isOpen())return;
+  if(!validChallengeId(id)||!isOpen())return;
   active?.box.remove();
   const box=node("section","","challenge-result-box");
   const heading=node("strong","친구에게 도전장 보내기","challenge-box-title");
