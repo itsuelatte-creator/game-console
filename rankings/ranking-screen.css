@@ -86,18 +86,20 @@ body.ranking-screen[data-arcade-theme]{
 .champion-games h3{display:flex;align-items:center;gap:8px;margin:16px 0 11px;color:#c4d5e5}
 .champion-games h3::before,.champion-games h3::after{content:"";flex:1;height:1px;background:#7798b24d}
 .champion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.5vw,12px)}
-.champion-card{min-width:0;border:1px solid #6b87a78c;border-radius:12px;padding:clamp(6px,1.9vw,12px);background:radial-gradient(circle at 100% 0%,#3665845c,transparent 51%),linear-gradient(145deg,#293c54,#18253b);box-shadow:0 4px 8px #0a142744}
-.champion-card-head{display:flex;align-items:center;gap:5px;border-bottom:1px solid #a6c5eb27;padding-bottom:7px}
-.champion-medal{font-size:clamp(.85rem,3.2vw,1.25rem)}
-.champion-identity{min-width:0}
-.champion-kicker{font:850 clamp(.52rem,2vw,.62rem) system-ui;color:#ffdc77}
-.champion-identity h4{margin:1px 0 0;color:#acdfff;font:850 clamp(.7rem,2.65vw,.95rem) system-ui;overflow-wrap:anywhere}
-.champion-stats{display:flex;justify-content:space-between;gap:4px;margin:8px 0 0;font-size:clamp(.61rem,2.4vw,.83rem)}
-.champion-stats>div{min-width:0}
-.champion-stats>div:last-child{text-align:right}
-.champion-stats dt{color:#bacce0;font-size:.78em}
-.champion-stats dd{margin:2px 0 0;overflow-wrap:anywhere}
-.champion-score{color:#ffe080}
+.champion-card{min-width:0}
+.territory-rule{margin:0 0 12px;text-align:center;color:#afc4df;font-size:.85rem}
+.champion-card .champion-territory{
+  --territory-edge:hsl(var(--territory-hue) 60% 62% / .75);
+  display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"medal title" "medal owner";
+  align-items:center;gap:3px 9px;width:100%;height:100%;min-height:68px;padding:9px;
+  border:1px solid var(--territory-edge);border-inline-start:4px solid var(--territory-edge);
+  border-radius:10px;background:linear-gradient(135deg,hsl(var(--territory-hue) 36% 27%),#17243b 82%);
+  text-align:start;cursor:pointer;
+}
+.champion-territory .champion-medal{grid-area:medal}
+.champion-game-name{grid-area:title;font-size:clamp(.73rem,2.6vw,.95rem);color:#c4d4ea;overflow-wrap:anywhere}
+.champion-territory .champion-id{grid-area:owner;color:#fff;font-size:clamp(.83rem,3vw,1.1rem);overflow-wrap:anywhere}
+.champion-territory:focus-visible{outline:2px solid #e6f3ff;outline-offset:2px}
 .tab-medal{margin-inline-end:.25em}
 .ranking-screen [hidden]{display:none!important}
 @media(max-width:430px){.champion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

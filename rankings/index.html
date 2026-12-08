@@ -7,7 +7,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>실시간 랭킹 · 달콤한 오락실</title>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
-<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=short-ranking"></script><link rel="stylesheet" href="./ranking-screen.css?v=crystal-podium">
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=territories"></script><link rel="stylesheet" href="./ranking-screen.css?v=territories">
 <link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
 <body data-arcade-theme="stars" class="ranking-screen">
 <main>
@@ -89,26 +89,23 @@ function makeChampionsPanel(){
   podium.append(element("h3","","🏅 금메달 다관왕 TOP 3"),topThree);
   const gamesSection = element("section","champion-games");
   const list = element("ul","champion-grid");
-  gamesSection.append(element("h3","","종목별 1위 현황"),list);
+  gamesSection.append(element("h3","","챔피언 영역"),element("p","territory-rule","게임에서 1위가 되면 그 영역의 챔피언이 됩니다."),list);
   panel.append(heading,subtitle,status,podium,gamesSection);
 
-  function makeCard(title, leader){
+  const territoryColors = [42, 186, 276, 139, 18, 222, 330, 95];
+  function makeCard({id,title,leader}, ownerIndex){
     const card = element("li","champion-card");
-    const medal = element("span","champion-medal gold-medal");
-    medal.setAttribute("aria-hidden","true");
-    const name = element("strong","champion-id",leader.nickname);
-    markSupporter(name,leader.nickname);
-    const identity = element("div","champion-identity");
-    identity.append(element("span","champion-kicker","CHAMPION"),element("h4","",title));
-    const header = element("div","champion-card-head");
-    header.append(medal,identity);
-    const stats = element("dl","champion-stats");
-    for(const [label,value] of [["아이디",name],["기록",element("strong","champion-score",leader.score)]]){
-      const column = element("div");
-      const valueCell = element("dd");
-      valueCell.append(value);column.append(element("dt","",label),valueCell);stats.append(column);
-    }
-    card.append(header,stats);
+    card.style.setProperty("--territory-hue",territoryColors[ownerIndex % territoryColors.length]);
+    const badge = element("span","champion-medal gold-medal");
+    badge.setAttribute("role","img");
+    badge.setAttribute("aria-label","금메달");
+    const owner = element("strong","champion-id",leader.nickname);
+    owner.dataset.gameId="";
+    const tile = element("button","champion-territory");
+    tile.type="button";
+    tile.append(badge,element("span","champion-game-name",title),owner);
+    tile.onclick=()=>select(id,true);
+    card.append(tile);
     return card;
   }
 
@@ -118,16 +115,21 @@ function makeChampionsPanel(){
     topThree.replaceChildren(); list.replaceChildren();
     podium.hidden = gamesSection.hidden = true;
     status.textContent = "랭킹을 불러오는 중이에요.";
-    const results = await Promise.allSettled(games.map(async ([id,title]) => ({ title, leader:await getGameLeaderRow(id) })));
+    const results = await Promise.allSettled(games.map(async ([id,title]) => ({ id, title, leader:await getGameLeaderRow(id) })));
     if (version !== request) return;
     const medalsByPlayer = new Map();
+    const claimedGames = [];
     for (const result of results) {
       if (result.status !== "fulfilled" || !result.value.leader) continue;
-      const { title, leader } = result.value;
-      list.append(makeCard(title,leader));
+      const { leader } = result.value;
+      claimedGames.push(result.value);
       medalsByPlayer.set(leader.nickname,(medalsByPlayer.get(leader.nickname) ?? 0)+1);
     }
-    const winners = [...medalsByPlayer].sort((a,b)=>b[1]-a[1]||alphabet.compare(a[0],b[0])).slice(0,3);
+    const owners = [...medalsByPlayer].sort((a,b)=>b[1]-a[1]||alphabet.compare(a[0],b[0]));
+    const ownerOrder = new Map(owners.map(([nickname],index)=>[nickname,index]));
+    claimedGames.sort((a,b)=>ownerOrder.get(a.leader.nickname)-ownerOrder.get(b.leader.nickname)||alphabet.compare(a.title,b.title));
+    list.append(...claimedGames.map(game=>makeCard(game,ownerOrder.get(game.leader.nickname))));
+    const winners = owners.slice(0,3);
     winners.forEach(([nickname,count],index)=>{
       const row = element("li","podium-card");
       row.dataset.place = String(index+1);

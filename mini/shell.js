@@ -1,3 +1,4 @@
+import { mountChallengeShare } from "../challenge/share.js";
 import { catalog, miniScoreText } from "./catalog.mjs?v=maze-season";
 import { laser, pairs, merge } from "./puzzles.js?v=maze-season";
 import { mazeGame } from "./maze-game.js";
@@ -53,7 +54,7 @@ function start(){
   board.replaceChildren();hud.replaceChildren();controls.replaceChildren();feedback.textContent="";
   try{const Engine=window.AudioContext||window.webkitAudioContext;if(Engine){audio??=new Engine();void audio.resume().catch(()=>{});}}catch{}
   const ui=createUI(controller);
-  if(gameId==="daily-tarot")void import("./tarot.js").then(({tarot})=>{if(!controller.signal.aborted)return tarot(ui);}).catch(()=>ui.message("카드를 불러오지 못했어요."));
+  if(gameId==="daily-tarot")void import("./tarot.js?v=friend-share").then(({tarot})=>{if(!controller.signal.aborted)return tarot(ui);}).catch(()=>ui.message("카드를 불러오지 못했어요."));
   else {
     try { executors[gameId](ui); }
     catch(error) {
@@ -126,6 +127,7 @@ function createUI(controller){
 }
 
 function showResult(score,text,id=crypto.randomUUID()){
+  mountChallengeShare(el("result-actions"),gameId,{record:()=>run?.score>0?miniScoreText(rankingId,run.score):""});
   run={ score,text,id,game:rankingId };
   el("result-text").textContent=text;
   const scoreParts=miniScoreText(rankingId,score).split(" · ");

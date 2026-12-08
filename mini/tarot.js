@@ -1,3 +1,4 @@
+import { mountChallengeShare } from "../challenge/share.js";
 import { db } from "../js/firebase-config.js";
 import { getPlayer } from "../js/auth.js";
 import { doc, getDoc, runTransaction, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -86,7 +87,7 @@ export async function tarot(ui){
     const controls=ui.node("div","","mini-controls");
     const share=ui.node("button","결과 공유","mini-button primary");
     const image=ui.node("button","이미지 저장","mini-button");
-    controls.append(share,image);ui.board.append(controls);
+    controls.append(share,image);mountChallengeShare(controls,"daily-tarot");ui.board.append(controls);
     const bonus=ui.node("div");ui.board.append(bonus);
     const updateWeekly=()=>{if(draw.bonus)bonus.replaceChildren(ui.node("h2","주간 흐름 카드"),renderCard(weeklyIndex(day),true));};
     updateWeekly();

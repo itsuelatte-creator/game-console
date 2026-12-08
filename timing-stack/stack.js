@@ -1,3 +1,4 @@
+import { mountChallengeShare } from "../challenge/share.js";
 import { BASE_Y, HEIGHT, ROW, WIDTH, newStack, advanceStack, placeBlock, encodeStackScore, formatStackScore } from "./stack-model.mjs";
 
 const game = "timing-stack";
@@ -216,6 +217,7 @@ function showResult() {
   el("end-rank").textContent="—";
   el("end-personal").textContent="";
   el("save-status").textContent="";
+  mountChallengeShare(el("end-actions"),"timing-stack",{record:()=>el("end-layers").textContent});
   result.showModal();
   if(run.layers>0) void commit(run);
   else { void refreshRanking("end-ranking"); void showPersonal(run); }

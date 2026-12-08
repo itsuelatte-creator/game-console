@@ -1,6 +1,6 @@
 import { analyze, peers, search } from './logic.mjs';
 import { chapters, kstDay, makePuzzle, makeTutorial, removePeerNote, stages } from './puzzle.mjs';
-import { installGameNavigation } from '../js/arcade-uniform-nav.js?v=neon-back';
+import { installGameNavigation } from '../js/arcade-uniform-nav.js?v=friend-share';
 
 const $ = id=>document.getElementById(id);
 const board=$('board'), ranking=$('ranking');
