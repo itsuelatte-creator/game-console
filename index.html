@@ -7,6 +7,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>달콤한 오락실</title>
+  <link rel="preload" as="image" href="./assets/sweet-arcade-startup.png" fetchpriority="high">
+  <link rel="apple-touch-startup-image" href="./assets/sweet-arcade-startup.png" media="(orientation: portrait)">
+  <link rel="stylesheet" href="./js/startup-splash.css">
   <style>
     :root {
       --bg1: #090014;
@@ -614,8 +617,8 @@
     .console-stats strong{color:#ffdfab;font-variant-numeric:tabular-nums}
     .console-stats .subscribers strong{color:#a9e9ff}
   </style>
-  <meta name="theme-color" content="#080914" />
-  <link rel="manifest" href="./manifest.webmanifest?v=dec07" />
+  <meta name="theme-color" content="#11132c" />
+  <link rel="manifest" href="./manifest.webmanifest?v=splash-colors" />
   <link rel="icon" type="image/png" href="./icons/sweet-arcade-v2-192.png"><link rel="apple-touch-icon" sizes="180x180" href="./icons/sweet-arcade-v2-180.png" />
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -899,7 +902,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=friend-share"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=game-card-layout"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"><link rel="stylesheet" href="./js/christmas-home.css?v=merry-heading"><link rel="stylesheet" href="./js/home-popup.css?v=centered"><link rel="stylesheet" href="./js/console-recovery.css"><link rel="stylesheet" href="./js/startup-splash.css"><noscript><style>#startup-splash{display:none}</style></noscript></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=friend-share"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=game-card-layout"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"><link rel="stylesheet" href="./js/christmas-home.css?v=merry-heading"><link rel="stylesheet" href="./js/home-popup.css?v=centered"><link rel="stylesheet" href="./js/console-recovery.css"><noscript><style>#startup-splash{display:none}</style></noscript><link rel="stylesheet" href="./js/game-reference-icons.css"></head>
 <body>
   <div id="startup-splash" class="startup-splash" role="status" aria-label="달콤한 오락실, 게임 데이터를 불러오는 중">
     <div class="startup-poster">
@@ -1067,8 +1070,8 @@
         </div>
       </a>
 
-      <a class="game-card" href="./christmas-santa/"><div class="thumb mini-game-thumb" aria-hidden="true">🎅</div><div class="label"><span class="name">크리스마스 산타</span></div></a>
-      <a class="game-card" href="./arcade-basketball/"><div class="thumb mini-game-thumb" aria-hidden="true">🏀</div><div class="label"><span class="name">농구</span></div></a>
+      <a class="game-card" href="./christmas-santa/"><div class="thumb reference-game-icon" aria-hidden="true"><span class="game-reference-art santa-art"></span></div><div class="label"><span class="name">크리스마스 산타</span></div></a>
+      <a class="game-card" href="./arcade-basketball/"><div class="thumb reference-game-icon" aria-hidden="true"><span class="game-reference-art basketball-art"></span></div><div class="label"><span class="name">농구</span></div></a>
       <a class="game-card" href="./archery/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/archery-illustrated.png" alt="" loading="lazy" decoding="async"></div><div class="label"><span class="name">양궁</span></div></a>
       <a class="game-card" href="./color-bubbles/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/color-bubbles-illustrated.png" alt="" loading="lazy" decoding="async"></div><div class="label"><span class="name">컬러구슬</span></div></a>
       <a class="game-card" href="./seven-seconds/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/seven-seconds-illustrated.png" alt="" loading="lazy" decoding="async"></div><div class="label"><span class="name">7초를 잡아라</span></div></a>
@@ -1239,7 +1242,7 @@
       <div role="tabpanel" id="admin-panel-games" aria-labelledby="admin-tab-games" tabindex="0">
     <section class="admin-section" aria-labelledby="admin-new-title">
       <h3 id="admin-new-title">신규 게임 등록</h3>
-      <p>신규에 등록한 게임이 홈의 신규 카테고리에 표시됩니다.</p>
+      <p>공개 설정을 켠 게임만 홈의 신규 카테고리에 표시됩니다.</p>
       <p id="admin-new-status" role="status"></p>
       <h4>등록 가능한 게임</h4>
       <div id="admin-new-list"></div>
@@ -1392,7 +1395,7 @@
   </script>
   <script type="module">
     import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=dec07";
-    import { isGameVisible, previewGameId } from "./js/game-visibility-policy.mjs";
+    import { isGameVisible, previewGameId } from "./js/game-visibility-policy.mjs?v=manual-publish";
     import { watchGameVisibility, setGameVisibility, setCategoryOrder, categoryOrderKey, setHomeTheme, homeThemeKey, registerNewGame, newRegistrationTimeKey } from "./js/game-visibility-store.js?v=new-registration-order";
     import { markSupporter } from "./js/rank-card.js?v=medal-shine";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=friend-share";
@@ -1660,7 +1663,7 @@
     const canPreview = () => verifiedAdmin || currentPlayer?.nickname === previewGameId;
     const newGameKey = id => "shelf-new-" + id;
     const isNewGame = id => publishedGames?.get(newGameKey(id)) === true;
-    const canShowGame = id => verifiedAdmin || isNewGame(id) || isGameVisible(id, publishedGames);
+    const canShowGame = id => isGameVisible(id,publishedGames,verifiedAdmin);
     const flightLayer = document.querySelector(".flight-layer");
     const motionSetting = matchMedia("(prefers-reduced-motion: reduce)");
     const flightPaths = [
@@ -1977,11 +1980,11 @@
       const restoreTabFocus=!verifiedAdmin&&document.activeElement===betaTab;
       betaTab.hidden=!verifiedAdmin;
       if(!verifiedAdmin&&selectedShelf===shelves.get("beta"))selectCategory("all",restoreTabFocus);
-      orderShelf("beta",verifiedAdmin&&publishedGames?shuffledCards.filter(card=>!isGameVisible(card.id,publishedGames)&&!isNewGame(card.id)).map(card=>card.tile):[]);
+      orderShelf("beta",verifiedAdmin&&publishedGames?shuffledCards.filter(card=>!isGameVisible(card.id,publishedGames)).map(card=>card.tile):[]);
       for(const category of ["arcade","puzzle","draw"])orderShelf(category,categoryOrder.filter(card=>card.category===category).map(card=>card.tile));
       const top=haveLikeCounts&&havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b)):[];
       orderShelf("recommended",top.map((card,index)=>copyShelfCard(card,featured,"recommended",index+1)));
-      const newGames = gameCards.filter(card => isNewGame(card.id))
+      const newGames = visible.filter(card => isNewGame(card.id))
         .sort((a,b)=>compareNewRegistration(newGameKey(a.id),newGameKey(b.id)));
       orderShelf("new",newGames.map(card => copyShelfCard(card,newTiles,"new")));
       reconcileShelfLikes(featured,top);
@@ -2314,7 +2317,7 @@
     }
     let homePopup;
     void import("./js/home-popup.js?v=centered").then(({setupHomePopup})=>{
-      homePopup=setupHomePopup({games:gameCards,canManage:()=>verifiedAdmin,isPlayable:id=>Boolean(publishedGames)&&(isNewGame(id)||isGameVisible(id,publishedGames))});
+      homePopup=setupHomePopup({games:gameCards,canManage:()=>verifiedAdmin,isPlayable:id=>isGameVisible(id,publishedGames)});
       if(adminDialog.open)homePopup.loadEditor();
     }).catch(error=>{
       document.querySelector("#admin-home-popup-status").textContent="팝업 설정을 불러오지 못했어요.";

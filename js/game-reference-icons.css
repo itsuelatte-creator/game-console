@@ -1,0 +1,10 @@
+.game-reference-art{
+  display:block;width:100%;aspect-ratio:1;border-radius:inherit;
+  background-image:url("../assets/game-icons/santa-basketball-reference.png");
+  background-size:219.04% 172.31%;background-repeat:no-repeat;
+}
+.game-reference-art.santa-art{background-position:2.10% 9.04%}
+.game-reference-art.basketball-art{background-position:94.18% 9.04%}
+.intro-icon>.game-reference-art{
+  width:clamp(84px,22vw,136px);margin:0 auto;border-radius:18px;
+}
