@@ -1,6 +1,8 @@
+import { archery, colorBubbles } from "./aim-games.js";
+import { sevenSeconds, driving, findGorilla } from "./new-games.js";
 import { mountChallengeShare } from "../challenge/share.js";
-import { catalog, miniScoreText } from "./catalog.mjs?v=maze-season";
-import { laser, pairs, merge } from "./puzzles.js?v=maze-season";
+import { catalog, miniScoreText } from "./catalog.mjs?v=puzzle-renewal";
+import { pairs, merge } from "./puzzles.js?v=optics";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec07";
@@ -17,7 +19,7 @@ const intro=el("intro"), play=el("play"), dialog=el("result");
 const header=el("play-title"), board=el("board"), hud=el("hud"), controls=el("controls"), feedback=el("feedback");
 const boardHeading=el("rank-intro"), boardResult=el("rank-result");
 let session, run, audio;
-const rankingId=gameId==="lights-maze"?mazeSeasonRanking:gameId;
+const rankingId=gameId==="lights-maze"?mazeSeasonRanking:gameId==="light-reflection"?"light-reflection-season-2":gameId;
 function addLikes(container){
   void import("../js/game-like-button.js?v=glass-result").then(({mountLikeButton})=>mountLikeButton(gameId,container,{intro:true})).catch(()=>{
     const unavailable=node("button","좋아요","mini-button");unavailable.disabled=true;
@@ -29,7 +31,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=maze-season");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=puzzle-renewal");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
@@ -43,7 +45,9 @@ if(gameId!=="daily-tarot"){
   addLikes(el("result-like"));
   void showRanking(boardHeading,rankingId);
 }
-const executors={"light-reflection":laser,"sweet-target":targetGame,"number-merge":merge,"tile-pairs":pairs,"lights-maze":mazeGame,"reaction-test":reaction,"rps-streak":rps};
+import { optics } from "./optics.js";
+
+const executors={archery,"color-bubbles":colorBubbles,"seven-seconds":sevenSeconds,"driving":driving,"find-gorilla":findGorilla,"light-reflection":optics,"sweet-target":targetGame,"number-merge":merge,"tile-pairs":pairs,"lights-maze":mazeGame,"reaction-test":reaction,"rps-streak":rps};
 function start(){
   session?.abort();
   if(dialog.open)dialog.close();
@@ -148,7 +152,7 @@ function showResult(score,text,id=crypto.randomUUID()){
 async function persist(entry){
 el("result-status").textContent="기록을 저장하고 있어요.";
   try{
-    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=maze-season");
+    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=puzzle-renewal");
     const saved=await saveScore(entry.game,entry.score,entry.id);
     if(run!==entry||!dialog.open)return;
     el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);
@@ -166,7 +170,7 @@ el("result-status").textContent="기록을 저장하고 있어요.";
 }
 async function showPersonal(entry) {
   try {
-    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=maze-season");
+    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=puzzle-renewal");
     const [best,rank] = await Promise.all([getMyBest(entry.game),getMyRank(entry.game)]);
     if(run===entry && dialog.open && rank!==null)
       el("finish-personal").textContent="내 최고 기록 "+miniScoreText(entry.game,best)+" · 내 순위 "+rank+"위";

@@ -1,101 +1,10 @@
+export { optics as laser } from "./optics.js";
 import { rankMilliseconds } from "../js/ranking-time.mjs";
-import { buildLaser, traceLaser, buildPairs, pairOpen, assignPairs, spawnMerge, moveMerge, mergeMoves } from "./models.mjs";
+import { buildPairs, pairOpen, assignPairs, spawnMerge, moveMerge, mergeMoves } from "./models.mjs";
 import { packedScore } from "./catalog.mjs?v=dec07";
 
 const icons=["🍬","🕹️","⭐","🪐","🎲","🚀","💎","🍩","🔮","🎈","⚡","🎧"];
 const iconNames=["사탕","조이스틱","별","행성","주사위","로켓","보석","도넛","수정구","풍선","번개","헤드폰"];
-
-export function laser(ui) {
-  let stage=1, score=0, stars=0, level, moves, startTime, phase, changing=false, lastBeam, key=-1;
-  function begin(){
-    level=buildLaser(stage);moves=0;phase=0;startTime=performance.now();changing=false;lastBeam=null;key=-1;
-    ui.board.style.setProperty("--columns",level.size);
-    ui.board.className="mini-board laser-board";
-    const beam=document.createElementNS("http://www.w3.org/2000/svg","svg");
-    beam.setAttribute("viewBox","0 0 8 8");beam.setAttribute("aria-hidden","true");beam.classList.add("laser-beam");
-    const cells=[];
-    for(let y=0;y<8;y++)for(let x=0;x<8;x++) {
-      const item=ui.node("div","","laser-cell");item.dataset.x=x;item.dataset.y=y;cells.push(item);
-    }
-    ui.board.replaceChildren(...cells,beam);
-    for(const mirror of level.mirrors){
-      const button=ui.node("button","","mirror");button.type="button";
-      button.addEventListener("click",event=>{
-        if(changing||mirror.dragged){mirror.dragged=false;return;}
-        mirror.slash=!mirror.slash;moves++;ui.pulse(420+moves*14);render();
-      });
-      if(mirror.slots){
-        let drag;
-        button.addEventListener("pointerdown",e=>{ if(!e.isPrimary)return; mirror.dragged=false;mirror.holding=true;drag={id:e.pointerId,x:e.clientX,y:e.clientY};button.setPointerCapture(e.pointerId); });
-        button.addEventListener("pointerup",e=>{
-          if(!drag||drag.id!==e.pointerId)return;
-          const moved=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>9; drag=null;mirror.holding=false;
-          if(!moved||changing)return;
-          mirror.dragged=true;
-          const box=ui.board.getBoundingClientRect();
-          const x=Math.floor((e.clientX-box.left)/box.width*8), y=Math.floor((e.clientY-box.top)/box.height*8);
-          if(mirror.slots.some(([a,b])=>a===x&&b===y)&&(x!==mirror.x||y!==mirror.y)){
-            mirror.x=x;mirror.y=y;moves++;ui.pulse(475);render();
-          }
-        });
-        button.addEventListener("pointercancel",()=>{drag=null;mirror.dragged=false;mirror.holding=false;});
-        button.addEventListener("keydown",e=>{
-          const direction={ArrowUp:-1,ArrowDown:1}[e.key];
-          if(!direction||changing)return;
-          e.preventDefault();
-          const index=mirror.slots.findIndex(([x,y])=>x===mirror.x&&y===mirror.y);
-          const next=mirror.slots[index+direction];
-          if(next){[mirror.x,mirror.y]=next;moves++;render();button.focus();}
-        });
-      }
-      mirror.button=button;
-    }
-    function paint(){
-      const focus=document.activeElement;
-      for(const cell of cells){cell.replaceChildren();cell.className="laser-cell";}
-      const put=(x,y,text,cls)=>{const cell=cells[y*8+x];cell.textContent=text;cell.classList.add(cls);};
-      put(level.source.x,level.source.y,"◆","source");
-      for(const [x,y] of level.walls)put(x,y,"■","absorber");
-      for(const gate of level.gates){const [x,y]=gate[phase%gate.length];put(x,y,"▨","absorber");}
-      for(const filter of level.filters)put(filter.x,filter.y,"◈",filter.color);
-      for(const mirror of level.mirrors){
-        for(const [x,y] of mirror.slots??[])cells[y*8+x].classList.add("mirror-slot");
-        mirror.button.textContent=mirror.slash?"╱":"╲";
-        mirror.button.setAttribute("aria-label",(mirror.slash?"우상향":"우하향")+" 반사판"+(mirror.slots?" · 위아래 키 또는 드래그로 이동":""));
-        cells[mirror.y*8+mirror.x].append(mirror.button);
-      }
-      if(focus?.classList.contains("mirror"))focus.focus({preventScroll:true});
-      lastBeam=traceLaser(level,phase);
-      level.targets.forEach((target,i)=>put(target.x,target.y,lastBeam.lit.has(i)?"✦":"◇",lastBeam.lit.has(i)?"lit":"target"));
-      beam.replaceChildren();
-      for(let i=1;i<lastBeam.points.length;i++){
-        const [a,b,color]=lastBeam.points[i-1], [x,y]=lastBeam.points[i];
-        const segment=document.createElementNS(beam.namespaceURI,"line");
-        for(const [k,v] of Object.entries({x1:a+.5,y1:b+.5,x2:x+.5,y2:y+.5}))segment.setAttribute(k,v);
-        segment.classList.add(color);beam.append(segment);
-      }
-    }
-    let previousMoves=-1,previousPhase=-1;
-    render=()=>{
-      if(changing)return;
-      const remaining=Math.max(0,30-(performance.now()-startTime)/1000);
-      phase=Math.floor((performance.now()-startTime)/640)%3;
-      if((moves!==previousMoves||phase!==previousPhase)&&!level.mirrors.some(m=>m.holding)){paint();previousMoves=moves;previousPhase=phase;}
-      const second=Math.ceil(remaining);
-      if(key!==second||ui.values?.moves!==moves){key=second;ui.hud(["단계",stage],["조작",moves+"/"+level.limit],["남은 시간",second+"초"]);ui.values={moves};}
-      if(remaining<=0){ui.end(score,"시간 초과 · 별 "+stars+"개");return;}
-      if(lastBeam?.won&&moves<=level.limit){
-        changing=true;
-        const earned=moves<=level.par?3:moves<=level.par+2?2:1;
-        stars+=earned; score+=100+Math.floor(remaining)*3+(level.limit-moves)*5+earned*10;
-        ui.message("클리어 · "+"★".repeat(earned)+" · 총 "+score+"점");ui.pulse(750);ui.later(900,()=>{stage++;begin();});
-      } else if(moves>=level.limit) ui.end(score,"조작 횟수 소진 · 별 "+stars+"개");
-    };
-    render();
-  }
-  let render=()=>{};
-  begin();ui.loop(()=>render());
-}
 
 export function pairs(ui) {
   let stage=1,score=0,combo=0,selected=null,board,deadline,lastMatch=0,first=performance.now(),clearedAt=0,busy=false,hints=2,shuffles=2;

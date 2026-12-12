@@ -1,5 +1,5 @@
 import {adminDb as db,getAdmin} from "./admin-auth.js";
-import {GAME_IDS} from "./ranking.js?v=maze-season";
+import {GAME_IDS} from "./ranking.js?v=puzzle-renewal";
 import {collection,doc,deleteDoc,getDocsFromServer,limit,query,runTransaction,setDoc,where,writeBatch} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 async function requireAdmin(){

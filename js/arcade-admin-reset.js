@@ -1,4 +1,4 @@
-import { GAME_IDS } from "./ranking.js?v=maze-season";
+import { GAME_IDS } from "./ranking.js?v=puzzle-renewal";
 import { cleanupNames } from "./ranking-policy.mjs";
 import { adminDb as db } from "./admin-auth.js";
 import {
@@ -7,7 +7,7 @@ import {
 
 export async function resetGameData(gameId, kind) {
   if (!["likes", "ranking"].includes(kind)) throw new Error("Invalid reset type");
-  const rankingId = gameId === "snake" ? "snake-points" : gameId;
+  const rankingId = ({snake:"snake-points","light-reflection":"light-reflection-season-2","thread-puzzle":"thread-puzzle-season-2"})[gameId] ?? gameId;
   const target = kind === "ranking" ? rankingId : gameId;
   const lock = doc(db, "arcadeResets", kind, "games", target);
   await setDoc(lock, { active: true });

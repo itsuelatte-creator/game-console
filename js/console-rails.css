@@ -317,3 +317,6 @@ html:not([lang=ko]) .console-toolbar .console-brand{font-size:clamp(15px,4.35vw,
   box-sizing:border-box;touch-action:pan-y pinch-zoom;
 }
 .arcade-shelf:not(.shelf-expanded) .shelf-strip{overflow-x:auto;overflow-y:hidden}
+#admin-category-order{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+#admin-category-order li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;padding:4px}
+.shelf-beta h2,#shelf-beta{color:#bde9ff}

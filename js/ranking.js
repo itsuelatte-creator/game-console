@@ -27,7 +27,7 @@ export const GAME_IDS = [
   "brick-breaker",
   "card-memory",
   "number-baseball",
-  "colorbottles", "thread-puzzle", "color-path", "sudoku", "one-stroke", "blank-path", "timing-stack", "light-reflection", "sweet-target", "number-merge", "tile-pairs", "lights-maze", "mini-maze", "mini-maze-season-2", "reaction-test", "rps-streak"
+  "colorbottles", "thread-puzzle", "color-path", "sudoku", "one-stroke", "blank-path", "timing-stack", "light-reflection", "sweet-target", "number-merge", "tile-pairs", "lights-maze", "mini-maze", "mini-maze-season-2", "reaction-test", "rps-streak", "seven-seconds", "driving", "find-gorilla", "archery", "color-bubbles", "light-reflection-season-2", "thread-puzzle-season-2"
 ];
 
 const isDailySudoku = gameId => /^sudoku-daily-[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(gameId);

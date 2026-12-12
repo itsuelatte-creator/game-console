@@ -1,19 +1,19 @@
 import { rankSeconds as seconds, stageTimeText } from "./ranking-time.mjs";
-import { formatThreadScore, threadRankMinimum } from "./thread-score.mjs";
-import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=maze-season";
+import { formatThreadStageScore, threadRankMinimum } from "./thread-score.mjs?v=tension";
+import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=puzzle-renewal";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs";
 import { rankCard } from "./rank-card.js?v=medal-shine";
-import { getRanking, countRankingRecords } from "./ranking.js?v=maze-season";
+import { getRanking, countRankingRecords } from "./ranking.js?v=puzzle-renewal";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
 import { mazeSeasonRanking } from "../mini/maze-season.mjs";
 
-const rankingId=game=>game==="snake"?"snake-points":game==="lights-maze"?mazeSeasonRanking:game;
+const rankingId=game=>game==="snake"?"snake-points":game==="lights-maze"?mazeSeasonRanking:game==="light-reflection"?"light-reflection-season-2":game==="thread-puzzle"?"thread-puzzle-season-2":game;
 function displayScore(game,score){
   if(Object.hasOwn(miniGames,game)||game==="mini-maze"||game===mazeSeasonRanking)return miniScoreText(game,score);
   if(game==="timing-stack")return score<stackStride?null:formatStackScore(score);
   if(game==="number-baseball")return seconds(600000-score);
-  if(game==="thread-puzzle")return formatThreadScore(score);
+  if(game==="thread-puzzle")return formatThreadStageScore(score);
   if(continuous.has(game)){
     const stride=100000000000;
     return score<stride?null:Math.floor(score/stride)+"단계 · "+seconds(stride-1-score%stride);

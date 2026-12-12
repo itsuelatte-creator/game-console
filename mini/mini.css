@@ -101,3 +101,52 @@ body[data-game="lights-maze"] .maze-season-board .maze-cell.player{background:#1
 .maze-season-board [data-door-bottom="2"].locked-bottom{border-bottom-color:#d0a9ff}
 .maze-season-board [data-door-left="2"].locked-left{border-left-color:#d0a9ff}
 body[data-game="lights-maze"] #controls [hidden]{display:none}
+
+.mini-board.stopwatch-board,.mini-board.driving-board{display:grid;grid-template-columns:1fr}
+.stopwatch-board{justify-items:center;gap:16px;padding:18px;background:#12152c;border:1px solid #6684ac;border-radius:18px}
+.focus-clock{color:#8bf5ef;font:850 clamp(2rem,11vw,4rem)/1.15 system-ui;font-variant-numeric:tabular-nums}
+.focus-action{width:min(100%,260px);min-height:52px}
+.driving-road{
+  height:clamp(285px,51dvh,515px);width:100%;position:relative;overflow:hidden;touch-action:none;
+  background:linear-gradient(90deg,transparent 32.8%,#b1c0d477 33%,transparent 33.5%,transparent 66.2%,#b1c0d477 66.5%,transparent 67%),linear-gradient(#182338,#273c50);
+  border:2px solid #809cf2;border-radius:14px;
+}
+.drive-car,.drive-object{
+  position:absolute;left:calc((var(--lane) + .5) * 100% / 3);transform:translateX(-50%);
+  width:clamp(28px,11vw,59px);height:clamp(29px,9vw,46px);display:grid;place-items:center;
+}
+.drive-car{
+  z-index:1;top:78%;border:2px solid #b6fff7;border-radius:30% 30% 16% 16%;
+  background:linear-gradient(#58d5ee 24%,#173450 25% 47%,#65e7e4 48% 85%,#2675a4 86%);
+  box-shadow:0 0 12px #5ae6ff80;pointer-events:none
+}
+.drive-object{top:-4%;border-radius:8px;font:900 1.5rem system-ui;pointer-events:none}
+.drive-object.barrier{color:#fff0a6;background:repeating-linear-gradient(145deg,#ff893e 0 8px,#873735 8px 15px);border:1px solid #ffaf78}
+.drive-object.shield{color:#a6dcff}.drive-object.slow{color:#9dffc6}.drive-object.coin{color:#ffe68a}
+.gorilla-board{gap:4px}
+.gorilla-tile{
+  display:grid;place-items:center;min-width:0;aspect-ratio:1;padding:0;border:1px solid #6c9a89;border-radius:8px;
+  background:#20352f;color:#eefaf0;font-size:clamp(1rem,5.5vw,2.1rem);cursor:pointer;touch-action:manipulation;
+}
+.gorilla-motion{display:inline-block;animation:gorilla-sway var(--wave) ease-in-out var(--offset) infinite alternate}
+@keyframes gorilla-sway{from{transform:translate(-10%,2%) rotate(-13deg)}to{transform:translate(10%,-11%) rotate(13deg)}}
+@media(prefers-reduced-motion:reduce){
+  .gorilla-motion{animation-name:gorilla-pulse}
+}
+@keyframes gorilla-pulse{from{opacity:.62}to{opacity:1}}
+.gorilla-tile.wrong{background:#79334b}.gorilla-tile.correct{background:#386c48;border-color:#c0ff9a}
+
+.mini-board.archery-board,.mini-board.bubble-board{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+.archery-field{
+  position:relative;width:min(100%,448px);aspect-ratio:1;overflow:hidden;border-radius:14px;
+  cursor:crosshair;touch-action:manipulation;border:1px solid #6e87a8;
+  background:radial-gradient(circle closest-side,
+    #ffe591 0 8%,#ffc64e 8% 16%,#ef6672 16% 24%,#ca445e 24% 32%,
+    #76bbf8 32% 40%,#4b92d0 40% 48%,#303c58 48% 56%,#18243d 56% 64%,#edf1f9 64% 72%,#c2cce0 72% 80%,#1d3048 80%);
+}
+.archery-line{position:absolute;background:#eafdff;box-shadow:0 0 8px #79eaff;pointer-events:none}
+.archery-line.x{top:0;bottom:0;width:1px}.archery-line.y{left:0;right:0;height:1px}
+.archery-mark{display:none;position:absolute;width:13px;height:13px;border:2px solid white;background:#14243a;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.archery-mark.visible{display:block}
+.bubble-canvas{width:min(100%,360px);height:auto;display:block;touch-action:none;border:1px solid #667ca1;border-radius:12px}
+.bubble-canvas:focus-visible{outline:2px solid #9beafd;outline-offset:3px}

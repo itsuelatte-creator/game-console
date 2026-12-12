@@ -1,0 +1,229 @@
+const arrowsPerStage = 5;
+const archeryStages = 3;
+export function arrowScore(x,y){
+  const distance=Math.hypot(x,y);
+  return distance>1 ? 0 : Math.max(1,10-Math.floor(distance*10));
+}
+export const streakBonus = streak => Math.max(0,streak-1)*2;
+
+export function archery(ui){
+  const target=ui.node('div','','archery-field');
+  const lineX=ui.node('span','','archery-line x'),lineY=ui.node('span','','archery-line y');
+  const mark=ui.node('span','','archery-mark');
+  const action=ui.control('상하 조준 고정',release);
+  target.setAttribute('aria-hidden','true');
+  target.append(lineX,lineY,mark);
+  ui.board.className='mini-board archery-board';ui.board.append(target);
+  let start=performance.now(), phase='vertical', x=0,y=0,lastY=0, total=0, arrows=0, streak=0, best=0;
+  const stage=()=>Math.min(archeryStages,1+Math.floor(arrows/arrowsPerStage));
+  const tracks=now=>Math.sin((now-start)/1000*(2.75+(stage()-1)*.92))*1.24;
+  const position=value=>50+value*40;
+  function draw(){
+    lineX.style.left=position(x)+'%';lineY.style.top=position(y)+'%';
+  }
+  function hud(){
+    ui.hud(['단계',stage()+' / '+archeryStages],['화살',arrows+' / '+arrowsPerStage*archeryStages],['점수',total],['10점 연속',streak]);
+  }
+  function release(){
+    if(phase==='impact')return;
+    const now=performance.now();
+    if(phase==='vertical'){
+      lastY=tracks(now);y=lastY;x=0;phase='horizontal';start=now;
+      action.textContent='좌우 조준 · 발사';ui.message('좌우 조준선이 원하는 위치에 오면 발사하세요.');draw();
+      return;
+    }
+    x=tracks(now);y=lastY;draw();
+    const points=arrowScore(x,y);
+    streak=points===10?streak+1:0;best=Math.max(best,streak);
+    const bonus=streakBonus(streak);
+    total+=points+bonus;arrows++;
+    phase='impact';action.disabled=true;
+    mark.style.left=position(x)+'%';mark.style.top=position(y)+'%';mark.classList.add('visible');
+    ui.pulse(points===10?660:390);
+    const feedback=points===0?'과녁 밖 · 0점':points+'점'+(bonus?' · 연속 보너스 +'+bonus:'');
+    ui.message(feedback);hud();
+    ui.later(520,()=>{
+      if(arrows===arrowsPerStage*archeryStages){ui.end(total,'3단계 완료 · '+total+'점 · 최고 10점 연속 '+best+'회');return;}
+      mark.classList.remove('visible');phase='vertical';start=performance.now();x=0;y=0;
+      action.disabled=false;action.textContent='상하 조준 고정';
+      ui.message(arrows%arrowsPerStage===0?'다음 단계 · 조준선이 더 빨라졌어요.':'다음 화살의 상하 위치를 맞추세요.');
+    });
+  }
+  target.onclick=release;
+  ui.message('먼저 상하 조준선을 가운데에 맞추세요.');
+  hud();draw();
+  ui.loop(now=>{
+    if(phase==='vertical')y=tracks(now);
+    if(phase==='horizontal')x=tracks(now);
+    if(phase!=='impact')draw();
+  });
+}
+
+const width=360,height=476,radius=16,line=Math.sqrt(3)*radius, shooterY=448,danger=415;
+const colors=['#ff7496','#75dbff','#ffd56c','#80ec9a','#bc92ff','#ff9b68'];
+const glyphs=['●','◆','▲','■','✦','✚'];
+const key=(row,col)=>row+':'+col;
+const columns=row=>row%2?10:11;
+const center=(row,col,offset)=>({x:radius+2+col*radius*2+(row%2?radius:0),y:offset+row*line});
+const pick=(items,random=Math.random)=>items[Math.floor(random()*items.length)];
+
+export function bubbleNeighbors(row,col){
+  const skew=row%2?0:-1;
+  return [[row,col-1],[row,col+1],[row-1,col+skew],[row-1,col+skew+1],[row+1,col+skew],[row+1,col+skew+1]];
+}
+function connected(board,origins,accept){
+  const found=new Set(origins), queue=[...origins];
+  for(let i=0;i<queue.length;i++){
+    const bubble=board.get(queue[i]);
+    for(const [row,col] of bubbleNeighbors(bubble.row,bubble.col)){
+      const id=key(row,col),next=board.get(id);
+      if(next&&!found.has(id)&&accept(next)){found.add(id);queue.push(id);}
+    }
+  }
+  return found;
+}
+
+export function resolveBubbles(board,attached,top){
+  const color=board.get(attached).color;
+  const match=connected(board,[attached],next=>next.color===color);
+  if(match.size<3)return {popped:0,dropped:0};
+  for(const id of match)board.delete(id);
+  const anchors=[...board].filter(([,bubble])=>bubble.row===top).map(([id])=>id);
+  const supported=connected(board,anchors,()=>true);
+  let dropped=0;
+  for(const id of board.keys())if(!supported.has(id)){board.delete(id);dropped++;}
+  return {popped:match.size,dropped};
+}
+
+export function colorBubbles(ui){
+  const canvas=ui.node('canvas','','bubble-canvas');
+  canvas.width=width;canvas.height=height;canvas.tabIndex=0;
+  canvas.setAttribute('aria-label','컬러구슬 게임판. 좌우 방향키로 조준하고 스페이스바로 발사하세요.');
+  ui.board.className='mini-board bubble-board';ui.board.append(canvas);
+  const ctx=canvas.getContext('2d');
+  if(!ctx)throw Error('Canvas unavailable');
+  const board=new Map();
+  let top=0,offset=radius+4,stage=1,pops=0,score=0,combo=0,aim=0,current,next,projectile,last,dragging=null;
+  const palette=()=>colors.slice(0,Math.min(6,4+Math.floor((stage-1)/2))).map((_,index)=>index);
+  const randomColor=()=>pick(board.size?[...new Set([...board.values()].map(b=>b.color))]:palette());
+  function row(rowIndex,fill){
+    const available=palette();
+    const gap=Math.floor(Math.random()*columns(rowIndex));
+    for(let col=0;col<columns(rowIndex);col++){
+      if(fill<1&&(col===gap||Math.random()>fill))continue;
+      board.set(key(rowIndex,col),{row:rowIndex,col,color:pick(available)});
+    }
+  }
+  function refill(){
+    top=0;offset=radius+4;
+    for(let rowIndex=0;rowIndex<Math.min(6,3+stage);rowIndex++)row(rowIndex,rowIndex===0?1:Math.min(.95,.73+stage*.04));
+  }
+  refill();current=randomColor();next=randomColor();
+  function setAim(event){
+    const rect=canvas.getBoundingClientRect();
+    const x=(event.clientX-rect.left)*width/rect.width,y=(event.clientY-rect.top)*height/rect.height;
+    aim=Math.max(-1.18,Math.min(1.18,Math.atan2(x-width/2,Math.max(22,shooterY-y))));
+  }
+  function fire(){
+    if(projectile)return;
+    projectile={x:width/2,y:shooterY,vx:Math.sin(aim),vy:-Math.cos(aim),color:current};
+    ui.pulse(410);
+  }
+  canvas.addEventListener('pointerdown',event=>{
+    if(dragging!==null||!event.isPrimary||event.button!==0)return;
+    dragging=event.pointerId;setAim(event);canvas.setPointerCapture(event.pointerId);
+  },{signal:ui.signal});
+  canvas.addEventListener('pointermove',event=>{if(event.pointerId===dragging)setAim(event);},{signal:ui.signal});
+  canvas.addEventListener('pointerup',event=>{
+    if(dragging!==event.pointerId)return;
+    dragging=null;setAim(event);fire();
+  },{signal:ui.signal});
+  canvas.addEventListener('pointercancel',()=>{dragging=null;},{signal:ui.signal});
+  canvas.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight',' ','Enter'].includes(event.key))return;
+    event.preventDefault();
+    if(event.key===' '||event.key==='Enter')fire();
+    else aim=Math.max(-1.18,Math.min(1.18,aim+(event.key==='ArrowLeft'?-.08:.08)));
+  },{signal:ui.signal});
+  ui.control('발사',fire);
+
+  function advance(ball,step){
+    ball.x+=ball.vx*step;ball.y+=ball.vy*step;
+    const wall=width-radius;
+    if(ball.x<radius){ball.x=2*radius-ball.x;ball.vx=Math.abs(ball.vx);}
+    if(ball.x>wall){ball.x=2*wall-ball.x;ball.vx=-Math.abs(ball.vx);}
+    for(const bubble of board.values()){
+      const point=center(bubble.row,bubble.col,offset);
+      if(Math.hypot(point.x-ball.x,point.y-ball.y)<radius*1.96)return bubble;
+    }
+    return ball.y<=center(top,0,offset).y?true:null;
+  }
+  function finish(){
+    ui.end(score,stage+'단계 · '+score+'점');
+  }
+  function attach(hit){
+    const options=hit===true ? Array.from({length:columns(top)},(_,col)=>[top,col]):bubbleNeighbors(hit.row,hit.col);
+    const available=options.filter(([row,col])=>row>=top&&col>=0&&col<columns(row)&&!board.has(key(row,col)));
+    if(!available.length){finish();return false;}
+    let closest=Infinity,slot;
+    for(const [row,col] of available){
+      const point=center(row,col,offset);
+      const d=Math.hypot(point.x-projectile.x,point.y-projectile.y);
+      if(d<closest){closest=d;slot={row,col};}
+    }
+    const id=key(slot.row,slot.col);
+    board.set(id,{...slot,color:projectile.color});
+    projectile=null;
+    const {popped,dropped}=resolveBubbles(board,id,top);
+    combo=popped?combo+1:0;
+    score+=popped*10+dropped*20+Math.max(0,combo-1)*15;
+    pops+=popped+dropped;
+    stage=1+Math.floor(pops/24);
+    if(popped){ui.message(popped+'개 제거'+(dropped?' · '+dropped+'개 낙하':'')+(combo>1?' · '+combo+'연속':''));ui.pulse(530);}
+    if(!board.size){score+=100;ui.message('보드 클리어 · +100점');refill();}
+    current=[...board.values()].some(b=>b.color===next)?next:randomColor();next=randomColor();
+    return true;
+  }
+  function ball(x,y,color){
+    ctx.fillStyle=colors[color];ctx.beginPath();ctx.arc(x,y,radius-1,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#fff9';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#142434';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyphs[color],x,y+1);
+  }
+  function draw(){
+    ctx.fillStyle='#131e34';ctx.fillRect(0,0,width,height);
+    ctx.setLineDash([6,5]);ctx.strokeStyle='#ff8298';ctx.beginPath();ctx.moveTo(0,danger);ctx.lineTo(width,danger);ctx.stroke();ctx.setLineDash([]);
+    for(const bubble of board.values()){
+      const point=center(bubble.row,bubble.col,offset);
+      ball(point.x,point.y,bubble.color);
+    }
+    if(projectile)ball(projectile.x,projectile.y,projectile.color);
+    else{
+      const guide={x:width/2,y:shooterY,vx:Math.sin(aim),vy:-Math.cos(aim)};
+      ctx.fillStyle='#e4f7fb';
+      for(let i=1;i<180;i++){
+        if(advance(guide,4))break;
+        if(i%5===0){ctx.beginPath();ctx.arc(guide.x,guide.y,2,0,Math.PI*2);ctx.fill();}
+      }
+      ball(width/2,shooterY,current);
+    }
+    ball(width-24,shooterY,next);
+  }
+  ui.message('조준해 발사하고 같은 색을 3개 이상 연결하세요.');
+  ui.loop(now=>{
+    last??=now;
+    const dt=Math.min(40,Math.max(0,now-last));last=now;
+    offset+=dt/1000*Math.min(8,2+stage*.48);
+    if(center(top,0,offset).y>=radius+line+4){top--;row(top,1);}
+    if(projectile){
+      let remaining=dt*.55;
+      while(remaining>0&&projectile){
+        const step=Math.min(4,remaining);remaining-=step;
+        const hit=advance(projectile,step);
+        if(hit&&!attach(hit))return;
+      }
+    }
+    if([...board.values()].some(b=>center(b.row,b.col,offset).y+radius>=danger)){finish();return;}
+    draw();
+    ui.hud(['단계',stage],['점수',score],['제거',pops],['연속',combo]);
+  });
+}
