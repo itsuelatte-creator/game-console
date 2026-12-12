@@ -1001,7 +1001,7 @@
       </section>
     </div>
 
-    <p id="visibility-status" role="status" hidden></p><section id="game-source" class="game-grid" hidden>
+    <p id="visibility-status" role="status" hidden></p><button id="visibility-retry" type="button" hidden>게임 목록 다시 불러오기</button><section id="game-source" class="game-grid" hidden>
       <a class="game-card" href="./galaga/" style="--sprite-x:-70px;--sprite-y:-479px">
         <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/galaga.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
@@ -1331,14 +1331,26 @@
       });
     })();
   </script>
+  <script>
+    setTimeout(()=>{
+      const loader=document.querySelector("#category-loading");
+      if(loader.dataset.started)return;
+      loader.hidden=true;
+      const status=document.querySelector("#visibility-status");
+      status.textContent="게임 목록을 시작하지 못했어요. 다시 시도해 주세요.";
+      status.hidden=false;
+      const retry=document.querySelector("#visibility-retry");
+      retry.hidden=false;
+      retry.onclick=()=>location.reload();
+    },8000);
+  </script>
   <script type="module">
     import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=dec07";
     import { isGameVisible, previewGameId } from "./js/game-visibility-policy.mjs";
     import { watchGameVisibility, setGameVisibility, setCategoryOrder, categoryOrderKey, setHomeTheme, homeThemeKey, registerNewGame, newRegistrationTimeKey } from "./js/game-visibility-store.js?v=new-registration-order";
     import { markSupporter } from "./js/rank-card.js?v=medal-shine";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=friend-share";
-    import { setupHomePopup } from "./js/home-popup.js";
-    import { recordGameIdVisit } from "./js/game-id-visits.js";
+
     const arcade = document.querySelector("main.wrap");
     const menus = [["profile-button","profile-menu"],["language-button","language-menu"]];
     function openMenu(id) {
@@ -1479,13 +1491,25 @@
       countPageVisit();
       watchMembers();
     });
-    let openingGame = false, navigationTimer;
+    let openingGame = false, navigationTimer, navigationTimeout;
     const navigationLoading = document.querySelector("#navigation-loading");
     function openGameUrl(url) {
       if(openingGame)return;
       openingGame=true;
       navigationTimer=setTimeout(()=>{navigationLoading.hidden=false;},180);
-      location.assign(url);
+      navigationTimeout=setTimeout(()=>{
+        openingGame=false;
+        navigationLoading.hidden=true;
+        document.querySelector("#console-action-status").textContent="게임 화면이 아직 열리지 않았어요. 다시 눌러 시도해 주세요.";
+      },8000);
+      try { location.assign(url); }
+      catch {
+        clearTimeout(navigationTimer);
+        clearTimeout(navigationTimeout);
+        openingGame=false;
+        navigationLoading.hidden=true;
+        document.querySelector("#console-action-status").textContent="게임 화면을 열지 못했어요. 다시 눌러 시도해 주세요.";
+      }
     }
     const gameGrid = document.querySelector("#game-source");
     const shelves = new Map([...document.querySelectorAll("[data-shelf]")].map(shelf=>[shelf.dataset.shelf,shelf]));
@@ -1573,10 +1597,20 @@
       card.category=categories.arcade.has(card.id)?"arcade":categories.draw.has(card.id)?"draw":"puzzle";
 
     }
-    let publishedGames = null, visibilityFailed = false;
+    const visibilityCacheKey="arcade-visibility-cache-v1";
+    function readVisibilityCache(){
+      try{
+        const saved=JSON.parse(localStorage.getItem(visibilityCacheKey));
+        if(saved&&Date.now()-saved.at<15*60*1000&&Array.isArray(saved.flags))return new Map(saved.flags);
+      }catch{}
+      return null;
+    }
+    let publishedGames = readVisibilityCache(), visibilityFailed = false;
+    let visibilityReady=false;
     let verifiedAdmin = false, adminModeRevision = 0;
 
     const visibilityStatus = document.querySelector("#visibility-status");
+    const visibilityRetry = document.querySelector("#visibility-retry");
     const canPreview = () => verifiedAdmin || currentPlayer?.nickname === previewGameId;
     const canShowGame = id => verifiedAdmin || isNewGame(id) || isGameVisible(id, publishedGames);
     const flightLayer = document.querySelector(".flight-layer");
@@ -1769,16 +1803,18 @@
     emptyCategory.hidden = true;
     categoryPanel.append(emptyCategory);
     const categoryButtons = new Map();
+    let recommendationsTimedOut=false;
+    setTimeout(()=>{recommendationsTimedOut=true;syncCategoryEmpty();},8000);
 
     function syncCategoryEmpty() {
       const recommended = selectedShelf?.dataset.shelf === "recommended";
       const recommendationsFailed = (playCountsFailed && !havePlayCounts) || (likesFailed && !haveLikeCounts);
-      const busy = (!publishedGames && !visibilityFailed) || (recommended && !(haveLikeCounts && havePlayCounts) && !recommendationsFailed && !visibilityFailed);
+      const busy = (!publishedGames && !visibilityFailed) || (recommended && !(haveLikeCounts && havePlayCounts) && !recommendationsFailed && !visibilityFailed && !recommendationsTimedOut);
       categoryPanel.setAttribute("aria-busy",String(busy));
       categoryLoading.hidden = !busy;
       const empty = selectedShelf && shelfControls.get(selectedShelf).strip.children.length===0;
       emptyCategory.hidden = busy || visibilityFailed || !empty;
-      emptyCategory.textContent = recommended && recommendationsFailed ? "추천 게임을 불러오지 못했어요." : "표시할 게임이 없어요.";
+      emptyCategory.textContent = recommended && (recommendationsFailed || recommendationsTimedOut) ? "추천 게임을 불러오지 못했어요." : "표시할 게임이 없어요.";
     }
 
     function selectCategory(key, focus = false) {
@@ -1855,7 +1891,7 @@
         }
         return row;
       }));
-      orderSave.disabled=!orderDirty||orderSaving||!publishedGames;
+      orderSave.disabled=!orderDirty||orderSaving||!visibilityReady;
       if(focus){
         const buttons=[...orderList.children[focus.index].querySelectorAll("button")];
         (buttons.find((button,index)=>index===(focus.delta<0?0:1)&&!button.disabled)??buttons.find(button=>!button.disabled))?.focus();
@@ -1997,6 +2033,7 @@
       if (event.persisted && !arcade.inert) {
         openingGame = false;
         clearTimeout(navigationTimer);
+        clearTimeout(navigationTimeout);
         navigationLoading.hidden=true;
         void refreshGameOrder();
         void refreshLeaders();
@@ -2157,16 +2194,17 @@
       }
     });
     function syncVisibilityControls() {
+      if(!visibilityReady)orderSave.disabled=true;
       const showSupport = publishedGames?.get(supportKey) !== false;
       supportLink.hidden = !showSupport;
-      supportToggle.disabled = !publishedGames || savingVisibility.has(supportKey);
+      supportToggle.disabled = !visibilityReady || savingVisibility.has(supportKey);
       if (!savingVisibility.has(supportKey)) supportToggle.checked = showSupport;
       const available=[], registered=[];
       for (const [id, {toggle,isNew,label}] of visibilityControls) {
         if(isNew)(publishedGames?.get(id) === true ? registered : available).push({id,label});
         if (savingVisibility.has(id)) continue;
         toggle.checked = isNew ? publishedGames?.get(id) === true : isGameVisible(id,publishedGames);
-        toggle.disabled = !publishedGames;
+        toggle.disabled = !visibilityReady;
       }
       registered.sort((a,b)=>compareNewRegistration(a.id,b.id));
       for(const [list,entries] of [[newList,available],[newRegistered,registered]]){
@@ -2185,7 +2223,7 @@
         arcade.dataset.homeTheme=theme;
         updateFlights();
       }
-      homeTheme.disabled=!publishedGames||savingHomeTheme;
+      homeTheme.disabled=!visibilityReady||savingHomeTheme;
       if(!savingHomeTheme)homeTheme.value=theme;
     }
     homeTheme.addEventListener("change",async()=>{
@@ -2228,13 +2266,20 @@
       }
       decorate(heading,"christmas-character christmas-reindeer",index%2?"🎅":"🦌");
     }
-    const homePopup=setupHomePopup({games:gameCards,canManage:()=>verifiedAdmin,isPlayable:id=>Boolean(publishedGames)&&(isNewGame(id)||isGameVisible(id,publishedGames))});
+    let homePopup;
+    void import("./js/home-popup.js").then(({setupHomePopup})=>{
+      homePopup=setupHomePopup({games:gameCards,canManage:()=>verifiedAdmin,isPlayable:id=>Boolean(publishedGames)&&(isNewGame(id)||isGameVisible(id,publishedGames))});
+      if(adminDialog.open)homePopup.loadEditor();
+    }).catch(error=>{
+      document.querySelector("#admin-home-popup-status").textContent="팝업 설정을 불러오지 못했어요.";
+      console.warn("홈 팝업 초기화 실패",error);
+    });
     function applyVisibility() {
       syncHomeTheme();
       sortGames();
       updateFlights();
       syncVisibilityControls();
-      homePopup.refresh();
+      homePopup?.refresh();
       if (!arcade.inert) void refreshLeaders();
     }
     function setAdminMode(enabled) {
@@ -2248,18 +2293,50 @@
       openMenu("");
       adminButton.click();
     });
-    watchGameVisibility(flags => {
-      publishedGames = flags;
-      renderCategoryOrder();
-      visibilityFailed = false;
-      visibilityStatus.hidden = true;
-      applyVisibility();
-    }, () => {
-      visibilityFailed = true;
+    let visibilityUnsubscribe, visibilityTimeout, visibilityAttempt=0;
+    function showVisibilityError(){
+      visibilityFailed=true;
+      visibilityReady=false;
+      syncVisibilityControls();
       syncCategoryEmpty();
-      visibilityStatus.textContent = "게임 공개 목록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.";
-      visibilityStatus.hidden = false;
-    });
+      visibilityStatus.textContent=publishedGames
+        ? "최근에 불러온 게임 목록을 표시하고 있어요."
+        : "게임 목록 연결이 지연되고 있어요.";
+      visibilityStatus.hidden=false;
+      visibilityRetry.hidden=false;
+    }
+    function connectVisibility(){
+      const attempt=++visibilityAttempt;
+      categoryLoading.dataset.started="true";
+      visibilityRetry.onclick=null;
+      visibilityUnsubscribe?.();
+      clearTimeout(visibilityTimeout);
+      visibilityFailed=false;
+      visibilityStatus.hidden=true;
+      visibilityRetry.hidden=true;
+      syncCategoryEmpty();
+      visibilityTimeout=setTimeout(showVisibilityError,8000);
+      visibilityUnsubscribe=watchGameVisibility(flags=>{
+        if(attempt!==visibilityAttempt)return;
+        clearTimeout(visibilityTimeout);
+        publishedGames=flags;
+        visibilityReady=true;
+        visibilityFailed=false;
+        visibilityStatus.hidden=true;
+        visibilityRetry.hidden=true;
+        try { localStorage.setItem(visibilityCacheKey,JSON.stringify({at:Date.now(),flags:[...flags]})); } catch {}
+        renderCategoryOrder();
+        applyVisibility();
+      },()=>{
+        if(attempt!==visibilityAttempt)return;
+        clearTimeout(visibilityTimeout);
+        showVisibilityError();
+      });
+    }
+    renderCategoryOrder();
+    syncVisibilityControls();
+    visibilityRetry.addEventListener("click",connectVisibility);
+    connectVisibility();
 
     const idStatus=document.querySelector("#admin-game-ids-status");
     const idRows=document.querySelector("#admin-game-id-rows");
@@ -2303,7 +2380,7 @@
       }catch{ idStatus.textContent="등록 목록을 불러오지 못했어요. 관리자 권한과 Firestore 규칙을 확인해 주세요."; }
     }
     function openAdminSettings() {
-      homePopup.loadEditor();
+      homePopup?.loadEditor();
       syncVisibilityControls();
       visibilityFeedback.textContent = publishedGames ? "체크하면 일반 사용자에게 공개됩니다." : "게임 공개 목록을 불러오는 중이에요.";
       adminStatus.textContent = "관리자 모드에서는 좋아요를 누를 때마다 누적돼요.";
@@ -2420,7 +2497,7 @@
     });
 
     function showPlayer(player) {
-      void recordGameIdVisit(player).catch(error=>console.warn("게임 ID 접속 집계 실패",error));
+      void import("./js/game-id-visits.js").then(({recordGameIdVisit})=>recordGameIdVisit(player)).catch(error=>console.warn("게임 ID 접속 집계 실패",error));
       const changed=currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname;
       currentPlayer = player;
       void updateNoticeBadge(player.nickname);
