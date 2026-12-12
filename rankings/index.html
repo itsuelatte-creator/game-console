@@ -121,14 +121,19 @@ function makeChampionsPanel(){
     const href = "../"+gameFolder(id)+"/";
     const gameLink = element("a","champion-game-name",title);
     gameLink.href=href;
-    if(!leader){card.append(gameLink);return card;}
-    const badge = element("span","champion-medal gold-medal");
-    badge.setAttribute("role","img");
-    badge.setAttribute("aria-label","금메달");
-    const owner = element("strong","champion-id",leader.nickname);
-    owner.dataset.gameId="";
-    card.append(badge,gameLink,owner);
-    if(leader.nickname!==nickname){
+    if(leader){
+      const badge = element("span","champion-medal gold-medal");
+      badge.setAttribute("role","img");
+      badge.setAttribute("aria-label","금메달");
+      card.append(badge);
+    }
+    card.append(gameLink);
+    if(leader){
+      const owner = element("strong","champion-id",leader.nickname);
+      owner.dataset.gameId="";
+      card.append(owner);
+    }
+    if(!leader || leader.nickname!==nickname){
       const challenge = element("a","territory-challenge","도전하기");
       challenge.href=href;
       card.append(challenge);
