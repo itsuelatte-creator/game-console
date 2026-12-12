@@ -1,9 +1,9 @@
 import { penaltyKick } from "./penalty-kick.js";
-import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=winter-cabinet";
+import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=santa-stage";
 import { archery, colorBubbles } from "./aim-games.js?v=collision-guide";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js";
-import { catalog, miniScoreText } from "./catalog.mjs?v=penalty-kick";
+import { catalog, miniScoreText } from "./catalog.mjs?v=santa-stage";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
@@ -33,7 +33,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=penalty-kick");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=santa-stage");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);

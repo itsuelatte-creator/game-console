@@ -4,11 +4,29 @@ const W=360, H=420;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const wave=(time,phase,speed)=>Math.sin(time*speed+phase);
-export const santaTuning=stage=>({roofSpeed:Math.min(138,44+stage*8),mouth:Math.max(27,61-stage*3),sledSpeed:Math.min(162,85+stage*5)});
+export const santaStageGoal=3;
+export const santaScoreStride=10000;
+export const santaScore=(stage,deliveries)=>stage*santaScoreStride+Math.min(deliveries,santaScoreStride-1);
+export const santaTuning=stage=>({
+  seconds:Math.max(20,34-(stage-1)*2),
+  roofSpeed:Math.min(138,44+stage*8),
+  mouth:Math.max(27,61-stage*3),
+  sledSpeed:Math.min(162,85+stage*5)
+});
 export const santaFits=(santa,chimney,mouth)=>Math.abs(santa-chimney)<=mouth/2-8;
-export const basketTuning=stage=>({target:8+(stage-1)*3,seconds:25,drift:stage===1?0:Math.min(72,17+stage*9)});
+export const basketTuning=stage=>({
+  target:stage===1?6:8+(stage-1)*3,
+  seconds:stage===1?30:25,
+  drift:stage===1?0:Math.min(72,17+stage*9),
+  aimSpeed:stage===1?.59:1,
+  toleranceX:stage===1?34:20,
+  toleranceY:stage===1?24:17
+});
 export const basketBonus=elapsed=>elapsed>=7 && elapsed%10>=7;
-export const basketHit=(x,y,hoop)=>Math.abs(x-hoop)<=20&&Math.abs(y-133)<=17;
+export function basketHit(x,y,hoop,stage=2){
+  const {toleranceX,toleranceY}=basketTuning(stage);
+  return Math.abs(x-hoop)<=toleranceX&&Math.abs(y-133)<=toleranceY;
+}
 
 function setup(ui,type) {
   const canvas=ui.node("canvas","","season-arcade-canvas");
@@ -29,10 +47,11 @@ export function santaDrop(ui) {
   const {canvas,ctx}=setup(ui,"santa");
   const santa=new Image();
   santa.src="../js/christmas-santa.svg";
-  let stage=1,cleared=0,lives=3,sled=18,roof=324,last,fall=null,readyAt=0,finished=false;
+  let stage=1,stageDeliveries=0,deliveries=0,sled=18,roof=324,last,deadline,fall=null,readyAt=0,finished=false;
   let feedback="";
   const drop=()=>{
-    if(finished||fall||(!last||last<readyAt))return;
+    const now=performance.now();
+    if(finished||fall||deadline===undefined||now>=deadline||now<readyAt)return;
     fall={x:sled,y:96,vy:0};
     ui.message("굴뚝을 향해 내려가는 중…");
   };
@@ -53,10 +72,17 @@ export function santaDrop(ui) {
       ctx.font="bold 20px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff0b4";ctx.fillText(feedback,180,180);ctx.textAlign="start";
     }
   }
-  ui.message("썰매가 굴뚝에 닿을 위치를 예상하고 산타를 내려보내세요.");
+  ui.message("제한 시간 안에 굴뚝에 세 번 들어가면 다음 단계로 넘어가요.");
   ui.loop(now=>{
+    if(finished)return;
     const dt=last===undefined?0:Math.min(.04,(now-last)/1000);last=now;
-    const {roofSpeed,mouth,sledSpeed}=santaTuning(stage);
+    const {seconds,roofSpeed,mouth,sledSpeed}=santaTuning(stage);
+    if(deadline===undefined&&now>=readyAt)deadline=now+seconds*1000;
+    if(deadline!==undefined&&now>=deadline){
+      finished=true;
+      ui.end(deliveries?santaScore(stage,deliveries):0,stage+"단계 도달 · 굴뚝 성공 "+deliveries+"회");
+      return;
+    }
     sled+=sledSpeed*dt;if(sled>W+18)sled=-18;
     roof-=roofSpeed*dt;if(roof<-85)roof=W+85;
     if(fall){
@@ -64,18 +90,31 @@ export function santaDrop(ui) {
       fall.y+=fall.vy*dt;
       if(fall.y>=247){
         const hit=santaFits(fall.x,roof,mouth);
-        if(hit){cleared=stage++;feedback="선물 배달 성공!";}
-        else{lives--;feedback="굴뚝을 놓쳤어요!";}
         fall=null;
-        readyAt=now+710;
-        if(lives===0){finished=true;ui.later(650,()=>ui.end(cleared,cleared+"단계 클리어"));}
-        ui.message(hit?"다음 굴뚝은 더 빠르게 움직여요.":"다음 굴뚝을 노려보세요.");
+        readyAt=now+560;
+        if(hit){
+          stageDeliveries++;deliveries++;
+          feedback="선물 배달 성공!";
+          if(stageDeliveries===santaStageGoal){
+            stage++;stageDeliveries=0;
+            deadline=undefined;
+            readyAt=now+850;
+            feedback="단계 통과!";
+            ui.message("다음 단계는 굴뚝이 더 빠르고 시간이 짧아요.");
+          }else ui.message("다음 굴뚝을 노려보세요.");
+        }else{
+          feedback="굴뚝을 놓쳤어요!";
+          ui.message("남은 시간 안에 다시 도전하세요.");
+        }
       }
     }
     if(now>=readyAt)feedback="";
-    button.disabled=finished||Boolean(fall)||now<readyAt;
-    ui.hud(["단계",stage],["배달 성공",cleared],["남은 기회",lives]);
+    const timeLeft=deadline===undefined?seconds:Math.max(0,(deadline-now)/1000);
+    button.disabled=Boolean(fall)||deadline===undefined||now<readyAt||timeLeft===0;
+    ui.board.parentElement?.classList.toggle("santa-urgent",timeLeft<=5);
+    ui.hud(["단계",stage],["단계 목표",stageDeliveries+" / "+santaStageGoal],["총 배달",deliveries+"회"],["남은 시간",Math.ceil(timeLeft)+"초"]);
     draw(now);
+
   });
 }
 
@@ -83,8 +122,8 @@ export function arcadeBasketball(ui) {
   const {canvas,ctx}=setup(ui,"basketball");
   let stage=1,total=0,round=0,started,last,phase="vertical",chosenY=0,shot=null,lastShot="",feedbackUntil=0,finished=false;
   const hoopAt=now=>180+basketTuning(stage).drift*wave((now-started)/1000,.3,1.45+stage*.13);
-  const aimY=now=>133+61*wave((now-started)/1000,.95,3.1+stage*.18);
-  const aimX=now=>180+125*wave((now-started)/1000,.7,3.5+stage*.16);
+  const aimY=now=>133+61*wave((now-started)/1000,.95,(3.1+stage*.18)*basketTuning(stage).aimSpeed);
+  const aimX=now=>180+125*wave((now-started)/1000,.7,(3.5+stage*.16)*basketTuning(stage).aimSpeed);
   const action=()=>{
     if(finished||shot||!last||last-started>=basketTuning(stage).seconds*1000)return;
     if(phase==="vertical"){chosenY=aimY(last);phase="horizontal";ui.message("좌우 타이밍을 맞춰 슛을 던지세요.");}
@@ -93,6 +132,28 @@ export function arcadeBasketball(ui) {
       ui.message("슛!");
     }
   };
+  const aimPanel=ui.node("aside","","basket-aim-panel");
+  const aimTitle=ui.node("strong","상하 조준","basket-aim-title");
+  const aimGrid=ui.node("div","","basket-aim-grid");
+  aimGrid.setAttribute("aria-hidden","true");
+  aimGrid.append(ui.node("i","","basket-aim-target"),ui.node("i","","basket-aim-y"),ui.node("i","","basket-aim-x"));
+  aimPanel.append(aimTitle,aimGrid);
+  ui.board.append(aimPanel);
+  function drawAim(now){
+    const {toleranceX,toleranceY}=basketTuning(stage);
+    const y=shot?.y??(phase==="vertical"?aimY(now):chosenY);
+    const x=shot?.x??aimX(now);
+    const title=shot?"슛 발사":phase==="vertical"?"상하 조준":"좌우 조준";
+    if(aimTitle.textContent!==title)aimTitle.textContent=title;
+    aimPanel.dataset.axis=shot?"shot":phase;
+    const asX=value=>((value-180)/270+.5)*100+"%";
+    const asY=value=>((value-133)/156+.5)*100+"%";
+    aimGrid.style.setProperty("--target-x",asX(hoopAt(now)));
+    aimGrid.style.setProperty("--aim-x",asX(x));
+    aimGrid.style.setProperty("--aim-y",asY(y));
+    aimGrid.style.setProperty("--tolerance-x",toleranceX/135*100+"%");
+    aimGrid.style.setProperty("--tolerance-y",toleranceY/78*100+"%");
+  }
   const button=ui.control("상하 조준 고정",action);
   canvas.addEventListener("click",action,{signal:ui.signal});
   function draw(now,bonus){
@@ -104,12 +165,6 @@ export function arcadeBasketball(ui) {
     neonLine(ctx,hoop-16,168,hoop+16,168,"#f2e9ffa7");
     ctx.strokeStyle=bonus?"#fff09c":"#ff9478";ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(hoop,133,27,8,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;
-    if(!shot){
-      const y=phase==="vertical"?aimY(now):chosenY;
-      ctx.setLineDash([5,5]);neonLine(ctx,22,y,338,y,"#92ecff");
-      if(phase==="horizontal"){const x=aimX(now);neonLine(ctx,x,58,x,292,"#ffccef");}
-      ctx.setLineDash([]);
-    }
     const t=shot?clamp((now-shot.start)/660,0,1):0;
     const x=shot?lerp(180,shot.x,t):180;
     const y=shot?lerp(363,shot.y,t)-Math.sin(t*Math.PI)*103:363;
@@ -129,7 +184,7 @@ export function arcadeBasketball(ui) {
     const tuning=basketTuning(stage), elapsed=(now-started)/1000;
     const bonus=basketBonus(elapsed)&&elapsed<tuning.seconds;
     if(shot&&now-shot.start>=660){
-      const score=basketHit(shot.x,shot.y,hoopAt(now))?shot.points:0;
+      const score=basketHit(shot.x,shot.y,hoopAt(now),stage)?shot.points:0;
       total+=score;round+=score;
       lastShot=score===3?"3점 슛! +3":score===2?"골인! +2":"아깝게 빗나갔어요";
       feedbackUntil=now+800;shot=null;phase="vertical";
@@ -143,9 +198,10 @@ export function arcadeBasketball(ui) {
     button.disabled=Boolean(shot)||finished;
     button.textContent=phase==="vertical"?"상하 조준 고정":"좌우 맞춰 슛";
     ui.board.parentElement.classList.toggle("basketball-bonus",bonus);
-    const secondsLeft=Math.max(0,Math.ceil(25-(now-started)/1000));
+    const secondsLeft=Math.max(0,Math.ceil(basketTuning(stage).seconds-(now-started)/1000));
     ui.board.parentElement.classList.toggle("basketball-urgent",secondsLeft<=5);
     ui.hud(["단계",stage],["누적 점수",total+"점"],["단계 목표",round+" / "+basketTuning(stage).target],["남은 시간",secondsLeft+"초"]);
+    drawAim(now);
     draw(now,bonus);
   });
 }
