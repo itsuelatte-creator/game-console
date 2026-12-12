@@ -890,7 +890,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=friend-share"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=game-card-layout"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"><link rel="stylesheet" href="./js/christmas-home.css?v=snowfall"></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=friend-share"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=game-card-layout"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"><link rel="stylesheet" href="./js/christmas-home.css?v=winter-depth"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -1435,6 +1435,11 @@
     const shelves = new Map([...document.querySelectorAll("[data-shelf]")].map(shelf=>[shelf.dataset.shelf,shelf]));
 
     function decorateChristmasTile(tile,index){
+      tile.style.setProperty("--snow-left",8+(index*17)%31+"%");
+      tile.style.setProperty("--snow-right",63+(index*11)%31+"%");
+      tile.style.setProperty("--snow-depth",12+(index*7)%9+"px");
+      tile.style.setProperty("--snow-drip",7+(index*13)%85+"%");
+      tile.style.setProperty("--snow-ridge",2+(index*5)%8+"px");
       if(index%5===1){
         const ladder=decorate(tile,"christmas-character christmas-climb");
         const santa=document.createElement("span");
@@ -1526,15 +1531,22 @@
       ["number-baseball", 10, 8, 35, -25], ["one-stroke", 82, 8, 39, -31],
       ["item:🕹️", 46, 8, 47, -11], ["item:🎲", 24, 8, 52, -4], ["item:🪙", 68, 8, 44, -34], ["item:⚡", 35, 8, 36, -20]
     ];
+    const christmasFlightPaths = [
+      ["item:🎅",16,14,24,-8],["item:🦌",28,16,21,-17],
+      ["item:⛄",45,12,33,-12],["item:🎁",64,10,29,-20],
+      ["item:🦌",77,14,35,-28],["item:🎁",90,9,39,-31]
+    ];
     function updateFlights() {
       flightLayer.replaceChildren();
       if (motionSetting.matches) return;
       const serializer = new XMLSerializer();
-      for (const [game, lane, size, duration, delay] of flightPaths) {
+      const seasonal=arcade.dataset.homeTheme==="christmas";
+      const paths=seasonal?christmasFlightPaths:flightPaths;
+      for (const [game, lane, size, duration, delay] of paths) {
         const art = canShowGame(game) ? gameCards.find(card => card.id === game)?.link.querySelector(".thumb") : null;
         if (!art && !game.startsWith("item:")) continue;
         const icon = document.createElement("div");
-        icon.className = "flight-icon";
+        icon.className = seasonal?"flight-icon christmas-flight-item":"flight-icon";
         icon.style.setProperty("--lane", lane + "%");
         icon.style.setProperty("--scale", size + "vw");
         icon.style.setProperty("--duration", duration + "s");
@@ -2055,7 +2067,10 @@
     let savingHomeTheme=false;
     function syncHomeTheme(){
       const theme=publishedGames?.get(homeThemeKey)==="christmas"?"christmas":"default";
-      arcade.dataset.homeTheme=theme;
+      if(arcade.dataset.homeTheme!==theme){
+        arcade.dataset.homeTheme=theme;
+        updateFlights();
+      }
       homeTheme.disabled=!publishedGames||savingHomeTheme;
       if(!savingHomeTheme)homeTheme.value=theme;
     }
