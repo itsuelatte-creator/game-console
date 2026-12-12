@@ -39,6 +39,18 @@ function setup(ui,type) {
   return {canvas,ctx};
 }
 
+function loadArt(filename){
+  const art=new Image();
+  art.src=new URL("../assets/"+filename,import.meta.url).href;
+  return art;
+}
+
+function drawArt(ctx,art,x,y,width,height){
+  if(!art.naturalWidth)return false;
+  ctx.drawImage(art,x,y,width,height);
+  return true;
+}
+
 function neonLine(ctx,x1,y1,x2,y2,color) {
   ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
 }
@@ -47,6 +59,9 @@ export function santaDrop(ui) {
   const {canvas,ctx}=setup(ui,"santa");
   const santa=new Image();
   santa.src="../js/christmas-santa.svg";
+  const village=loadArt("santa-winter-village.jpg");
+  const cottage=loadArt("santa-cottage-illustrated.png");
+  const sleigh=loadArt("santa-sleigh-illustrated.png");
   let stage=1,stageDeliveries=0,deliveries=0,sled=18,roof=324,last,deadline,fall=null,readyAt=0,finished=false;
   let feedback="";
   const drop=()=>{
@@ -58,13 +73,29 @@ export function santaDrop(ui) {
   const button=ui.control("산타 내려보내기",drop);
   canvas.addEventListener("click",drop,{signal:ui.signal});
   function draw(now) {
-    santaBackdrop(ctx,W,H,now);
-    santaCottage(ctx,roof,santaTuning(stage).mouth);
+    if(drawArt(ctx,village,0,0,W,H)){
+      ctx.fillStyle="#f8fbffb0";
+      for(let i=0;i<32;i++){
+        const x=(17+i*89+Math.sin(now/1400+i)*8)%W;
+        const y=(i*47+now*(.019+(i%4)*.008))%H;
+        ctx.beginPath();ctx.arc(x,y,.7+(i%3)*.43,0,Math.PI*2);ctx.fill();
+      }
+    }else santaBackdrop(ctx,W,H,now);
+    const mouth=santaTuning(stage).mouth;
+    // The chimney artwork has its opening at 50% x and 11% y.
+    if(drawArt(ctx,cottage,roof-100,230.5,200,150)){
+      ctx.save();
+      ctx.strokeStyle="#89fff0";
+      ctx.shadowColor="#69ffe8";ctx.shadowBlur=10;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.ellipse(roof,247,(mouth-16)/2,4,0,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+    }else santaCottage(ctx,roof,mouth);
     ctx.lineWidth=1.5;
     ctx.setLineDash([5,5]);neonLine(ctx,fall?.x??sled,114,fall?.x??sled,247,"#fff0ad");
     ctx.setLineDash([]);
-    santaSleigh(ctx,sled,now);
-    const sx=fall?.x??sled,sy=fall?.y??91;
+    const bob=Math.sin(now/165)*1.8;
+    if(!drawArt(ctx,sleigh,sled-45,51+bob,140,70))santaSleigh(ctx,sled,now);
+    const sx=fall?.x??sled,sy=fall?.y??(93+bob);
     if(santa.complete&&santa.naturalWidth)ctx.drawImage(santa,sx-15,sy-37,30,40);
     else ctx.fillText("🎅",sx-15,sy);
     ctx.font="16px system-ui";ctx.fillText("🎁",sx+8,sy);
@@ -120,6 +151,7 @@ export function santaDrop(ui) {
 
 export function arcadeBasketball(ui) {
   const {canvas,ctx}=setup(ui,"basketball");
+  const cabinet=loadArt("basketball-cabinet-illustrated.jpg");
   let stage=1,total=0,round=0,started,last,phase="vertical",chosenY=0,shot=null,lastShot="",feedbackUntil=0,finished=false;
   const hoopAt=now=>180+basketTuning(stage).drift*wave((now-started)/1000,.3,1.45+stage*.13);
   const aimY=now=>133+61*wave((now-started)/1000,.95,(3.1+stage*.18)*basketTuning(stage).aimSpeed);
@@ -157,11 +189,25 @@ export function arcadeBasketball(ui) {
   const button=ui.control("상하 조준 고정",action);
   canvas.addEventListener("click",action,{signal:ui.signal});
   function draw(now,bonus){
-    arcadeCabinet(ctx,W,H,bonus);
+    if(drawArt(ctx,cabinet,0,0,W,H)){
+      if(bonus){
+        const light=ctx.createRadialGradient(180,89,12,180,89,185);
+        light.addColorStop(0,"#ffc55c54");light.addColorStop(1,"#ffbb4a00");
+        ctx.fillStyle=light;ctx.fillRect(0,0,W,H);
+      }
+    }else arcadeCabinet(ctx,W,H,bonus);
     const hoop=hoopAt(now);
-    ctx.fillStyle=bonus?"#f8d58e":"#e9f0ff";ctx.fillRect(hoop-49,79,98,52);
-    ctx.strokeStyle="#a64a69";ctx.strokeRect(hoop-20,96,40,29);
-    for(let i=-4;i<=4;i++)neonLine(ctx,hoop+i*7,134,hoop+i*4,168,"#f2e9ffa7");
+    const glass=ctx.createLinearGradient(hoop-49,79,hoop+49,131);
+    glass.addColorStop(0,bonus?"#583326":"#31466d");
+    glass.addColorStop(.55,"#7282b25e");glass.addColorStop(1,"#222843bf");
+    ctx.fillStyle=glass;ctx.strokeStyle=bonus?"#ffe6a3":"#e4f4ff";
+    ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(hoop-49,79,98,52,4);ctx.fill();ctx.stroke();
+    ctx.strokeStyle="#ff947ccc";ctx.strokeRect(hoop-20,96,40,29);
+    ctx.lineWidth=1;
+    for(let i=-4;i<=4;i++){
+      neonLine(ctx,hoop+i*6,134,hoop+i*3-5,165,"#f2e9ffb7");
+      neonLine(ctx,hoop+i*6,134,hoop+i*3+5,165,"#f2e9ffb7");
+    }
     neonLine(ctx,hoop-16,168,hoop+16,168,"#f2e9ffa7");
     ctx.strokeStyle=bonus?"#fff09c":"#ff9478";ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(hoop,133,27,8,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;

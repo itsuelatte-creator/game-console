@@ -1,5 +1,5 @@
 import { penaltyKick } from "./penalty-kick.js";
-import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=santa-stage";
+import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=illustrated-season";
 import { archery, colorBubbles } from "./aim-games.js?v=collision-guide";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js";
