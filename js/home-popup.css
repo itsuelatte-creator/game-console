@@ -1,0 +1,12 @@
+#home-popup{width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:#1d1831;color:#fff5ff;border:1px solid #b78fe4;border-radius:20px;box-shadow:0 14px 55px #080514ad}
+#home-popup::backdrop{background:#100a21b8}
+#home-popup-title,#home-popup-body{overflow-wrap:anywhere}
+#home-popup-body{white-space:pre-wrap;line-height:1.6}
+.home-popup-choice{display:flex;align-items:center;gap:8px;font-size:14px}
+.login-panel .home-popup-choice input{width:18px;height:18px;min-height:0;flex:none;accent-color:#dcbaff}
+.home-popup-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.home-popup-actions button{flex:1;min-width:110px;min-height:44px}
+#home-popup-play{background:#f4ce83;color:#2f1b26}
+#admin-home-popup-form{margin:0}
+#admin-home-popup-form :is(textarea,select){min-width:0;max-width:100%;padding:8px;color:#fff5ff;background:#272036;border:1px solid #ab98c966;border-radius:9px;font:inherit}
+#admin-home-popup-status:empty{display:none}

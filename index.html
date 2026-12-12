@@ -899,7 +899,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=friend-share"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=game-card-layout"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"><link rel="stylesheet" href="./js/christmas-home.css?v=merry-heading"></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=friend-share"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=game-card-layout"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"><link rel="stylesheet" href="./js/christmas-home.css?v=merry-heading"><link rel="stylesheet" href="./js/home-popup.css"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -1172,6 +1172,15 @@
       <div class="edit-actions"><button type="submit">로그인</button><button id="admin-login-close" type="button">닫기</button></div>
     </form>
   </dialog>
+  <dialog id="home-popup" class="login-panel home-popup" aria-labelledby="home-popup-title" aria-describedby="home-popup-body">
+    <h2 id="home-popup-title"></h2>
+    <p id="home-popup-body"></p>
+    <label class="home-popup-choice"><input id="home-popup-dismiss" type="checkbox"> 다시 보지 않기</label>
+    <div class="home-popup-actions">
+      <button id="home-popup-close" type="button" autofocus>닫기</button>
+      <button id="home-popup-play" type="button" hidden>게임하러가기</button>
+    </div>
+  </dialog>
   <dialog id="admin-dialog" class="login-panel admin-settings-dialog admin-dashboard" aria-labelledby="admin-title">
     <h2 id="admin-title">오락실 관리자 설정</h2>
     <div class="admin-tabs" role="tablist" aria-label="관리자 설정 분류">
@@ -1210,6 +1219,20 @@
     </section>
       </div>
       <div role="tabpanel" id="admin-panel-content" aria-labelledby="admin-tab-content" tabindex="0" hidden>
+    <section class="admin-section" aria-labelledby="admin-home-popup-title">
+      <h3 id="admin-home-popup-title">홈 팝업 설정</h3>
+      <form id="admin-home-popup-form">
+        <label class="home-popup-choice"><input name="enabled" type="checkbox"> 기간 내 팝업 표시</label>
+        <label class="admin-field">시작 시각 (한국 시간)<input name="start" type="datetime-local" step="60" required></label>
+        <label class="admin-field">종료 시각 (한국 시간)<input name="end" type="datetime-local" step="60" required></label>
+        <label class="admin-field">제목<input name="popupTitle" maxlength="80" required></label>
+        <label class="admin-field">본문<textarea name="body" maxlength="1000" rows="4" required></textarea></label>
+        <label class="home-popup-choice"><input name="linkGame" type="checkbox"> 게임 연동하기</label>
+        <select name="gameId" aria-label="연결할 게임" hidden><option value="">게임 선택</option></select>
+        <button class="admin-action admin-primary" name="save" type="submit" disabled>팝업 설정 저장</button>
+        <p id="admin-home-popup-status" role="status"></p>
+      </form>
+    </section>
     <section class="admin-section" aria-labelledby="admin-notices-title">
       <h3 id="admin-notices-title">공지사항</h3>
       <a class="admin-action admin-primary" href="./notices/admin/">공지사항 관리</a>
@@ -1229,7 +1252,7 @@
       <h3 id="admin-game-ids-title">등록된 게임 ID</h3>
       <p id="admin-game-ids-status" role="status"></p>
       <div class="admin-game-id-list" tabindex="0">
-        <table><thead><tr><th scope="col">게임 ID</th><th scope="col">등록일</th><th scope="col">관리</th></tr></thead><tbody id="admin-game-id-rows"></tbody></table>
+        <table><thead><tr><th scope="col">게임 ID</th><th scope="col">등록일</th><th scope="col">누적 접속</th><th scope="col">관리</th></tr></thead><tbody id="admin-game-id-rows"></tbody></table>
       </div>
     </section>
     <section class="admin-section" aria-labelledby="admin-game-title">
@@ -1314,6 +1337,8 @@
     import { watchGameVisibility, setGameVisibility, setCategoryOrder, categoryOrderKey, setHomeTheme, homeThemeKey } from "./js/game-visibility-store.js?v=home-theme";
     import { markSupporter } from "./js/rank-card.js?v=medal-shine";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=friend-share";
+    import { setupHomePopup } from "./js/home-popup.js";
+    import { recordGameIdVisit } from "./js/game-id-visits.js";
     const arcade = document.querySelector("main.wrap");
     const menus = [["profile-button","profile-menu"],["language-button","language-menu"]];
     function openMenu(id) {
@@ -2188,11 +2213,13 @@
       }
       decorate(heading,"christmas-character christmas-reindeer",index%2?"🎅":"🦌");
     }
+    const homePopup=setupHomePopup({games:gameCards,canManage:()=>verifiedAdmin,isPlayable:id=>Boolean(publishedGames)&&(isNewGame(id)||isGameVisible(id,publishedGames))});
     function applyVisibility() {
       syncHomeTheme();
       sortGames();
       updateFlights();
       syncVisibilityControls();
+      homePopup.refresh();
       if (!arcade.inert) void refreshLeaders();
     }
     function setAdminMode(enabled) {
@@ -2226,15 +2253,16 @@
     async function loadAdminIds(){
       idStatus.textContent="등록된 게임 ID를 불러오는 중이에요.";
       try{
-        const {listRegisteredIds,deleteRegisteredId}=await import("./js/admin-game-ids.js?v=puzzle-renewal");
+        const {listRegisteredIds,deleteRegisteredId}=await import("./js/admin-game-ids.js?v=id-visits");
         const ids=await listRegisteredIds();
         idRows.replaceChildren();
-        for(const {id,registeredAt,pending} of ids){
+        for(const {id,registeredAt,pending,visits} of ids){
           const row=idRows.insertRow();
           const name=row.insertCell();
           name.dataset.gameId="";
           name.textContent=id;
           row.insertCell().textContent=registeredAt ? idDate.format(registeredAt.toDate()) : "기존 기록 없음";
+          row.insertCell().textContent=visits.toLocaleString("ko-KR")+"회";
           const remove=document.createElement("button");
           remove.type="button";remove.textContent=pending?"삭제 재시도":"삭제";
           remove.setAttribute("aria-label",id+" 삭제");
@@ -2260,6 +2288,7 @@
       }catch{ idStatus.textContent="등록 목록을 불러오지 못했어요. 관리자 권한과 Firestore 규칙을 확인해 주세요."; }
     }
     function openAdminSettings() {
+      homePopup.loadEditor();
       syncVisibilityControls();
       visibilityFeedback.textContent = publishedGames ? "체크하면 일반 사용자에게 공개됩니다." : "게임 공개 목록을 불러오는 중이에요.";
       adminStatus.textContent = "관리자 모드에서는 좋아요를 누를 때마다 누적돼요.";
@@ -2376,6 +2405,7 @@
     });
 
     function showPlayer(player) {
+      void recordGameIdVisit(player).catch(error=>console.warn("게임 ID 접속 집계 실패",error));
       const changed=currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname;
       currentPlayer = player;
       void updateNoticeBadge(player.nickname);
