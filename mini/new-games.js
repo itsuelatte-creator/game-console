@@ -165,10 +165,14 @@ export function driving(ui){
   });
 }
 
-export const gorillaLevels = Array.from({length:10},(_,index)=>[(index+3)**2,15-index]);
+export const gorillaLevels = Array.from({length:30},(_,index)=>{
+  const columns=Math.min(12,index+3);
+  const seconds=index<10?15-index:6-(index-9)*.15;
+  return [columns**2,seconds];
+});
 export function gorillaRound(stage,random=Math.random){
   const [count,seconds]=gorillaLevels[stage-1];
-  return {count,columns:stage+2,seconds,target:Math.floor(random()*count)};
+  return {count,columns:Math.sqrt(count),seconds,target:Math.floor(random()*count)};
 }
 export function findGorilla(ui){
   let stage=1,cleared=0,total=0,started,deadline,locked=false,tiles;

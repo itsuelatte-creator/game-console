@@ -205,3 +205,48 @@
 @media(prefers-reduced-motion:reduce){
   [data-home-theme="christmas"] :is(.christmas-lights,.christmas-trim){animation:none}
 }
+
+/* Snowbanks use curved silhouettes with varied drips and shaded undersides. */
+[data-home-theme="christmas"] .game-tile::before{
+  --snow-profile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 23' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q9 0 22 2T43 4Q58 5 69 2T96 4Q109 1 120 7V12Q111 10 107 15T102 20Q99 21 99 15T91 13Q78 15 67 10T43 12Q34 14 25 12T17 20Q14 25 12 16T0 12Z'/%3E%3C/svg%3E");
+  background:linear-gradient(174deg,#fff 20%,#e9f8ff 48%,#a3cbe7 87%);
+  mask:var(--snow-profile) center / 100% 100% no-repeat;
+  border-radius:0;
+}
+[data-home-theme="christmas"] [data-snow-profile="1"]::before{
+  --snow-profile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 23' preserveAspectRatio='none'%3E%3Cpath d='M0 8Q12 1 26 3T48 3Q66 0 81 4T101 3Q114 2 120 8V14Q111 10 102 13T91 14Q83 12 79 18T73 21Q71 20 72 15T62 13Q46 15 36 12T18 14Q7 16 0 12Z'/%3E%3C/svg%3E");
+}
+[data-home-theme="christmas"] [data-snow-profile="2"]::before{
+  --snow-profile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 23' preserveAspectRatio='none'%3E%3Cpath d='M0 8Q8 1 23 2T49 5Q61 5 74 2T100 3Q113 0 120 8V14Q114 11 111 16T104 20Q101 19 102 15T88 12Q71 10 62 13T47 13Q37 12 34 17T28 20Q26 19 27 15T17 14Q6 15 0 12Z'/%3E%3C/svg%3E");
+}
+[data-home-theme="christmas"] [data-snow-profile="3"]::before{
+  --snow-profile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 23' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q12 0 25 4T51 4Q65 7 76 3T97 3Q111 0 120 7V14Q111 12 104 15T92 15Q87 15 84 20T79 21Q76 18 78 15T68 14Q53 16 45 13T29 12Q16 14 10 12T0 14Z'/%3E%3C/svg%3E");
+}
+[data-home-theme="christmas"] .christmas-flight{height:132px}
+[data-home-theme="christmas"] .christmas-flying-rudolph{font-size:clamp(49px,10vw,89px)}
+[data-home-theme="christmas"] .christmas-climb{top:15%;height:clamp(60px,13vw,90px);z-index:5}
+[data-home-theme="christmas"] .christmas-climber,
+[data-home-theme="christmas"] .christmas-chimney-santa{
+  width:clamp(39px,8vw,66px);aspect-ratio:88/116;
+  background:url("./christmas-santa.svg") center / contain no-repeat;
+}
+[data-home-theme="christmas"] .christmas-chimney{
+  right:16%;bottom:48%;z-index:5;width:clamp(39px,8vw,66px);height:clamp(52px,10vw,86px);
+  overflow:hidden;filter:drop-shadow(0 3px 3px #12122d);
+}
+[data-home-theme="christmas"] .christmas-chimney::after{
+  content:"";position:absolute;inset:56% 0 0;border-radius:4px 4px 2px 2px;
+  border-top:5px solid #e9f4ff;
+  background:repeating-linear-gradient(0deg,transparent 0 7px,#ffd9c379 8px 9px),linear-gradient(110deg,#b85d52,#823c46 70%,#5d2f3c);
+}
+[data-home-theme="christmas"] .christmas-chimney-santa{
+  left:0;top:4%;transform-origin:50% 58%;animation:christmas-chimney-wave 3.4s ease-in-out infinite;
+}
+@keyframes christmas-chimney-wave{
+  0%,100%{transform:translateY(21%) rotate(-5deg)}
+  32%,60%{transform:translateY(0) rotate(9deg)}
+  46%,74%{transform:translateY(0) rotate(-9deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-home-theme="christmas"] .christmas-chimney-santa{animation:none}
+}

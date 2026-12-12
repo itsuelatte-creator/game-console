@@ -1,5 +1,5 @@
-import { archery, colorBubbles } from "./aim-games.js?v=archery-score-wall";
-import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=seven-decimals";
+import { archery, colorBubbles } from "./aim-games.js?v=full-guide";
+import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=gorilla-30";
 import { mountChallengeShare } from "../challenge/share.js";
 import { catalog, miniScoreText } from "./catalog.mjs?v=seven-decimals";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";

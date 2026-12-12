@@ -270,11 +270,22 @@ export function colorBubbles(ui){
     }
     else{
       const guide={x:width/2,y:shooterY,vx:Math.sin(aim),vy:-Math.cos(aim)};
-      ctx.fillStyle='#ffe3a0';
-      for(let i=1;i<180;i++){
-        if(advance(guide,4))break;
-        if(i%5===0){ctx.beginPath();ctx.arc(guide.x,guide.y,2,0,Math.PI*2);ctx.fill();}
+      ctx.save();
+      ctx.strokeStyle='#ffe3a0';ctx.lineWidth=2;ctx.lineCap='round';ctx.setLineDash([5,7]);
+      ctx.beginPath();ctx.moveTo(guide.x,guide.y);
+      const ceiling=radius;
+      while(guide.y>ceiling){
+        const wall=guide.vx<0?radius:width-radius;
+        const toCeiling=(ceiling-guide.y)/guide.vy;
+        const toWall=guide.vx===0?Infinity:(wall-guide.x)/guide.vx;
+        const step=Math.min(toWall,toCeiling);
+        guide.x+=guide.vx*step;
+        guide.y+=guide.vy*step;
+        ctx.lineTo(guide.x,guide.y);
+        if(toCeiling<=toWall)break;
+        guide.x=wall;guide.vx=-guide.vx;
       }
+      ctx.stroke();ctx.restore();
       ball(width/2,shooterY,current);
     }
     ctx.strokeStyle='#a4b7e9';ctx.lineWidth=2;ctx.beginPath();ctx.arc(width-24,shooterY,19,0,Math.PI*2);ctx.stroke();
