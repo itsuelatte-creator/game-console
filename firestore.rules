@@ -41,7 +41,7 @@ service cloud.firestore {
 
     function validStackScore(gameId, score) {
       return gameId != 'timing-stack'
-        || (score >= 10000 && score >= (score % 10000) * 10000);
+        || (score >= 10000 && score >= (score % 10000 >= 5000 ? score % 10000 - 5000 : score % 10000) * 10000);
     }
 
     match /games/{gameId} {

@@ -5,12 +5,19 @@ export const ROW = 23;
 export const MAX_WIDTH = 176;
 export const STRIDE = 10000;
 
-export function encodeStackScore(layers, combo) {
-  return layers * STRIDE + Math.min(combo, STRIDE - 1);
+const PERFECT_SCORE_OFFSET = STRIDE / 2;
+const ALIGNMENT_TOLERANCE = 1;
+
+export function encodeStackScore(layers, perfects) {
+  return layers * STRIDE + PERFECT_SCORE_OFFSET + Math.min(perfects, PERFECT_SCORE_OFFSET - 1);
 }
 
 export function formatStackScore(score) {
-  return Math.floor(score / STRIDE) + "층 · 콤보 " + score % STRIDE;
+  const detail = score % STRIDE;
+  const record = detail >= PERFECT_SCORE_OFFSET
+    ? "퍼펙트 " + (detail - PERFECT_SCORE_OFFSET)
+    : "이전 콤보 " + detail;
+  return Math.floor(score / STRIDE) + "층 · " + record;
 }
 
 function movingBlock(layers, width) {
@@ -21,7 +28,7 @@ function movingBlock(layers, width) {
 export function newStack() {
   return {
     blocks: [{ x: (WIDTH - MAX_WIDTH) / 2, width: MAX_WIDTH, layer: 0 }],
-    moving: movingBlock(0, MAX_WIDTH), layers: 0, combo: 0, bestCombo: 0, over: false
+    moving: movingBlock(0, MAX_WIDTH), layers: 0, combo: 0, perfects: 0, over: false
   };
 }
 
@@ -46,22 +53,16 @@ export function placeBlock(state) {
     state.over = true;
     return { type: "miss", falling: { x: block.x, width: block.width, layer, direction: block.direction } };
   }
-  const perfect = Math.abs(block.x - top.x) <= Math.min(7.5, top.width * 0.22);
+  const perfect = Math.abs(block.x-top.x)<=ALIGNMENT_TOLERANCE;
   state.combo = perfect ? state.combo + 1 : 0;
-  state.bestCombo = Math.max(state.bestCombo, state.combo);
-  let x = perfect ? top.x : left, width = perfect ? top.width : overlap;
-  let falling, recovered = false;
-  if (perfect && state.combo % 5 === 0 && width < MAX_WIDTH) {
-    const restored = Math.min(MAX_WIDTH, width + 26);
-    x = Math.max(8, Math.min(WIDTH - restored - 8, x - (restored-width)/2));
-    width = restored;
-    recovered = true;
-  } else if (!perfect) {
-    const isLeft = block.x < top.x;
-    falling = { x: isLeft ? block.x : right, width: block.width - overlap, layer, direction: isLeft ? -1 : 1 };
-  }
-  state.blocks.push({ x, width, layer });
+  if (perfect) state.perfects++;
+  const isLeft = block.x < top.x;
+  const excess = block.width-overlap;
+  const falling = excess > Number.EPSILON
+    ? {x:isLeft?block.x:right,width:excess,layer,direction:isLeft?-1:1}
+    : undefined;
+  state.blocks.push({x:left,width:overlap,layer});
   state.layers = layer;
-  state.moving = movingBlock(layer, width);
-  return { type: perfect ? "perfect" : "cut", falling, recovered };
+  state.moving = movingBlock(layer,overlap);
+  return {type:perfect?"perfect":"cut",falling};
 }

@@ -1,7 +1,7 @@
 import { rankSeconds as seconds, stageTimeText } from "./ranking-time.mjs";
 import { formatThreadStageScore, threadRankMinimum } from "./thread-score.mjs?v=tension";
 import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=seven-decimals";
-import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs";
+import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs?v=perfect-total";
 import { rankCard } from "./rank-card.js?v=medal-shine";
 import { getRanking, countRankingRecords } from "./ranking.js?v=puzzle-renewal";
 

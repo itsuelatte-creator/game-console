@@ -49,7 +49,8 @@ body[data-game="seven-seconds"] .focus-clock{
   text-shadow:0 2px #44b7dd,0 0 18px #68e8ffaa
 }
 body[data-game="seven-seconds"] .focus-action{
-  width:min(94%,380px);min-height:49px;color:#542647;border:2px solid #fff0c5;border-radius:13px;
+  justify-self:center;width:clamp(104px,28vw,146px);min-height:0;aspect-ratio:1;
+  color:#542647;border:2px solid #fff0c5;border-radius:50%;
   background:linear-gradient(120deg,#f78ea9,#ffbf9e,#ffde8e);
   box-shadow:inset 0 2px #fff9,inset 0 -3px #d16c8d,0 0 15px #f68aad80;
   font-size:clamp(1rem,4vw,1.3rem);font-weight:900
@@ -74,7 +75,7 @@ body[data-game="driving"] .drive-landscape{
   box-shadow:0 3px 10px #10122690
 }
 body[data-game="driving"] .drive-landscape .driving-road{
-  width:100%;position:relative;background:transparent;border:0;height:clamp(320px,66dvh,585px);overflow:hidden;
+  width:100%;position:relative;background:transparent;border:0;height:clamp(144px,calc(100dvh - 245px),465px);overflow:hidden;
 }
 body[data-game="driving"] .driving-road::before,
 body[data-game="driving"] .driving-road::after{
@@ -95,13 +96,19 @@ body[data-game="driving"] .driving-road::after{
   transform:translateX(-50%) scale(var(--mark-scale,.25));
 }
 body[data-game="driving"] .drive-object{z-index:2;transform:translateX(-50%) scale(var(--depth-scale,.28))}
-body[data-game="driving"] .drive-car{z-index:3;transition:left .12s ease-out}
+body[data-game="driving"] .drive-car{z-index:3;transition:left .055s ease-out}
 body[data-game="driving"] .drive-verge{width:38%;background:none}
 body[data-game="driving"] .drive-verge.left{clip-path:polygon(0 0,100% 0,0 100%)}
 body[data-game="driving"] .drive-verge.right{clip-path:polygon(0 0,100% 0,100% 100%)}
 body[data-game="driving"] .drive-tree{width:46%;height:clamp(34px,12vw,66px);filter:drop-shadow(3px 4px 1px #203a2b8c)}
 body[data-game="driving"] .drive-tree:nth-child(even){inset-inline-start:0;opacity:.8}
 body[data-game="driving"] .drive-verge.right .drive-tree{inset-inline-start:auto;inset-inline-end:0}
+body[data-game="driving"] main:has(#play:not([hidden])){padding:6px 0 8px}
+body[data-game="driving"] #play{padding:clamp(7px,2.4vw,13px)}
+body[data-game="driving"] #play-home{margin-bottom:4px}
+body[data-game="driving"] #play-title{margin-bottom:4px}
+body[data-game="driving"] #feedback{margin:4px 0;font-size:.81rem}
+body[data-game="driving"] #controls{flex-wrap:nowrap;margin:5px 0 1px}
 body[data-game="driving"] #controls button{
   flex:1 1 126px;max-width:190px;background:linear-gradient(#637bd7,#354580);border-color:#b0bcff;
   box-shadow:inset 0 0 0 2px #aac0ff55,0 3px 0 #182041;font-weight:850

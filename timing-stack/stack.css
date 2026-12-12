@@ -22,7 +22,7 @@ h1{font-size:clamp(30px,8vw,50px);letter-spacing:-.06em;color:var(--gold)}
 #board{position:relative;border:1px solid var(--edge);border-radius:15px;overflow:hidden;background:#100e25;touch-action:manipulation;user-select:none}
 #stack-canvas{display:block;width:100%;aspect-ratio:360/490}
 #ready{position:absolute;inset:0;display:grid;place-items:center;background:#120c2464}
-#feedback{position:absolute;top:14px;inset-inline:8px;text-align:center;pointer-events:none;color:#ffe3a5;font-weight:900;text-shadow:0 0 12px #ff6abb}
+#feedback{position:absolute;top:14px;font-size:clamp(23px,7vw,41px);letter-spacing:.07em;inset-inline:8px;text-align:center;pointer-events:none;color:#ffe3a5;font-weight:900;text-shadow:0 0 12px #ff6abb}
 .stack-tip{text-align:center;font-size:.8rem;margin-top:6px}
 dialog.stack-panel{width:min(100% - 20px,440px);margin:auto;max-height:calc(100dvh - 22px);overflow:auto}
 dialog::backdrop{background:#0a0514bd}dialog h2{text-align:center;color:var(--gold)}
