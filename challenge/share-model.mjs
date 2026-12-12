@@ -1,4 +1,9 @@
 export const shareGames = {
+  "archery":"양궁",
+  "color-bubbles":"컬러구슬",
+  "seven-seconds":"7초를 잡아라",
+  "driving":"드라이빙",
+  "find-gorilla":"고릴라찾기",
   "galaga":"추억의 갤러그", "whackamole":"두더지를 잡아라", "snake":"스네이크",
   "pinball":"핀볼", "colorbottles":"컬러병 맞추기", "minesweeper":"지뢰찾기",
   "zodiac-run":"장애물 달리기", "brick-breaker":"벽돌깨기", "card-memory":"기억력 챌린지",
