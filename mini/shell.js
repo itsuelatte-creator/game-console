@@ -2,7 +2,7 @@ import { archery, colorBubbles } from "./aim-games.js?v=arcade-scenes";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=arcade-scenes";
 import { mountChallengeShare } from "../challenge/share.js";
 import { catalog, miniScoreText } from "./catalog.mjs?v=puzzle-renewal";
-import { pairs, merge } from "./puzzles.js?v=optics";
+import { pairs, merge } from "./puzzles.js?v=merge-scene";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec07";

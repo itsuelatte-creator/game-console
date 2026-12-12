@@ -92,30 +92,21 @@ export function pairs(ui) {
 
 const mergeKey="sweet-arcade-number-merge-v1";
 export function merge(ui) {
-  const fresh=()=>({ board:spawnMerge(spawnMerge(Array(16).fill(0))),score:0,undo:null,used:false,runId:crypto.randomUUID() });
+  const fresh=()=>({ board:spawnMerge(spawnMerge(Array(16).fill(0))),score:0,runId:crypto.randomUUID() });
   const validBoard=board=>Array.isArray(board)&&board.length===16&&board.every(n=>Number.isSafeInteger(n)&&n>=0&&(n===0||Number.isInteger(Math.log2(n))));
   let game;
   try{
     const saved=JSON.parse(localStorage.getItem(mergeKey));
-    game=saved&&validBoard(saved.board)&&Number.isSafeInteger(saved.score)&&saved.score>=0&&
-      (saved.undo===null||validBoard(saved.undo.board)&&Number.isSafeInteger(saved.undo.score))&&typeof saved.used==="boolean" ? saved:fresh();
+    game=saved&&validBoard(saved.board)&&Number.isSafeInteger(saved.score)&&saved.score>=0
+      ? {board:saved.board,score:saved.score,runId:saved.runId??crypto.randomUUID()} : fresh();
   }catch{game=fresh();}
   const store=()=>{try{localStorage.setItem(mergeKey,JSON.stringify(game));}catch{}};
-  const undo=ui.control("한 수 되돌리기",()=>{
-    if(game.used||!game.undo)return;
-    game={...game,...game.undo,undo:null,used:true};store();render();
-  });
-  ui.control("새 판",()=>{
-    if(!confirm("진행 중인 판을 지우고 새로 시작할까요?"))return;
-    game=fresh();waiting=false;finish.hidden=true;store();render();ui.message("");
-  });
   let waiting=false;
   function play(direction){
     if(waiting)return;
     const result=moveMerge(game.board,direction);
     if(!result.changed)return;
     const previousMax=Math.max(...game.board);
-    if(!game.used)game.undo={board:game.board,score:game.score};
     game.board=spawnMerge(result.board);game.score+=result.gain;
     if(previousMax<2048&&Math.max(...game.board)>=2048)ui.message("2048 달성! 더 큰 타일에 도전하세요.");
     if(result.gain)ui.pulse(510);
@@ -124,11 +115,9 @@ export function merge(ui) {
   }
   function review(){
     waiting=true;
-    ui.message("더 움직일 수 없어요. 되돌리기를 쓰거나 기록을 확정하세요.");
-    undo.disabled=game.used||!game.undo;
+    ui.message("더 움직일 수 없어요. 기록을 확정하세요.");
     finish.hidden=false;
   }
-  undo.addEventListener("click",()=>{if(mergeMoves(game.board)){waiting=false;finish.hidden=true;}});
   const finish=ui.control("기록 확정",()=>{
     const score=packedScore("number-merge",game.score,Math.log2(Math.max(...game.board)));
     try{localStorage.removeItem(mergeKey);}catch{}
@@ -139,13 +128,20 @@ export function merge(ui) {
     ui.board.style.setProperty("--columns",4);ui.board.className="mini-board merge-board";ui.board.tabIndex=0;
     ui.board.replaceChildren(...game.board.map((value,i)=>{
       const tile=ui.node("div",value?String(value):"","merge-tile"+(combined.includes(i)?" merged":""));
-      if(value)tile.style.setProperty("--hue",String(Math.max(28,278-(Math.log2(value)-1)*21)));
+      if(value){
+        tile.dataset.value=String(value);
+        tile.dataset.digits=String(value).length;
+        if(String(value).length>5)tile.dataset.wide="";
+        tile.style.setProperty("--hue",String(Math.max(28,278-(Math.log2(value)-1)*21)));
+      }
       return tile;
     }));
-    undo.disabled=game.used||!game.undo;
-    ui.hud(["점수",game.score],["최고 타일",Math.max(...game.board)],["되돌리기",game.used?0:1]);
+    ui.hud(["점수",game.score],["최고 타일",Math.max(...game.board)]);
   }
-  for(const [arrow,direction] of [["←","left"],["↑","up"],["↓","down"],["→","right"]])ui.control(arrow,()=>play(direction));
+  for(const [arrow,direction,label] of [["←","left","왼쪽"],["↑","up","위"],["↓","down","아래"],["→","right","오른쪽"]]){
+    const button=ui.control(arrow,()=>play(direction));
+    button.classList.add("merge-direction");button.setAttribute("aria-label",label+"으로 이동");
+  }
   ui.directions(play);render();store();
   if(!mergeMoves(game.board))review();
 }

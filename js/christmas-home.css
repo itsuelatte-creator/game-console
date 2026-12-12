@@ -67,3 +67,88 @@
 @media(prefers-reduced-motion:reduce){
   [data-home-theme="christmas"] .christmas-character{animation:none}
 }
+/* The snowfall and the flight lane are separate from the scrollable shelf content. */
+[data-home-theme="christmas"] .christmas-snowfall{
+  position:fixed;inset:0;z-index:2;overflow:hidden;
+}
+.christmas-snowfall::before,.christmas-snowfall::after{
+  content:"";position:absolute;inset:-180px -28px 0;
+  background-repeat:repeat;will-change:transform;
+}
+.christmas-snowfall::before{
+  background-image:radial-gradient(circle at 18px 17px,#e5f7ffdc 0 1px,transparent 2.5px),
+    radial-gradient(circle at 68px 72px,#fff9 0 1.6px,transparent 3px),
+    radial-gradient(circle at 102px 125px,#ceeaffb0 0 1px,transparent 2px);
+  background-size:128px 180px;
+  animation:christmas-flakes 10s linear infinite;
+}
+.christmas-snowfall::after{
+  background-image:radial-gradient(circle at 55px 26px,#fff9 0 2px,transparent 4px),
+    radial-gradient(circle at 141px 105px,#cfecff87 0 2.5px,transparent 5px);
+  background-size:183px 180px;
+  animation:christmas-flakes-front 15s linear infinite;
+}
+@keyframes christmas-flakes{to{transform:translate(18px,180px)}}
+@keyframes christmas-flakes-front{to{transform:translate(-24px,180px)}}
+[data-home-theme="christmas"] .christmas-flight{
+  position:fixed;inset:clamp(60px,13vh,115px) 0 auto;z-index:6;height:86px;overflow:hidden
+}
+.christmas-flying-rudolph{
+  position:absolute;left:0;top:35px;color:#fff3af;font-size:clamp(23px,5vw,40px);
+  white-space:nowrap;filter:drop-shadow(0 0 6px #ffdf9288);
+  animation:christmas-fly 16s ease-in-out infinite both;
+}
+.christmas-flying-rudolph::before{
+  content:"✧ ·";font-size:.66em;color:#ffe7b5;letter-spacing:.21em;margin-right:5px
+}
+.christmas-flying-rudolph::after{
+  content:"";position:absolute;right:4%;top:30%;width:5px;aspect-ratio:1;border-radius:50%;
+  background:#ff526a;box-shadow:0 0 9px 2px #ff5067
+}
+@keyframes christmas-fly{
+  0%,15%{transform:translate(-110px,14px) rotate(-12deg)}
+  36%{transform:translate(25vw,-17px) rotate(-13deg)}
+  57%{transform:translate(57vw,11px) rotate(7deg)}
+  76%{transform:translate(82vw,-30px) rotate(-17deg)}
+  91%,100%{transform:translate(calc(100vw + 32px),-8px) rotate(4deg)}
+}
+[data-home-theme="christmas"] .christmas-climb{
+  top:12%;right:3%;width:clamp(18px,4vw,27px);height:clamp(48px,12vw,78px);
+  border-inline:2px solid #b48150;border-radius:3px;
+  background:repeating-linear-gradient(transparent 0 6px,#d5a36f 6px 8px);
+  transform:rotate(8deg);animation:none;
+}
+.christmas-climber{
+  position:absolute;left:50%;bottom:-2px;font-size:clamp(17px,3.5vw,26px);
+  filter:drop-shadow(0 2px 2px #1c142d);
+  animation:christmas-ladder-santa 5s ease-in-out infinite both
+}
+@keyframes christmas-ladder-santa{
+  0%,12%{transform:translate(-55%,0) rotate(-8deg)}
+  24%{transform:translate(-42%,-8px) rotate(7deg)}
+  38%{transform:translate(-55%,-17px) rotate(-7deg)}
+  52%{transform:translate(-42%,-27px) rotate(7deg)}
+  66%{transform:translate(-55%,-39px) rotate(-6deg)}
+  79%{transform:translate(-52%,-46px) rotate(3deg);opacity:1}
+  90%,100%{transform:translate(-50%,-50px);opacity:0}
+}
+[data-home-theme="christmas"] :is(.game-tile,.leader-marquee)::before{
+  height:13px;
+  background:radial-gradient(ellipse at 10% 23%,#fff 0 25%,transparent 27%),
+    radial-gradient(ellipse at 49% 18%,#edfaff 0 28%,transparent 30%),
+    radial-gradient(ellipse at 85% 21%,#f9fdff 0 27%,transparent 30%),
+    linear-gradient(#fff,#cde9fa 59%,#99c7e3a8 79%,transparent 84%);
+  clip-path:polygon(0 0,100% 0,100% 66%,95% 70%,92% 100%,90% 69%,78% 63%,68% 79%,57% 64%,42% 77%,30% 68%,17% 79%,13% 100%,10% 68%,0 78%);
+  filter:drop-shadow(0 2px 2px #bbebff8c)
+}
+[data-home-theme="christmas"] .game-card :is(.reference-game-icon,.mini-game-thumb)::before{
+  content:"";position:absolute;inset:auto 0 0;z-index:2;height:12px;pointer-events:none;
+  background:radial-gradient(ellipse at 12% 100%,#f9fdff 0 58%,transparent 62%) left/31% 100% no-repeat,
+    radial-gradient(ellipse at 84% 100%,#d8f2ff 0 55%,transparent 59%) right/29% 100% no-repeat;
+}
+[data-home-theme="christmas"] .shelf-heading{box-shadow:inset 0 2px #d8edff75}
+[data-home-theme="christmas"] .christmas-trim{opacity:.9}
+@media(prefers-reduced-motion:reduce){
+  .christmas-snowfall::before,.christmas-snowfall::after,.christmas-climber,.christmas-flying-rudolph{animation:none}
+  .christmas-flying-rudolph{left:auto;right:6%;top:4px}
+}
