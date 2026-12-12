@@ -31,13 +31,13 @@ svg{width:100%;display:block;touch-action:none;user-select:none}
 @media(prefers-reduced-motion:reduce){.rope .shine{animation:none}}
 </style>
 <style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=friend-share"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=friend-share"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><style>#time[data-urgent=true]{color:#a92236;background:#ffe0dd;border-radius:5px;padding:1px 4px}</style></head>
 <body data-arcade-theme="thread">
 <main>
 <header><h1>실타래 풀기</h1><a class="arcade-standard" href="../">홈</a></header>
-<p>실 끝을 빈 구멍으로 옮겨 겹치지 않게 풀어 보세요. 한 단계마다 30초 안에 풀어야 합니다.</p>
+<p>실 끝을 빈 구멍으로 옮겨 겹치지 않게 풀어 보세요. 18단계 동안 제한 시간이 30초에서 18초까지 줄고 실은 늘어납니다. 힌트는 도전당 2회이며 사용하면 3초를 차감합니다.</p>
 <div class="actions"><button id="start" type="button">게임 시작</button><button id="show-rank" type="button">랭킹</button></div>
-<div class="stats"><span>단계 <b id="stage">1 / 24</b></span><span>남은 시간 <b id="time">0:30</b></span><span>이동 <b id="moves">0</b></span><span>교차 <b id="crossings">—</b></span></div>
+<div class="stats"><span>단계 <b id="stage">1 / 18</b></span><span>남은 시간 <b id="time">0:30</b></span><span>이동 <b id="moves">0</b></span><span>교차 <b id="crossings">—</b></span></div>
 <div class="board-frame">
 <svg id="board" viewBox="0 0 440 440" aria-label="실타래 퍼즐판">
   <defs>
@@ -62,7 +62,7 @@ svg{width:100%;display:block;touch-action:none;user-select:none}
 <button id="retry" type="button" hidden>저장 다시 시도</button>
 <form method="dialog"><button autofocus>닫기</button></form>
 </dialog>
-<script type="module" src="../js/thread-game.js?v=friend-share"></script>
+<script type="module" src="../js/thread-game.js?v=tension"></script>
 <script type="module" src="../js/record-play-entry.js?v=fast-console"></script></body>
 </html>
 

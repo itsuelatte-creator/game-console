@@ -7,7 +7,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>실시간 랭킹 · 달콤한 오락실</title>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
-<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=champion-list"></script><link rel="stylesheet" href="./ranking-screen.css?v=champion-list">
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=champion-list"></script><link rel="stylesheet" href="./ranking-screen.css?v=champion-honeycomb">
 <link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
 <body data-arcade-theme="stars" class="ranking-screen">
 <main>
@@ -16,7 +16,7 @@
 <div id="panel" role="tabpanel"></div>
 </main>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=maze-season";
+import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=puzzle-renewal";
 import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible, previewGameId } from "../js/game-visibility-policy.mjs";
 import { getPlayer } from "../js/auth.js";
@@ -29,7 +29,7 @@ function element(tag, className, text) {
   if(text!==undefined)node.textContent = text;
   return node;
 }
-const catalog=[["light-reflection","빛의 반사"],["sweet-target","과녁 맞추기"],["number-merge","2048"],["tile-pairs","같은 그림 찾기"],["mini-maze-season-2","미니 미로"],["reaction-test","반응속도"],["rps-streak","가위바위보"],["timing-stack","타이밍 스택"],["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
+const catalog=[["archery","양궁"],["color-bubbles","컬러구슬"],["seven-seconds","7초를 잡아라"],["driving","드라이빙"],["find-gorilla","고릴라찾기"],["light-reflection","빛의 반사"],["sweet-target","과녁 맞추기"],["number-merge","2048"],["tile-pairs","같은 그림 찾기"],["mini-maze-season-2","미니 미로"],["reaction-test","반응속도"],["rps-streak","가위바위보"],["timing-stack","타이밍 스택"],["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
 const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel");
 const [visibility,player,admin]=await Promise.allSettled([getGameVisibility(),getPlayer(),getAdmin()]);
 const preview=Boolean(admin.status==="fulfilled" && admin.value) || (player.status==="fulfilled" && player.value?.nickname===previewGameId);
@@ -90,16 +90,13 @@ function makeChampionsPanel(){
   podium.append(element("h3","","🏅 금메달 다관왕 TOP 3"),topThree);
   const gamesSection = element("section","champion-games");
   const list = element("ul","champion-grid");
-  const overview = element("div","territory-overview");
-  const totals = element("p","territory-totals");
-  overview.append(element("h3","","게임별 영역 차지 현황"),element("p","","게임에서 1위가 되면 그 영역의 챔피언이 됩니다."),totals);
   const filters = element("div","territory-filters");
   const all = element("button","","전체"), mine = element("button","","내 금메달");
   all.type = mine.type = "button";
   filters.append(all,mine);
   const empty = element("p","territory-empty");
   empty.setAttribute("role","status");
-  gamesSection.append(overview,filters,element("h3","territory-list-title","게임별 챔피언"),list,empty);
+  gamesSection.append(filters,element("h3","territory-list-title","게임별 챔피언"),list,empty);
   const nickname = player.status === "fulfilled" ? player.value?.nickname : null;
   let showMine = false, territories = [], ownerOrder = new Map();
   function renderTerritories(){
@@ -158,15 +155,6 @@ function makeChampionsPanel(){
     territories = claimedGames;
     renderTerritories();
     const winners = owners.slice(0,3);
-    const unclaimed=results.filter(result=>result.status==="fulfilled"&&!result.value.leader).length;
-    totals.replaceChildren(element("span","","전체 "+games.length+"개"),...winners.map(([owner,count],index)=>{
-      const chip=element("span","territory-total");
-      chip.dataset.place=String(index+1);
-      const name=element("span","",owner);
-      name.dataset.gameId="";
-      chip.append(name,document.createTextNode(" "+count));
-      return chip;
-    }),element("span","","미점령 "+unclaimed+"개"));
     winners.forEach(([nickname,count],index)=>{
       const row = element("li","podium-card");
       row.dataset.place = String(index+1);

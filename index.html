@@ -890,7 +890,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=friend-share"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=responsive-drag"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=friend-share"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=beta-shelves"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -987,6 +987,9 @@
       <section class="arcade-shelf" data-shelf="draw" hidden>
         <h2 id="shelf-draw">운세·추첨</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-draw"></div>
       </section>
+      <section class="arcade-shelf" data-shelf="beta" hidden>
+        <h2 id="shelf-beta">베타</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-beta"></div>
+      </section>
     </div>
 
     <p id="visibility-status" role="status" hidden></p><section id="game-source" class="game-grid" hidden>
@@ -1011,6 +1014,11 @@
         </div>
       </a>
 
+      <a class="game-card" href="./archery/"><div class="thumb mini-game-thumb" aria-hidden="true">🏹</div><div class="label"><span class="name">양궁</span></div></a>
+      <a class="game-card" href="./color-bubbles/"><div class="thumb mini-game-thumb" aria-hidden="true">🟣</div><div class="label"><span class="name">컬러구슬</span></div></a>
+      <a class="game-card" href="./seven-seconds/"><div class="thumb mini-game-thumb" aria-hidden="true">⏱️</div><div class="label"><span class="name">7초를 잡아라</span></div></a>
+      <a class="game-card" href="./driving/"><div class="thumb mini-game-thumb" aria-hidden="true">🚘</div><div class="label"><span class="name">드라이빙</span></div></a>
+      <a class="game-card" href="./find-gorilla/"><div class="thumb mini-game-thumb" aria-hidden="true">🦍</div><div class="label"><span class="name">고릴라찾기</span></div></a>
       <a class="game-card" href="./timing-stack/">
         <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/timing-stack.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label"><span class="name">타이밍 스택</span></div>
@@ -1183,6 +1191,8 @@
       <p>신규에 등록한 공개 게임이 추천 TOP 5 아래에 표시됩니다.</p>
       <p id="admin-new-status" role="status"></p>
       <div id="admin-new-list"></div>
+      <h3>홈 카테고리 순서</h3><ol id="admin-category-order"></ol>
+      <button id="save-category-order" type="button">순서 저장</button><p id="category-order-status" role="status"></p>
     </section>
     <section class="admin-section" aria-labelledby="admin-visibility-title">
       <h3 id="admin-visibility-title">게임 공개 설정</h3>
@@ -1266,7 +1276,7 @@
   <script type="module">
     import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=dec07";
     import { isGameVisible, previewGameId } from "./js/game-visibility-policy.mjs";
-    import { watchGameVisibility, setGameVisibility } from "./js/game-visibility-store.js";
+    import { watchGameVisibility, setGameVisibility, setCategoryOrder, categoryOrderKey } from "./js/game-visibility-store.js?v=beta-shelves";
     import { markSupporter } from "./js/rank-card.js?v=medal-shine";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=friend-share";
     const arcade = document.querySelector("main.wrap");
@@ -1479,7 +1489,7 @@
       }catch(error){console.warn("게임별 1위 목록을 불러오지 못했습니다.",error);}
     }
     const categories = {
-      arcade: new Set(["galaga","whackamole","snake","pinball","zodiac-run","brick-breaker","timing-stack","sweet-target","reaction-test","rps-streak"]),
+      arcade: new Set(["galaga","whackamole","snake","pinball","zodiac-run","brick-breaker","timing-stack","sweet-target","reaction-test","rps-streak","seven-seconds","driving","archery"]),
       draw: new Set(["lotto","saju","daily-tarot"])
     };
 
@@ -1707,8 +1717,9 @@
       categoryButtons.set(key,tab);categoryTabs.append(tab);
     }
     categoryTabs.addEventListener("keydown",event=>{
-      const keys=[...categoryButtons.keys()];
-      const index=[...categoryButtons.values()].indexOf(event.target);
+      const tabOrder=[...categoryTabs.children];
+      const keys=tabOrder.map(tab=>tab.id.slice("category-tab-".length));
+      const index=tabOrder.indexOf(event.target);
       if(index<0)return;
       const next={ArrowLeft:(index+keys.length-1)%keys.length,ArrowRight:(index+1)%keys.length,Home:0,End:keys.length-1}[event.key];
       if(next===undefined)return;
@@ -1716,6 +1727,59 @@
       selectCategory(keys[next],true);
     });
     selectCategory("all");
+    const defaultCategoryOrder=[...shelves.keys()];
+    let orderDraft=[...defaultCategoryOrder], orderDirty=false, orderSaving=false;
+    const orderList=document.querySelector("#admin-category-order");
+    const orderSave=document.querySelector("#save-category-order");
+    const orderStatus=document.querySelector("#category-order-status");
+    function savedCategoryOrder(){
+      const saved=publishedGames?.get(categoryOrderKey);
+      return Array.isArray(saved)?[...new Set([...saved.filter(key=>shelves.has(key)),...defaultCategoryOrder])]:defaultCategoryOrder;
+    }
+    function renderCategoryOrder(focus){
+      const saved=savedCategoryOrder();
+      const current=[...categoryPanel.querySelectorAll(":scope > [data-shelf]")];
+      if(saved.some((key,index)=>current[index]!==shelves.get(key))){
+        for(const key of saved){categoryPanel.append(shelves.get(key));categoryTabs.append(categoryButtons.get(key));}
+      }
+      if(!orderDirty)orderDraft=[...saved];
+      orderList.replaceChildren(...orderDraft.map((key,index)=>{
+        const row=document.createElement("li"), name=document.createElement("span");
+        name.textContent=shelves.get(key).querySelector("h2").textContent;
+        row.append(name);
+        for(const delta of [-1,1]){
+          const button=document.createElement("button");
+          const dest=index+delta;
+          button.type="button";button.textContent=delta<0?"위로":"아래로";
+          button.setAttribute("aria-label",name.textContent+" "+button.textContent);
+          button.disabled=orderSaving||dest<0||dest>=orderDraft.length;
+          button.onclick=()=>{
+            [orderDraft[index],orderDraft[dest]]=[orderDraft[dest],orderDraft[index]];
+            orderDirty=true;
+            renderCategoryOrder({index:dest,delta});
+          };
+          row.append(button);
+        }
+        return row;
+      }));
+      orderSave.disabled=!orderDirty||orderSaving||!publishedGames;
+      if(focus){
+        const buttons=[...orderList.children[focus.index].querySelectorAll("button")];
+        (buttons.find((button,index)=>index===(focus.delta<0?0:1)&&!button.disabled)??buttons.find(button=>!button.disabled))?.focus();
+      }
+    }
+    orderSave.onclick=async()=>{
+      if(!orderDirty||orderSaving)return;
+      orderSaving=true;renderCategoryOrder();
+      try{
+        const saved=[...orderDraft];
+        await setCategoryOrder(saved);
+        publishedGames?.set(categoryOrderKey,saved);
+        orderDirty=false;orderStatus.textContent="카테고리 순서를 저장했어요.";
+      }catch{orderStatus.textContent="저장하지 못했어요. 잠시 후 다시 시도해 주세요.";}
+      finally{orderSaving=false;renderCategoryOrder();}
+    };
+    renderCategoryOrder();
 
     function orderShelf(key, tiles) {
       const shelf=shelves.get(key), strip=shelf.querySelector(".shelf-strip");
@@ -1731,9 +1795,10 @@
       requestAnimationFrame(()=>{strip.style.scrollSnapType="";updateShelfControls(shelf);});
     }
     function sortGames() {
-      const visible=gameCards.filter(card=>canShowGame(card.id));
-      const categoryOrder=shuffledCards.filter(card=>canShowGame(card.id));
-      for(const card of gameCards)card.tile.hidden=!canShowGame(card.id);
+      const visible=gameCards.filter(card=>isGameVisible(card.id,publishedGames));
+      const categoryOrder=shuffledCards.filter(card=>isGameVisible(card.id,publishedGames));
+      for(const card of gameCards)card.tile.hidden=!publishedGames;
+      orderShelf("beta",publishedGames?shuffledCards.filter(card=>!isGameVisible(card.id,publishedGames)).map(card=>card.tile):[]);
       for(const category of ["arcade","puzzle","draw"])orderShelf(category,categoryOrder.filter(card=>card.category===category).map(card=>card.tile));
       const top=haveLikeCounts&&havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b)):[];
       orderShelf("recommended",top.map((card,index)=>copyShelfCard(card,featured,"recommended",index+1)));
@@ -1925,7 +1990,7 @@
           applyVisibility();
           feedback.textContent = isNew
             ? (next ? "신규에 등록했어요." : "신규에서 해제했어요.")
-            : (next ? "공개로 저장했어요." : "숨김으로 저장했어요.");
+            : (next ? "공개로 저장했어요." : "베타로 이동했어요.");
         } catch {
           feedback.textContent = "설정을 저장하지 못했어요. 다시 시도해 주세요.";
         } finally { savingVisibility.delete(id); syncVisibilityControls(); }
@@ -1986,6 +2051,7 @@
     });
     watchGameVisibility(flags => {
       publishedGames = flags;
+      renderCategoryOrder();
       visibilityFailed = false;
       visibilityStatus.hidden = true;
       applyVisibility();
@@ -2003,7 +2069,7 @@
     async function loadAdminIds(){
       idStatus.textContent="등록된 게임 ID를 불러오는 중이에요.";
       try{
-        const {listRegisteredIds,deleteRegisteredId}=await import("./js/admin-game-ids.js?v=maze-season");
+        const {listRegisteredIds,deleteRegisteredId}=await import("./js/admin-game-ids.js?v=puzzle-renewal");
         const ids=await listRegisteredIds();
         idRows.replaceChildren();
         for(const {id,registeredAt,pending} of ids){
@@ -2097,7 +2163,7 @@
       adminGame.disabled=true; adminLogout.disabled=true;
       adminStatus.textContent="초기화하는 중이에요.";
       try{
-        const {resetGameData}=await import("./js/arcade-admin-reset.js");
+        const {resetGameData}=await import("./js/arcade-admin-reset.js?v=puzzle-renewal");
         await resetGameData(id,kind);
         location.reload();
       }catch(error){
@@ -2113,7 +2179,7 @@
       cleanAdminScores.disabled=true;
       adminStatus.textContent="관리자 랭킹 기록을 정리하는 중이에요.";
       try{
-        const {removeOldAdminScores}=await import("./js/arcade-admin-reset.js?v=maze-season");
+        const {removeOldAdminScores}=await import("./js/arcade-admin-reset.js?v=puzzle-renewal");
         const deleted=await removeOldAdminScores();
         adminStatus.textContent=deleted ? deleted+"개의 관리자 기록을 삭제했어요." : "삭제할 관리자 기록이 없어요.";
         void refreshLeaders();
