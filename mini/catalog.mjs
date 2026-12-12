@@ -2,7 +2,7 @@ import { rankSeconds, stageTimeText } from "../js/ranking-time.mjs";
 export const catalog = {
   "archery": {"name":"양궁","icon":"🏹","group":"arcade","description":"상하 조준을 먼저 고정하고 좌우 조준을 고른 순간 발사하세요. 과녁은 1~10점이고, 10점을 연속으로 맞히면 보너스가 붙어요."},
   "color-bubbles": {"name":"컬러구슬","icon":"🟣","group":"puzzle","description":"쏘는 방향을 정해 같은 색 구슬을 3개 이상 연결하세요. 구슬이 위험선에 닿기 전에 보드를 정리하세요."},
-  "seven-seconds": {"name":"7초를 잡아라","icon":"⏱️","group":"arcade","description":"시작을 누르면 스톱워치가 0에서 출발해요. 흐르는 시간을 보며 7.0000초에 맞춰 멈추세요. 세 번 중 7.0000초에 가장 가까운 기록이 남아요."},
+  "seven-seconds": {"name":"7초를 잡아라","icon":"⏱️","group":"arcade","description":"시작을 누르면 스톱워치가 0에서 출발해요. 흐르는 시간을 보며 7.0000000초에 맞춰 멈추세요. 세 번 중 7.0000000초에 가장 가까운 기록이 남아요."},
   "driving": {"name":"드라이빙","icon":"🚘","group":"arcade","description":"세 차선에서 좌우로 움직여 장애물을 피하세요. 보호막은 충돌 한 번을 막고, 슬로우는 4초 감속, 코인은 50점을 더해요."},
   "find-gorilla": {"name":"고릴라찾기","icon":"🦍","group":"puzzle","description":"움직이는 무리에서 멈춘 고릴라 한 마리를 찾으세요. 오답은 1.25초를 차감하고, 다음 단계에서는 마릿수가 늘고 시간이 줄어요."},
   "light-reflection": { name:"빛의 반사", icon:"🔆", group:"puzzle", description:"반사판을 돌리거나 끌어 레이저를 모든 목표에 연결하세요." },
@@ -24,7 +24,7 @@ export function miniScoreText(game, score) {
   const base = scoreMultipliers[game];
   const main = base ? Math.floor(score / base) : score, detail = base ? score % base : 0;
   switch(game) {
-    case "seven-seconds": return "오차 "+((70001-score)/10000).toFixed(4)+"초";
+    case "seven-seconds": return "오차 "+((70001-score)/10000).toFixed(7)+"초";
     case "find-gorilla": return stageTimeText(score);
     case "driving": return score.toLocaleString("ko-KR")+"점";
     case "reaction-test": return (inverseReaction-score)+" ms";

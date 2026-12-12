@@ -9,6 +9,11 @@ export const adminDb = getFirestore(adminApp);
 const adminId = "itsuelatte";
 const adminEmail = adminId + "@honeygame.firebaseapp.com";
 
+export async function hasAdminSession() {
+  await adminAuth.authStateReady();
+  return adminAuth.currentUser?.email === adminEmail;
+}
+
 export async function getAdmin() {
   await adminAuth.authStateReady();
   const user = adminAuth.currentUser;

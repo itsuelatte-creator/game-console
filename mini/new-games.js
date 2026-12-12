@@ -5,7 +5,7 @@ export const stopwatchLimit = 14000;
 export const stopwatchMaximum = 70001;
 export const stopwatchTicks = ms => Math.round(Math.max(0,Math.min(stopwatchLimit,ms))*10);
 export const stopwatchScore = ticks => stopwatchMaximum-Math.abs(stopwatchTarget-ticks);
-const seconds = ticks => (ticks/10000).toFixed(4)+'초';
+const seconds = milliseconds => (milliseconds/1000).toFixed(7)+'초';
 
 export function sevenSeconds(ui){
   const timer=ui.node('div',seconds(0),'focus-clock');
@@ -13,36 +13,37 @@ export function sevenSeconds(ui){
   ui.board.className='mini-board stopwatch-board';
   const history=ui.node("ol","","stopwatch-history");
   history.setAttribute("aria-label","시도별 측정 시간");
-  const target=ui.node('span','목표 7.0000초','stopwatch-target');
+  const target=ui.node('span','목표 7.0000000초','stopwatch-target');
   const face=ui.node('div','','stopwatch-face');
   const ornament=ui.node('span','⚙','stopwatch-gear');
   ornament.setAttribute('aria-hidden','true');
   face.append(ornament,target,timer,button,history);
   ui.board.append(face);
   const records=[];
-  let started=null, best=Infinity, bestTicks=0, attempts=0;
+  let started=null, best=Infinity, bestTicks=0, bestElapsed=0, attempts=0;
   const update=()=>ui.hud(['기회',attempts+' / 3'],['직전 기록',records.length?seconds(records.at(-1)):'—']);
   function stop(at){
     if(started===null)return;
-    const ticks=stopwatchTicks(at-started), error=Math.abs(stopwatchTarget-ticks);
+    const elapsed=Math.min(stopwatchLimit,Math.max(0,at-started));
+    const ticks=stopwatchTicks(elapsed), error=Math.abs(stopwatchTarget-ticks);
     started=null;attempts++;
-    records.push(ticks);
-    history.append(ui.node('li',attempts+'회 · '+seconds(ticks)));
-    if(error<best){best=error;bestTicks=ticks;}
-    timer.textContent=seconds(ticks);button.textContent='다음 시도';
-    ui.message((ticks>=stopwatchLimit*10?'시간 초과 · ':'')+'측정 시간 '+seconds(ticks));
+    records.push(elapsed);
+    history.append(ui.node('li',attempts+'회 · '+seconds(elapsed)));
+    if(error<best){best=error;bestTicks=ticks;bestElapsed=elapsed;}
+    timer.textContent=seconds(elapsed);button.textContent='다음 시도';
+    ui.message((ticks>=stopwatchLimit*10?'시간 초과 · ':'')+'측정 시간 '+seconds(elapsed));
     update();
-    if(attempts===3)ui.end(stopwatchScore(bestTicks),'최고 기록 '+seconds(bestTicks)+' · '+records.map((value,index)=>(index+1)+'회 '+seconds(value)).join(' / '));
+    if(attempts===3)ui.end(stopwatchScore(bestTicks),'최고 기록 '+seconds(bestElapsed)+' · '+records.map((value,index)=>(index+1)+'회 '+seconds(value)).join(' / '));
   }
   button.onclick=()=>{
     const now=performance.now();
     if(started!==null){stop(now);return;}
     started=now;timer.textContent=seconds(0);button.textContent='멈추기';
-    ui.message('시간을 보며 7.0000초에 맞춰 멈추세요.');
+    ui.message('시간을 보며 7.0000000초에 맞춰 멈추세요.');
   };
   ui.loop(now=>{if(started===null)return;
     if(now-started>=stopwatchLimit)stop(now);
-    else timer.textContent=seconds(stopwatchTicks(now-started));});
+    else timer.textContent=seconds(now-started);});
   update();
 }
 

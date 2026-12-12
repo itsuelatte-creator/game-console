@@ -16,8 +16,7 @@
 [data-home-theme="christmas"] .console-toolbar .christmas-lights{
   inset:100% 0 auto;height:10px;background:var(--garland);background-size:51px 10px;opacity:.82
 }
-[data-home-theme="christmas"] .christmas-hat,
-[data-home-theme="christmas"] .game-card :is(.reference-game-icon,.mini-game-thumb)::after{
+[data-home-theme="christmas"] .christmas-hat{
   width:clamp(17px,5vw,32px);aspect-ratio:1.22;
   background:
     radial-gradient(circle at 87% 23%,#fff 0 11%,transparent 13%),
@@ -27,12 +26,6 @@
 }
 [data-home-theme="christmas"] .christmas-hat{top:-43%;right:-3%}
 [data-home-theme="christmas"] .game-card :is(.reference-game-icon,.mini-game-thumb){isolation:isolate}
-[data-home-theme="christmas"] .game-tile:nth-child(3n+1) .game-card :is(.reference-game-icon,.mini-game-thumb)::after{
-  content:"";position:absolute;z-index:2;top:12%;right:12%;pointer-events:none
-}
-[data-home-theme="christmas"] .game-tile:nth-child(3n+2) .game-card :is(.reference-game-icon,.mini-game-thumb)::after{
-  content:"";position:absolute;z-index:2;top:36%;left:43%;pointer-events:none
-}
 [data-home-theme="christmas"] :is(.game-tile,.leader-marquee)::before{
   content:"";position:absolute;z-index:4;inset:0 0 auto;height:8px;pointer-events:none;
   background:radial-gradient(ellipse at 14% 26%,var(--snow) 0 23%,transparent 25%),
@@ -151,4 +144,64 @@
 @media(prefers-reduced-motion:reduce){
   .christmas-snowfall::before,.christmas-snowfall::after,.christmas-climber,.christmas-flying-rudolph{animation:none}
   .christmas-flying-rudolph{left:auto;right:6%;top:4px}
+}
+
+/* Seasonal figures and accents add depth without covering card controls. */
+[data-home-theme="christmas"] .game-card :is(.reference-game-icon,.mini-game-thumb)::after{content:none}
+[data-home-theme="christmas"] .christmas-hat{
+  width:clamp(23px,6vw,39px);top:-42%;right:-4%;z-index:2;
+  background:
+    radial-gradient(circle at 86% 30%,#fff 0 8%,#c8e4f6 11%,transparent 13%),
+    radial-gradient(ellipse at 41% 82%,#fff 0 25%,#cfe8f5 29% 34%,transparent 36%),
+    radial-gradient(ellipse at 34% 30%,#ff9f9c 0 6%,transparent 20%),
+    radial-gradient(ellipse at 48% 61%,#ff5657 1%,#cc2648 40%,#7a1e43 51%,transparent 53%);
+  filter:drop-shadow(0 3px 2px #230e2acc)
+}
+[data-home-theme="christmas"] .game-tile::before{
+  height:var(--snow-depth,16px);
+  background:
+    radial-gradient(ellipse at var(--snow-left,20%) var(--snow-ridge,5px),#fff 0 21%,transparent 26%),
+    radial-gradient(ellipse at var(--snow-right,77%) 20%,#fcfeff 0 24%,transparent 29%),
+    radial-gradient(ellipse at var(--snow-drip,50%) 61%,#e4f6ff 0 12%,transparent 18%),
+    linear-gradient(#fff 17%,#e7f6ff 40%,#abd0e8 72%,transparent 76%);
+  clip-path:none;border-radius:12px 12px 38% 32%;
+  filter:drop-shadow(0 2px 2px #57769aab)
+}
+[data-home-theme="christmas"] .game-card :is(.reference-game-icon,.mini-game-thumb)::before{
+  height:calc(var(--snow-ridge,5px) + 5px);
+  background:
+    radial-gradient(ellipse at var(--snow-left,20%) 105%,#f9fdff 0 24%,transparent 26%),
+    radial-gradient(ellipse at var(--snow-right,77%) 110%,#b9e3fa 0 26%,transparent 28%);
+  filter:drop-shadow(0 -1px 1px #d9f0ff9e)
+}
+[data-home-theme="christmas"] .christmas-flight-item span{
+  font-size:clamp(28px,var(--scale),76px);color:#fff7d1;
+  filter:drop-shadow(1px 3px 0 #230f2a85) drop-shadow(0 0 7px #ffcf8875);
+  text-shadow:0 -1px 2px #fffad5,0 5px 10px #120e29a0
+}
+[data-home-theme="christmas"] :is(.christmas-banner-santa,.christmas-reindeer,.christmas-peek){
+  font-size:clamp(21px,5.3vw,34px);
+  filter:drop-shadow(1px 3px 0 #160e2c88) drop-shadow(0 -1px 2px #ffdcb787)
+}
+[data-home-theme="christmas"] .christmas-flying-rudolph{font-size:clamp(30px,6vw,53px)}
+[data-home-theme="christmas"] .christmas-climber{
+  font-size:clamp(22px,5vw,33px);
+  filter:drop-shadow(1px 3px 0 #160e2c88) drop-shadow(0 -1px 2px #fee8c870)
+}
+[data-home-theme="christmas"] .christmas-gift{
+  filter:drop-shadow(0 2px 0 #160e2c);text-shadow:0 -1px 2px #ffe7a5;
+}
+[data-home-theme="christmas"] .christmas-holly{filter:drop-shadow(1px 2px 1px #150d2c)}
+[data-home-theme="christmas"] :is(.christmas-lights,.christmas-trim){
+  animation:christmas-light-twinkle 3s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 3px #e6d2aa);
+}
+[data-home-theme="christmas"] .christmas-trim{animation-delay:-1.7s}
+@keyframes christmas-light-twinkle{
+  0%{opacity:.54;filter:drop-shadow(0 0 1px #e6d2aa)}
+  63%{opacity:1;filter:drop-shadow(0 0 5px #eddba6)}
+  100%{opacity:.77;filter:drop-shadow(0 0 2px #edbcff)}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-home-theme="christmas"] :is(.christmas-lights,.christmas-trim){animation:none}
 }

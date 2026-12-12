@@ -103,7 +103,20 @@ body.ranking-screen[data-arcade-theme]{
   padding:11px 8px;text-align:center;
 }
 .champion-card[data-place="1"]{--territory-hue:43}
-.champion-card[data-place="2"]{--territory-hue:207}
+.champions-panel{
+  --silver-highlight:#f1f3f5;--silver-rim:#c1c7ce;--silver-mid:#777f89;--silver-shadow:#303640;
+}
+.champion-card[data-place="2"] .champion-id{color:var(--silver-highlight)}
+.champion-card[data-place="2"]::before{
+  background:linear-gradient(135deg,var(--silver-highlight),var(--silver-mid) 54%,var(--silver-rim))
+}
+.champion-card[data-place="2"]::after{
+  background:linear-gradient(142deg,#626971 0%,#474e58 46%,#303640 76%);
+}
+.champion-card[data-place="2"]:focus-within::before{background:var(--silver-highlight)}
+.podium-card[data-place="2"]{
+  --metal:var(--silver-highlight);--glow:var(--silver-rim);--shade:var(--silver-shadow);--tint:var(--silver-mid);
+}
 .champion-card[data-place="3"]{--territory-hue:23}
 .champion-card::before,.champion-card::after{
   content:"";position:absolute;z-index:-1;pointer-events:none;clip-path:var(--tile-shape);

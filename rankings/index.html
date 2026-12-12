@@ -7,7 +7,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>실시간 랭킹 · 달콤한 오락실</title>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
-<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=champion-list"></script><link rel="stylesheet" href="./ranking-screen.css?v=silver-rank">
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=champion-list"></script><link rel="stylesheet" href="./ranking-screen.css?v=silver-territories">
 <link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
 <body data-arcade-theme="stars" class="ranking-screen">
 <main>
@@ -16,9 +16,9 @@
 <div id="panel" role="tabpanel"></div>
 </main>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=puzzle-renewal";
+import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=seven-decimals";
 import { getGameVisibility } from "../js/game-visibility-store.js";
-import { isGameVisible, previewGameId } from "../js/game-visibility-policy.mjs";
+import { isGameVisible } from "../js/game-visibility-policy.mjs";
 import { getPlayer } from "../js/auth.js";
 import { getAdmin } from "../js/admin-auth.js";
 import { markSupporter } from "../js/rank-card.js?v=medal-shine";
@@ -32,7 +32,7 @@ function element(tag, className, text) {
 const catalog=[["archery","양궁"],["color-bubbles","컬러구슬"],["seven-seconds","7초를 잡아라"],["driving","드라이빙"],["find-gorilla","고릴라찾기"],["light-reflection","빛의 반사"],["sweet-target","과녁 맞추기"],["number-merge","2048"],["tile-pairs","같은 그림 찾기"],["mini-maze-season-2","미니 미로"],["reaction-test","반응속도"],["rps-streak","가위바위보"],["timing-stack","타이밍 스택"],["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
 const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel");
 const [visibility,player,admin]=await Promise.allSettled([getGameVisibility(),getPlayer(),getAdmin()]);
-const preview=Boolean(admin.status==="fulfilled" && admin.value) || (player.status==="fulfilled" && player.value?.nickname===previewGameId);
+const preview=Boolean(admin.status==="fulfilled" && admin.value);
 const gameFolder = id => id === "mini-maze-season-2" ? "lights-maze" : id;
 const games=catalog.filter(([id])=>isGameVisible(gameFolder(id),visibility.status==="fulfilled"?visibility.value:null,preview));
 if(!games.length) panel.textContent=visibility.status==="fulfilled" ? "공개된 게임 랭킹이 없어요." : "게임 공개 목록을 불러오지 못했어요.";
@@ -102,8 +102,8 @@ function makeChampionsPanel(){
   function renderTerritories(){
     all.setAttribute("aria-pressed",String(!showMine));
     mine.setAttribute("aria-pressed",String(showMine));
-    const visible = showMine ? territories.filter(({leader})=>leader.nickname===nickname) : territories;
-    list.replaceChildren(...visible.map(game=>makeCard(game,ownerOrder.get(game.leader.nickname))));
+    const visible = showMine ? territories.filter(({leader})=>Boolean(leader&&nickname&&leader.nickname===nickname)) : territories;
+    list.replaceChildren(...visible.map(game=>makeCard(game,ownerOrder.get(game.leader?.nickname))));
     empty.hidden = visible.length>0;
     empty.textContent = showMine
       ? (nickname ? "아직 내가 획득한 금메달이 없어요." : "내 금메달을 보려면 게임 ID로 접속해 주세요.")
@@ -116,14 +116,15 @@ function makeChampionsPanel(){
   function makeCard({id,title,leader}, ownerIndex){
     const card = element("li","champion-card");
     if(ownerIndex<3)card.dataset.place=String(ownerIndex+1);
+    const href = "../"+gameFolder(id)+"/";
+    const gameLink = element("a","champion-game-name",title);
+    gameLink.href=href;
+    if(!leader){card.append(gameLink);return card;}
     const badge = element("span","champion-medal gold-medal");
     badge.setAttribute("role","img");
     badge.setAttribute("aria-label","금메달");
     const owner = element("strong","champion-id",leader.nickname);
     owner.dataset.gameId="";
-    const href = "../"+gameFolder(id)+"/";
-    const gameLink = element("a","champion-game-name",title);
-    gameLink.href=href;
     card.append(badge,gameLink,owner);
     if(leader.nickname!==nickname){
       const challenge = element("a","territory-challenge","도전하기");
@@ -152,7 +153,11 @@ function makeChampionsPanel(){
     const owners = [...medalsByPlayer].sort((a,b)=>b[1]-a[1]||alphabet.compare(a[0],b[0]));
     ownerOrder = new Map(owners.map(([nickname],index)=>[nickname,index]));
     claimedGames.sort((a,b)=>ownerOrder.get(a.leader.nickname)-ownerOrder.get(b.leader.nickname)||alphabet.compare(a.title,b.title));
-    territories = claimedGames;
+    const unclaimedGames = games.flatMap(([id,title],index)=>{
+      const result=results[index];
+      return result.status==="fulfilled"&&result.value.leader ? [] : [{id,title,leader:null}];
+    });
+    territories = [...claimedGames,...unclaimedGames];
     renderTerritories();
     const winners = owners.slice(0,3);
     winners.forEach(([nickname,count],index)=>{

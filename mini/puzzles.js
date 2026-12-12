@@ -95,12 +95,13 @@ export function merge(ui) {
   const fresh=()=>({ board:spawnMerge(spawnMerge(Array(16).fill(0))),score:0,runId:crypto.randomUUID() });
   const validBoard=board=>Array.isArray(board)&&board.length===16&&board.every(n=>Number.isSafeInteger(n)&&n>=0&&(n===0||Number.isInteger(Math.log2(n))));
   let game;
+  const practice=ui.adminPractice===true;
   try{
-    const saved=JSON.parse(localStorage.getItem(mergeKey));
+    const saved=practice?null:JSON.parse(localStorage.getItem(mergeKey));
     game=saved&&validBoard(saved.board)&&Number.isSafeInteger(saved.score)&&saved.score>=0
       ? {board:saved.board,score:saved.score,runId:saved.runId??crypto.randomUUID()} : fresh();
   }catch{game=fresh();}
-  const store=()=>{try{localStorage.setItem(mergeKey,JSON.stringify(game));}catch{}};
+  const store=()=>{if(!practice){try{localStorage.setItem(mergeKey,JSON.stringify(game));}catch{}}};
   let waiting=false;
   function play(direction){
     if(waiting)return;
@@ -120,7 +121,7 @@ export function merge(ui) {
   }
   const finish=ui.control("기록 확정",()=>{
     const score=packedScore("number-merge",game.score,Math.log2(Math.max(...game.board)));
-    try{localStorage.removeItem(mergeKey);}catch{}
+    if(!practice){try{localStorage.removeItem(mergeKey);}catch{}}
     ui.end(score,game.score+"점 · 최고 타일 "+Math.max(...game.board),game.runId);
   });
   finish.hidden=true;

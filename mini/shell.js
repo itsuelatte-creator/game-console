@@ -1,8 +1,8 @@
-import { archery, colorBubbles } from "./aim-games.js?v=arcade-scenes";
-import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=arcade-scenes";
+import { archery, colorBubbles } from "./aim-games.js?v=archery-score-wall";
+import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=seven-decimals";
 import { mountChallengeShare } from "../challenge/share.js";
-import { catalog, miniScoreText } from "./catalog.mjs?v=puzzle-renewal";
-import { pairs, merge } from "./puzzles.js?v=merge-scene";
+import { catalog, miniScoreText } from "./catalog.mjs?v=seven-decimals";
+import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec07";
@@ -48,7 +48,7 @@ if(gameId!=="daily-tarot"){
 import { optics } from "./optics.js";
 
 const executors={archery,"color-bubbles":colorBubbles,"seven-seconds":sevenSeconds,"driving":driving,"find-gorilla":findGorilla,"light-reflection":optics,"sweet-target":targetGame,"number-merge":merge,"tile-pairs":pairs,"lights-maze":mazeGame,"reaction-test":reaction,"rps-streak":rps};
-function start(){
+async function start(){
   session?.abort();
   if(dialog.open)dialog.close();
   el("launch-status").textContent="";intro.hidden=true;play.hidden=false;
@@ -58,6 +58,10 @@ function start(){
   board.replaceChildren();hud.replaceChildren();controls.replaceChildren();feedback.textContent="";
   try{const Engine=window.AudioContext||window.webkitAudioContext;if(Engine){audio??=new Engine();void audio.resume().catch(()=>{});}}catch{}
   const ui=createUI(controller);
+  if(gameId==="number-merge"){
+    ui.adminPractice=await import("../js/admin-auth.js?v=admin-practice").then(({hasAdminSession})=>hasAdminSession()).catch(()=>true);
+    if(controller.signal.aborted)return;
+  }
   if(gameId==="daily-tarot")void import("./tarot.js?v=friend-share").then(({tarot})=>{if(!controller.signal.aborted)return tarot(ui);}).catch(()=>ui.message("카드를 불러오지 못했어요."));
   else {
     try { executors[gameId](ui); }
@@ -124,13 +128,13 @@ function createUI(controller){
     },
     end(score,text,id){
       if(signal.aborted)return;
-      controller.abort();showResult(score,text,id);
+      controller.abort();showResult(score,text,id,this.adminPractice);
     },
     share:shareText,image:saveImage
   };
 }
 
-function showResult(score,text,id=crypto.randomUUID()){
+function showResult(score,text,id=crypto.randomUUID(),adminPractice=false){
   mountChallengeShare(el("result-actions"),gameId,{record:()=>run?.score>0?miniScoreText(rankingId,run.score):""});
   run={ score,text,id,game:rankingId };
   el("result-text").textContent=text;
@@ -146,13 +150,14 @@ function showResult(score,text,id=crypto.randomUUID()){
 
   dialog.showModal();
   if(gameId==="reaction-test")window.dispatchEvent(new CustomEvent("arcade-challenge-run",{detail:run}));
-  if(score>0) void persist(run);
+  if(adminPractice){ el("result-status").textContent="관리자 플레이는 랭킹에 저장되지 않아요.";void showRanking(boardResult,rankingId); }
+  else if(score>0) void persist(run);
   else { void showRanking(boardResult,rankingId); void showPersonal(run); }
 }
 async function persist(entry){
 el("result-status").textContent="기록을 저장하고 있어요.";
   try{
-    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=puzzle-renewal");
+    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=admin-practice");
     const saved=await saveScore(entry.game,entry.score,entry.id);
     if(run!==entry||!dialog.open)return;
     el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);
@@ -170,7 +175,7 @@ el("result-status").textContent="기록을 저장하고 있어요.";
 }
 async function showPersonal(entry) {
   try {
-    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=puzzle-renewal");
+    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=admin-practice");
     const [best,rank] = await Promise.all([getMyBest(entry.game),getMyRank(entry.game)]);
     if(run===entry && dialog.open && rank!==null)
       el("finish-personal").textContent="내 최고 기록 "+miniScoreText(entry.game,best)+" · 내 순위 "+rank+"위";

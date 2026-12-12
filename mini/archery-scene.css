@@ -94,3 +94,23 @@ body[data-game="archery"] #feedback{
   margin:9px 0 0;padding:6px 8px;border-radius:9px;border:1px solid #8ba8c552;
   background:#243652;color:#f3efff;font-weight:720;font-size:clamp(.75rem,3.2vw,.92rem)
 }
+
+.archery-shot-wall{
+  width:100%;margin:8px 0 0;padding:7px;list-style:none;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
+  border:1px solid #b08ca3;border-radius:10px;
+  background:repeating-linear-gradient(3deg,#55394740 0 2px,transparent 2px 7px),linear-gradient(#4b3345,#32263d);
+}
+.archery-shot{
+  min-width:0;text-align:center;padding:3px 1px;border:1px solid #ad8eae68;
+  border-radius:6px;background:#242742;color:#d5cce5;font-variant-numeric:tabular-nums;
+}
+.archery-shot small,.archery-shot-score{display:block}
+.archery-shot small{font-size:.66rem}
+.archery-shot-score{color:#ffe2a1;font-size:.86rem}
+
+.archery-countdown{
+  justify-self:end;margin:0 0 6px;padding:4px 8px;border-radius:7px;border:1px solid #8fa9ce;
+  background:#293852;color:#e9f2ff;font-size:.8rem;font-weight:800;font-variant-numeric:tabular-nums;
+}
+.archery-countdown[data-urgent="true"]{color:#ffd3db;border-color:#df92a6;background:#5a3049}

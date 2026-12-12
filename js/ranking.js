@@ -1,4 +1,4 @@
-import { getAdmin } from "./admin-auth.js";
+import { hasAdminSession } from "./admin-auth.js";
 import { cleanupNames, maySubmitScore, visibleRankingEntries } from "./ranking-policy.mjs";
 import { db } from "./firebase-config.js";
 import { getPlayer, initAuth } from "./auth.js";
@@ -63,13 +63,14 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
   if (!Number.isSafeInteger(score) || score < 0) {
     throw new Error("올바르지 않은 점수입니다.");
   }
+  if (await hasAdminSession()) return { recorded:false, updated:false, bestScore:0, excluded:true };
   if (score === 0) return { recorded: false, updated: false, bestScore: await getMyBest(gameId) };
   if (typeof runId !== "string" || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(runId)) {
     throw new Error("올바르지 않은 게임 기록 ID입니다.");
   }
 
   const player = await requirePlayer();
-  if (!maySubmitScore(player, await getAdmin())) return { recorded:false, updated:false, bestScore:0, excluded:true };
+  if (!maySubmitScore(player, false)) return { recorded:false, updated:false, bestScore:0, excluded:true };
   const scores = scoresRef(gameId);
   const bestRef = doc(scores, player.uid);
   const runRef = doc(scores, player.uid + "~" + runId);

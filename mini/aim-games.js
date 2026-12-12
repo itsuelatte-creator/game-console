@@ -1,5 +1,7 @@
-const arrowsPerStage = 5;
-const archeryStages = 3;
+const archeryStageEnds = [3,6,10];
+const archeryStages = archeryStageEnds.length;
+const archeryArrows = archeryStageEnds.at(-1);
+const archeryShotLimit = 10000;
 export function arrowScore(x,y){
   const distance=Math.hypot(x,y);
   return distance>1 ? 0 : Math.max(1,10-Math.floor(distance*10));
@@ -15,9 +17,19 @@ export function archery(ui){
   const bow=ui.node('span','','archery-bow'), reticle=ui.node('span','','archery-reticle');
   for(const feature of [scene,disk,bow,reticle])feature.setAttribute('aria-hidden','true');
   target.append(scene,disk,bow,lineX,lineY,reticle);
-  ui.board.className='mini-board archery-board';ui.board.append(target);
+  const wall=ui.node('ol','','archery-shot-wall');
+  wall.setAttribute('aria-label','화살별 명중 점수');
+  const entries=Array.from({length:archeryArrows},(_,index)=>{
+    const item=ui.node('li','','archery-shot');
+    const score=ui.node('strong','—','archery-shot-score');
+    item.append(ui.node('small',String(index+1)+'번'),score);
+    wall.append(item);return score;
+  });
+  const countdown=ui.node('div','남은 시간 10초','archery-countdown');
+  ui.board.className='mini-board archery-board';ui.board.append(countdown,target,wall);
   let start=performance.now(), phase='vertical', x=0,y=0,lastY=0, total=0, arrows=0, streak=0, best=0;
-  const stage=()=>Math.min(archeryStages,1+Math.floor(arrows/arrowsPerStage));
+  let deadline=start+archeryShotLimit;
+  const stage=()=>archeryStageEnds.findIndex(end=>arrows<end)+1||archeryStages;
   const tracks=now=>Math.sin((now-start)/1000*(2.75+(stage()-1)*.92))*1.24;
   const position=value=>50+value*40;
   function draw(){
@@ -26,20 +38,25 @@ export function archery(ui){
     lineX.style.left=horizontal;lineY.style.top=vertical;
   }
   function hud(){
-    ui.hud(['단계',stage()+' / '+archeryStages],['화살',arrows+' / '+arrowsPerStage*archeryStages],['점수',total],['10점 연속',streak]);
+    ui.hud(['단계',stage()+' / '+archeryStages],['화살',arrows+' / '+archeryArrows],['점수',total],['10점 연속',streak]);
   }
   function release(){
     if(phase==='impact')return;
     const now=performance.now();
+    if(now>=deadline){settle(0,true);return;}
     if(phase==='vertical'){
       lastY=tracks(now);y=lastY;x=0;phase='horizontal';start=now;
       target.setAttribute('aria-label','과녁을 눌러 발사하세요.');ui.message('좌우 조준선을 맞추고 과녁을 다시 누르세요.');draw();
       return;
     }
     x=tracks(now);y=lastY;draw();
-    const points=arrowScore(x,y);
+    settle(arrowScore(x,y));
+  }
+  function settle(points,expired=false){
+    if(expired)updateClock(deadline);
     streak=points===10?streak+1:0;best=Math.max(best,streak);
     const bonus=streakBonus(streak);
+    entries[arrows].textContent=points+"점";
     total+=points+bonus;arrows++;
     phase='impact';
     if(points){
@@ -48,13 +65,14 @@ export function archery(ui){
       mark.setAttribute('aria-hidden','true');target.append(mark);
     }
     ui.pulse(points===10?660:390);
-    const feedback=points===0?'과녁 밖 · 0점':points+'점'+(bonus?' · 연속 보너스 +'+bonus:'');
+    const feedback=expired?'시간 초과 · 0점':points===0?'과녁 밖 · 0점':points+'점'+(bonus?' · 연속 보너스 +'+bonus:'');
     ui.message(feedback);hud();
     ui.later(520,()=>{
-      if(arrows===arrowsPerStage*archeryStages){ui.end(total,'3단계 완료 · '+total+'점 · 최고 10점 연속 '+best+'회');return;}
-      phase='vertical';start=performance.now();x=0;y=0;
+      if(arrows===archeryArrows){ui.end(total,'3단계 완료 · '+total+'점 · 최고 10점 연속 '+best+'회');return;}
+      phase='vertical';start=performance.now();deadline=start+archeryShotLimit;x=0;y=0;
+      updateClock(start);
       target.setAttribute('aria-label','과녁을 눌러 상하 조준을 고정하세요.');
-      ui.message(arrows%arrowsPerStage===0?'다음 단계 · 조준선이 더 빨라졌어요.':'다음 화살의 상하 위치를 맞추세요.');
+      ui.message(archeryStageEnds.includes(arrows)?'다음 단계 · 조준선이 더 빨라졌어요.':'다음 화살의 상하 위치를 맞추세요.');
     });
   }
   target.onclick=release;
@@ -62,8 +80,16 @@ export function archery(ui){
     if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!event.repeat)release();}
   };
   ui.message('먼저 상하 조준선을 가운데에 맞추세요.');
+  function updateClock(now){
+    const seconds=Math.max(0,Math.ceil((deadline-now)/1000));
+    countdown.textContent='남은 시간 '+seconds+'초';
+    countdown.dataset.urgent=String(seconds<=3);
+  }
   hud();draw();
   ui.loop(now=>{
+    if(phase==='impact')return;
+    updateClock(now);
+    if(now>=deadline){settle(0,true);return;}
     if(phase==='vertical')y=tracks(now);
     if(phase==='horizontal')x=tracks(now);
     if(phase!=='impact')draw();

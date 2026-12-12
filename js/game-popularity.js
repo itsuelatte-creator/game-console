@@ -1,3 +1,4 @@
+import { hasAdminSession } from "./admin-auth.js";
 import { db } from "./firebase-config.js";
 import {
   collection,
@@ -14,6 +15,7 @@ export async function getPlayCounts() {
   return new Map(snapshot.docs.map(entry => [entry.id, entry.data().plays]));
 }
 
-export function recordPlay(gameId) {
+export async function recordPlay(gameId) {
+  if (await hasAdminSession()) return;
   return setDoc(doc(db, collectionName, gameId), { plays: increment(1) }, { merge: true });
 }

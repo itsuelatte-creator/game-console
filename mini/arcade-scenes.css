@@ -45,7 +45,7 @@ body[data-game="seven-seconds"] .stopwatch-board{background:none;border:0;paddin
   padding:2px 7px;border-radius:100px;font-size:.68rem;font-weight:750
 }
 body[data-game="seven-seconds"] .focus-clock{
-  color:#bafaff;font-size:clamp(2rem,10.5vw,4.7rem);font-weight:950;white-space:nowrap;
+  color:#bafaff;font-size:clamp(1.65rem,8vw,3.85rem);font-weight:950;white-space:nowrap;
   text-shadow:0 2px #44b7dd,0 0 18px #68e8ffaa
 }
 body[data-game="seven-seconds"] .focus-action{
