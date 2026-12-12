@@ -11,14 +11,19 @@ export function archery(ui){
   const lineX=ui.node('span','','archery-line x'),lineY=ui.node('span','','archery-line y');
   target.setAttribute('role','button');target.tabIndex=0;
   target.setAttribute('aria-label','과녁을 눌러 상하 조준을 고정하세요.');
-  target.append(lineX,lineY);
+  const scene=ui.node('span','','archery-scene'), disk=ui.node('span','','archery-disk');
+  const bow=ui.node('span','','archery-bow'), reticle=ui.node('span','','archery-reticle');
+  for(const feature of [scene,disk,bow,reticle])feature.setAttribute('aria-hidden','true');
+  target.append(scene,disk,bow,lineX,lineY,reticle);
   ui.board.className='mini-board archery-board';ui.board.append(target);
   let start=performance.now(), phase='vertical', x=0,y=0,lastY=0, total=0, arrows=0, streak=0, best=0;
   const stage=()=>Math.min(archeryStages,1+Math.floor(arrows/arrowsPerStage));
   const tracks=now=>Math.sin((now-start)/1000*(2.75+(stage()-1)*.92))*1.24;
   const position=value=>50+value*40;
   function draw(){
-    lineX.style.left=position(x)+'%';lineY.style.top=position(y)+'%';
+    const horizontal=position(x)+'%',vertical=position(y)+'%';
+    target.style.setProperty('--aim-x',horizontal);target.style.setProperty('--aim-y',vertical);
+    lineX.style.left=horizontal;lineY.style.top=vertical;
   }
   function hud(){
     ui.hud(['단계',stage()+' / '+archeryStages],['화살',arrows+' / '+arrowsPerStage*archeryStages],['점수',total],['10점 연속',streak]);
@@ -207,25 +212,46 @@ export function colorBubbles(ui){
     shine.addColorStop(0,'#fff');shine.addColorStop(.3,colors[color]);shine.addColorStop(1,'#172039');
     ctx.fillStyle=shine;ctx.beginPath();ctx.arc(x,y,radius-1,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#fff9';ctx.lineWidth=1.5;ctx.stroke();
-    ctx.fillStyle='#142434';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyphs[color],x,y+1);
+    ctx.save();ctx.shadowColor=colors[color];ctx.shadowBlur=7;
+    ctx.strokeStyle='#e7ffff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.lineWidth=1.25;ctx.strokeText(glyphs[color],x,y+1);ctx.restore();
   }
   function draw(now){
-    ctx.fillStyle='#131e34';ctx.fillRect(0,0,width,height);
+    const background=ctx.createLinearGradient(0,0,width,height);
+    background.addColorStop(0,'#131f38');background.addColorStop(1,'#1d1742');
+    ctx.fillStyle=background;ctx.fillRect(0,0,width,height);
+    ctx.strokeStyle='#8da9ef24';ctx.lineWidth=1;ctx.beginPath();
+    for(let x=0;x<width;x+=29){ctx.moveTo(x,0);ctx.lineTo(x,height);}
+    for(let y=0;y<height;y+=29){ctx.moveTo(0,y);ctx.lineTo(width,y);}
+    ctx.stroke();
+    ctx.save();ctx.translate(width/2,shooterY);ctx.rotate(aim);
+    const barrel=ctx.createLinearGradient(-13,0,13,0);
+    barrel.addColorStop(0,'#60443a');barrel.addColorStop(.36,'#cabc92');barrel.addColorStop(.6,'#637da4');barrel.addColorStop(1,'#3e2945');
+    ctx.fillStyle=barrel;ctx.beginPath();ctx.roundRect(-11,-32,22,35,5);ctx.fill();
+    ctx.fillStyle='#f3c67a';ctx.fillRect(-12,-29,24,3);ctx.restore();
+    ctx.fillStyle='#9b6d55';ctx.beginPath();ctx.roundRect(width/2-24,shooterY+9,48,15,6);ctx.fill();
+    ctx.strokeStyle='#e8bc83';ctx.stroke();
     ctx.setLineDash([6,5]);ctx.strokeStyle='#ff8298';ctx.beginPath();ctx.moveTo(0,danger);ctx.lineTo(width,danger);ctx.stroke();ctx.setLineDash([]);
     for(const bubble of board.values()){
       const point=center(bubble.row,bubble.col,offset);
       ball(point.x,point.y,bubble.color);
     }
-    if(projectile)ball(projectile.x,projectile.y,projectile.color);
+    if(projectile){
+      ctx.save();ctx.globalAlpha=.38;ctx.shadowColor=colors[projectile.color];ctx.shadowBlur=12;
+      ctx.strokeStyle=colors[projectile.color];ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();
+      ctx.moveTo(projectile.x,projectile.y);ctx.lineTo(projectile.x-projectile.vx*30,projectile.y-projectile.vy*30);ctx.stroke();ctx.restore();
+      ball(projectile.x,projectile.y,projectile.color);
+    }
     else{
       const guide={x:width/2,y:shooterY,vx:Math.sin(aim),vy:-Math.cos(aim)};
-      ctx.fillStyle='#e4f7fb';
+      ctx.fillStyle='#ffe3a0';
       for(let i=1;i<180;i++){
         if(advance(guide,4))break;
         if(i%5===0){ctx.beginPath();ctx.arc(guide.x,guide.y,2,0,Math.PI*2);ctx.fill();}
       }
       ball(width/2,shooterY,current);
     }
+    ctx.strokeStyle='#a4b7e9';ctx.lineWidth=2;ctx.beginPath();ctx.arc(width-24,shooterY,19,0,Math.PI*2);ctx.stroke();
     ball(width-24,shooterY,next);
     bursts=bursts.filter(effect=>effect.until>now);
     for(const effect of bursts){

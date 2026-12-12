@@ -1,5 +1,5 @@
-import { archery, colorBubbles } from "./aim-games.js?v=controls";
-import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=controls";
+import { archery, colorBubbles } from "./aim-games.js?v=arcade-scenes";
+import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=arcade-scenes";
 import { mountChallengeShare } from "../challenge/share.js";
 import { catalog, miniScoreText } from "./catalog.mjs?v=puzzle-renewal";
 import { pairs, merge } from "./puzzles.js?v=optics";

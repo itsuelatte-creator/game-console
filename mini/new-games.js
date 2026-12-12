@@ -13,7 +13,12 @@ export function sevenSeconds(ui){
   ui.board.className='mini-board stopwatch-board';
   const history=ui.node("ol","","stopwatch-history");
   history.setAttribute("aria-label","시도별 측정 시간");
-  ui.board.append(timer,button,history);
+  const target=ui.node('span','목표 7.0000초','stopwatch-target');
+  const face=ui.node('div','','stopwatch-face');
+  const ornament=ui.node('span','⚙','stopwatch-gear');
+  ornament.setAttribute('aria-hidden','true');
+  face.append(ornament,target,timer,button,history);
+  ui.board.append(face);
   const records=[];
   let started=null, best=Infinity, bestTicks=0, attempts=0;
   const update=()=>ui.hud(['기회',attempts+' / 3'],['직전 기록',records.length?seconds(records.at(-1)):'—']);
@@ -33,7 +38,7 @@ export function sevenSeconds(ui){
     const now=performance.now();
     if(started!==null){stop(now);return;}
     started=now;timer.textContent=seconds(0);button.textContent='멈추기';
-    ui.message('7초라고 느껴지는 순간 멈추세요.');
+    ui.message('시간을 보며 7.0000초에 맞춰 멈추세요.');
   };
   ui.loop(now=>{if(started===null)return;
     if(now-started>=stopwatchLimit)stop(now);
@@ -71,25 +76,34 @@ export function driving(ui){
     landscape.append(verge);
   }
   car.setAttribute('aria-label','내 자동차');
+  const markers=Array.from({length:12},(_,i)=>[-1,1].map(side=>{
+    const mark=ui.node('span','','drive-lane-mark');
+    road.append(mark);return {mark,i,side};
+  })).flat();
+  const roadWidth=y=>.23+.77*y;
+  const laneX=(lane,y)=>50+(lane-1)*roadWidth(y)*100/3;
+  const position=(element,lane,y)=>element.style.left=laneX(lane,y)+'%';
   road.append(car);ui.board.className='mini-board driving-board';ui.board.append(landscape);landscape.append(road);
-  let lane=1,safe=1,health=3,shield=false,slow=0,score=0,distance=0,stage=1;
+  let lane=1,safe=1,health=3,shield=false,slow=0,coinPoints=0,distance=0,stage=1;
   let last,nextWave,active=[],ending=false;
   function steer(target){
     lane=Math.min(2,Math.max(0,target));
-    car.style.setProperty('--lane',lane);
+    car.style.setProperty('--lane',lane);position(car,lane,.79);
   }
   ui.control('왼쪽 차선',()=>steer(lane-1));ui.control('오른쪽 차선',()=>steer(lane+1));
   ui.directions(direction=>{if(direction==='left'||direction==='right')steer(lane+(direction==='left'?-1:1));});
   road.onclick=event=>{
     const rect=road.getBoundingClientRect();
-    steer(Math.floor((event.clientX-rect.left)/rect.width*3));
+    const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+    const x=(event.clientX-rect.left)/rect.width;
+    steer(Math.round(1+(x-.5)*3/roadWidth(y)));
   };
   function addWave(){
     const wave=roadWave(safe,stage);
     safe=wave.safe;
     for(const item of wave.hazards){
       const element=ui.node('div',({barrier:'▰',shield:'⬡',slow:'◷',coin:'●'})[item.type],'drive-object '+item.type);
-      element.style.setProperty('--lane',item.lane);road.append(element);
+      element.style.setProperty('--lane',item.lane);position(element,item.lane,0);road.append(element);
       active.push({...item,element,progress:0});
     }
   }
@@ -103,9 +117,15 @@ export function driving(ui){
       }
     }else if(type==='shield'){shield=true;ui.message('보호막 · 충돌 한 번 방어');}
     else if(type==='slow'){slow=4000;ui.message('슬로우 · 4초 동안 감속');}
-    else{score+=50;ui.message('코인 +50점');}
+    else{coinPoints+=50;ui.message('코인 +50점');}
   }
-  steer(lane);ui.message('차선을 바꿔 장애물을 피하세요.');
+  const meters=()=>Math.floor(distance/100);
+  const totalScore=()=>meters()+coinPoints;
+  function updateHud(){
+    ui.hud(['단계',stage],['점수',totalScore().toLocaleString('ko-KR')+'점'],
+      ['거리',meters()+'m'],['내구도',health+' / 3'],['아이템',shield?'보호막':slow>0?'슬로우':'—']);
+  }
+  steer(lane);updateHud();ui.message('차선을 바꿔 장애물을 피하세요.');
   ui.loop(now=>{
     if(ending)return;
     last??=now;nextWave??=now+800;
@@ -113,33 +133,41 @@ export function driving(ui){
     const speed=(slow>0?.64:1)*Math.min(2.3,1+(stage-1)*.13);
     slow=Math.max(0,slow-dt);
     distance+=dt*speed;
-    road.style.setProperty("--road-scroll",(distance/14)%44+"px");
+    for(const {mark,i,side} of markers){
+      const depth=((i/12+distance/11500)%1)**1.65;
+      mark.style.top=depth*100+'%';
+      mark.style.left=50+side*roadWidth(depth)*100/6+'%';
+      mark.style.setProperty('--mark-scale',.25+depth);
+    }
     landscape.style.setProperty("--scenery-scroll",(distance/11)%520);
     stage=1+Math.floor(distance/12000);
     const tuning=drivingDifficulty(stage);
     if(now>=nextWave){addWave();nextWave=now+tuning.interval/speed;}
     for(const obstacle of active){
       obstacle.progress+=dt*speed/tuning.travel;
-      obstacle.element.style.top=(obstacle.progress*83-4)+'%';
+      const depth=Math.max(0,Math.min(1,obstacle.progress))**1.35;
+      obstacle.element.style.top=(depth*83-4)+'%';
+      position(obstacle.element,obstacle.lane,depth*.79);
+      obstacle.element.style.setProperty('--depth-scale',.28+depth*.72);
       if(obstacle.progress<1)continue;
       if(lane===obstacle.lane)collect(obstacle.type);
       obstacle.element.remove();
       if(health===0){
         ending=true;
-        ui.hud(['단계',stage],['거리',Math.floor(distance/100)+'m'],['내구도','0 / 3']);
-        ui.later(570,()=>ui.end(Math.floor(distance/100)+score,stage+'단계 · '+Math.floor(distance/100)+'m 주행'));
+        updateHud();
+        ui.later(570,()=>ui.end(totalScore(),stage+'단계 · '+meters()+'m 주행'));
         return;
       }
     }
     active=active.filter(item=>item.progress<1);
-    ui.hud(['단계',stage],['거리',Math.floor(distance/100)+'m'],['내구도',health+' / 3'],['아이템',shield?'보호막':slow>0?'슬로우':'—']);
+    updateHud();
   });
 }
 
-export const gorillaLevels = [[9,15],[12,14],[16,13],[20,12],[24,11],[25,10],[30,9],[36,8],[42,7],[48,6]];
+export const gorillaLevels = Array.from({length:10},(_,index)=>[(index+3)**2,15-index]);
 export function gorillaRound(stage,random=Math.random){
   const [count,seconds]=gorillaLevels[stage-1];
-  return {count,seconds,target:Math.floor(random()*count)};
+  return {count,columns:stage+2,seconds,target:Math.floor(random()*count)};
 }
 export function findGorilla(ui){
   let stage=1,cleared=0,total=0,started,deadline,locked=false,tiles;
@@ -149,9 +177,7 @@ export function findGorilla(ui){
   function begin(){
     const round=gorillaRound(stage);
     ui.board.className='mini-board gorilla-board';
-    let rows=Math.floor(Math.sqrt(round.count));
-    while(round.count%rows!==0)rows--;
-    ui.board.style.setProperty('--columns',round.count/rows);
+    ui.board.style.setProperty('--columns',round.columns);
     ui.board.replaceChildren();
     started=performance.now();deadline=started+round.seconds*1000;locked=false;
     tiles=Array.from({length:round.count},(_,index)=>{

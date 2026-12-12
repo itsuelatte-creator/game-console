@@ -1,0 +1,96 @@
+body[data-game="archery"] #play{
+  --archery-gold:#ffe1a1;
+  border-color:#887daa9c;background:linear-gradient(140deg,#30234fe8,#182742ef);
+  box-shadow:inset 0 1px #d5d1ff30,0 16px 38px #08081c88
+}
+body[data-game="archery"] #play-title{
+  margin:0 0 12px;color:var(--archery-gold);font-size:clamp(1.35rem,6vw,2rem);
+  font-weight:900;text-shadow:0 0 13px #ffbd6288
+}
+body[data-game="archery"] #hud{
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.6vw,9px);margin-bottom:12px
+}
+body[data-game="archery"] #hud span{
+  padding:5px 2px 6px;border-radius:10px;background:linear-gradient(145deg,#554165,#302846);
+  border-color:#ab89cc;box-shadow:inset 0 0 8px #dec7ff40,0 3px 6px #131126
+}
+body[data-game="archery"] #hud span:nth-child(n+3){
+  border-color:#759aba;background:linear-gradient(145deg,#385475,#242e4c)
+}
+body[data-game="archery"] #hud small{color:#f0eafc;font-weight:700;font-size:clamp(.58rem,2.6vw,.82rem)}
+body[data-game="archery"] #hud small::before{content:"";margin-inline-end:.21em}
+body[data-game="archery"] #hud span:nth-child(1) small::before{content:"🎯"}
+body[data-game="archery"] #hud span:nth-child(2) small::before{content:"🏹"}
+body[data-game="archery"] #hud span:nth-child(3) small::before{content:"🏆"}
+body[data-game="archery"] #hud span:nth-child(4) small::before{content:"⭐"}
+body[data-game="archery"] #hud strong{
+  color:var(--archery-gold);font-size:clamp(.92rem,4vw,1.58rem);
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #ffc97166
+}
+.archery-board .archery-field{
+  --aim-x:50%;--aim-y:50%;isolation:isolate;width:100%;border:2px solid #8babc48c;
+  border-radius:16px;background:
+    linear-gradient(166deg,#152035 0 17%,transparent 17.5%),
+    linear-gradient(90deg,#4a3054 0 22%,transparent 23%),
+    linear-gradient(0deg,#59766b 0 29%,#8caca0 29% 36%,#81afa7 36% 58%,#9ad2e5 73%,#4b6689 90%);
+}
+.archery-scene,.archery-disk,.archery-reticle,.archery-bow{position:absolute;pointer-events:none}
+.archery-scene{inset:0;overflow:hidden}
+.archery-scene::before{
+  content:"";position:absolute;left:-3%;top:16%;width:21%;height:70%;
+  border:3px solid #d5a7f9;border-radius:14px;transform:skewY(9deg);
+  background:linear-gradient(90deg,#171a32,#334459);
+  box-shadow:0 0 18px #fa80dca8,inset 0 0 14px #9e75c46e
+}
+.archery-scene::after{
+  content:"";position:absolute;inset:74% -18% -12%;
+  background:repeating-linear-gradient(100deg,#654b3c 0 2px,transparent 3px 17%),linear-gradient(#9b7657,#543b54);
+  transform:perspective(160px) rotateX(24deg)
+}
+.archery-disk{
+  inset:10%;border-radius:50%;z-index:2;
+  background:radial-gradient(circle closest-side,
+    #ffe492 0 9%,#d99928 9.5% 10%,#ffc344 10.5% 19%,#cc8b2e 19.5% 20%,
+    #f8787e 20.5% 29%,#ae3a48 29.5% 30%,#da5763 30.5% 39%,#a33e57 39.5% 40%,
+    #76c6ed 40.5% 49%,#33678f 49.5% 50%,#479fca 50.5% 59%,#33678f 59.5% 60%,
+    #4c5c7c 60.5% 69%,#202b46 69.5% 70%,#29344d 70.5% 79%,#1e2437 79.5% 80%,
+    #f9f3e7 80.5% 89%,#aaa9ae 89.5% 90%,#dad9dc 90.5% 100%);
+  box-shadow:inset 3px 5px 12px #fff9,inset -5px -7px 12px #3e3c5a6c,
+    3px 7px 0 #6e5c60,7px 13px 16px #101126ab
+}
+.archery-field::before,.archery-field::after{
+  content:"";position:absolute;top:77%;height:25%;width:6%;z-index:1;
+  background:linear-gradient(90deg,#674a3d,#b18461 33%,#835a45);
+  box-shadow:3px 3px 5px #231c39a6;
+}
+.archery-field::before{left:24%;transform:rotate(21deg)}
+.archery-field::after{right:24%;transform:rotate(-21deg)}
+.archery-bow{
+  z-index:3;width:112%;height:47%;left:-6%;bottom:-21%;
+  border:clamp(4px,1.45vw,9px) solid #a27761;border-top-color:transparent;
+  border-radius:50%;box-shadow:0 8px 8px -5px #211729;
+  background:linear-gradient(152deg,transparent 49%,#e5d3c56b 50%,transparent 51%) left/50% 100% no-repeat,
+    linear-gradient(28deg,transparent 49%,#e5d3c56b 50%,transparent 51%) right/50% 100% no-repeat
+}
+.archery-board .archery-line{
+  z-index:5;background:#c4f7ff;box-shadow:0 0 7px 1px #6cdbf9;opacity:.78;
+}
+.archery-reticle{
+  z-index:6;top:var(--aim-y);left:var(--aim-x);width:clamp(21px,8vw,43px);aspect-ratio:1;
+  transform:translate(-50%,-50%);border:1px solid #d8fbff;border-radius:50%;
+  background:radial-gradient(circle,transparent 0 33%,#b4f3ff 34% 37%,transparent 40%);
+  box-shadow:0 0 10px #7ce7ff88
+}
+.archery-board .archery-mark.visible{
+  z-index:4;width:clamp(19px,9vw,43px);height:4px;
+  background:linear-gradient(#ead5b6,#715443 72%);
+}
+.archery-board .archery-mark.visible::before{
+  content:"";position:absolute;left:2px;top:-2px;width:32%;height:8px;
+  background:#e7eef5;clip-path:polygon(0 0,65% 10%,100% 50%,65% 90%,0 100%,22% 50%)
+}
+.archery-board .archery-mark.visible:last-child{filter:drop-shadow(0 0 4px #ffd377)}
+body[data-game="archery"] #feedback{
+  margin:9px 0 0;padding:6px 8px;border-radius:9px;border:1px solid #8ba8c552;
+  background:#243652;color:#f3efff;font-weight:720;font-size:clamp(.75rem,3.2vw,.92rem)
+}

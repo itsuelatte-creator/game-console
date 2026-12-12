@@ -1,0 +1,112 @@
+body:is([data-game="seven-seconds"],[data-game="color-bubbles"],[data-game="driving"]) #play{
+  background:linear-gradient(140deg,#352551ef,#18223aef);
+  box-shadow:inset 0 1px #dcceff36,0 13px 30px #10071d80
+}
+body:is([data-game="seven-seconds"],[data-game="color-bubbles"],[data-game="driving"]) #play-title{
+  font-weight:950;font-size:clamp(1.45rem,6vw,2rem);letter-spacing:-.055em;color:#ffdf9c;
+  text-shadow:0 2px #7c483d,0 0 13px #ffa96b78
+}
+body[data-game="seven-seconds"] #play-title,
+body[data-game="color-bubbles"] #play-title{
+  color:transparent;background:linear-gradient(90deg,#ffadd9,#ffe2a0 23%,#9aefd4 44%,#91d9ff 64%);
+  background-clip:text;text-shadow:none
+}
+body:is([data-game="seven-seconds"],[data-game="color-bubbles"],[data-game="driving"]) #hud{gap:5px}
+body:is([data-game="seven-seconds"],[data-game="color-bubbles"],[data-game="driving"]) #hud span{
+  border-color:#aea1ef;background:linear-gradient(#756093 0 39%,#3e325f 40%,#202541);
+  box-shadow:inset 0 0 0 2px #c5b7ff35,0 2px 6px #10082485
+}
+body:is([data-game="seven-seconds"],[data-game="color-bubbles"],[data-game="driving"]) #hud strong{
+  font-size:clamp(.78rem,3.5vw,1.42rem);font-variant-numeric:tabular-nums
+}
+body:is([data-game="seven-seconds"],[data-game="color-bubbles"]) #hud span:nth-child(2){
+  border-color:#95b3db;background:linear-gradient(#526483 0 39%,#31415f 40%,#222845)
+}
+body[data-game="color-bubbles"] #hud span:nth-child(2){border-color:#e5bb78}
+body[data-game="color-bubbles"] #hud span:nth-child(3){border-color:#95d7fb}
+body[data-game="color-bubbles"] #hud span:nth-child(3) strong{color:#a5e9ff}
+body[data-game="color-bubbles"] #hud span:nth-child(4){border-color:#f4a6c5}
+body[data-game="color-bubbles"] #hud span:nth-child(4) strong{color:#ffbbc3}
+
+body[data-game="seven-seconds"] .stopwatch-board{background:none;border:0;padding:6px 3px}
+.stopwatch-face{
+  isolation:isolate;position:relative;width:100%;overflow:hidden;display:grid;justify-items:center;gap:11px;
+  padding:clamp(13px,4vw,21px);border:3px solid #c1bbef;border-radius:clamp(24px,8vw,48px);
+  background:radial-gradient(ellipse at 40% 0%,#3b5275,transparent 61%),linear-gradient(150deg,#2c294f,#151b33 62%,#37294d);
+  box-shadow:inset 0 0 0 3px #7c86ad,inset 0 0 0 7px #221e3b,0 5px 0 #746096,0 10px 14px #100b27ad
+}
+.stopwatch-face::before{
+  content:"";position:absolute;inset:6px;border-radius:inherit;z-index:-1;pointer-events:none;
+  border:1px solid #badeff91;box-shadow:inset 0 0 9px #99e4ff44,0 0 7px #ad91e695
+}
+.stopwatch-gear{position:absolute;inset:8% auto auto 5%;color:#8e9abb80;font-size:clamp(1.1rem,5vw,2.25rem);text-shadow:0 2px #1c1e3a;pointer-events:none}
+.stopwatch-target{
+  justify-self:end;color:#ffe8b5;border:1px solid #efc785;background:#533935;
+  padding:2px 7px;border-radius:100px;font-size:.68rem;font-weight:750
+}
+body[data-game="seven-seconds"] .focus-clock{
+  color:#bafaff;font-size:clamp(2rem,10.5vw,4.7rem);font-weight:950;white-space:nowrap;
+  text-shadow:0 2px #44b7dd,0 0 18px #68e8ffaa
+}
+body[data-game="seven-seconds"] .focus-action{
+  width:min(94%,380px);min-height:49px;color:#542647;border:2px solid #fff0c5;border-radius:13px;
+  background:linear-gradient(120deg,#f78ea9,#ffbf9e,#ffde8e);
+  box-shadow:inset 0 2px #fff9,inset 0 -3px #d16c8d,0 0 15px #f68aad80;
+  font-size:clamp(1rem,4vw,1.3rem);font-weight:900
+}
+body[data-game="seven-seconds"] .stopwatch-history li{
+  border-color:#789dc6;box-shadow:inset 0 0 7px #8e99d373;border-radius:8px
+}
+body[data-game="seven-seconds"] .stopwatch-history li:last-child{border-color:#a1efd8;color:#c5fff4}
+
+body[data-game="color-bubbles"] .bubble-frame{
+  width:min(100%,390px);border:2px solid #adbae4;border-radius:17px;overflow:hidden;
+  background:#171a31;box-shadow:0 0 10px #c79ee779,inset 0 0 0 2px #9da6d82e
+}
+body[data-game="color-bubbles"] .bubble-canvas{border:0;border-radius:0}
+body[data-game="color-bubbles"] #feedback{
+  padding:5px;border:1px solid #af96df;border-radius:9px;color:#f1d6ff;background:#29233f
+}
+
+body[data-game="driving"] .drive-landscape{
+  isolation:isolate;border-color:#9d96c4;
+  background:linear-gradient(0deg,#395942,#74945c 70%,#776986);
+  box-shadow:0 3px 10px #10122690
+}
+body[data-game="driving"] .drive-landscape .driving-road{
+  width:100%;position:relative;background:transparent;border:0;height:clamp(320px,66dvh,585px);overflow:hidden;
+}
+body[data-game="driving"] .driving-road::before,
+body[data-game="driving"] .driving-road::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+}
+body[data-game="driving"] .driving-road::before{
+  background:linear-gradient(0deg,#555368,#dbc6ab 70%,#a28caf);
+  clip-path:polygon(37% 0,63% 0,100% 94%,100% 100%,0 100%,0 94%);
+}
+body[data-game="driving"] .driving-road::after{
+  background:repeating-linear-gradient(111deg,#e5edff13 0 1px,transparent 1px 5px),
+    linear-gradient(#4b3f58,#55515c 52%,#353741);
+  clip-path:polygon(38.5% 0,61.5% 0,100% 100%,0 100%);
+}
+.drive-lane-mark{
+  position:absolute;z-index:1;pointer-events:none;background:#fff8e4;
+  width:3px;height:21px;opacity:.88;
+  transform:translateX(-50%) scale(var(--mark-scale,.25));
+}
+body[data-game="driving"] .drive-object{z-index:2;transform:translateX(-50%) scale(var(--depth-scale,.28))}
+body[data-game="driving"] .drive-car{z-index:3;transition:left .12s ease-out}
+body[data-game="driving"] .drive-verge{width:38%;background:none}
+body[data-game="driving"] .drive-verge.left{clip-path:polygon(0 0,100% 0,0 100%)}
+body[data-game="driving"] .drive-verge.right{clip-path:polygon(0 0,100% 0,100% 100%)}
+body[data-game="driving"] .drive-tree{width:46%;height:clamp(34px,12vw,66px);filter:drop-shadow(3px 4px 1px #203a2b8c)}
+body[data-game="driving"] .drive-tree:nth-child(even){inset-inline-start:0;opacity:.8}
+body[data-game="driving"] .drive-verge.right .drive-tree{inset-inline-start:auto;inset-inline-end:0}
+body[data-game="driving"] #controls button{
+  flex:1 1 126px;max-width:190px;background:linear-gradient(#637bd7,#354580);border-color:#b0bcff;
+  box-shadow:inset 0 0 0 2px #aac0ff55,0 3px 0 #182041;font-weight:850
+}
+body[data-game="driving"] #controls button:nth-child(2){background:linear-gradient(#976acb,#573d88)}
+body[data-game="driving"] #controls button:first-child::before{content:"← "}
+body[data-game="driving"] #controls button:nth-child(2)::after{content:" →"}
+@media(prefers-reduced-motion:reduce){body[data-game="driving"] .drive-car{transition:none}}

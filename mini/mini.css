@@ -216,7 +216,7 @@ body[data-game="lights-maze"] #controls [hidden]{display:none}
 .drive-object.slow{background:radial-gradient(at 30% 20%,#d3ffe1,#3b9b71 47%,#153845)}
 .drive-object.coin{background:radial-gradient(at 30% 20%,#fff3b4,#d88d27 47%,#69412a)}
 .gorilla-board{width:100%;align-content:start;grid-auto-rows:auto}
-.gorilla-board .gorilla-tile{width:100%;border-radius:5px}
+.gorilla-board .gorilla-tile{width:100%;border-radius:5px;font-size:clamp(10px,calc(66vw / var(--columns)),32px)}
 @media(prefers-reduced-motion:reduce){
   .drive-car.crashed{animation:none;filter:brightness(1.3)}
   .drive-car.crashed::after{animation:none;opacity:.35}
