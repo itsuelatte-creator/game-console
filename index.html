@@ -757,6 +757,7 @@
   .admin-panels [hidden]{display:none}
   .admin-dashboard h2{margin:0 0 14px;text-align:left;font-size:clamp(19px,5vw,24px)}
   .admin-section{display:grid;gap:10px;margin-top:10px;padding:12px;border:1px solid #c8b5e130;border-radius:14px;background:#181428aa;text-align:left}
+  .admin-section h4{margin:0;color:#d5c6e8;font-size:13px}
   .admin-section h3{margin:0;color:#f3eaff;font-size:15px}
   .admin-field{display:grid;gap:5px}
   .admin-field label{margin:0;color:#d5c6e8;font-size:13px}
@@ -1182,9 +1183,14 @@
       <div role="tabpanel" id="admin-panel-games" aria-labelledby="admin-tab-games" tabindex="0">
     <section class="admin-section" aria-labelledby="admin-new-title">
       <h3 id="admin-new-title">신규 게임 등록</h3>
-      <p>신규에 등록한 공개 게임이 추천 TOP 5 아래에 표시됩니다.</p>
+      <p>신규에 등록한 게임이 홈의 신규 카테고리에 표시됩니다.</p>
       <p id="admin-new-status" role="status"></p>
+      <h4>등록 가능한 게임</h4>
       <div id="admin-new-list"></div>
+      <p id="admin-new-empty" hidden>등록할 게임이 없어요.</p>
+      <h4>등록된 신규 게임</h4>
+      <div id="admin-new-registered"></div>
+      <p id="admin-new-registered-empty">아직 등록된 신규 게임이 없어요.</p>
     </section>
     <section class="admin-section" aria-labelledby="admin-visibility-title">
       <h3 id="admin-visibility-title">게임 공개 설정</h3>
@@ -1612,6 +1618,7 @@
     const featured = new Map();
     const newTiles = new Map();
     const newGameKey = id => "shelf-new-" + id;
+    const isNewGame = id => publishedGames?.get(newGameKey(id)) === true;
     function updateLikeCounter(counter,count) {
       counter.setAttribute("aria-label",translate("좋아요"));
       counter.textContent="♡ "+(count==null?"—":count>99?"99+":String(count));
@@ -1850,12 +1857,11 @@
       const visible=gameCards.filter(card=>isGameVisible(card.id,publishedGames));
       const categoryOrder=shuffledCards.filter(card=>isGameVisible(card.id,publishedGames));
       for(const card of gameCards)card.tile.hidden=!publishedGames;
-      orderShelf("beta",publishedGames?shuffledCards.filter(card=>!isGameVisible(card.id,publishedGames)).map(card=>card.tile):[]);
+      orderShelf("beta",publishedGames?shuffledCards.filter(card=>!isGameVisible(card.id,publishedGames)&&!isNewGame(card.id)).map(card=>card.tile):[]);
       for(const category of ["arcade","puzzle","draw"])orderShelf(category,categoryOrder.filter(card=>card.category===category).map(card=>card.tile));
       const top=haveLikeCounts&&havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b)):[];
       orderShelf("recommended",top.map((card,index)=>copyShelfCard(card,featured,"recommended",index+1)));
-      const newGames = visible.filter(card => publishedGames?.get(newGameKey(card.id)) === true)
-        .sort((a,b)=>titleOrder.compare(a.title,b.title));
+      const newGames = gameCards.filter(card => isNewGame(card.id));
       orderShelf("new",newGames.map(card => copyShelfCard(card,newTiles,"new")));
       reconcileShelfLikes(featured,top);
       reconcileShelfLikes(newTiles,newGames);
@@ -2039,6 +2045,9 @@
     const savingVisibility = new Set();
     const newList = document.querySelector("#admin-new-list");
     const newFeedback = document.querySelector("#admin-new-status");
+    const newRegistered = document.querySelector("#admin-new-registered");
+    const newEmpty = document.querySelector("#admin-new-empty");
+    const newRegisteredEmpty = document.querySelector("#admin-new-registered-empty");
     for (const {id,title} of gameCards) {
       addGameSetting(id,title,visibilityList,visibilityFeedback);
       addGameSetting(newGameKey(id),title,newList,newFeedback,true);
@@ -2053,7 +2062,7 @@
       toggle.disabled = true;
       label.append(name,toggle);
       list.append(label);
-      visibilityControls.set(id,{toggle,isNew});
+      visibilityControls.set(id,{toggle,isNew,label});
       toggle.addEventListener("change", async () => {
         const next = toggle.checked;
         savingVisibility.add(id);
@@ -2102,11 +2111,18 @@
       supportLink.hidden = !showSupport;
       supportToggle.disabled = !publishedGames || savingVisibility.has(supportKey);
       if (!savingVisibility.has(supportKey)) supportToggle.checked = showSupport;
-      for (const [id, {toggle,isNew}] of visibilityControls) {
+      const available=[], registered=[];
+      for (const [id, {toggle,isNew,label}] of visibilityControls) {
+        if(isNew)(publishedGames?.get(id) === true ? registered : available).push(label);
         if (savingVisibility.has(id)) continue;
         toggle.checked = isNew ? publishedGames?.get(id) === true : isGameVisible(id,publishedGames);
         toggle.disabled = !publishedGames;
       }
+      for(const [list,rows] of [[newList,available],[newRegistered,registered]]){
+        if(rows.some((row,index)=>row!==list.children[index]) || list.children.length!==rows.length)list.replaceChildren(...rows);
+      }
+      newEmpty.hidden=available.length>0;
+      newRegisteredEmpty.hidden=registered.length>0;
     }
     const homeTheme=document.querySelector("#home-theme");
     const homeThemeStatus=document.querySelector("#home-theme-status");
