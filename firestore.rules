@@ -322,6 +322,40 @@ service cloud.firestore {
       allow delete: if canManageArcade();
     }
 
+    match /arcadeHomePopup/current {
+      allow get: if true;
+      allow create, update: if canManageArcade()
+        && request.resource.data.keys().hasOnly(['id', 'enabled', 'title', 'body', 'gameId', 'startsAt', 'endsAt'])
+        && request.resource.data.id is string && request.resource.data.id.size() == 36
+        && request.resource.data.enabled is bool
+        && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 80
+        && request.resource.data.body is string && request.resource.data.body.size() >= 1 && request.resource.data.body.size() <= 1000
+        && request.resource.data.gameId is string
+        && (request.resource.data.gameId == '' || request.resource.data.gameId.matches('^[a-z0-9][a-z0-9-]{0,63}$'))
+        && request.resource.data.startsAt is timestamp
+        && request.resource.data.endsAt is timestamp
+        && request.resource.data.endsAt > request.resource.data.startsAt;
+    }
+
+    match /arcadeGameIdVisits/{visitId} {
+      function validVisit() {
+        let data = request.resource.data;
+        return isOwner(data.uid)
+          && data.keys().hasOnly(['uid', 'nickname', 'count'])
+          && data.nickname is string && data.nickname.size() >= 2 && data.nickname.size() <= 12
+          && visitId == data.uid + '~' + data.nickname
+          && get(/databases/$(database)/documents/users/$(data.uid)).data.nickname == data.nickname
+          && !deletingGameId(data.nickname)
+          && data.count is int;
+      }
+      allow list: if canManageArcade();
+      allow create: if validVisit() && request.resource.data.count == 1;
+      allow update: if validVisit()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1;
+      allow delete: if canManageArcade() && deletingGameId(resource.data.nickname);
+    }
+
     match /arcadeGameVisibility/{gameId} {
       allow read: if true;
       allow create, update: if canManageArcade()

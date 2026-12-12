@@ -15,7 +15,14 @@ async function readRegistries(){
 }
 export async function listRegisteredIds(){
   await requireAdmin();
-  const [{profiles,registries},locks]=await Promise.all([readRegistries(),getDocsFromServer(collection(db,"arcadeIdDeletions"))]);
+  const [{profiles,registries},locks,visitDocs]=await Promise.all([
+    readRegistries(),getDocsFromServer(collection(db,"arcadeIdDeletions")),getDocsFromServer(collection(db,"arcadeGameIdVisits"))
+  ]);
+  const totals=new Map();
+  for(const entry of visitDocs.docs){
+    const {nickname,count}=entry.data();
+    totals.set(nickname,(totals.get(nickname)??0)+count);
+  }
   const ids=new Map();
   const pending=new Set(locks.docs.map(entry=>entry.id.slice(3)));
   const add=(id,date)=>{
@@ -32,7 +39,7 @@ export async function listRegisteredIds(){
     add(nickname,names.length===1&&names[0]===nickname ? createdAt : null);
   }
   for(const id of pending)add(id,null);
-  return [...ids].map(([id,registeredAt])=>({id,registeredAt,pending:pending.has(id)})).sort((a,b)=>a.id.localeCompare(b.id,"ko"));
+  return [...ids].map(([id,registeredAt])=>({id,registeredAt,visits:totals.get(id)??0,pending:pending.has(id)})).sort((a,b)=>a.id.localeCompare(b.id,"ko"));
 }
 async function deletePages(target,filter){
   for(;;){
@@ -88,6 +95,7 @@ export async function deleteRegisteredId(nickname,gameIds){
   for(const game of gameIds)await deleteVote(game,nickname,admin);
   const owned=where("nickname","==",nickname);
   await deletePages(collection(db,"arcadeChallenges"),owned);
+  await deletePages(collection(db,"arcadeGameIdVisits"),owned);
   const support=collection(db,"supportRequests");
   const requests=await getDocsFromServer(query(support,owned));
   for(const entry of requests.docs)await deletePages(collection(db,"supportReceipts"),where("code","==",entry.id));
