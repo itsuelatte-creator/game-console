@@ -22,6 +22,8 @@ import { isGameVisible } from "../js/game-visibility-policy.mjs";
 import { getPlayer } from "../js/auth.js";
 import { getAdmin } from "../js/admin-auth.js";
 import { markSupporter } from "../js/rank-card.js?v=medal-shine";
+import { getPlayCounts } from "../js/game-popularity.js?v=champion-plays";
+const playCounts = getPlayCounts().catch(()=>new Map());
 const champions = ["game-champions", "챔피언"];
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -140,24 +142,23 @@ function makeChampionsPanel(){
     topThree.replaceChildren(); list.replaceChildren();
     podium.hidden = gamesSection.hidden = true;
     status.textContent = "랭킹을 불러오는 중이에요.";
-    const results = await Promise.allSettled(games.map(async ([id,title]) => ({ id, title, leader:await getGameLeaderRow(id) })));
+    const [results, plays] = await Promise.all([
+      Promise.allSettled(games.map(async ([id,title]) => ({ id, title, leader:await getGameLeaderRow(id) }))),
+      playCounts
+    ]);
     if (version !== request) return;
     const medalsByPlayer = new Map();
-    const claimedGames = [];
     for (const result of results) {
       if (result.status !== "fulfilled" || !result.value.leader) continue;
       const { leader } = result.value;
-      claimedGames.push(result.value);
       medalsByPlayer.set(leader.nickname,(medalsByPlayer.get(leader.nickname) ?? 0)+1);
     }
     const owners = [...medalsByPlayer].sort((a,b)=>b[1]-a[1]||alphabet.compare(a[0],b[0]));
     ownerOrder = new Map(owners.map(([nickname],index)=>[nickname,index]));
-    claimedGames.sort((a,b)=>ownerOrder.get(a.leader.nickname)-ownerOrder.get(b.leader.nickname)||alphabet.compare(a.title,b.title));
-    const unclaimedGames = games.flatMap(([id,title],index)=>{
-      const result=results[index];
-      return result.status==="fulfilled"&&result.value.leader ? [] : [{id,title,leader:null}];
-    });
-    territories = [...claimedGames,...unclaimedGames];
+    territories = games.map(([id,title],index)=>({
+      id,title,leader:results[index].status==="fulfilled"?results[index].value.leader:null
+    })).sort((a,b)=>(plays.get(gameFolder(b.id))??0)-(plays.get(gameFolder(a.id))??0)
+      ||alphabet.compare(a.title,b.title));
     renderTerritories();
     const winners = owners.slice(0,3);
     winners.forEach(([nickname,count],index)=>{
