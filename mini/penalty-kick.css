@@ -1,0 +1,22 @@
+.penalty-canvas{display:block;width:min(100%,330px);height:auto;margin:0 auto;border:1px solid #77b7e0;border-radius:15px;background:#182745;touch-action:none;cursor:crosshair}
+.penalty-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.penalty-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 7px;padding:5px 8px;background:#162648;border:1px solid #89a9df70;border-radius:8px;font-size:.78rem}
+.penalty-field span{grid-column:1/-1}
+.penalty-field input{width:100%;min-width:0;accent-color:#85ecda}
+.penalty-field output{min-width:2.55em;text-align:right;font-variant-numeric:tabular-nums}
+.penalty-select select{grid-column:1/-1;width:100%;min-width:0;min-height:34px;border:1px solid #89a9df80;border-radius:6px;background:#202d51;color:#faf5ff}
+body[data-game="penalty-kick"] #controls button{min-width:min(100%,210px);min-height:44px;border-radius:999px;background:linear-gradient(130deg,#8ef6dc,#a1c8ff);color:#162446}
+@media(max-height:690px){
+ body[data-game="penalty-kick"] main:has(#play:not([hidden])){padding:5px 0}
+ body[data-game="penalty-kick"] #play{padding:8px}
+ .penalty-canvas{width:min(100%,220px)}
+ body[data-game="penalty-kick"] #play-home{margin-bottom:4px}
+ body[data-game="penalty-kick"] #play-title{margin-bottom:4px}
+ body[data-game="penalty-kick"] #feedback{margin:4px 0;font-size:.81rem}
+ body[data-game="penalty-kick"] #controls{margin:4px 0}
+}
+@media(max-height:690px){
+ .penalty-options{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .penalty-options .penalty-field{grid-column:span 2}
+ .penalty-options .penalty-select{grid-column:span 3}
+}
