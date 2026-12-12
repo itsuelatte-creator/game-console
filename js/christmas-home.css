@@ -250,3 +250,14 @@
 @media(prefers-reduced-motion:reduce){
   [data-home-theme="christmas"] .christmas-chimney-santa{animation:none}
 }
+
+[data-home-theme="christmas"] .shelf-heading .christmas-merry{
+  inset:50% 0 auto auto;z-index:4;transform:translateY(-50%);
+  padding:.12em .38em;border-radius:999px;
+  background:linear-gradient(90deg,#44274b,#713138 55%,#482f4d);
+  color:#ffe5a9;border:1px solid #edbd7477;
+  box-shadow:0 0 13px #f8b25b48,inset 0 1px #ffeac14d;
+  font:italic 700 clamp(11px,3.5vw,23px)/1.25 Georgia,serif;
+  white-space:nowrap;text-shadow:0 1px 4px #371321;
+}
+.christmas-merry::before,.christmas-merry::after{content:"✦";margin-inline:.29em;color:#ffd784;font-size:.68em}
