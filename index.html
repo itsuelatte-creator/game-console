@@ -890,7 +890,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=friend-share"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=beta-shelves"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"></head>
+<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=friend-share"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=game-card-layout"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"><link rel="stylesheet" href="./js/christmas-home.css?v=1"></head>
 <body>
   <div class="arcade-bg" aria-hidden="true">
     <span class="arcade-light"></span>
@@ -1191,6 +1191,10 @@
       <p>신규에 등록한 공개 게임이 추천 TOP 5 아래에 표시됩니다.</p>
       <p id="admin-new-status" role="status"></p>
       <div id="admin-new-list"></div>
+      <h3>홈 화면 테마</h3>
+      <label for="home-theme">테마</label>
+      <select id="home-theme" disabled><option value="default">기본 테마</option><option value="christmas">크리스마스 테마</option></select>
+      <p id="home-theme-status" role="status"></p>
       <h3>홈 카테고리 순서</h3><ol id="admin-category-order"></ol>
       <button id="save-category-order" type="button">순서 저장</button><p id="category-order-status" role="status"></p>
     </section>
@@ -1276,7 +1280,7 @@
   <script type="module">
     import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=dec07";
     import { isGameVisible, previewGameId } from "./js/game-visibility-policy.mjs";
-    import { watchGameVisibility, setGameVisibility, setCategoryOrder, categoryOrderKey } from "./js/game-visibility-store.js?v=beta-shelves";
+    import { watchGameVisibility, setGameVisibility, setCategoryOrder, categoryOrderKey, setHomeTheme, homeThemeKey } from "./js/game-visibility-store.js?v=home-theme";
     import { markSupporter } from "./js/rank-card.js?v=medal-shine";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=friend-share";
     const arcade = document.querySelector("main.wrap");
@@ -1430,7 +1434,13 @@
     const gameGrid = document.querySelector("#game-source");
     const shelves = new Map([...document.querySelectorAll("[data-shelf]")].map(shelf=>[shelf.dataset.shelf,shelf]));
 
-    const gameCards = Array.from(gameGrid.querySelectorAll("a.game-card"), link => {
+    function decorateChristmasTile(tile,index){
+      if(index%5===1)decorate(tile,"christmas-character christmas-climb","🎅");
+      if(index%5===3)decorate(tile,"christmas-character christmas-peek","🦌");
+      if(index%3===0)decorate(tile,"christmas-gift","🎁");
+      if(index%3===1)decorate(tile,"christmas-holly");
+    }
+    const gameCards = Array.from(gameGrid.querySelectorAll("a.game-card"), (link,index) => {
       const tile = document.createElement("div");
       tile.className = "game-tile"; tile.hidden = true;
       const counter = document.createElement("button");
@@ -1443,6 +1453,7 @@
       play.textContent = "플레이";
       link.append(play);
       tile.append(link, counter);
+      decorateChristmasTile(tile,index);
       const id = link.getAttribute("href").split("/")[1];
       bindGuestLike(counter,id);
       return { link, tile, counter, id,
@@ -1582,6 +1593,7 @@
         rank.className="shelf-rank";rank.setAttribute("aria-hidden","true");
         count.className="game-like-count";
         tile.append(link,rank,count);
+        decorateChristmasTile(tile,gameCards.indexOf(card));
         bindGameLink(link,card.id);entry={tile,rank,count};entries.set(card.id,entry);
       }
       entry.rank.textContent=position ?? "";
@@ -2034,7 +2046,47 @@
         toggle.disabled = !publishedGames;
       }
     }
+    const homeTheme=document.querySelector("#home-theme");
+    const homeThemeStatus=document.querySelector("#home-theme-status");
+    let savingHomeTheme=false;
+    function syncHomeTheme(){
+      const theme=publishedGames?.get(homeThemeKey)==="christmas"?"christmas":"default";
+      arcade.dataset.homeTheme=theme;
+      homeTheme.disabled=!publishedGames||savingHomeTheme;
+      if(!savingHomeTheme)homeTheme.value=theme;
+    }
+    homeTheme.addEventListener("change",async()=>{
+      if(!publishedGames||savingHomeTheme)return;
+      const theme=homeTheme.value;
+      savingHomeTheme=true;syncHomeTheme();
+      try{
+        await setHomeTheme(theme);
+        publishedGames.set(homeThemeKey,theme);
+        homeThemeStatus.textContent="홈 화면 테마를 저장했어요.";
+      }catch{
+        homeThemeStatus.textContent="테마를 저장하지 못했어요. 다시 시도해 주세요.";
+      }finally{
+        savingHomeTheme=false;syncHomeTheme();
+      }
+    });
+    function decorate(target,kind,text=""){
+      if(!target)return;
+      const item=document.createElement("span");
+      item.className="christmas-decor "+kind;
+      item.setAttribute("aria-hidden","true");
+      item.textContent=text;
+      target.append(item);
+    }
+    decorate(document.querySelector(".console-brand"),"christmas-hat");
+    decorate(document.querySelector(".console-toolbar"),"christmas-lights");
+    decorate(document.querySelector(".leader-marquee"),"christmas-character christmas-banner-santa","🎅");
+    for(const [index,shelf] of [...shelves.values()].entries()){
+      const heading=shelf.querySelector(".shelf-heading");
+      decorate(heading,"christmas-trim");
+      decorate(heading,"christmas-character christmas-reindeer",index%2?"🎅":"🦌");
+    }
     function applyVisibility() {
+      syncHomeTheme();
       sortGames();
       updateFlights();
       syncVisibilityControls();
