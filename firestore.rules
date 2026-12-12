@@ -1,0 +1,413 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || canManageArcade();
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasAll(['nickname'])
+        && request.resource.data.keys().hasOnly(['nickname', 'createdAt', 'lastLoginAt'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 2
+        && request.resource.data.nickname.size() <= 12
+        && !deletingGameId(request.resource.data.nickname);
+      allow delete: if canManageArcade() && deletingGameId(resource.data.nickname);
+    }
+
+    function resetting(kind, gameId) {
+      return exists(/databases/$(database)/documents/arcadeResets/$(kind)/games/$(gameId));
+    }
+    match /arcadeResets/{kind}/games/{gameId} {
+      allow get: if canManageArcade();
+      allow create, update: if canManageArcade() && kind in ['ranking', 'likes']
+        && request.resource.data.keys().hasOnly(['active']) && request.resource.data.active == true;
+      allow delete: if canManageArcade();
+    }
+    function oldAdminScore(nickname) {
+      return nickname in ['gjslfkEp', 'itsuealtte'];
+    }
+
+    function rankedNickname(nickname) {
+      return nickname != 'itsuelatte' && !oldAdminScore(nickname);
+    }
+
+    function validStackScore(gameId, score) {
+      return gameId != 'timing-stack'
+        || (score >= 10000 && score >= (score % 10000) * 10000);
+    }
+
+    match /games/{gameId} {
+      allow list: if canManageArcade();
+      allow create, update: if signedIn()
+        && gameId.matches('^sudoku-daily-[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['dailySudoku'])
+        && request.resource.data.dailySudoku == true
+        && getAfter(/databases/$(database)/documents/games/$(gameId)/scores/$(request.auth.uid)).data.updatedAt == request.time;
+    }
+
+    match /games/{gameId}/scores/{uid} {
+      function validScore() {
+        return !gameId.matches('^sudoku-daily-[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.resource.data.keys().hasAll(['uid', 'nickname', 'score', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['uid', 'nickname', 'score', 'updatedAt'])
+          && request.resource.data.uid == uid
+          && rankedNickname(request.resource.data.nickname) && !deletingGameId(request.resource.data.nickname)
+          && request.resource.data.nickname ==
+            get(/databases/$(database)/documents/users/$(uid)).data.nickname
+          && request.resource.data.score is int
+          && request.resource.data.score > 0
+          && validStackScore(gameId, request.resource.data.score)
+          && request.resource.data.updatedAt == request.time;
+      }
+      allow read: if signedIn();
+      allow delete: if canManageArcade() && (resetting('ranking', gameId) || oldAdminScore(resource.data.nickname) || deletingGameId(resource.data.nickname));
+      allow create: if !resetting('ranking', gameId) && isOwner(uid) && validScore();
+      allow update: if !resetting('ranking', gameId) && isOwner(uid) && validScore()
+        && request.resource.data.score >= resource.data.score;
+      allow delete: if false;
+    }
+
+    match /games/{gameId}/scores/{scoreId} {
+      function supportedGame() {
+        return gameId in ['galaga', 'whackamole', 'snake', 'snake-points', 'pinball', 'minesweeper', 'zodiac-run', 'brick-breaker', 'card-memory', 'number-baseball', 'thread-puzzle', 'color-path', 'sudoku', 'one-stroke', 'blank-path', 'colorbottles', 'timing-stack', 'light-reflection', 'sweet-target', 'number-merge', 'tile-pairs', 'lights-maze', 'mini-maze', 'mini-maze-season-2', 'reaction-test', 'rps-streak', 'seven-seconds', 'driving', 'find-gorilla', 'archery', 'color-bubbles', 'light-reflection-season-2', 'thread-puzzle-season-2'] || gameId.matches('^sudoku-daily-[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      }
+
+      function validOwnedEntry() {
+        let entry = request.resource.data;
+        return request.auth != null && supportedGame() &&
+          entry.keys().hasOnly(['uid', 'nickname', 'score', 'updatedAt', 'runId']) &&
+          entry.keys().hasAll(['uid', 'nickname', 'score', 'updatedAt']) &&
+          entry.uid == request.auth.uid &&
+          entry.nickname is string && entry.nickname.size() >= 2 && entry.nickname.size() <= 12 &&
+          entry.score is int && entry.score > 0 && entry.score <= 9007199254740991 &&
+          validStackScore(gameId, entry.score) && (!gameId.matches('^sudoku-daily-[0-9]{4}-[0-9]{2}-[0-9]{2}$') ||
+            (entry.score < 100000000000 && scoreId == request.auth.uid &&
+            getAfter(/databases/$(database)/documents/games/$(gameId)).data.dailySudoku == true)) && entry.updatedAt is timestamp;
+      }
+
+      function freshEntry() {
+        let id = request.resource.data.get('runId', '');
+        return validOwnedEntry() && rankedNickname(request.resource.data.nickname) && !deletingGameId(request.resource.data.nickname) && request.resource.data.nickname ==
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname &&
+          id is string &&
+          id.matches('^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$') &&
+          request.resource.data.updatedAt == request.time;
+      }
+
+      function preservesPreviousBest() {
+        let bestPath = /databases/$(database)/documents/games/$(gameId)/scores/$(request.auth.uid);
+        let previous = get(bestPath).data;
+        let replacement = getAfter(bestPath).data;
+        return !oldAdminScore(previous.nickname) && !deletingGameId(previous.nickname) && scoreId == request.auth.uid + '~' + previous.get('runId', 'legacy') &&
+          request.resource.data == previous && replacement.score > previous.score;
+      }
+
+      allow get: if request.auth != null && supportedGame() &&
+        (scoreId == request.auth.uid || scoreId.matches('^' + request.auth.uid + '~[0-9a-f-]{36}$'));
+      allow create: if !resetting('ranking', gameId) && ((freshEntry() &&
+        (scoreId == request.auth.uid || scoreId == request.auth.uid + '~' + request.resource.data.runId)) ||
+        (validOwnedEntry() && preservesPreviousBest()));
+      allow update: if !resetting('ranking', gameId) && freshEntry() && scoreId == request.auth.uid &&
+        request.resource.data.score > resource.data.score;
+    }
+
+    function canManageArcade() {
+      return signedIn()
+        && get(/databases/$(database)/documents/arcadeAdmin/owner).data.uid == request.auth.uid
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.auth.token.email == 'itsuelatte@honeygame.firebaseapp.com';
+    }
+
+    match /arcadeAdmin/owner {
+      allow get: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+
+    match /gameLikes/{gameId} {
+      function knownGame() {
+        return gameId in [
+          'galaga', 'whackamole', 'snake', 'lotto', 'saju', 'pinball', 'colorbottles',
+          'minesweeper', 'zodiac-run', 'brick-breaker', 'card-memory', 'number-baseball',
+          'thread-puzzle', 'color-path', 'sudoku', 'one-stroke', 'blank-path', 'timing-stack', 'light-reflection', 'sweet-target', 'number-merge', 'tile-pairs', 'lights-maze', 'reaction-test', 'rps-streak', 'seven-seconds', 'driving', 'find-gorilla', 'archery', 'color-bubbles', 'daily-tarot'
+        ];
+      }
+      function voterId() {
+        let nickname = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname;
+        return 'id-' + nickname;
+      }
+      function votePath() {
+        let id = voterId();
+        return /databases/$(database)/documents/gameLikes/$(gameId)/gameIdVotes/$(id);
+      }
+      function validTotal(oldCount) {
+        let next = request.resource.data;
+        return knownGame() && next.keys().hasOnly(['count', 'changedBy', 'mode'])
+          && next.changedBy == request.auth.uid && next.count is int && next.count >= 0
+          && ((next.mode == 'admin' && canManageArcade()
+               && next.count == oldCount + 1)
+            || (next.mode == 'game-id'
+               && ((!exists(votePath()) && existsAfter(votePath()) && next.count == oldCount + 1)
+                 || (exists(votePath()) && !existsAfter(votePath()) && next.count == oldCount - 1))));
+      }
+      allow read: if signedIn();
+      allow create: if signedIn() && !resetting('likes', gameId) && validTotal(0);
+      allow update: if signedIn() && !resetting('likes', gameId) && validTotal(resource.data.count);
+      allow delete: if canManageArcade() && resetting('likes', gameId);
+      allow update: if canManageArcade() && request.resource.data.mode == 'cleanup'
+        && request.resource.data.keys().hasOnly(['count','mode','changedBy','cleanupId'])
+        && request.resource.data.changedBy == request.auth.uid
+        && request.resource.data.cleanupId is string
+        && exists(/databases/$(database)/documents/arcadeIdDeletions/$(request.resource.data.cleanupId))
+        && exists(/databases/$(database)/documents/gameLikes/$(gameId)/gameIdVotes/$(request.resource.data.cleanupId))
+        && !existsAfter(/databases/$(database)/documents/gameLikes/$(gameId)/gameIdVotes/$(request.resource.data.cleanupId))
+        && request.resource.data.count == resource.data.count - 1 && request.resource.data.count >= 0;
+
+      match /gameIdVotes/{id} {
+        function totalChanged(delta) {
+          let total = /databases/$(database)/documents/gameLikes/$(gameId);
+          let oldCount = exists(total) ? get(total).data.count : 0;
+          let next = getAfter(total).data;
+          return next.changedBy == request.auth.uid && next.mode == 'game-id'
+            && next.count == oldCount + delta;
+        }
+        allow get: if (signedIn() && id == voterId()) || canManageArcade();
+        allow delete: if canManageArcade() && exists(/databases/$(database)/documents/arcadeIdDeletions/$(id));
+        allow list, delete: if canManageArcade() && resetting('likes', gameId);
+        allow create: if signedIn() && !resetting('likes', gameId) && knownGame() && id == voterId() && !exists(/databases/$(database)/documents/arcadeIdDeletions/$(id)) && totalChanged(1)
+          && request.resource.data.keys().hasOnly(['liked']) && request.resource.data.liked == true;
+        allow delete: if signedIn() && !resetting('likes', gameId) && knownGame() && id == voterId() && totalChanged(-1);
+      }
+    }
+
+    match /gamePlayCounts/{gameId} {
+      function knownGame() {
+        return gameId in [
+          'galaga', 'whackamole', 'snake', 'lotto', 'saju', 'pinball', 'colorbottles',
+          'minesweeper', 'zodiac-run', 'brick-breaker', 'card-memory', 'number-baseball', 'thread-puzzle', 'color-path', 'sudoku', 'one-stroke', 'blank-path', 'timing-stack', 'light-reflection', 'sweet-target', 'number-merge', 'tile-pairs', 'lights-maze', 'reaction-test', 'rps-streak', 'seven-seconds', 'driving', 'find-gorilla', 'archery', 'color-bubbles', 'daily-tarot'
+        ];
+      }
+
+      function validCount() {
+        return request.auth != null
+          && knownGame()
+          && request.resource.data.keys().hasOnly(['plays'])
+          && request.resource.data.plays is int;
+      }
+
+      allow read: if request.auth != null;
+      allow create: if validCount() && request.resource.data.plays == 1;
+      allow update: if validCount() && request.resource.data.plays == resource.data.plays + 1;
+    }
+
+    match /consoleStats/{metric} {
+      function validCounter() {
+        return request.resource.data.keys().hasOnly(['count'])
+          && request.resource.data.count is int;
+      }
+
+      allow update: if canManageArcade() && metric == "registrationsV2" && validCounter()
+        && request.resource.data.count == resource.data.count - 1 && request.resource.data.count >= 0;
+
+      function canIncrement() {
+        let uid = request.auth.uid;
+        let registry = /databases/$(database)/documents/consoleGameIds/$(uid);
+        let profile = /databases/$(database)/documents/users/$(uid);
+        return metric in ['visitsV2', 'visitsV3'] || (metric == 'registrationsV2'
+          && existsAfter(registry) && existsAfter(profile)
+          && newGameId(registry, getAfter(profile).data.nickname));
+      }
+
+      allow get: if request.auth != null && metric in ['visitsV2', 'visitsV3', 'registrationsV2', 'legacyIds'];
+      allow create: if request.auth != null && validCounter() && canIncrement()
+        && request.resource.data.count == 1;
+      allow update: if request.auth != null && validCounter() && canIncrement()
+        && request.resource.data.count == resource.data.count + 1;
+    }
+
+    function newGameId(path, nickname) {
+      let before = exists(path) ? get(path).data.names : {};
+      let after = getAfter(path).data.names;
+      return after.diff(before).affectedKeys().hasOnly([nickname])
+        && after.diff(before).addedKeys().hasAll([nickname])
+        && (after[nickname] == true || after[nickname] == request.time);
+    }
+
+    match /consoleGameIds/{uid} {
+      function incrementsRegistrations() {
+        let total = /databases/$(database)/documents/consoleStats/registrationsV2;
+        return getAfter(total).data.count == (exists(total) ? get(total).data.count : 0) + 1;
+      }
+      allow read, update, delete: if canManageArcade();
+      allow get: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['names'])
+        && newGameId(/databases/$(database)/documents/consoleGameIds/$(uid),
+          getAfter(/databases/$(database)/documents/users/$(uid)).data.nickname)
+        && incrementsRegistrations();
+    }
+
+    match /supportRequests/{code} {
+      allow delete: if canManageArcade() && deletingGameId(resource.data.nickname);
+      allow read: if canManageArcade();
+      allow create: if request.auth != null
+        && code.matches('^SWEET-[0-9A-F]{12}$')
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'method', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nickname == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname
+        && request.resource.data.method == 'coffee'
+        && request.resource.data.status == 'pending'
+        && !deletingGameId(request.resource.data.nickname)
+        && request.resource.data.createdAt == request.time;
+      allow update: if canManageArcade()
+        && resource.data.status == 'pending' && !deletingGameId(resource.data.nickname)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'amount', 'original', 'reference', 'approvedAt'])
+        && request.resource.data.status == 'approved'
+        && request.resource.data.amount is int
+        && request.resource.data.amount >= 1
+        && request.resource.data.amount <= 1000000000
+        && request.resource.data.original is string
+        && request.resource.data.original.size() > 0
+        && request.resource.data.original.size() <= 80
+        && request.resource.data.reference.matches('^[A-Za-z0-9._-]{3,120}$')
+        && request.resource.data.approvedAt == request.time;
+    }
+
+    match /supportReceipts/{receipt} {
+      allow list, delete: if canManageArcade();
+      allow get: if canManageArcade();
+      allow create: if canManageArcade()
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code.matches('^SWEET-[0-9A-F]{12}$');
+    }
+
+    match /supportPlaques/{code} {
+      allow delete: if canManageArcade() && deletingGameId(resource.data.nickname);
+      function approvedSupport() {
+        let approved = getAfter(/databases/$(database)/documents/supportRequests/$(code)).data;
+        return approved.status == 'approved'
+          && request.resource.data.nickname == approved.nickname
+          && request.resource.data.amount is int
+          && request.resource.data.amount == approved.amount;
+      }
+      allow read: if true;
+      allow create: if canManageArcade()
+        && request.resource.data.keys().hasOnly(['nickname', 'amount', 'approvedAt'])
+        && request.resource.data.approvedAt == request.time
+        && approvedSupport();
+      allow update: if canManageArcade()
+        && !('amount' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['amount'])
+        && approvedSupport();
+    }
+    match /arcadeNotices/{noticeId} {
+      function validNotice() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['title', 'body', 'createdAt', 'updatedAt'])
+          && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+          && data.body is string && data.body.size() >= 1 && data.body.size() <= 8000
+          && data.createdAt is timestamp && data.updatedAt == request.time;
+      }
+      allow read: if true;
+      allow create: if canManageArcade() && validNotice()
+        && request.resource.data.createdAt == request.time;
+      allow update: if canManageArcade() && validNotice()
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if canManageArcade();
+    }
+
+    match /arcadeGameVisibility/{gameId} {
+      allow read: if true;
+      allow create, update: if canManageArcade()
+        && gameId.matches('^[a-z0-9][a-z0-9-]{0,63}$')
+        && ((gameId != 'home-category-order' && gameId != 'home-season-theme'
+          && request.resource.data.keys().hasOnly(['published'])
+          && request.resource.data.published is bool)
+        || (gameId == 'home-category-order'
+          && request.resource.data.keys().hasOnly(['order'])
+          && request.resource.data.order is list
+          && request.resource.data.order.size() == 6
+          && request.resource.data.order.toSet().hasOnly(['recommended','new','arcade','puzzle','draw','beta'])
+          && request.resource.data.order.toSet().size() == 6)
+        || (gameId == 'home-season-theme'
+          && request.resource.data.keys().hasOnly(['theme'])
+          && request.resource.data.theme in ['default','christmas']));
+    }
+
+    match /dailyTarot/{uid}/days/{day} {
+      allow list, delete: if canManageArcade();
+      function todayKst() {
+        let local = request.time + duration.value(9, 'h');
+        let month = local.month();
+        let date = local.day();
+        return string(local.year()) + '-' + (month < 10 ? '0' : '') + string(month)
+          + '-' + (date < 10 ? '0' : '') + string(date);
+      }
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid) && day == todayKst()
+        && request.resource.data.keys().hasOnly(['card', 'bonus', 'createdAt'])
+        && request.resource.data.card is int
+        && request.resource.data.card >= 0 && request.resource.data.card < 22
+        && request.resource.data.bonus == false
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(uid) && day == todayKst()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bonus'])
+        && request.resource.data.bonus == true;
+    }
+
+
+    function deletingGameId(nickname) {
+      let key = 'id-' + nickname;
+      return exists(/databases/$(database)/documents/arcadeIdDeletions/$(key));
+    }
+    match /arcadeIdDeletions/{id} {
+      allow read, delete: if canManageArcade();
+      allow create, update: if canManageArcade()
+        && request.resource.data.keys().hasOnly(['active']) && request.resource.data.active == true;
+    }
+
+    match /arcadeChallenges/{challengeId} {
+      function matchesRun(path, data) {
+        return exists(path) && get(path).data.runId == challengeId
+          && get(path).data.score == data.score && get(path).data.nickname == data.nickname
+          && get(path).data.updatedAt + duration.value(7, 'd') > request.time;
+      }
+      function ownsRecordedRun(data) {
+        let uid = request.auth.uid;
+        let runKey = uid + '~' + challengeId;
+        return matchesRun(/databases/$(database)/documents/games/$(data.game)/scores/$(uid), data)
+          || matchesRun(/databases/$(database)/documents/games/$(data.game)/scores/$(runKey), data);
+      }
+      function validChallengeParent(data) {
+        let parent = /databases/$(database)/documents/arcadeChallenges/$(data.parent);
+        return data.parent != challengeId && exists(parent) && get(parent).data.game == data.game
+          && get(parent).data.createdAt + duration.value(7, 'd') > request.time;
+      }
+      function validChallengeId(value) {
+        return value is string && value.matches('^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
+      }
+      allow get: if true;
+      allow list, delete: if canManageArcade();
+      allow create: if signedIn() && validChallengeId(challengeId)
+        && request.resource.data.keys().hasOnly(['game','nickname','score','parent','createdAt'])
+        && request.resource.data.keys().hasAll(['game','nickname','score','parent','createdAt'])
+        && request.resource.data.game in ['brick-breaker','whackamole','reaction-test']
+        && request.resource.data.score is int && request.resource.data.score > 0
+        && request.resource.data.nickname is string && !deletingGameId(request.resource.data.nickname)
+        && request.resource.data.createdAt == request.time
+        && ownsRecordedRun(request.resource.data)
+        && (request.resource.data.parent == '' ||
+          (validChallengeId(request.resource.data.parent) && validChallengeParent(request.resource.data)));
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
