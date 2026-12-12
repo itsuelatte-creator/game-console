@@ -2,7 +2,7 @@ import { rankSeconds, stageTimeText } from "../js/ranking-time.mjs";
 import { santaScoreStride } from "./season-arcade.js?v=santa-stage";
 import { penaltyStride } from "./penalty-kick.js";
 export const catalog = {
-  "penalty-kick": {"name":"축구 페널티킥","icon":"⚽","group":"arcade","description":"골대를 터치하거나 슬라이더로 방향과 높이를 정하세요. 속도, 직진볼·휘는 볼, 키커 위치를 조절할 수 있습니다. 제한 시간 안에 슛하고, 5번 중 3골 이상 넣으면 다음 단계로 넘어갑니다."},
+  "penalty-kick": {"name":"축구","icon":"⚽","group":"arcade","description":"골대를 터치하거나 슬라이더로 방향과 높이를 정하세요. 속도, 직진볼·휘는 볼, 키커 위치를 조절할 수 있습니다. 제한 시간 안에 슛하고, 5번 중 3골 이상 넣으면 다음 단계로 넘어갑니다."},
   "christmas-santa": {"name":"크리스마스 산타","icon":"🎅","group":"arcade","description":"루돌프가 끄는 썰매에서 산타를 내려보내 움직이는 굴뚝에 착지하세요. 제한 시간 안에 굴뚝에 세 번 들어가면 다음 단계로 넘어갑니다. 단계가 오를수록 시간은 줄고 굴뚝은 더 빠르고 좁아집니다."},
   "arcade-basketball": {"name":"농구","icon":"🏀","group":"arcade","description":"상하 조준을 먼저 고정한 뒤 좌우가 맞을 때 슛하세요. 오른쪽 아래 조준 패널을 보고 목표 점수를 채우세요. 1단계는 30초 동안 6점에 도전합니다. 금빛 3점 구간을 노리세요."},
   "archery": {"name":"양궁","icon":"🏹","group":"arcade","description":"상하 조준을 먼저 고정하고 좌우 조준을 고른 순간 발사하세요. 과녁은 1~10점이고, 10점을 연속으로 맞히면 보너스가 붙어요."},

@@ -3,7 +3,7 @@ import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=illustrated-se
 import { archery, colorBubbles } from "./aim-games.js?v=collision-guide";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js";
-import { catalog, miniScoreText } from "./catalog.mjs?v=santa-stage";
+import { catalog, miniScoreText } from "./catalog.mjs?v=soccer";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
