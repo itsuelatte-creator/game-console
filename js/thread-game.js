@@ -1,4 +1,4 @@
-import { createPuzzle, intersections, suggestedMove } from "./thread-puzzle.js?v=tension";
+import { createPuzzle, intersections } from "./thread-puzzle.js?v=tension";
 import { installGameNavigation } from "./arcade-uniform-nav.js?v=friend-share";
 
 import { threadStages as stages, threadTimeForStage, threadRankMinimum as stride, formatThreadStageScore as record, encodeThreadScore } from "./thread-score.mjs?v=tension";
@@ -8,9 +8,9 @@ const gameId = "thread-puzzle";
 const rankingGame = "thread-puzzle-season-2";
 const board = $("board"), ranking = $("ranking");
 const colors = ["#be6655","#378579","#be8d2c","#6e60a2","#3979aa","#ae547c","#617d42","#ad6631"];
-let stage=1, puzzle, pins, points, history, selected, pointer, marked, moves=0, cleared=false;
+let stage=1, puzzle, pins, points, selected, pointer, moves=0, cleared=false;
 let stageStart=null, completed=0, completedAt=0, advanceAt=null;
-let rankRequest=0, saving=false, hintsLeft=2;
+let rankRequest=0, saving=false;
 const pending=[];
 
 function svg(tag, attrs) {
@@ -40,7 +40,6 @@ function render(focus) {
     const group=svg("g",{transform:"translate("+x+" "+y+")","data-hole":hole,tabindex:0,role:"button",
       class:"hole "+(pin===selected&&pin>=0?"selected":""),
       "aria-label":pin<0?(hole+1)+"번 빈 구멍":(hole+1)+"번 구멍, "+(1+Math.floor(pin/2))+"번 실의 끝"});
-    if(marked&&(hole===marked.hole||pin===marked.pin))group.setAttribute("data-hint","");
     group.append(svg("circle",{class:"halo",r:15}),svg("circle",{r:15,fill:"transparent"}),
       svg("circle",{r:pin<0?6:10,class:"marker lift",fill:pin<0?"#623e2b":colors[Math.floor(pin/2)%colors.length]}));
     if(pin>=0) group.append(svg("circle",{cx:-2,cy:-3,r:2.5,fill:"#fff9e8",opacity:.67}));
@@ -50,14 +49,10 @@ function render(focus) {
   $("stage").textContent=stage+" / "+stages;
   $("moves").textContent=moves;
   $("crossings").textContent=intersections(pins,puzzle.holes).count;
-  $("undo").disabled=!history.length||cleared;
-  $("hint").disabled=cleared||hintsLeft===0;
-  $("hint").textContent="힌트 ("+hintsLeft+")";
-  $("reset").disabled=cleared;
   if(focus!==undefined&&!ranking.open)holes.children[focus]?.focus();
 }
-function openStage(resetClock = true) {
-  if (resetClock) stageStart=performance.now();
+function openStage() {
+  stageStart=performance.now();
   document.body.dataset.arcadePhase="playing";
   puzzle=createPuzzle(stage);pins=puzzle.pins.slice();
   points=Array.from({length:puzzle.holes},(_,index)=>{
@@ -67,8 +62,7 @@ function openStage(resetClock = true) {
     const x=Math.cos(angle)*rx,y=Math.sin(angle)*ry;
     return {x:220+x*Math.cos(rotation)-y*Math.sin(rotation),y:220+x*Math.sin(rotation)+y*Math.cos(rotation)};
   });
-  history=[];selected=-1;pointer=null;marked=null;moves=0;cleared=false;
-  $("tools").hidden=false;
+  selected=-1;pointer=null;moves=0;cleared=false;
   $("start").hidden=true;
   $("status").textContent="실 끝을 선택하거나 끌어서 빈 구멍에 놓으세요.";
   render();
@@ -76,8 +70,7 @@ function openStage(resetClock = true) {
 function move(pin,hole) {
   const now=performance.now();
   if(!canPlay(now)||pin<0||pins.includes(hole))return;
-  history.push(pins.slice());
-  pins[pin]=hole;moves++;selected=-1;marked=null;
+  pins[pin]=hole;moves++;selected=-1;
   const count=intersections(pins,puzzle.holes).count;
   cleared=count===0;
   if(cleared){
@@ -124,7 +117,6 @@ function selectHole(hole) {
   const pin=pins.indexOf(hole);
   if(pin>=0){
     selected=selected===pin?-1:pin;
-    marked=null;
     $("status").textContent=selected<0?"실 끝을 다시 고르세요.":"옮겨 놓을 빈 구멍을 고르세요.";
     render(hole);
   }else if(selected>=0) move(selected,hole);
@@ -163,23 +155,8 @@ board.addEventListener("keydown",event=>{
   if(event.key.startsWith("Arrow"))$("holes").children[(index+(event.key==="ArrowLeft"?-1:1)+puzzle.holes)%puzzle.holes].focus();
   else selectHole(index);
 });
-$("undo").onclick=()=>{
-  if(!canPlay()||!history.length)return;
-  pins=history.pop();moves++;selected=-1;marked=null;render();
-  $("status").textContent="이전 배치로 되돌렸어요. 되돌리기도 이동 1회로 계산돼요.";
-};
-$("hint").onclick=()=>{
-  if(!hintsLeft||!canPlay())return;
-  marked=suggestedMove(pins,puzzle,history);
-  if(!marked)return;
-  hintsLeft--;stageStart-=3000;
-  if(!canPlay())return;
-  selected=marked.pin;render(pins[selected]);
-  $("status").textContent="선택된 실 끝을 점선이 표시된 빈 구멍으로 옮겨 보세요.";
-};
-$("reset").onclick=()=>{if(canPlay())openStage(false);};
 $("start").onclick=()=>{
-  hintsLeft=2;stage=1;completed=0;completedAt=0;advanceAt=null;
+  stage=1;completed=0;completedAt=0;advanceAt=null;
   openStage();tick();
 };
 setInterval(tick,80);
