@@ -1,4 +1,4 @@
-#home-popup{width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:#1d1831;color:#fff5ff;border:1px solid #b78fe4;border-radius:20px;box-shadow:0 14px 55px #080514ad}
+#home-popup{position:fixed;inset:0;height:fit-content;margin:auto;box-sizing:border-box;width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:#1d1831;color:#fff5ff;border:1px solid #b78fe4;border-radius:20px;box-shadow:0 14px 55px #080514ad}
 #home-popup::backdrop{background:#100a21b8}
 #home-popup-title,#home-popup-body{overflow-wrap:anywhere}
 #home-popup-body{white-space:pre-wrap;line-height:1.6}
