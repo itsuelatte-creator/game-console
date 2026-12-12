@@ -1334,7 +1334,7 @@
   <script type="module">
     import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=dec07";
     import { isGameVisible, previewGameId } from "./js/game-visibility-policy.mjs";
-    import { watchGameVisibility, setGameVisibility, setCategoryOrder, categoryOrderKey, setHomeTheme, homeThemeKey } from "./js/game-visibility-store.js?v=home-theme";
+    import { watchGameVisibility, setGameVisibility, setCategoryOrder, categoryOrderKey, setHomeTheme, homeThemeKey, registerNewGame, newRegistrationTimeKey } from "./js/game-visibility-store.js?v=new-registration-order";
     import { markSupporter } from "./js/rank-card.js?v=medal-shine";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=friend-share";
     import { setupHomePopup } from "./js/home-popup.js";
@@ -1645,6 +1645,12 @@
     const newTiles = new Map();
     const newGameKey = id => "shelf-new-" + id;
     const isNewGame = id => publishedGames?.get(newGameKey(id)) === true;
+    function compareNewRegistration(a,b){
+      const first=publishedGames?.get(newRegistrationTimeKey(a));
+      const second=publishedGames?.get(newRegistrationTimeKey(b));
+      return (first?.seconds??0)-(second?.seconds??0)
+        || (first?.nanoseconds??0)-(second?.nanoseconds??0);
+    }
     function updateLikeCounter(counter,count) {
       counter.setAttribute("aria-label",translate("좋아요"));
       counter.textContent="♡ "+(count==null?"—":count>99?"99+":String(count));
@@ -1893,7 +1899,8 @@
       for(const category of ["arcade","puzzle","draw"])orderShelf(category,categoryOrder.filter(card=>card.category===category).map(card=>card.tile));
       const top=haveLikeCounts&&havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b)):[];
       orderShelf("recommended",top.map((card,index)=>copyShelfCard(card,featured,"recommended",index+1)));
-      const newGames = gameCards.filter(card => isNewGame(card.id));
+      const newGames = gameCards.filter(card => isNewGame(card.id))
+        .sort((a,b)=>compareNewRegistration(newGameKey(a.id),newGameKey(b.id)));
       orderShelf("new",newGames.map(card => copyShelfCard(card,newTiles,"new")));
       reconcileShelfLikes(featured,top);
       reconcileShelfLikes(newTiles,newGames);
@@ -2105,8 +2112,14 @@
         savingVisibility.add(id);
         toggle.disabled = true;
         try {
-          await setGameVisibility(id,next);
+          if(isNew&&next)await registerNewGame(id);
+          else await setGameVisibility(id,next);
           publishedGames?.set(id,next);
+          if(isNew&&!next)publishedGames?.delete(newRegistrationTimeKey(id));
+          if(isNew&&next&&publishedGames&&!publishedGames.has(newRegistrationTimeKey(id))){
+            // Place the item last until the listener receives the authoritative timestamp.
+            publishedGames.set(newRegistrationTimeKey(id),{seconds:Number.MAX_SAFE_INTEGER});
+          }
           applyVisibility();
           feedback.textContent = isNew
             ? (next ? "신규에 등록했어요." : "신규에서 해제했어요.")
@@ -2150,12 +2163,14 @@
       if (!savingVisibility.has(supportKey)) supportToggle.checked = showSupport;
       const available=[], registered=[];
       for (const [id, {toggle,isNew,label}] of visibilityControls) {
-        if(isNew)(publishedGames?.get(id) === true ? registered : available).push(label);
+        if(isNew)(publishedGames?.get(id) === true ? registered : available).push({id,label});
         if (savingVisibility.has(id)) continue;
         toggle.checked = isNew ? publishedGames?.get(id) === true : isGameVisible(id,publishedGames);
         toggle.disabled = !publishedGames;
       }
-      for(const [list,rows] of [[newList,available],[newRegistered,registered]]){
+      registered.sort((a,b)=>compareNewRegistration(a.id,b.id));
+      for(const [list,entries] of [[newList,available],[newRegistered,registered]]){
+        const rows=entries.map(({label})=>label);
         if(rows.some((row,index)=>row!==list.children[index]) || list.children.length!==rows.length)list.replaceChildren(...rows);
       }
       newEmpty.hidden=available.length>0;
