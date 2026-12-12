@@ -44,17 +44,33 @@ function goalPoint(x,y){
   return {x:GOAL_X+(x+1)*GOAL_W/2,y:GOAL_Y+(1-y)*GOAL_H};
 }
 
-function pathPoint(target,swerve,t){
+export function pathPoint(target,swerve,t){
   return {
     x:mix(SPOT.x,target.x,t)-Math.sin(t*Math.PI)*swerve*GOAL_W*.72,
     y:mix(SPOT.y,target.y,t)-Math.sin(t*Math.PI)*36
   };
 }
 
+export function bendPenaltyPath(swerve,dragX,t){
+  const scale=Math.sin(t*Math.PI)*GOAL_W*.72;
+  return scale>0 ? clamp(swerve-dragX/scale,-.32,.32) : swerve;
+}
+
+function nearestPathStep(target,swerve,point){
+  let nearest=null,distance=15;
+  for(let i=4;i<=16;i++){
+    const t=i/20, sample=pathPoint(target,swerve,t);
+    const gap=Math.hypot(sample.x-point.x,sample.y-point.y);
+    if(gap<distance){nearest=t;distance=gap;}
+  }
+  return nearest;
+}
+
 export function penaltyKick(ui){
   const canvas=ui.node("canvas","","penalty-canvas");
   canvas.width=WIDTH*2;canvas.height=HEIGHT*2;
-  canvas.setAttribute("aria-label","골대와 조준점, 키커와 골키퍼. 골대를 터치하거나 방향 슬라이더로 조준하세요.");
+  canvas.tabIndex=0;
+  canvas.setAttribute("aria-label","골대에서 조준 위치를 선택하고 점선을 좌우로 끌어 공을 휘게 하세요. 키보드는 방향키로 조준하고 Shift와 좌우 방향키로 구질을 바꿀 수 있습니다.");
   const ctx=canvas.getContext("2d");
   ctx.scale(2,2);
   ui.board.className="mini-board penalty-board";
@@ -68,7 +84,7 @@ export function penaltyKick(ui){
     const showValue=()=>{readout.textContent=range.value;};
     range.addEventListener("input",showValue,{signal:ui.signal});showValue();
     wrapper.append(ui.node("span",label),range,readout);
-    return {wrapper,range,showValue};
+    return {wrapper,range};
   }
   function select(label,choices){
     const wrapper=ui.node("label","","penalty-field penalty-select");
@@ -77,41 +93,69 @@ export function penaltyKick(ui){
     wrapper.append(ui.node("span",label),input);
     return {wrapper,input};
   }
-  const horizontal=slider("좌우",-100,100,0);
-  const vertical=slider("높이",0,100,48);
   const power=slider("속도",0,100,68);
-  const curve=select("구질",[[0,"직진볼"],[-1,"왼쪽으로 휘는 볼"],[1,"오른쪽으로 휘는 볼"]]);
   const stance=select("키커 위치",[[-1,"공 왼쪽 뒤"],[1,"공 오른쪽 뒤"]]);
-  const fields=[horizontal,vertical,power,curve,stance];
+  const fields=[power,stance];
   const options=ui.node("section","","penalty-options");
   options.setAttribute("aria-label","슛 조절");
   options.append(...fields.map(field=>field.wrapper));
   ui.board.append(options);
 
+  const aim={x:0,y:.48,swerve:0};
+  let drag=null;
   let stage=1,shots=0,stageGoals=0,totalGoals=0,deadline,last,shot=null,feedbackUntil=0,gameOver=false;
   const kick=ui.control("슛!",()=>{
     const now=performance.now();
     if(gameOver||shot||feedbackUntil||deadline===undefined||now>=deadline)return;
-    const direction={x:Number(horizontal.range.value)/100,y:Number(vertical.range.value)/100};
-    const input={...direction,power:Number(power.range.value),curve:Number(curve.input.value),stage};
-    shot={started:now,target:goalPoint(direction.x,direction.y),...resolvePenalty(input)};
+    const input={x:aim.x,y:aim.y,power:Number(power.range.value),curve:aim.swerve/.32,stage};
+    shot={started:now,target:goalPoint(aim.x,aim.y),...resolvePenalty(input)};
+    drag=null;
     ui.message("키커가 달려갑니다!");
   });
 
-  function adjust(clientX,clientY){
-    const bounds=canvas.getBoundingClientRect();
-    const x=(clientX-bounds.left)*WIDTH/bounds.width,y=(clientY-bounds.top)*HEIGHT/bounds.height;
-    horizontal.range.value=Math.round(clamp(((x-GOAL_X)/GOAL_W*2-1)*100,-100,100));
-    vertical.range.value=Math.round(clamp((1-(y-GOAL_Y)/GOAL_H)*100,0,100));
-    horizontal.showValue();vertical.showValue();
+  const canAim=()=>!shot&&!feedbackUntil&&!gameOver;
+  function pointAt(event){
+    const r=canvas.getBoundingClientRect();
+    return {x:(event.clientX-r.left)*WIDTH/r.width,y:(event.clientY-r.top)*HEIGHT/r.height};
+  }
+  function selectTarget(point){
+    aim.x=clamp((point.x-GOAL_X)*2/GOAL_W-1,-1,1);
+    aim.y=clamp(1-(point.y-GOAL_Y)/GOAL_H,0,1);
   }
   canvas.addEventListener("pointerdown",event=>{
-    if(shot||feedbackUntil||gameOver||!event.isPrimary||event.button!==0)return;
+    if(!canAim()||!event.isPrimary||event.button!==0)return;
+    const point=pointAt(event);
+    const inside=point.x>=GOAL_X&&point.x<=GOAL_X+GOAL_W&&point.y>=GOAL_Y&&point.y<=GOAL_Y+GOAL_H;
+    const step=nearestPathStep(goalPoint(aim.x,aim.y),aim.swerve,point);
+    if(!inside&&step===null)return;
     canvas.setPointerCapture(event.pointerId);
-    adjust(event.clientX,event.clientY);
+    drag={id:event.pointerId,x:point.x,swerve:aim.swerve,step,inside,bent:false};
+    if(inside&&step===null)selectTarget(point);
   },{signal:ui.signal});
   canvas.addEventListener("pointermove",event=>{
-    if(!shot&&!feedbackUntil&&canvas.hasPointerCapture(event.pointerId))adjust(event.clientX,event.clientY);
+    if(!canAim()||drag?.id!==event.pointerId)return;
+    const point=pointAt(event);
+    if(drag.step===null)selectTarget(point);
+    else if(drag.bent||Math.abs(point.x-drag.x)>=5){
+      drag.bent=true;
+      aim.swerve=bendPenaltyPath(drag.swerve,point.x-drag.x,drag.step);
+    }
+  },{signal:ui.signal});
+  canvas.addEventListener("pointerup",event=>{
+    if(canAim()&&drag?.id===event.pointerId&&drag.inside&&!drag.bent)selectTarget(pointAt(event));
+  },{signal:ui.signal});
+  for(const type of ["pointerup","pointercancel","lostpointercapture"]){
+    canvas.addEventListener(type,event=>{if(drag?.id===event.pointerId)drag=null;},{signal:ui.signal});
+  }
+  canvas.addEventListener("keydown",event=>{
+    if(!canAim()||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","0"].includes(event.key))return;
+    event.preventDefault();
+    if(event.key==="0")aim.swerve=0;
+    else if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+      const direction=event.key==="ArrowLeft"?-1:1;
+      if(event.shiftKey)aim.swerve=clamp(aim.swerve-direction*.05,-.32,.32);
+      else aim.x=clamp(aim.x+direction*.08,-1,1);
+    }else aim.y=clamp(aim.y+(event.key==="ArrowUp"?.08:-.08),0,1);
   },{signal:ui.signal});
 
   function registerAttempt(result,now){
@@ -122,41 +166,98 @@ export function penaltyKick(ui){
   }
 
   function person(x,y,scale,jersey,pose=0,lean=0){
-    ctx.save();ctx.translate(x,y);ctx.rotate(lean);ctx.scale(scale,scale);
+    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+    ctx.fillStyle="#101c2f72";ctx.beginPath();ctx.ellipse(0,18,16,4,0,0,Math.PI*2);ctx.fill();
+    ctx.rotate(lean);
     ctx.lineCap="round";ctx.lineWidth=7;ctx.strokeStyle="#f2b68f";
     ctx.beginPath();ctx.moveTo(-8,-20);ctx.lineTo(-17,-12-pose*5);ctx.moveTo(8,-20);ctx.lineTo(17,-13+pose*5);ctx.stroke();
     const shirt=ctx.createLinearGradient(-10,0,11,0);
     shirt.addColorStop(0,"#0e2149");shirt.addColorStop(.62,jersey);shirt.addColorStop(1,"#e4f6ff");
     ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(-10,-26,20,22,5);ctx.fill();
     ctx.strokeStyle="#1a2440";ctx.beginPath();ctx.moveTo(-5,-6);ctx.lineTo(-8-pose*12,15);ctx.moveTo(5,-6);ctx.lineTo(8+pose*12,15-pose*9);ctx.stroke();
-    ctx.fillStyle="#e9a681";ctx.beginPath();ctx.arc(0,-33,7,0,Math.PI*2);ctx.fill();
+    const skin=ctx.createRadialGradient(-2,-37,1,0,-33,9);
+    skin.addColorStop(0,"#ffe3bc");skin.addColorStop(1,"#a56650");
+    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(0,-33,8,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#20243a";ctx.beginPath();ctx.arc(0,-35,7,Math.PI,2*Math.PI);ctx.fill();
     ctx.restore();
   }
 
-  const grass=Array.from({length:9},(_,i)=>i%2?"#235653":"#1c474c");
+  const stadium=ui.node("canvas");
+  stadium.width=WIDTH*2;stadium.height=HEIGHT*2;
+  const scene=stadium.getContext("2d");
+  scene.scale(2,2);
+  function paintStadium(){
+    const sky=scene.createLinearGradient(0,0,0,185);
+    sky.addColorStop(0,"#0d1735");sky.addColorStop(1,"#415780");
+    scene.fillStyle=sky;scene.fillRect(0,0,WIDTH,HEIGHT);
+    for(let i=0;i<34;i++){
+      scene.globalAlpha=.25+(i%4)*.15;scene.fillStyle="#e4f6ff";
+      scene.fillRect((i*91+43)%WIDTH,(i*17)%39,i%8===0?2:1,1);
+    }
+    scene.globalAlpha=1;
+    for(let row=0;row<4;row++){
+      const y=50+row*29;
+      scene.strokeStyle=["#5b7794","#354864","#243a58","#1c334c"][row];
+      scene.lineWidth=17;
+      scene.beginPath();scene.ellipse(WIDTH/2,y,211,19,0,0,Math.PI);scene.stroke();
+      for(let i=0;i<185;i++){
+        const x=i*67%WIDTH;
+        const tier=y+Math.sqrt(1-((x-180)/211)**2)*19;
+        scene.fillStyle=["#d6ab7773","#b5dbf677","#776294a0","#080e2cf2"][i%4];
+        scene.fillRect(x,tier+(i%11)-5,1.25,2);
+      }
+    }
+    const grass=scene.createLinearGradient(0,151,0,HEIGHT);
+    grass.addColorStop(0,"#3a6a4a");grass.addColorStop(.57,"#508044");grass.addColorStop(1,"#203e30");
+    scene.fillStyle=grass;scene.fillRect(0,151,WIDTH,HEIGHT-151);
+    for(let i=-3;i<=3;i+=2){
+      scene.fillStyle="#c9e78826";scene.beginPath();
+      scene.moveTo(180+i*21,151);scene.lineTo(180+(i+1)*21,151);
+      scene.lineTo(180+(i+1)*88,HEIGHT);scene.lineTo(180+i*88,HEIGHT);scene.fill();
+    }
+    for(let i=0;i<1250;i++){
+      scene.fillStyle=i%2?"#d8f3a41b":"#132b2352";
+      scene.fillRect(i*73%WIDTH,152+i*57%(HEIGHT-152),i%3+1,1);
+    }
+    scene.lineWidth=2;scene.strokeStyle="#f4fff3ba";scene.beginPath();
+    scene.moveTo(0,171);scene.lineTo(WIDTH,171);
+    scene.moveTo(54,171);scene.lineTo(22,227);scene.lineTo(338,227);scene.lineTo(306,171);
+    scene.moveTo(0,270);scene.lineTo(WIDTH,270);
+    scene.stroke();
+    scene.beginPath();scene.ellipse(180,266,63,19,0,.15,Math.PI-.15);scene.stroke();
+    scene.fillStyle="#f0ffeeaa";scene.beginPath();scene.ellipse(180,239,6,2.4,0,0,Math.PI*2);scene.fill();
+
+    scene.fillStyle="#14294252";scene.fillRect(GOAL_X,GOAL_Y,GOAL_W,GOAL_H);
+    scene.lineWidth=.72;scene.strokeStyle="#e4efffb3";scene.beginPath();
+    for(let offset=0;offset<=GOAL_W;offset+=8){
+      scene.moveTo(GOAL_X+offset,GOAL_Y);
+      scene.lineTo(GOAL_X+7+offset*(GOAL_W-14)/GOAL_W,GOAL_Y+GOAL_H-10);
+    }
+    for(let offset=0;offset<=GOAL_H;offset+=7){
+      scene.moveTo(GOAL_X,GOAL_Y+offset);
+      scene.lineTo(GOAL_X+GOAL_W,GOAL_Y+offset);
+    }
+    scene.stroke();
+    scene.lineWidth=6;scene.strokeStyle="#9aafc9";scene.beginPath();
+    scene.moveTo(GOAL_X+7,GOAL_Y+GOAL_H-9);scene.lineTo(GOAL_X+7,GOAL_Y+6);
+    scene.lineTo(GOAL_X+GOAL_W-7,GOAL_Y+6);scene.lineTo(GOAL_X+GOAL_W-7,GOAL_Y+GOAL_H-9);scene.stroke();
+    scene.lineWidth=4;scene.strokeStyle="#f5f7ff";scene.beginPath();
+    scene.moveTo(GOAL_X,GOAL_Y+GOAL_H);scene.lineTo(GOAL_X,GOAL_Y);
+    scene.lineTo(GOAL_X+GOAL_W,GOAL_Y);scene.lineTo(GOAL_X+GOAL_W,GOAL_Y+GOAL_H);scene.stroke();
+    for(const x of [33,327]){
+      const light=scene.createRadialGradient(x,32,4,x,32,62);
+      light.addColorStop(0,"#c1edffa8");light.addColorStop(1,"#9be7ff00");
+      scene.fillStyle=light;scene.fillRect(x-62,0,124,95);
+      scene.save();scene.translate(x,32);scene.rotate(x<180?.24:-.24);
+      for(let j=0;j<3;j++)for(let k=0;k<5;k++){
+        scene.fillStyle="#eafaff";scene.beginPath();scene.arc((k-2)*6,(j-1)*6,1.9,0,Math.PI*2);scene.fill();
+      }
+      scene.restore();
+    }
+  }
+  paintStadium();
   function render(now){
-    const sky=ctx.createLinearGradient(0,0,0,HEIGHT);
-    sky.addColorStop(0,"#111934");sky.addColorStop(.46,"#445880");sky.addColorStop(.47,"#215759");sky.addColorStop(1,"#193c38");
-    ctx.fillStyle=sky;ctx.fillRect(0,0,WIDTH,HEIGHT);
-    for(let i=0;i<70;i++){
-      ctx.fillStyle=i%5?"#a7a8cf8a":"#ffe4aa";
-      ctx.fillRect(i*31%WIDTH,8+i*19%44,2,2);
-    }
-    for(let i=0;i<grass.length;i++){
-      const y=171+i*22;
-      ctx.fillStyle=grass[i];ctx.fillRect(0,y,WIDTH,22);
-    }
-    ctx.lineWidth=1.5;ctx.strokeStyle="#cbf6d89c";ctx.beginPath();ctx.moveTo(54,171);ctx.lineTo(19,252);ctx.lineTo(341,252);ctx.lineTo(306,171);ctx.stroke();
-    ctx.beginPath();ctx.ellipse(180,277,60,19,0,0,Math.PI*2);ctx.stroke();
-
-    ctx.fillStyle="#151d38c9";ctx.fillRect(GOAL_X,GOAL_Y,GOAL_W,GOAL_H);
-    ctx.lineWidth=.65;ctx.strokeStyle="#c6dcff90";ctx.beginPath();
-    for(let x=GOAL_X;x<=GOAL_X+GOAL_W;x+=14){ctx.moveTo(x,GOAL_Y);ctx.lineTo(x,GOAL_Y+GOAL_H);}
-    for(let y=GOAL_Y;y<=GOAL_Y+GOAL_H;y+=12){ctx.moveTo(GOAL_X,y);ctx.lineTo(GOAL_X+GOAL_W,y);}
-    ctx.stroke();
-    ctx.lineWidth=4;ctx.strokeStyle="#f5f7ff";ctx.beginPath();ctx.moveTo(GOAL_X,GOAL_Y+GOAL_H);ctx.lineTo(GOAL_X,GOAL_Y);ctx.lineTo(GOAL_X+GOAL_W,GOAL_Y);ctx.lineTo(GOAL_X+GOAL_W,GOAL_Y+GOAL_H);ctx.stroke();
-
+    ctx.drawImage(stadium,0,0,WIDTH,HEIGHT);
     const running=shot?clamp((now-shot.started)/390,0,1):0;
     const flightAge=shot?now-shot.started-390:0;
     const progress=shot?clamp(flightAge/shot.flight,0,1):0;
@@ -168,12 +269,21 @@ export function penaltyKick(ui){
     person(mix(SPOT.x+side*50,SPOT.x+side*12,running),mix(345,326,running),1.12,"#52d5f8",running<1?Math.sin(running*12)*.65:.75,side*running*.23);
 
     if(!shot&&!feedbackUntil){
-      const target=goalPoint(Number(horizontal.range.value)/100,Number(vertical.range.value)/100);
-      const bend=Number(curve.input.value)*.32;
+      const target=goalPoint(aim.x,aim.y);
+      const bend=aim.swerve;
+      ctx.save();ctx.shadowColor="#67ffee";ctx.shadowBlur=8;
       ctx.setLineDash([4,5]);ctx.strokeStyle="#a3fff1a8";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(SPOT.x,SPOT.y);
       for(let i=1;i<=18;i++){const point=pathPoint(target,bend,i/18);ctx.lineTo(point.x,point.y);}
       ctx.stroke();ctx.setLineDash([]);
       ctx.strokeStyle="#9cffee";ctx.beginPath();ctx.arc(target.x,target.y,10,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(target.x-15,target.y);ctx.lineTo(target.x-6,target.y);
+      ctx.moveTo(target.x+6,target.y);ctx.lineTo(target.x+15,target.y);
+      ctx.moveTo(target.x,target.y-15);ctx.lineTo(target.x,target.y-6);
+      ctx.moveTo(target.x,target.y+6);ctx.lineTo(target.x,target.y+15);ctx.stroke();
+      const grip=pathPoint(target,bend,.46);
+      ctx.beginPath();ctx.arc(grip.x,grip.y,5,0,Math.PI*2);ctx.fillStyle="#c8fff3";ctx.fill();
+      ctx.restore();
     }
 
     let ball=shot?pathPoint(shot.target,shot.swerve,progress):SPOT;
@@ -185,7 +295,7 @@ export function penaltyKick(ui){
     ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate(progress*15);ctx.fillStyle="#213350";ctx.fillRect(-radius*.26,-radius*.24,radius*.6,radius*.49);ctx.restore();
   }
 
-  ui.message("골대를 터치해 조준하거나 아래 슬라이더를 사용하세요.");
+  ui.message("골대를 눌러 조준하고, 점선을 좌우로 끌어 공을 휘게 하세요.");
   ui.loop(now=>{
     last=now;
     deadline??=last+penaltyDifficulty(stage).aimTime;
@@ -200,7 +310,7 @@ export function penaltyKick(ui){
           return;
         }
         stage++;shots=0;stageGoals=0;ui.message("단계 통과! 골키퍼가 더 빨라졌어요.");
-      }else ui.message("다음 슛을 조준하세요.");
+      }else ui.message("다음 슛을 조준하세요. 점선을 끌어 방향을 휠 수 있어요.");
       deadline=now+penaltyDifficulty(stage).aimTime;
     }
     const locked=Boolean(shot||feedbackUntil);

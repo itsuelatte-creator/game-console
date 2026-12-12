@@ -1,22 +1,43 @@
-.penalty-canvas{display:block;width:min(100%,330px);height:auto;margin:0 auto;border:1px solid #77b7e0;border-radius:15px;background:#182745;touch-action:none;cursor:crosshair}
-.penalty-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
-.penalty-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 7px;padding:5px 8px;background:#162648;border:1px solid #89a9df70;border-radius:8px;font-size:.78rem}
-.penalty-field span{grid-column:1/-1}
-.penalty-field input{width:100%;min-width:0;accent-color:#85ecda}
-.penalty-field output{min-width:2.55em;text-align:right;font-variant-numeric:tabular-nums}
-.penalty-select select{grid-column:1/-1;width:100%;min-width:0;min-height:34px;border:1px solid #89a9df80;border-radius:6px;background:#202d51;color:#faf5ff}
-body[data-game="penalty-kick"] #controls button{min-width:min(100%,210px);min-height:44px;border-radius:999px;background:linear-gradient(130deg,#8ef6dc,#a1c8ff);color:#162446}
-@media(max-height:690px){
- body[data-game="penalty-kick"] main:has(#play:not([hidden])){padding:5px 0}
- body[data-game="penalty-kick"] #play{padding:8px}
- .penalty-canvas{width:min(100%,220px)}
- body[data-game="penalty-kick"] #play-home{margin-bottom:4px}
- body[data-game="penalty-kick"] #play-title{margin-bottom:4px}
- body[data-game="penalty-kick"] #feedback{margin:4px 0;font-size:.81rem}
- body[data-game="penalty-kick"] #controls{margin:4px 0}
+body[data-game="penalty-kick"] #play{
+  background:radial-gradient(ellipse at top left,#452e66c0,transparent 64%),linear-gradient(150deg,#211b3e,#151934);
+  border-color:#9284bf;box-shadow:inset 0 1px #d9ceff56,0 14px 33px #090921a8;
+}
+body[data-game="penalty-kick"] #play-title{
+  color:#ffe1a0;font-size:clamp(1.35rem,5.5vw,1.9rem);font-weight:950;
+  text-shadow:0 2px #814e37,0 0 14px #ffbc715e;
+}
+body[data-game="penalty-kick"] #hud span{
+  border-color:#9ab2e5;background:linear-gradient(150deg,#594779,#273757 68%);
+  box-shadow:inset 0 0 0 2px #d4d4ff32,0 3px 0 #19203c;
+}
+body[data-game="penalty-kick"] #hud strong{color:#ffdf9f;text-shadow:0 0 10px #ffc58c50}
+.penalty-canvas{
+  display:block;width:min(100%,350px);height:auto;margin:0 auto;border:2px solid #9cb3dc;border-radius:15px;
+  background:#182745;touch-action:none;cursor:crosshair;box-shadow:0 0 0 1px #37426e,0 8px 18px #111024ad;
+}
+.penalty-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.penalty-field{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 7px;padding:6px 8px;
+  background:linear-gradient(145deg,#394369,#222a4d);border:1px solid #a0b2e28f;border-radius:10px;
+  font-size:.82rem;box-shadow:inset 0 1px #cae2fd45;
+}
+.penalty-field span{grid-column:1/-1;font-weight:800}
+.penalty-field input{width:100%;min-width:0;accent-color:#92f2e1}
+.penalty-field output{min-width:2.3em;text-align:right;font-variant-numeric:tabular-nums}
+.penalty-select select{
+  grid-column:1/-1;width:100%;min-width:0;min-height:34px;padding-inline:5px;
+  border:1px solid #a3b3dc;border-radius:7px;background:#2c385d;color:#faf5ff;
+}
+body[data-game="penalty-kick"] #controls button{
+  min-width:min(100%,215px);min-height:44px;border:2px solid #c8fff4;border-radius:14px;
+  background:linear-gradient(#b5ffe8,#50b9d3);color:#10324a;font-size:1.05rem;font-weight:950;
+  box-shadow:inset 0 0 0 3px #dcfff947,0 3px #366899,0 0 16px #62eaf69d;
 }
 @media(max-height:690px){
- .penalty-options{grid-template-columns:repeat(6,minmax(0,1fr))}
- .penalty-options .penalty-field{grid-column:span 2}
- .penalty-options .penalty-select{grid-column:span 3}
+  body[data-game="penalty-kick"] main:has(#play:not([hidden])){padding:5px 0}
+  body[data-game="penalty-kick"] #play{padding:8px}
+  .penalty-canvas{width:min(100%,272px,calc(100dvh - 312px))}
+  body[data-game="penalty-kick"] #play-home,body[data-game="penalty-kick"] #play-title{margin-bottom:4px}
+  body[data-game="penalty-kick"] #feedback{margin:4px 0;font-size:.81rem}
+  body[data-game="penalty-kick"] #controls{margin:4px 0}
 }
