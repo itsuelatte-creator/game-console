@@ -1,4 +1,6 @@
 export const shareGames = {
+  "christmas-santa":"크리스마스 산타",
+  "arcade-basketball":"농구",
   "archery":"양궁",
   "color-bubbles":"컬러구슬",
   "seven-seconds":"7초를 잡아라",

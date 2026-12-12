@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko"><head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W6P96PNF"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date());</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>농구 · 달콤한 오락실</title>
+<link rel="stylesheet" href="../js/game-theme.css?v=dec06"><link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><link rel="stylesheet" href="../mini/mini.css?v=controls">
+<script type="module" src="../js/locale.js?v=game-icons"></script><script type="module" src="../mini/shell.js?v=season-arcade"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=friend-share"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../mini/season-arcade.css"></head>
+<body data-game="arcade-basketball" data-arcade-theme="stars"><main>
+<nav id="play-home" hidden><a class="mini-button" href="../">홈</a></nav>
+<section id="intro" class="arcade-glass-intro mini-panel"><a class="arcade-back" href="../" aria-label="이전" title="이전"></a><div class="intro-icon" aria-hidden="true">🏀</div><h1>농구</h1><p>상하 조준을 먼저 고정한 뒤 좌우가 맞을 때 슛하세요. 단계마다 25초 안에 목표 점수를 채우면 다음 단계로 넘어갑니다. 금빛 3점 구간을 노리세요.</p>
+
+<div id="intro-actions" class="mini-actions"><button class="mini-button primary" id="start" type="button">게임하기</button><span id="intro-like"></span></div><p id="launch-status" role="status"></p><div id="rank-intro"></div></section>
+<section id="play" class="mini-panel" hidden><h2 id="play-title">농구</h2><div id="hud"></div><div id="board" class="mini-board"></div><p id="feedback" role="status"></p><div id="controls" class="mini-controls"></div></section>
+<dialog id="result" class="mini-panel glass-result" aria-labelledby="result-title"><h2 id="result-title">게임 종료</h2><dl class="glass-result-facts">
+ <div><dt>최종 기록</dt><dd id="finish-score">—</dd></div>
+ <div><dt>도달 단계</dt><dd id="finish-stage">—</dd></div>
+ <div><dt>달성 순위</dt><dd id="finish-rank">—</dd></div>
+ </dl><p id="result-text"></p><p id="placement"></p><p id="result-status" role="status"></p><div id="rank-result"></div>
+<p class="glass-result-personal" id="finish-personal"></p><div id="result-actions" class="mini-actions"><button class="mini-button primary" id="restart" type="button">재시작</button><span id="result-like"></span><a class="mini-button" href="../">홈</a></div></dialog>
+</main><script type="module" src="../js/record-play-entry.js?v=fast-console"></script></body></html>
