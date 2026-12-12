@@ -1071,6 +1071,7 @@
       </a>
 
       <a class="game-card" href="./christmas-santa/"><div class="thumb reference-game-icon" aria-hidden="true"><span class="game-reference-art santa-art"></span></div><div class="label"><span class="name">크리스마스 산타</span></div></a>
+      <a class="game-card" href="./penalty-kick/"><div class="thumb mini-game-thumb" aria-hidden="true">⚽</div><div class="label"><span class="name">축구 페널티킥</span></div></a>
       <a class="game-card" href="./arcade-basketball/"><div class="thumb reference-game-icon" aria-hidden="true"><span class="game-reference-art basketball-art"></span></div><div class="label"><span class="name">농구</span></div></a>
       <a class="game-card" href="./archery/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/archery-illustrated.png" alt="" loading="lazy" decoding="async"></div><div class="label"><span class="name">양궁</span></div></a>
       <a class="game-card" href="./color-bubbles/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/color-bubbles-illustrated.png" alt="" loading="lazy" decoding="async"></div><div class="label"><span class="name">컬러구슬</span></div></a>
@@ -1608,7 +1609,7 @@
     async function refreshLeaders(){
       const version=++leaderVersion;
       try{
-        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=stack-perfect");
+        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=penalty-kick");
         const cards=gameCards.filter(card=>!["lotto","saju","daily-tarot"].includes(card.id)&&canShowGame(card.id))
           .sort((a,b)=>titleOrder.compare(a.title,b.title));
         const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));
@@ -1638,7 +1639,7 @@
       }catch(error){console.warn("게임별 1위 목록을 불러오지 못했습니다.",error);}
     }
     const categories = {
-      arcade: new Set(["christmas-santa","arcade-basketball","galaga","whackamole","snake","pinball","zodiac-run","brick-breaker","timing-stack","sweet-target","reaction-test","rps-streak","seven-seconds","driving","archery"]),
+      arcade: new Set(["penalty-kick","christmas-santa","arcade-basketball","galaga","whackamole","snake","pinball","zodiac-run","brick-breaker","timing-stack","sweet-target","reaction-test","rps-streak","seven-seconds","driving","archery"]),
       draw: new Set(["lotto","saju","daily-tarot"])
     };
 

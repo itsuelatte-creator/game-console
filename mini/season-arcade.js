@@ -1,3 +1,5 @@
+import { santaBackdrop, santaCottage, santaSleigh, arcadeCabinet } from "./season-scene-art.js";
+
 const W=360, H=420;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -37,26 +39,12 @@ export function santaDrop(ui) {
   const button=ui.control("산타 내려보내기",drop);
   canvas.addEventListener("click",drop,{signal:ui.signal});
   function draw(now) {
-    const sky=ctx.createLinearGradient(0,0,0,H);
-    sky.addColorStop(0,"#0c1736");sky.addColorStop(.68,"#372450");sky.addColorStop(1,"#596789");
-    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-    for(let i=0;i<50;i++){
-      ctx.fillStyle=i%5?"#eef8ff98":"#fff0b6";
-      ctx.beginPath();ctx.arc((i*97)%W,(i*59+now*.025)%H,i%5?1.1:1.8,0,Math.PI*2);ctx.fill();
-    }
-    ctx.fillStyle="#e4eef9";ctx.fillRect(0,352,W,68);
-    const mouth=santaTuning(stage).mouth;
-    ctx.fillStyle="#462639";ctx.fillRect(roof-72,296,144,77);
-    ctx.fillStyle="#ede9f3";ctx.beginPath();ctx.moveTo(roof-87,298);ctx.lineTo(roof,241);ctx.lineTo(roof+87,298);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#914e55";ctx.fillRect(roof-mouth/2-4,249,mouth+8,44);
-    ctx.fillStyle="#120e27";ctx.fillRect(roof-mouth/2,247,mouth,9);
-    ctx.strokeStyle="#88fff5";ctx.strokeRect(roof-mouth/2,247,mouth,9);
-    ctx.fillStyle="#ffcf78";ctx.fillRect(roof-48,320,25,23);ctx.fillRect(roof+23,320,25,23);
-    ctx.fillStyle="#351d45";ctx.fillRect(roof-10,327,20,46);
-    ctx.setLineDash([4,5]);neonLine(ctx,fall?.x??sled,111,fall?.x??sled,247,"#bafaff80");ctx.setLineDash([]);
-    ctx.fillStyle="#d83253";ctx.beginPath();ctx.roundRect(sled-30,89,61,21,8);ctx.fill();
-    neonLine(ctx,sled+31,98,sled+48,89,"#ffde97");
-    ctx.font="31px system-ui";ctx.fillText("🦌",sled+42,104);
+    santaBackdrop(ctx,W,H,now);
+    santaCottage(ctx,roof,santaTuning(stage).mouth);
+    ctx.lineWidth=1.5;
+    ctx.setLineDash([5,5]);neonLine(ctx,fall?.x??sled,114,fall?.x??sled,247,"#fff0ad");
+    ctx.setLineDash([]);
+    santaSleigh(ctx,sled,now);
     const sx=fall?.x??sled,sy=fall?.y??91;
     if(santa.complete&&santa.naturalWidth)ctx.drawImage(santa,sx-15,sy-37,30,40);
     else ctx.fillText("🎅",sx-15,sy);
@@ -108,14 +96,9 @@ export function arcadeBasketball(ui) {
   const button=ui.control("상하 조준 고정",action);
   canvas.addEventListener("click",action,{signal:ui.signal});
   function draw(now,bonus){
-    const wall=ctx.createLinearGradient(0,0,0,H);
-    wall.addColorStop(0,bonus?"#4a2549":"#18254e");wall.addColorStop(1,"#261834");
-    ctx.fillStyle=wall;ctx.fillRect(0,0,W,H);
-    for(let y=25;y<H;y+=26)neonLine(ctx,0,y,W,y,"#b8a4ff22");
-    ctx.fillStyle="#5f3464";ctx.fillRect(0,335,W,85);
-    ctx.strokeStyle="#f4b5bd55";ctx.beginPath();ctx.ellipse(180,379,145,54,0,Math.PI,2*Math.PI);ctx.stroke();
+    arcadeCabinet(ctx,W,H,bonus);
     const hoop=hoopAt(now);
-    ctx.fillStyle=bonus?"#f8d58e":"#e9f0ff";ctx.fillRect(hoop-58,76,116,55);
+    ctx.fillStyle=bonus?"#f8d58e":"#e9f0ff";ctx.fillRect(hoop-49,79,98,52);
     ctx.strokeStyle="#a64a69";ctx.strokeRect(hoop-20,96,40,29);
     for(let i=-4;i<=4;i++)neonLine(ctx,hoop+i*7,134,hoop+i*4,168,"#f2e9ffa7");
     neonLine(ctx,hoop-16,168,hoop+16,168,"#f2e9ffa7");
@@ -159,7 +142,10 @@ export function arcadeBasketball(ui) {
     }
     button.disabled=Boolean(shot)||finished;
     button.textContent=phase==="vertical"?"상하 조준 고정":"좌우 맞춰 슛";
-    ui.hud(["단계",stage],["누적 점수",total+"점"],["단계 목표",round+" / "+basketTuning(stage).target],["남은 시간",Math.max(0,Math.ceil(25-(now-started)/1000))+"초"]);
+    ui.board.parentElement.classList.toggle("basketball-bonus",bonus);
+    const secondsLeft=Math.max(0,Math.ceil(25-(now-started)/1000));
+    ui.board.parentElement.classList.toggle("basketball-urgent",secondsLeft<=5);
+    ui.hud(["단계",stage],["누적 점수",total+"점"],["단계 목표",round+" / "+basketTuning(stage).target],["남은 시간",secondsLeft+"초"]);
     draw(now,bonus);
   });
 }

@@ -1,8 +1,9 @@
-import { santaDrop, arcadeBasketball } from "./season-arcade.js";
+import { penaltyKick } from "./penalty-kick.js";
+import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=winter-cabinet";
 import { archery, colorBubbles } from "./aim-games.js?v=collision-guide";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js";
-import { catalog, miniScoreText } from "./catalog.mjs?v=season-arcade";
+import { catalog, miniScoreText } from "./catalog.mjs?v=penalty-kick";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
@@ -32,7 +33,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=stack-perfect");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=penalty-kick");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
@@ -48,7 +49,7 @@ if(gameId!=="daily-tarot"){
 }
 import { optics } from "./optics.js";
 
-const executors={"christmas-santa":santaDrop,"arcade-basketball":arcadeBasketball,archery,"color-bubbles":colorBubbles,"seven-seconds":sevenSeconds,"driving":driving,"find-gorilla":findGorilla,"light-reflection":optics,"sweet-target":targetGame,"number-merge":merge,"tile-pairs":pairs,"lights-maze":mazeGame,"reaction-test":reaction,"rps-streak":rps};
+const executors={"penalty-kick":penaltyKick,"christmas-santa":santaDrop,"arcade-basketball":arcadeBasketball,archery,"color-bubbles":colorBubbles,"seven-seconds":sevenSeconds,"driving":driving,"find-gorilla":findGorilla,"light-reflection":optics,"sweet-target":targetGame,"number-merge":merge,"tile-pairs":pairs,"lights-maze":mazeGame,"reaction-test":reaction,"rps-streak":rps};
 async function start(){
   session?.abort();
   if(dialog.open)dialog.close();
