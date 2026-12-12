@@ -11,26 +11,33 @@ export function sevenSeconds(ui){
   const timer=ui.node('div',seconds(0),'focus-clock');
   const button=ui.node('button','시작','mini-button primary focus-action');
   ui.board.className='mini-board stopwatch-board';
-  ui.board.append(timer,button);
+  const history=ui.node("ol","","stopwatch-history");
+  history.setAttribute("aria-label","시도별 측정 시간");
+  ui.board.append(timer,button,history);
+  const records=[];
   let started=null, best=Infinity, bestTicks=0, attempts=0;
-  const update=()=>ui.hud(['기회',attempts+' / 3'],['최소 오차',best===Infinity?'—':seconds(best)]);
+  const update=()=>ui.hud(['기회',attempts+' / 3'],['직전 기록',records.length?seconds(records.at(-1)):'—']);
   function stop(at){
     if(started===null)return;
     const ticks=stopwatchTicks(at-started), error=Math.abs(stopwatchTarget-ticks);
     started=null;attempts++;
+    records.push(ticks);
+    history.append(ui.node('li',attempts+'회 · '+seconds(ticks)));
     if(error<best){best=error;bestTicks=ticks;}
     timer.textContent=seconds(ticks);button.textContent='다음 시도';
-    ui.message((ticks>=stopwatchLimit*10?'시간 초과 · ':'')+'오차 '+seconds(error));
+    ui.message((ticks>=stopwatchLimit*10?'시간 초과 · ':'')+'측정 시간 '+seconds(ticks));
     update();
-    if(attempts===3)ui.end(stopwatchScore(bestTicks),'최고 기록 '+seconds(bestTicks)+' · 오차 '+seconds(best));
+    if(attempts===3)ui.end(stopwatchScore(bestTicks),'최고 기록 '+seconds(bestTicks)+' · '+records.map((value,index)=>(index+1)+'회 '+seconds(value)).join(' / '));
   }
   button.onclick=()=>{
     const now=performance.now();
     if(started!==null){stop(now);return;}
-    started=now;timer.textContent='—.————';button.textContent='멈추기';
+    started=now;timer.textContent=seconds(0);button.textContent='멈추기';
     ui.message('7초라고 느껴지는 순간 멈추세요.');
   };
-  ui.loop(now=>{if(started!==null&&now-started>=stopwatchLimit)stop(now);});
+  ui.loop(now=>{if(started===null)return;
+    if(now-started>=stopwatchLimit)stop(now);
+    else timer.textContent=seconds(stopwatchTicks(now-started));});
   update();
 }
 
@@ -53,10 +60,20 @@ export function roadWave(previousSafe,stage,random=Math.random){
 export function driving(ui){
   const road=ui.node('div','','driving-road');
   const car=ui.node('div','','drive-car');
+  const landscape=ui.node('div','','drive-landscape');
+  landscape.setAttribute('aria-hidden','true');
+  for(const side of ['left','right']){
+    const verge=ui.node('div','','drive-verge '+side);
+    for(let i=0;i<5;i++){
+      const tree=ui.node('span','','drive-tree');
+      tree.style.setProperty('--tree-index',i);verge.append(tree);
+    }
+    landscape.append(verge);
+  }
   car.setAttribute('aria-label','내 자동차');
-  road.append(car);ui.board.className='mini-board driving-board';ui.board.append(road);
+  road.append(car);ui.board.className='mini-board driving-board';ui.board.append(landscape);landscape.append(road);
   let lane=1,safe=1,health=3,shield=false,slow=0,score=0,distance=0,stage=1;
-  let last,nextWave,active=[];
+  let last,nextWave,active=[],ending=false;
   function steer(target){
     lane=Math.min(2,Math.max(0,target));
     car.style.setProperty('--lane',lane);
@@ -79,18 +96,25 @@ export function driving(ui){
   function collect(type){
     if(type==='barrier'){
       if(shield){shield=false;ui.message('보호막이 충돌을 막았어요.');}
-      else{health--;ui.message('장애물과 충돌했어요.');}
+      else{
+        health--;
+        car.classList.remove('crashed');void car.offsetWidth;car.classList.add('crashed');
+        ui.message('장애물과 충돌했어요.');
+      }
     }else if(type==='shield'){shield=true;ui.message('보호막 · 충돌 한 번 방어');}
     else if(type==='slow'){slow=4000;ui.message('슬로우 · 4초 동안 감속');}
     else{score+=50;ui.message('코인 +50점');}
   }
   steer(lane);ui.message('차선을 바꿔 장애물을 피하세요.');
   ui.loop(now=>{
+    if(ending)return;
     last??=now;nextWave??=now+800;
     const dt=Math.min(50,Math.max(0,now-last));last=now;
-    const speed=slow>0?.64:1;
+    const speed=(slow>0?.64:1)*Math.min(2.3,1+(stage-1)*.13);
     slow=Math.max(0,slow-dt);
     distance+=dt*speed;
+    road.style.setProperty("--road-scroll",(distance/14)%44+"px");
+    landscape.style.setProperty("--scenery-scroll",(distance/11)%520);
     stage=1+Math.floor(distance/12000);
     const tuning=drivingDifficulty(stage);
     if(now>=nextWave){addWave();nextWave=now+tuning.interval/speed;}
@@ -100,7 +124,12 @@ export function driving(ui){
       if(obstacle.progress<1)continue;
       if(lane===obstacle.lane)collect(obstacle.type);
       obstacle.element.remove();
-      if(health===0){ui.end(Math.floor(distance/100)+score,stage+'단계 · '+Math.floor(distance/100)+'m 주행');return;}
+      if(health===0){
+        ending=true;
+        ui.hud(['단계',stage],['거리',Math.floor(distance/100)+'m'],['내구도','0 / 3']);
+        ui.later(570,()=>ui.end(Math.floor(distance/100)+score,stage+'단계 · '+Math.floor(distance/100)+'m 주행'));
+        return;
+      }
     }
     active=active.filter(item=>item.progress<1);
     ui.hud(['단계',stage],['거리',Math.floor(distance/100)+'m'],['내구도',health+' / 3'],['아이템',shield?'보호막':slow>0?'슬로우':'—']);
@@ -120,7 +149,9 @@ export function findGorilla(ui){
   function begin(){
     const round=gorillaRound(stage);
     ui.board.className='mini-board gorilla-board';
-    ui.board.style.setProperty('--columns',Math.ceil(Math.sqrt(round.count)));
+    let rows=Math.floor(Math.sqrt(round.count));
+    while(round.count%rows!==0)rows--;
+    ui.board.style.setProperty('--columns',round.count/rows);
     ui.board.replaceChildren();
     started=performance.now();deadline=started+round.seconds*1000;locked=false;
     tiles=Array.from({length:round.count},(_,index)=>{

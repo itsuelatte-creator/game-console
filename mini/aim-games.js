@@ -9,10 +9,9 @@ export const streakBonus = streak => Math.max(0,streak-1)*2;
 export function archery(ui){
   const target=ui.node('div','','archery-field');
   const lineX=ui.node('span','','archery-line x'),lineY=ui.node('span','','archery-line y');
-  const mark=ui.node('span','','archery-mark');
-  const action=ui.control('상하 조준 고정',release);
-  target.setAttribute('aria-hidden','true');
-  target.append(lineX,lineY,mark);
+  target.setAttribute('role','button');target.tabIndex=0;
+  target.setAttribute('aria-label','과녁을 눌러 상하 조준을 고정하세요.');
+  target.append(lineX,lineY);
   ui.board.className='mini-board archery-board';ui.board.append(target);
   let start=performance.now(), phase='vertical', x=0,y=0,lastY=0, total=0, arrows=0, streak=0, best=0;
   const stage=()=>Math.min(archeryStages,1+Math.floor(arrows/arrowsPerStage));
@@ -29,7 +28,7 @@ export function archery(ui){
     const now=performance.now();
     if(phase==='vertical'){
       lastY=tracks(now);y=lastY;x=0;phase='horizontal';start=now;
-      action.textContent='좌우 조준 · 발사';ui.message('좌우 조준선이 원하는 위치에 오면 발사하세요.');draw();
+      target.setAttribute('aria-label','과녁을 눌러 발사하세요.');ui.message('좌우 조준선을 맞추고 과녁을 다시 누르세요.');draw();
       return;
     }
     x=tracks(now);y=lastY;draw();
@@ -37,19 +36,26 @@ export function archery(ui){
     streak=points===10?streak+1:0;best=Math.max(best,streak);
     const bonus=streakBonus(streak);
     total+=points+bonus;arrows++;
-    phase='impact';action.disabled=true;
-    mark.style.left=position(x)+'%';mark.style.top=position(y)+'%';mark.classList.add('visible');
+    phase='impact';
+    if(points){
+      const mark=ui.node('span','','archery-mark visible');
+      mark.style.left=position(x)+'%';mark.style.top=position(y)+'%';
+      mark.setAttribute('aria-hidden','true');target.append(mark);
+    }
     ui.pulse(points===10?660:390);
     const feedback=points===0?'과녁 밖 · 0점':points+'점'+(bonus?' · 연속 보너스 +'+bonus:'');
     ui.message(feedback);hud();
     ui.later(520,()=>{
       if(arrows===arrowsPerStage*archeryStages){ui.end(total,'3단계 완료 · '+total+'점 · 최고 10점 연속 '+best+'회');return;}
-      mark.classList.remove('visible');phase='vertical';start=performance.now();x=0;y=0;
-      action.disabled=false;action.textContent='상하 조준 고정';
+      phase='vertical';start=performance.now();x=0;y=0;
+      target.setAttribute('aria-label','과녁을 눌러 상하 조준을 고정하세요.');
       ui.message(arrows%arrowsPerStage===0?'다음 단계 · 조준선이 더 빨라졌어요.':'다음 화살의 상하 위치를 맞추세요.');
     });
   }
   target.onclick=release;
+  target.onkeydown=event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!event.repeat)release();}
+  };
   ui.message('먼저 상하 조준선을 가운데에 맞추세요.');
   hud();draw();
   ui.loop(now=>{
@@ -99,10 +105,16 @@ export function colorBubbles(ui){
   const canvas=ui.node('canvas','','bubble-canvas');
   canvas.width=width;canvas.height=height;canvas.tabIndex=0;
   canvas.setAttribute('aria-label','컬러구슬 게임판. 좌우 방향키로 조준하고 스페이스바로 발사하세요.');
-  ui.board.className='mini-board bubble-board';ui.board.append(canvas);
+  const frame=ui.node('div','','bubble-frame');
+  const dragArea=ui.node('div','','bubble-drag-area');
+  dragArea.setAttribute('aria-hidden','true');
+  dragArea.style.height=(height-danger)/height*100+'%';
+  frame.append(canvas,dragArea);
+  ui.board.className='mini-board bubble-board';ui.board.append(frame);
   const ctx=canvas.getContext('2d');
   if(!ctx)throw Error('Canvas unavailable');
   const board=new Map();
+  let bursts=[];
   let top=0,offset=radius+4,stage=1,pops=0,score=0,combo=0,aim=0,current,next,projectile,last,dragging=null;
   const palette=()=>colors.slice(0,Math.min(6,4+Math.floor((stage-1)/2))).map((_,index)=>index);
   const randomColor=()=>pick(board.size?[...new Set([...board.values()].map(b=>b.color))]:palette());
@@ -129,23 +141,22 @@ export function colorBubbles(ui){
     projectile={x:width/2,y:shooterY,vx:Math.sin(aim),vy:-Math.cos(aim),color:current};
     ui.pulse(410);
   }
-  canvas.addEventListener('pointerdown',event=>{
+  dragArea.addEventListener('pointerdown',event=>{
     if(dragging!==null||!event.isPrimary||event.button!==0)return;
-    dragging=event.pointerId;setAim(event);canvas.setPointerCapture(event.pointerId);
+    dragging=event.pointerId;setAim(event);dragArea.setPointerCapture(event.pointerId);
   },{signal:ui.signal});
-  canvas.addEventListener('pointermove',event=>{if(event.pointerId===dragging)setAim(event);},{signal:ui.signal});
-  canvas.addEventListener('pointerup',event=>{
+  dragArea.addEventListener('pointermove',event=>{if(event.pointerId===dragging)setAim(event);},{signal:ui.signal});
+  dragArea.addEventListener('pointerup',event=>{
     if(dragging!==event.pointerId)return;
     dragging=null;setAim(event);fire();
   },{signal:ui.signal});
-  canvas.addEventListener('pointercancel',()=>{dragging=null;},{signal:ui.signal});
+  dragArea.addEventListener('pointercancel',()=>{dragging=null;},{signal:ui.signal});
   canvas.addEventListener('keydown',event=>{
     if(!['ArrowLeft','ArrowRight',' ','Enter'].includes(event.key))return;
     event.preventDefault();
     if(event.key===' '||event.key==='Enter')fire();
     else aim=Math.max(-1.18,Math.min(1.18,aim+(event.key==='ArrowLeft'?-.08:.08)));
   },{signal:ui.signal});
-  ui.control('발사',fire);
 
   function advance(ball,step){
     ball.x+=ball.vx*step;ball.y+=ball.vy*step;
@@ -174,7 +185,14 @@ export function colorBubbles(ui){
     const id=key(slot.row,slot.col);
     board.set(id,{...slot,color:projectile.color});
     projectile=null;
+    const before=new Map(board);
     const {popped,dropped}=resolveBubbles(board,id,top);
+    if(popped){
+      for(const [key,bubble] of before){
+        if(board.has(key))continue;
+        bursts.push({...center(bubble.row,bubble.col,offset),color:bubble.color,until:performance.now()+420});
+      }
+    }
     combo=popped?combo+1:0;
     score+=popped*10+dropped*20+Math.max(0,combo-1)*15;
     pops+=popped+dropped;
@@ -185,11 +203,13 @@ export function colorBubbles(ui){
     return true;
   }
   function ball(x,y,color){
-    ctx.fillStyle=colors[color];ctx.beginPath();ctx.arc(x,y,radius-1,0,Math.PI*2);ctx.fill();
+    const shine=ctx.createRadialGradient(x-5,y-7,1,x,y,radius+2);
+    shine.addColorStop(0,'#fff');shine.addColorStop(.3,colors[color]);shine.addColorStop(1,'#172039');
+    ctx.fillStyle=shine;ctx.beginPath();ctx.arc(x,y,radius-1,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#fff9';ctx.lineWidth=1.5;ctx.stroke();
     ctx.fillStyle='#142434';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyphs[color],x,y+1);
   }
-  function draw(){
+  function draw(now){
     ctx.fillStyle='#131e34';ctx.fillRect(0,0,width,height);
     ctx.setLineDash([6,5]);ctx.strokeStyle='#ff8298';ctx.beginPath();ctx.moveTo(0,danger);ctx.lineTo(width,danger);ctx.stroke();ctx.setLineDash([]);
     for(const bubble of board.values()){
@@ -207,8 +227,18 @@ export function colorBubbles(ui){
       ball(width/2,shooterY,current);
     }
     ball(width-24,shooterY,next);
+    bursts=bursts.filter(effect=>effect.until>now);
+    for(const effect of bursts){
+      const progress=1-(effect.until-now)/420;
+      ctx.save();ctx.globalAlpha=1-progress;ctx.fillStyle=colors[effect.color];
+      for(let i=0;i<7;i++){
+        const angle=i*Math.PI*2/7, radius=6+progress*28;
+        ctx.beginPath();ctx.arc(effect.x+Math.cos(angle)*radius,effect.y+Math.sin(angle)*radius,3*(1-progress)+1,0,Math.PI*2);ctx.fill();
+      }
+      ctx.restore();
+    }
   }
-  ui.message('조준해 발사하고 같은 색을 3개 이상 연결하세요.');
+  ui.message('붉은 점선 아래에서 드래그하고 놓으면 발사해요.');
   ui.loop(now=>{
     last??=now;
     const dt=Math.min(40,Math.max(0,now-last));last=now;
@@ -223,7 +253,7 @@ export function colorBubbles(ui){
       }
     }
     if([...board.values()].some(b=>center(b.row,b.col,offset).y+radius>=danger)){finish();return;}
-    draw();
+    draw(now);
     ui.hud(['단계',stage],['점수',score],['제거',pops],['연속',combo]);
   });
 }

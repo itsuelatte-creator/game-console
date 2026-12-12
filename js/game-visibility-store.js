@@ -4,7 +4,8 @@ import { collection, doc, getDocsFromServer, onSnapshot, setDoc } from "https://
 
 const name = "arcadeGameVisibility";
 export const categoryOrderKey = "home-category-order";
-const asMap = snapshot => new Map(snapshot.docs.map(entry => [entry.id, entry.id===categoryOrderKey?entry.data().order:entry.data().published]));
+export const homeThemeKey = "home-season-theme";
+const asMap = snapshot => new Map(snapshot.docs.map(entry => [entry.id, entry.id===categoryOrderKey?entry.data().order:entry.id===homeThemeKey?entry.data().theme:entry.data().published]));
 export function watchGameVisibility(onChange, onError) {
   return onSnapshot(collection(db, name), { includeMetadataChanges: true }, snapshot => {
     if (!snapshot.metadata.fromCache) onChange(asMap(snapshot));
@@ -21,4 +22,8 @@ export function setGameVisibility(id, published) {
 
 export function setCategoryOrder(order) {
   return setDoc(doc(adminDb, name, categoryOrderKey), { order });
+}
+
+export function setHomeTheme(theme) {
+  return setDoc(doc(adminDb, name, homeThemeKey), { theme });
 }

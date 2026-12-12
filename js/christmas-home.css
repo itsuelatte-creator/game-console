@@ -1,0 +1,69 @@
+/* All seasonal artwork stays on non-interactive decoration layers. */
+.wrap[data-home-theme="christmas"]{
+  --snow:#f4fbff;
+  --ice:#bdddf4;
+  --garland:
+    radial-gradient(circle at 8px 5px,#fff0a2 0 2px,#ffcb444d 3px,transparent 6px),
+    radial-gradient(circle at 25px 8px,#ff9ca6 0 2px,#fb606b65 3px,transparent 6px),
+    radial-gradient(circle at 42px 6px,#a4ffe1 0 2px,#6af5c666 3px,transparent 6px);
+}
+.christmas-decor{display:none;pointer-events:none;user-select:none}
+[data-home-theme="christmas"] .christmas-decor{display:block;position:absolute}
+[data-home-theme="christmas"] .console-brand{position:relative}
+[data-home-theme="christmas"] .console-toolbar,
+[data-home-theme="christmas"] .leader-marquee,
+[data-home-theme="christmas"] .shelf-heading{position:relative}
+[data-home-theme="christmas"] .console-toolbar .christmas-lights{
+  inset:100% 0 auto;height:10px;background:var(--garland);background-size:51px 10px;opacity:.82
+}
+[data-home-theme="christmas"] .christmas-hat,
+[data-home-theme="christmas"] .game-card :is(.reference-game-icon,.mini-game-thumb)::after{
+  width:clamp(17px,5vw,32px);aspect-ratio:1.22;
+  background:
+    radial-gradient(circle at 87% 23%,#fff 0 11%,transparent 13%),
+    radial-gradient(ellipse at 39% 84%,#f8fcff 0 34%,transparent 37%),
+    radial-gradient(ellipse at 49% 62%,#ee4d60 0 44%,#aa224e 46%,transparent 49%);
+  transform:rotate(17deg);filter:drop-shadow(0 2px 2px #21132d85)
+}
+[data-home-theme="christmas"] .christmas-hat{top:-43%;right:-3%}
+[data-home-theme="christmas"] .game-card :is(.reference-game-icon,.mini-game-thumb){isolation:isolate}
+[data-home-theme="christmas"] .game-tile:nth-child(3n+1) .game-card :is(.reference-game-icon,.mini-game-thumb)::after{
+  content:"";position:absolute;z-index:2;top:12%;right:12%;pointer-events:none
+}
+[data-home-theme="christmas"] .game-tile:nth-child(3n+2) .game-card :is(.reference-game-icon,.mini-game-thumb)::after{
+  content:"";position:absolute;z-index:2;top:36%;left:43%;pointer-events:none
+}
+[data-home-theme="christmas"] :is(.game-tile,.leader-marquee)::before{
+  content:"";position:absolute;z-index:4;inset:0 0 auto;height:8px;pointer-events:none;
+  background:radial-gradient(ellipse at 14% 26%,var(--snow) 0 23%,transparent 25%),
+    radial-gradient(ellipse at 78% 22%,var(--snow) 0 21%,transparent 23%),
+    linear-gradient(var(--snow),var(--ice) 52%,transparent 63%);
+  border-radius:11px 11px 44% 34%
+}
+[data-home-theme="christmas"] .shelf-heading{
+  box-shadow:inset 0 1px #cceaff47;
+}
+[data-home-theme="christmas"] .christmas-trim{
+  inset:0 1% auto 56%;height:14px;background:var(--garland);background-size:51px 10px;opacity:.64
+}
+[data-home-theme="christmas"] .christmas-character{line-height:1;font-size:clamp(14px,4vw,23px)}
+[data-home-theme="christmas"] .christmas-banner-santa{top:0;right:14%;z-index:5;transform:translateY(-55%)}
+[data-home-theme="christmas"] .christmas-reindeer{right:29%;top:0;transform:translateY(-35%);animation:christmas-walk 4s ease-in-out infinite alternate}
+[data-home-theme="christmas"] .christmas-climb{
+  top:15%;right:3%;z-index:3;display:grid;justify-items:center;
+  background:repeating-linear-gradient(transparent 0 4px,#c7945a 4px 6px) center/48% 100% no-repeat;
+  animation:christmas-climb 4s ease-in-out infinite alternate
+}
+[data-home-theme="christmas"] .christmas-peek{right:0;bottom:8%;z-index:3;transform:translateX(27%) rotate(-15deg)}
+[data-home-theme="christmas"] .christmas-gift{right:5px;bottom:2px;z-index:4;font-size:clamp(10px,3vw,16px)}
+[data-home-theme="christmas"] .christmas-holly{
+  width:16px;height:13px;left:4px;bottom:3px;z-index:4;
+  background:radial-gradient(circle at 49% 50%,#e84d70 0 16%,transparent 19%),
+    radial-gradient(ellipse at 21% 27%,#75dcaf 0 25%,transparent 29%),
+    radial-gradient(ellipse at 78% 72%,#398f66 0 31%,transparent 34%)
+}
+@keyframes christmas-walk{to{transform:translate(-9px,-35%) rotate(-7deg)}}
+@keyframes christmas-climb{to{transform:translateY(14px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){
+  [data-home-theme="christmas"] .christmas-character{animation:none}
+}

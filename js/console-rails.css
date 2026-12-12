@@ -156,14 +156,14 @@ main.wrap{padding-top:max(24px,calc(env(safe-area-inset-top) + 14px))}
 [data-shelf="arcade"]{--heading-icon:url("../assets/console-pad.svg")}
 [data-shelf="puzzle"]{--heading-icon:url("../assets/console-puzzle.svg")}
 [data-shelf="draw"]{--heading-icon:url("../assets/console-star.svg")}
-.arcade-shelf .shelf-strip>.game-tile{--card-ratio:1.02;flex-basis:clamp(108px,30.3vw,192px);aspect-ratio:auto;display:grid;grid-template-rows:auto;min-height:0;border:1px solid #6d5b8c;background:linear-gradient(150deg,#161c38,#090e22 58%);box-shadow:inset 0 0 7px #c5a9ff38,0 5px 13px #05051477}
-.arcade-shelf .game-tile>.game-card{position:relative;display:grid;grid-template-rows:auto minmax(36px,auto) 30px auto;justify-items:center;border-radius:inherit;color:#fff7ff}
-.arcade-shelf .game-card .reference-game-icon{position:relative;inset:auto;width:100%;aspect-ratio:1;overflow:hidden;border-radius:inherit;border-bottom:1px solid #6d5b8c58;background:radial-gradient(ellipse at center,#231946,#090d22 75%)}
+.arcade-shelf .shelf-strip>.game-tile{--card-ratio:1.02;flex-basis:clamp(108px,30.3vw,192px);aspect-ratio:auto;display:grid;grid-template-rows:auto;min-height:0;--play-button-height:32px;--play-row-height:47px;border:1px solid #6d5b8c;background:linear-gradient(150deg,#161c38,#090e22 58%);box-shadow:inset 0 0 7px #c5a9ff38,0 5px 13px #05051477}
+.arcade-shelf .game-tile>.game-card{position:relative;display:grid;grid-template-rows:auto minmax(36px,auto) 30px var(--play-row-height);justify-items:center;border-radius:inherit;color:#fff7ff}
+.arcade-shelf .game-card :is(.reference-game-icon,.mini-game-thumb){position:relative;inset:auto;width:100%;margin:0;padding:0;aspect-ratio:1;overflow:hidden;border-radius:inherit;border-bottom:1px solid #6d5b8c58;background:radial-gradient(ellipse at center,#231946,#090d22 75%)}
 .arcade-shelf .game-card .reference-game-icon img{position:static;width:100%;height:100%;transform:none;object-fit:contain}
 .arcade-shelf .game-card .label{position:static;min-height:0;width:100%;padding:5px 3px 0;align-items:center;background:none}
 .arcade-shelf .game-card .label .name{font-size:clamp(12px,3.2vw,18px);font-weight:850}
-.arcade-shelf .console-play{grid-row:4;display:grid;place-items:center;width:70%;min-height:32px;margin:5px auto 10px;border:1px solid #d696ff;border-radius:10px;background:linear-gradient(165deg,#2b1a4a,#100e27);box-shadow:inset 0 0 7px #a374e757,0 0 9px #b16afa55;font-size:clamp(12px,3.2vw,17px);font-weight:750}
-.arcade-shelf .game-tile > :is(.arcade-like,.game-like-count){bottom:46px;inset-inline:calc(50% - 32px);min-height:30px;align-items:center}
+.arcade-shelf .console-play{grid-row:4;display:grid;place-items:center;width:70%;height:var(--play-button-height);min-height:0;margin:5px auto 10px;border:1px solid #d696ff;border-radius:10px;background:linear-gradient(165deg,#2b1a4a,#100e27);box-shadow:inset 0 0 7px #a374e757,0 0 9px #b16afa55;font-size:clamp(12px,3.2vw,17px);font-weight:750}
+.arcade-shelf .game-tile > :is(.arcade-like,.game-like-count){bottom:var(--play-row-height);inset-inline:calc(50% - 32px);height:30px;min-height:0;align-items:center}
 
 
 .console-toolbar .console-brand{font-size:clamp(15px,4.45vw,50px);filter:none}

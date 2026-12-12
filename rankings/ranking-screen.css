@@ -230,3 +230,10 @@ body.ranking-screen[data-arcade-theme]{
 .podium-step{min-height:calc(42px + var(--height))}
 .podium-share{width:62%;height:5px;accent-color:var(--glow)}
 .podium-percent{font-size:.67rem;color:var(--metal);font-variant-numeric:tabular-nums}
+
+.ranking-screen #panel .arcade-rank-card:has(.silver-medal){
+  border-color:#c4d4e6;
+  background:linear-gradient(125deg,#536276,#343f55 55%,#242c42);
+  box-shadow:inset 0 0 10px #e1efff2e;
+}
+.ranking-screen #panel .arcade-rank-card:has(.silver-medal) .arcade-rank-place{color:#e5efff}

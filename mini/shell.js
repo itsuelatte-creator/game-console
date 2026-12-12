@@ -1,5 +1,5 @@
-import { archery, colorBubbles } from "./aim-games.js";
-import { sevenSeconds, driving, findGorilla } from "./new-games.js";
+import { archery, colorBubbles } from "./aim-games.js?v=controls";
+import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=controls";
 import { mountChallengeShare } from "../challenge/share.js";
 import { catalog, miniScoreText } from "./catalog.mjs?v=puzzle-renewal";
 import { pairs, merge } from "./puzzles.js?v=optics";
@@ -135,7 +135,7 @@ function showResult(score,text,id=crypto.randomUUID()){
   run={ score,text,id,game:rankingId };
   el("result-text").textContent=text;
   const scoreParts=miniScoreText(rankingId,score).split(" · ");
-  el("finish-score").textContent=rankingId===mazeSeasonRanking ? (scoreParts[1] ?? "—") : scoreParts[0];
+  el("finish-score").textContent=gameId==="seven-seconds"?(text.match(/^최고 기록 ([0-9.]+초)/)?.[1]??"—"):rankingId===mazeSeasonRanking ? (scoreParts[1] ?? "—") : scoreParts[0];
   const stage=text.match(/(?:라운드|단계)\s*(\d+)|([\d,]+)단계/);
   el("finish-stage").textContent=stage ? (stage[1] ?? stage[2])+"단계" : "—";
   el("finish-rank").textContent="—";
