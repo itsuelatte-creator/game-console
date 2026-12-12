@@ -1,9 +1,9 @@
-import { penaltyKick } from "./penalty-kick.js";
+import { penaltyKick } from "./penalty-kick.js?v=direct-aim";
 import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=illustrated-season";
 import { archery, colorBubbles } from "./aim-games.js?v=collision-guide";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js";
-import { catalog, miniScoreText } from "./catalog.mjs?v=soccer";
+import { catalog, miniScoreText } from "./catalog.mjs?v=soccer-direct-aim";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
