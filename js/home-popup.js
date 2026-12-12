@@ -102,7 +102,7 @@ export function setupHomePopup({games, isPlayable, canManage}) {
       play.hidden = !focusTarget;
       return;
     }
-    if (!state?.active || hiddenByVisitor(popup.id) || document.querySelector("dialog[open]")) return;
+    if (!state?.active || hiddenByVisitor(popup.id) || document.querySelector("dialog[open], #startup-splash:not([hidden])")) return;
 
     const game = games.find(({id})=>id===popup.gameId && isPlayable(id));
     displayed = popup;
@@ -130,6 +130,7 @@ export function setupHomePopup({games, isPlayable, canManage}) {
     if (isPlayable(displayed.gameId)) focusTarget?.click();
   });
   document.addEventListener("close", refresh, true);
+  document.addEventListener("arcade:splash-closed", refresh);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
 
   onSnapshot(doc(db, "arcadeHomePopup", "current"), {includeMetadataChanges:true}, snapshot=>{
