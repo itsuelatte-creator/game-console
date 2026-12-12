@@ -1,5 +1,5 @@
 import { mountChallengeShare } from "../challenge/share.js";
-import { BASE_Y, HEIGHT, ROW, WIDTH, newStack, advanceStack, placeBlock, encodeStackScore, formatStackScore } from "./stack-model.mjs";
+import { BASE_Y, HEIGHT, ROW, WIDTH, newStack, advanceStack, placeBlock, encodeStackScore, formatStackScore } from "./stack-model.mjs?v=perfect-total";
 
 const game = "timing-stack";
 const el = id => document.getElementById(id);
@@ -7,7 +7,7 @@ const canvas = el("stack-canvas"), ctx = canvas.getContext("2d");
 const board = el("board"), result = el("result");
 let rankingModule;
 function rankingAPI() {
-  rankingModule ??= import("../js/arcade-ranking-panel.js?v=guest-console").catch(error => {
+  rankingModule ??= import("../js/arcade-ranking-panel.js?v=stack-perfect").catch(error => {
     rankingModule = undefined;
     throw error;
   });
@@ -139,7 +139,7 @@ function kickFrame() {
 function updateHud() {
   el("layers").textContent=state.layers;
   el("combo").textContent=state.combo;
-  el("best-combo").textContent=state.bestCombo;
+  el("perfect-count").textContent=state.perfects;
 }
 function tone(frequency, duration = .13, type = "sine") {
   if(!audio || audio.state!=="running") return;
@@ -189,7 +189,12 @@ function drop() {
   }
   if(outcome.type==="perfect") {
     flash=1;
-    el("feedback").textContent=outcome.recovered ? "너비 회복 · 퍼펙트 ×"+state.combo : "퍼펙트 ×"+state.combo;
+    const badge=el("feedback");
+    badge.textContent="PERFECT!";
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      for(const animation of badge.getAnimations())animation.cancel();
+      badge.animate([{opacity:0,transform:"scale(.72)"},{opacity:1,transform:"scale(1.16)",offset:.35},{opacity:1,transform:"scale(1)"}],{duration:300});
+    }
     feedbackUntil=performance.now()+700;
     tone(440*2**(Math.min(state.combo,16)/12),.18);
   } else {
@@ -211,14 +216,14 @@ window.addEventListener("keydown", event=>{
 
 function showResult() {
   mode="result";
-  run={ id:crypto.randomUUID(), layers:state.layers, combo:state.bestCombo };
+  run={ id:crypto.randomUUID(), layers:state.layers, perfects:state.perfects };
   el("end-layers").textContent=run.layers;
-  el("end-combo").textContent=run.combo;
+  el("end-perfect-count").textContent=run.perfects;
   el("end-rank").textContent="—";
   el("end-personal").textContent="";
   el("save-status").textContent="";
-  mountChallengeShare(el("end-actions"),"timing-stack",{record:()=>el("end-layers").textContent});
   result.showModal();
+  mountChallengeShare(el("end-actions"),"timing-stack",{record:()=>formatStackScore(encodeStackScore(run.layers,run.perfects))});
   if(run.layers>0) void commit(run);
   else { void refreshRanking("end-ranking"); void showPersonal(run); }
 }
@@ -228,7 +233,7 @@ result.addEventListener("cancel", event=>{
 });
 
 async function commit(entry) {
-  const score=encodeStackScore(entry.layers,entry.combo);
+  const score=encodeStackScore(entry.layers,entry.perfects);
   entry.score=score;
   el("save-status").textContent="기록을 저장하고 있어요.";
   try {

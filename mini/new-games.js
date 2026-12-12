@@ -91,7 +91,13 @@ export function driving(ui){
     lane=Math.min(2,Math.max(0,target));
     car.style.setProperty('--lane',lane);position(car,lane,.79);
   }
-  ui.control('왼쪽 차선',()=>steer(lane-1));ui.control('오른쪽 차선',()=>steer(lane+1));
+  for(const [label,step] of [['왼쪽 차선',-1],['오른쪽 차선',1]]){
+    const move=()=>steer(lane+step);
+    const button=ui.control(label,event=>{if(!event.detail)move();});
+    button.addEventListener('pointerdown',event=>{
+      if(event.isPrimary&&event.button===0)move();
+    },{signal:ui.signal});
+  }
   ui.directions(direction=>{if(direction==='left'||direction==='right')steer(lane+(direction==='left'?-1:1));});
   road.onclick=event=>{
     const rect=road.getBoundingClientRect();

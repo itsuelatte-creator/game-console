@@ -1,0 +1,15 @@
+.season-arcade-canvas{
+  display:block;width:min(100%,calc((100dvh - 245px)*.857));
+  min-width:min(100%,210px);height:auto;margin:auto;
+  border:1px solid #a8a0e1;border-radius:15px;cursor:pointer;
+  box-shadow:0 0 18px #af79f756;touch-action:manipulation;
+}
+body:is([data-game="christmas-santa"],[data-game="arcade-basketball"]) #controls button{
+  min-width:min(100%,210px);min-height:46px;border-radius:999px;
+  background:linear-gradient(135deg,#ffdc8d,#ffafbd);color:#321738;border-color:#fff0cf;
+}
+body:is([data-game="christmas-santa"],[data-game="arcade-basketball"]) main:has(#play:not([hidden])){padding:6px 0 8px}
+body:is([data-game="christmas-santa"],[data-game="arcade-basketball"]) #play{padding:clamp(7px,2.4vw,13px)}
+body:is([data-game="christmas-santa"],[data-game="arcade-basketball"]) #play-home{margin-bottom:4px}
+body:is([data-game="christmas-santa"],[data-game="arcade-basketball"]) #feedback{margin:4px 0;font-size:.81rem}
+body:is([data-game="christmas-santa"],[data-game="arcade-basketball"]) #controls{margin:5px 0 1px}

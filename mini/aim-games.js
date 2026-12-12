@@ -97,6 +97,34 @@ export function archery(ui){
 }
 
 const width=360,height=476,radius=16,line=Math.sqrt(3)*radius, shooterY=448,danger=415;
+const collisionRadius=radius*1.96;
+
+export function bubbleGuide(angle, bubbles) {
+  let x=width/2,y=shooterY,vx=Math.sin(angle);
+  const vy=-Math.cos(angle), points=[{x,y}];
+  while(y>radius){
+    const wall=vx<0?radius:width-radius;
+    const toCeiling=(radius-y)/vy;
+    const toWall=vx===0?Infinity:(wall-x)/vx;
+    const segment=Math.min(toWall,toCeiling);
+    let closest=segment, blocked=false;
+    for(const bubble of bubbles){
+      const dx=bubble.x-x,dy=bubble.y-y;
+      const projection=dx*vx+dy*vy;
+      const discriminant=collisionRadius**2-(dx*dx+dy*dy-projection**2);
+      if(discriminant<0)continue;
+      const edge=Math.sqrt(discriminant);
+      if(projection+edge<0)continue;
+      const hit=Math.max(0,projection-edge);
+      if(hit<=closest){closest=hit;blocked=true;}
+    }
+    x+=vx*closest;y+=vy*closest;
+    points.push({x,y});
+    if(blocked||toCeiling<=toWall)break;
+    x=wall;vx=-vx;
+  }
+  return points;
+}
 const colors=['#ff7496','#75dbff','#ffd56c','#80ec9a','#bc92ff','#ff9b68'];
 const glyphs=['●','◆','▲','■','✦','✚'];
 const key=(row,col)=>row+':'+col;
@@ -196,7 +224,7 @@ export function colorBubbles(ui){
     if(ball.x>wall){ball.x=2*wall-ball.x;ball.vx=-Math.abs(ball.vx);}
     for(const bubble of board.values()){
       const point=center(bubble.row,bubble.col,offset);
-      if(Math.hypot(point.x-ball.x,point.y-ball.y)<radius*1.96)return bubble;
+      if(Math.hypot(point.x-ball.x,point.y-ball.y)<collisionRadius)return bubble;
     }
     return ball.y<=center(top,0,offset).y?true:null;
   }
@@ -269,22 +297,12 @@ export function colorBubbles(ui){
       ball(projectile.x,projectile.y,projectile.color);
     }
     else{
-      const guide={x:width/2,y:shooterY,vx:Math.sin(aim),vy:-Math.cos(aim)};
+      const obstacles=Array.from(board.values(),({row,col})=>center(row,col,offset));
+      const [start,...path]=bubbleGuide(aim,obstacles);
       ctx.save();
       ctx.strokeStyle='#ffe3a0';ctx.lineWidth=2;ctx.lineCap='round';ctx.setLineDash([5,7]);
-      ctx.beginPath();ctx.moveTo(guide.x,guide.y);
-      const ceiling=radius;
-      while(guide.y>ceiling){
-        const wall=guide.vx<0?radius:width-radius;
-        const toCeiling=(ceiling-guide.y)/guide.vy;
-        const toWall=guide.vx===0?Infinity:(wall-guide.x)/guide.vx;
-        const step=Math.min(toWall,toCeiling);
-        guide.x+=guide.vx*step;
-        guide.y+=guide.vy*step;
-        ctx.lineTo(guide.x,guide.y);
-        if(toCeiling<=toWall)break;
-        guide.x=wall;guide.vx=-guide.vx;
-      }
+      ctx.beginPath();ctx.moveTo(start.x,start.y);
+      for(const point of path)ctx.lineTo(point.x,point.y);
       ctx.stroke();ctx.restore();
       ball(width/2,shooterY,current);
     }
