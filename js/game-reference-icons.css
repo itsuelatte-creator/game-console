@@ -8,3 +8,7 @@
 .intro-icon>.game-reference-art{
   width:clamp(84px,22vw,136px);margin:0 auto;border-radius:18px;
 }
+.game-reference-art.soccer-art{
+  background-image:url("../assets/game-icons/soccer-reference.png");
+  background-size:118.86% 178.29%;background-position:33.33% 14.05%;
+}
