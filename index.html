@@ -1552,7 +1552,7 @@
 
     const visibilityStatus = document.querySelector("#visibility-status");
     const canPreview = () => verifiedAdmin || currentPlayer?.nickname === previewGameId;
-    const canShowGame = id => isGameVisible(id, publishedGames, canPreview());
+    const canShowGame = id => verifiedAdmin || isNewGame(id) || isGameVisible(id, publishedGames);
     const flightLayer = document.querySelector(".flight-layer");
     const motionSetting = matchMedia("(prefers-reduced-motion: reduce)");
     const flightPaths = [
@@ -1750,6 +1750,7 @@
     }
 
     function selectCategory(key, focus = false) {
+      if(key==="beta"&&!verifiedAdmin)key="all";
       selectedShelf?.classList.remove("shelf-expanded");
       selectedShelf = shelves.get(key) ?? null;
       selectedShelf?.classList.add("shelf-expanded");
@@ -1769,6 +1770,7 @@
       const tab = document.createElement("button");
       tab.type = "button";
       tab.id = "category-tab-"+key;
+      tab.hidden = key==="beta"&&!verifiedAdmin;
       tab.textContent = shelf ? shelf.querySelector("h2").textContent : "전체";
       tab.setAttribute("role","tab");
       tab.setAttribute("aria-controls",categoryPanel.id);
@@ -1776,7 +1778,7 @@
       categoryButtons.set(key,tab);categoryTabs.append(tab);
     }
     categoryTabs.addEventListener("keydown",event=>{
-      const tabOrder=[...categoryTabs.children];
+      const tabOrder=[...categoryTabs.children].filter(tab=>!tab.hidden);
       const keys=tabOrder.map(tab=>tab.id.slice("category-tab-".length));
       const index=tabOrder.indexOf(event.target);
       if(index<0)return;
@@ -1857,7 +1859,11 @@
       const visible=gameCards.filter(card=>isGameVisible(card.id,publishedGames));
       const categoryOrder=shuffledCards.filter(card=>isGameVisible(card.id,publishedGames));
       for(const card of gameCards)card.tile.hidden=!publishedGames;
-      orderShelf("beta",publishedGames?shuffledCards.filter(card=>!isGameVisible(card.id,publishedGames)&&!isNewGame(card.id)).map(card=>card.tile):[]);
+      const betaTab=categoryButtons.get("beta");
+      const restoreTabFocus=!verifiedAdmin&&document.activeElement===betaTab;
+      betaTab.hidden=!verifiedAdmin;
+      if(!verifiedAdmin&&selectedShelf===shelves.get("beta"))selectCategory("all",restoreTabFocus);
+      orderShelf("beta",verifiedAdmin&&publishedGames?shuffledCards.filter(card=>!isGameVisible(card.id,publishedGames)&&!isNewGame(card.id)).map(card=>card.tile):[]);
       for(const category of ["arcade","puzzle","draw"])orderShelf(category,categoryOrder.filter(card=>card.category===category).map(card=>card.tile));
       const top=haveLikeCounts&&havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b)):[];
       orderShelf("recommended",top.map((card,index)=>copyShelfCard(card,featured,"recommended",index+1)));
