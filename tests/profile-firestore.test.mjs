@@ -85,8 +85,8 @@ test("the nickname reservation and profile are one write and cannot be claimed t
   const attempt = async uid => {
     const db = playerDb(uid);
     const batch = writeBatch(db);
-    batch.set(doc(db, "arcadeNicknames/id-unique player"), { uid });
-    batch.set(doc(db, "users", uid), { nickname: uid === "duplicate-user" ? "UNIQUE PLAYER" : "Unique player", likeKey: "uid-" + uid });
+    batch.set(doc(db, "arcadeNicknames/id-unique name"), { uid });
+    batch.set(doc(db, "users", uid), { nickname: uid === "duplicate-user" ? "UNIQUE NAME" : "Unique name", likeKey: "uid-" + uid });
     await batch.commit();
   };
   await assertSucceeds(attempt("unique-user"));
