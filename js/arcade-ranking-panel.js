@@ -2,7 +2,7 @@ import { rankSeconds as seconds, stageTimeText } from "./ranking-time.mjs";
 import { formatThreadStageScore, threadRankMinimum } from "./thread-score.mjs?v=tension";
 import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=santa-stage";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs?v=perfect-total";
-import { rankCard } from "./rank-card.js?v=medal-shine";
+import { rankCard } from "./rank-card.js?v=public-profile";
 import { GAME_IDS, getRanking, countRankingRecords } from "./ranking.js?v=puzzle-renewal";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
@@ -22,7 +22,7 @@ function displayScore(game,score){
   if(game==="minesweeper")return stageTimeText(score);
   return score.toLocaleString("ko-KR")+"점";
 }
-export function makeRankingPanel(game){
+export function makeRankingPanel(game,{onOpenProfile}={}){
   const panel=document.createElement("section");
   panel.className="arcade-inline-ranking";
   const heading=document.createElement("h2");
@@ -43,7 +43,7 @@ export function makeRankingPanel(game){
         const score=displayScore(game,row.score);
         if(score===null)continue;
         const item=document.createElement("li");
-        rankCard(item, row.rank, row.nickname, score); list.append(item);
+        rankCard(item, row.rank, row.nickname, score, onOpenProfile ? () => onOpenProfile(row) : undefined); list.append(item);
       }
       status.textContent=list.childElementCount?"":"아직 등록된 기록이 없어요.";
     }catch{if(version===request)status.textContent="랭킹을 불러오지 못했어요. 오락실에서 닉네임을 등록했는지 확인해 주세요.";}

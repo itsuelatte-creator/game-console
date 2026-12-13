@@ -1,4 +1,4 @@
-#profile-dialog{
+:is(#profile-dialog,#public-profile-dialog){
   box-sizing:border-box;
   width:min(640px,calc(100% - 22px));
   max-height:calc(100dvh - 24px);
@@ -17,7 +17,7 @@
   text-align:center;
   background:radial-gradient(ellipse at 50% 0,#954bbb65,transparent 80%);
 }
-#profile-dialog .profile-header h2{
+:is(#profile-dialog,#public-profile-dialog) .profile-header h2{
   margin:0;
   color:#ffe1a0;
   text-shadow:0 2px #74401e,0 0 18px #f9b95575;
@@ -51,7 +51,7 @@
   color:#ffe4a3;
   text-shadow:0 2px #814213;
 }
-#profile-dialog .profile-x{
+:is(#profile-dialog,#public-profile-dialog) .profile-x{
   position:absolute;
   inset:12px 10px auto auto;
   min-width:44px;
@@ -64,8 +64,8 @@
   font:400 29px/1 system-ui,sans-serif;
 }
 .profile-content{padding:clamp(10px,3.4vw,23px)}
-#profile-dialog #profile-status{margin:0 0 10px;color:#ead8fa;font-size:.86rem}
-#profile-dialog #profile-status:empty{display:none}
+:is(#profile-dialog,#public-profile-dialog) #profile-status{margin:0 0 10px;color:#ead8fa;font-size:.86rem}
+:is(#profile-dialog,#public-profile-dialog) #profile-status:empty{display:none}
 .profile-summary,.profile-medal-panel{
   border:1px solid #9877cc80;
   border-radius:15px;
@@ -114,7 +114,7 @@
 }
 .profile-name-label{display:block;color:#d7c3ec;font-size:.8rem}
 #profile-id{display:block;color:#ffedbf;font-size:clamp(17px,4.9vw,29px);overflow-wrap:anywhere;text-shadow:0 0 12px #e9af5667}
-#profile-dialog .profile-stats{display:block;margin:0}
+:is(#profile-dialog,#public-profile-dialog) .profile-stats{display:block;margin:0}
 .profile-stat{
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -125,7 +125,7 @@
   font-size:clamp(.72rem,3.1vw,.97rem);
 }
 .profile-stat dt{color:#decdf5}
-#profile-dialog .profile-stat dd{justify-self:end;text-align:right;color:#fff;font-weight:750}
+:is(#profile-dialog,#public-profile-dialog) .profile-stat dd{justify-self:end;text-align:right;color:#fff;font-weight:750}
 #profile-plays{padding:2px 7px;border:1px solid #9f7bd268;border-radius:8px;background:#382954}
 .profile-medal-panel{position:relative;margin-top:24px;padding:17px 10px 10px}
 .profile-medal-panel h3{
@@ -141,7 +141,7 @@
   font-size:clamp(13px,3.6vw,20px);
   text-align:center;
 }
-#profile-dialog #profile-medals{
+:is(#profile-dialog,#public-profile-dialog) :is(#profile-medals,#public-profile-medals){
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:7px;
@@ -149,9 +149,9 @@
   padding:0;
   list-style:none;
 }
-#profile-dialog #profile-medals li{min-width:0;margin:0}
+:is(#profile-dialog,#public-profile-dialog) :is(#profile-medals,#public-profile-medals) li{min-width:0;margin:0}
 .profile-medal-empty{grid-column:1/-1;padding:6px 2px;text-align:center;color:#dfd0f3}
-#profile-dialog .profile-medal-link{
+:is(#profile-dialog,#public-profile-dialog) .profile-medal-link{
   display:flex;
   align-items:center;
   gap:clamp(4px,1.3vw,8px);
@@ -167,19 +167,19 @@
   text-decoration:none;
   overflow-wrap:anywhere;
 }
-#profile-dialog .profile-medal-link:hover{
+:is(#profile-dialog,#public-profile-dialog) .profile-medal-link:hover{
   border-color:#f9c977;
   background:linear-gradient(145deg,#614966,#3e2b50);
 }
 .profile-medal-link img,.profile-medal-icon{flex:none;width:clamp(14px,4.3vw,26px);aspect-ratio:1;object-fit:contain;border-radius:4px}
-#profile-dialog .profile-footer{
+:is(#profile-dialog,#public-profile-dialog) .profile-footer{
   display:flex;
   gap:8px;
   padding:10px clamp(10px,3.4vw,23px) 13px;
   border-top:1px solid #a582ca54;
   background:#2c1c4c9c;
 }
-#profile-dialog :is(.profile-edit,.profile-close,.profile-logout){
+:is(#profile-dialog,#public-profile-dialog) :is(.profile-edit,.profile-close,.profile-logout){
   min-height:40px;
   padding:6px 10px;
   border:1px solid #d6aaf4a8;
@@ -189,7 +189,20 @@
   font-weight:850;
   box-shadow:inset 0 0 0 2px #fff2;
 }
-#profile-dialog .profile-edit{background:linear-gradient(130deg,#23749a,#5c398c 60%,#953760)}
-#profile-dialog .profile-close{flex:1;border-color:#ffd881;background:linear-gradient(#286c9b,#562391);box-shadow:inset 0 0 0 2px #ffe29c53,0 0 12px #ffa44d29}
-#profile-dialog .profile-logout{background:#5b233e;color:#ffb5b3;border-color:#c9607a}
-#profile-dialog :is(button,a):focus-visible{outline:2px solid #ffdb8a;outline-offset:2px}
+:is(#profile-dialog,#public-profile-dialog) .profile-edit{background:linear-gradient(130deg,#23749a,#5c398c 60%,#953760)}
+:is(#profile-dialog,#public-profile-dialog) .profile-close{flex:1;border-color:#ffd881;background:linear-gradient(#286c9b,#562391);box-shadow:inset 0 0 0 2px #ffe29c53,0 0 12px #ffa44d29}
+:is(#profile-dialog,#public-profile-dialog) .profile-logout{background:#5b233e;color:#ffb5b3;border-color:#c9607a}
+:is(#profile-dialog,#public-profile-dialog) :is(button,a):focus-visible{outline:2px solid #ffdb8a;outline-offset:2px}
+
+:is(#profile-dialog,#public-profile-dialog) button.profile-avatar{padding:0;min-height:0;overflow:hidden;cursor:pointer;font-size:clamp(19px,6vw,37px)}
+.profile-avatar-custom::before,.profile-avatar-custom::after{content:none!important}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-block:12px}
+#avatar-dialog .avatar-options button{padding:6px 0;font-size:1.45rem}
+.profile-game-plays{margin-inline-start:auto;white-space:nowrap;color:#edd69c}
+
+#public-profile-dialog{margin:auto;overflow:auto;position:fixed}
+#public-profile-dialog::backdrop{background:#0a081cd1}
+#public-profile-name{color:#ffedbf;overflow-wrap:anywhere;font-size:clamp(17px,4.9vw,29px)}
+.rank-profile-trigger{color:inherit;font:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+.rank-profile-trigger:hover,.rank-profile-trigger:focus-visible{text-decoration:underline}

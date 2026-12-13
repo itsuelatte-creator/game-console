@@ -16,6 +16,11 @@ const playerDb = (uid, provider = "google.com") =>
   env.authenticatedContext(uid, { firebase: { sign_in_provider: provider } }).firestore();
 
 test("new profiles require Google and a vote key for the same UID", async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, "arcadeNicknameIndex/ready"), { ready: true });
+    await setDoc(doc(db, "arcadeNicknames/id-New player"), { uid: "new-user" });
+  });
   const fields = { nickname: "New player", likeKey: "uid-new-user" };
   await assertFails(setDoc(doc(playerDb("new-user", "anonymous"), "users/new-user"), fields));
   const profile = doc(playerDb("new-user"), "users/new-user");
@@ -27,6 +32,8 @@ test("new profiles require Google and a vote key for the same UID", async () => 
 
 test("legacy profiles keep access and carry the previous vote key across a rename", async () => {
   await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), "users/legacy-user"), { nickname: "Old name" }));
+  await env.withSecurityRulesDisabled(async ctx =>
+    setDoc(doc(ctx.firestore(), "arcadeNicknames/id-New name"), { uid: "legacy-user" }));
   const profile = doc(playerDb("legacy-user", "anonymous"), "users/legacy-user");
   await assertSucceeds(getDoc(profile));
   await assertFails(updateDoc(profile, { nickname: "New name", likeKey: "id-someone" }));
@@ -37,17 +44,23 @@ test("legacy profiles keep access and carry the previous vote key across a renam
   await assertFails(updateDoc(profile, { likeKey: "id-New name" }));
 });
 
-test("personal plays are private and the global and personal increments can be batched", async () => {
+test("public play counts and private profiles are isolated and increments can be batched", async () => {
   await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), "users/counter"), { nickname: "Counter" }));
   const db = playerDb("counter");
   const activity = doc(db, "playerActivity/counter");
   const batch = writeBatch(db);
   batch.set(activity, { plays: 1 });
   batch.set(doc(db, "gamePlayCounts/brick-breaker"), { plays: 1 });
+  batch.set(doc(db, "playerActivity/counter/games/brick-breaker"), { plays: 1 });
   await assertSucceeds(batch.commit());
   await assertSucceeds(updateDoc(activity, { plays: 2 }));
   await assertFails(updateDoc(activity, { plays: 4 }));
-  await assertFails(getDoc(doc(playerDb("some-other-user"), "playerActivity/counter")));
+  await assertSucceeds(getDoc(doc(playerDb("some-other-user"), "playerActivity/counter")));
+  await assertFails(getDoc(doc(playerDb("some-other-user"), "users/counter")));
+  await assertSucceeds(setDoc(doc(db, "publicPlayerProfiles/counter"), { nickname: "Counter", avatar: "cat" }));
+  await assertSucceeds(getDoc(doc(playerDb("some-other-user"), "publicPlayerProfiles/counter")));
+  await assertFails(setDoc(doc(db, "publicPlayerProfiles/counter"), { nickname: "Counter", email: "private@example.com" }));
+  await assertFails(setDoc(doc(db, "publicPlayerProfiles/counter"), { nickname: "Counter", avatar: "https://example.com/tracker.png" }));
   await assertFails(getDoc(doc(db, "googleAccountChanges/counter")));
 });
 
@@ -66,4 +79,16 @@ test("only the verified, Google-linked owner can read the registered player list
     await assertFails(getDocs(collection(unauthorized, "users")));
   }
   await assertSucceeds(getDocs(collection(context("google-owner", ownerEmail, true, true), "users")));
+});
+
+test("the nickname reservation and profile are one write and cannot be claimed twice", async () => {
+  const attempt = async uid => {
+    const db = playerDb(uid);
+    const batch = writeBatch(db);
+    batch.set(doc(db, "arcadeNicknames/id-Unique player"), { uid });
+    batch.set(doc(db, "users", uid), { nickname: "Unique player", likeKey: "uid-" + uid });
+    await batch.commit();
+  };
+  await assertSucceeds(attempt("unique-user"));
+  await assertFails(attempt("duplicate-user"));
 });

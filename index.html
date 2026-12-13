@@ -914,7 +914,7 @@
 #login-gate [hidden],.arcade-profile [hidden]{display:none!important}
 .admin-page-footer{text-align:center;margin-top:24px}.admin-page-footer button[hidden]{display:none!important}
 #entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
-</style><link rel="stylesheet" href="./js/profile-dialog.css?v=gold-profile"></head>
+</style><link rel="stylesheet" href="./js/profile-dialog.css?v=avatars"></head>
 <body>
   <div id="startup-splash" class="startup-splash" role="status" aria-label="달콤한 오락실, 게임 데이터를 불러오는 중">
     <div class="startup-poster">
@@ -977,6 +977,7 @@
         <label id="entry-name-label" for="game-id">닉네임</label>
         <input id="game-id" name="game-id" type="text" required minlength="2" maxlength="12"
                autocomplete="nickname" aria-describedby="login-status">
+        <button id="login-check-nickname" type="button">중복 확인</button>
         <button id="login-submit" type="submit">입장하기</button>
       </form>
       <button id="login-retry" type="button" hidden>다시 연결</button>
@@ -1013,7 +1014,7 @@
               <div id="profile-data" hidden>
                 <section class="profile-summary" aria-label="계정 정보">
                   <div class="profile-identity">
-                    <span class="profile-avatar" aria-hidden="true"></span>
+                    <button id="profile-avatar-button" class="profile-avatar" type="button" aria-label="아바타 변경"></button>
                     <div><span class="profile-name-label">닉네임</span><strong id="profile-id" data-no-translate>게스트</strong></div>
                     <button id="player-id" class="player-id profile-edit" type="button" aria-haspopup="dialog"><span aria-hidden="true">✎</span> 닉네임 수정</button>
                   </div>
@@ -1033,6 +1034,14 @@
               <button id="profile-close" class="player-id profile-close" type="button">닫기</button>
             </footer>
           </dialog>
+<dialog id="avatar-dialog" class="login-panel arcade-profile" aria-labelledby="avatar-title">
+  <h2 id="avatar-title">아바타 변경</h2>
+  <div id="avatar-options" class="avatar-options"></div>
+  <label for="avatar-upload">기기에서 이미지 선택</label>
+  <input id="avatar-upload" type="file" accept="image/*">
+  <p id="avatar-status" role="status"></p>
+  <button id="avatar-close" type="button">닫기</button>
+</dialog>
 <dialog id="google-link-prompt" class="login-panel arcade-profile" aria-labelledby="google-link-title">
 <h2 id="google-link-title">Google 계정 연동</h2><p id="google-link-description">Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?</p>
 <p id="google-link-status" role="status"></p><div class="profile-actions"><button id="google-link-later" class="player-id" type="button">나중에</button><button id="google-link-now" class="player-id" type="button">연동하기</button></div></dialog>
@@ -1249,6 +1258,7 @@
              autocomplete="nickname" aria-describedby="edit-player-status" autofocus>
       <p id="edit-player-status" role="status">닉네임을 2~12자로 입력해 주세요.</p>
       <div class="edit-actions">
+        <button id="edit-check-nickname" type="button">중복 확인</button>
         <button id="save-player-id" type="submit">저장</button>
         <button id="cancel-player-id" class="edit-cancel" type="button">취소</button>
       </div>
@@ -1335,7 +1345,7 @@
       <h3 id="admin-game-ids-title">등록된 닉네임</h3>
       <p id="admin-game-ids-status" role="status"></p>
       <div class="admin-game-id-list" tabindex="0">
-        <table><thead><tr><th scope="col">닉네임</th><th scope="col">등록일</th><th scope="col">누적 접속</th><th scope="col">관리</th></tr></thead><tbody id="admin-game-id-rows"></tbody></table>
+        <table><thead><tr><th scope="col">닉네임</th><th scope="col">등록일</th><th scope="col">누적 접속</th><th scope="col">누적 플레이</th><th scope="col">관리</th></tr></thead><tbody id="admin-game-id-rows"></tbody></table>
       </div>
     </section>
     <section class="admin-section" aria-labelledby="admin-game-title">
@@ -1539,7 +1549,7 @@
     startStatsLoading();
 
     function loadStats() {
-      statsModule ??= import("./js/console-stats.js?v=legacy-game-id").catch(error => {
+      statsModule ??= import("./js/console-stats.js?v=unique-nickname").catch(error => {
         statsModule = undefined;
         throw error;
       });
@@ -1759,7 +1769,7 @@
     let mountLikeControl, likeMountPromise;
 
     function loadActivity() {
-      activityModule ??= import("./js/game-popularity.js");
+      activityModule ??= import("./js/game-popularity.js?v=profile-game-plays");
       return activityModule;
     }
 
@@ -2414,16 +2424,18 @@
     async function loadAdminIds(){
       idStatus.textContent="등록된 닉네임을 불러오는 중이에요.";
       try{
-        const {listRegisteredIds,deleteRegisteredId}=await import("./js/admin-game-ids.js?v=google-profile");
+        const {listRegisteredIds,deleteRegisteredId,prepareNicknameIndex}=await import("./js/admin-game-ids.js?v=nickname-index");
+        await prepareNicknameIndex();
         const ids=await listRegisteredIds();
         idRows.replaceChildren();
-        for(const {id,registeredAt,pending,visits} of ids){
+        for(const {id,registeredAt,pending,visits,plays} of ids){
           const row=idRows.insertRow();
           const name=row.insertCell();
           name.dataset.gameId="";
           name.textContent=id;
           row.insertCell().textContent=registeredAt ? idDate.format(registeredAt.toDate()) : "기존 기록 없음";
           row.insertCell().textContent=visits.toLocaleString("ko-KR")+"회";
+          row.insertCell().textContent=plays.toLocaleString("ko-KR")+"회";
           const remove=document.createElement("button");
           remove.type="button";remove.textContent=pending?"삭제 재시도":"삭제";
           remove.setAttribute("aria-label",id+" 삭제");
@@ -2462,7 +2474,11 @@
     function refreshAdminAccess() {
       const revision = ++adminAccessRevision;
       void adminAuth().then(module => module.getAdmin()).then(admin => {
-        if (revision === adminAccessRevision) setAdminAccess(Boolean(admin));
+        if (revision !== adminAccessRevision) return;
+        setAdminAccess(Boolean(admin));
+        if (admin) void import("./js/admin-game-ids.js?v=nickname-index")
+          .then(module => module.prepareNicknameIndex())
+          .catch(error => console.warn("닉네임 목록 초기화 실패", error));
       }).catch(error => {
         if (revision === adminAccessRevision) setAdminAccess(false);
         console.warn("관리자 권한 확인 실패", error);
@@ -2637,14 +2653,17 @@
       const medals = document.querySelector("#profile-medals");
       plays.textContent = "불러오는 중…";
       setProfileList(medals, [], "불러오는 중…");
-      const [count, gold] = await Promise.allSettled([
+      const [count, gold, gamePlays, avatar] = await Promise.allSettled([
         loadActivity().then(module => module.getPersonalPlayCount(player.uid)),
-        loadProfileMedals(player)
+        loadProfileMedals(player),
+        loadActivity().then(module => module.getPersonalGamePlays(player.uid)),
+        readProfileAvatar(player.uid)
       ]);
       if (revision !== profileRevision || !profile.open) return;
       plays.textContent = count.status === "fulfilled" ? countFormat.format(count.value) + "회" : "집계 정보를 불러오지 못했어요.";
+      if (avatar.status === "fulfilled") avatar.value.module.showAvatar(document.querySelector("#profile-avatar-button"), avatar.value.avatar);
       const { cards = [], incomplete = true } = gold.value ?? {};
-      setProfileList(medals, cards, incomplete ? "금메달을 모두 확인하지 못했어요. 다시 열어 주세요." : "현재 금메달을 보유한 게임이 없어요.");
+      setProfileList(medals, cards, incomplete ? "금메달을 모두 확인하지 못했어요. 다시 열어 주세요." : "현재 금메달을 보유한 게임이 없어요.", gamePlays.value);
       if (incomplete && cards.length) profileStatus.textContent = "일부 게임의 금메달을 확인하지 못했어요.";
     }
 
@@ -2667,7 +2686,7 @@
       return { cards: matches, incomplete };
     }
 
-    function setProfileList(list, cards, empty) {
+    function setProfileList(list, cards, empty, gamePlays) {
       list.replaceChildren();
       if (!cards.length) {
         list.append(Object.assign(document.createElement("li"), { className: "profile-medal-empty", textContent: empty }));
@@ -2691,10 +2710,59 @@
         const name = document.createElement("span");
         name.textContent = card.title;
         link.append(name);
+        const count = document.createElement("small");
+        count.className = "profile-game-plays";
+        count.textContent = gamePlays ? (gamePlays.get(card.id) ?? 0).toLocaleString("ko-KR") + "회" : "—";
+        count.setAttribute("aria-label", "누적 플레이 " + count.textContent);
+        link.append(count);
         item.append(link);
         list.append(item);
       }
     }
+
+    async function readProfileAvatar(uid) {
+      const module = await import("./js/public-player-profile.js");
+      return { module, avatar: (await module.readPublicProfile(uid)).avatar };
+    }
+    const avatarDialog = document.querySelector("#avatar-dialog");
+    const avatarOptions = document.querySelector("#avatar-options");
+    const avatarUpload = document.querySelector("#avatar-upload");
+    const avatarStatus = document.querySelector("#avatar-status");
+    async function chooseAvatar(produceAvatar) {
+      if (avatarUpload.disabled || !currentPlayer) return;
+      const player = currentPlayer;
+      avatarUpload.disabled = true;
+      avatarStatus.textContent = "아바타를 저장하고 있어요.";
+      try {
+        const module = await import("./js/public-player-profile.js");
+        const avatar = await produceAvatar(module);
+        await module.saveAvatar(player, avatar);
+        module.showAvatar(document.querySelector("#profile-avatar-button"), avatar);
+        avatarDialog.close();
+      } catch (error) {
+        avatarStatus.textContent = error.code ? "아바타를 저장하지 못했어요." : error.message;
+      } finally {
+        avatarUpload.disabled = false;
+        avatarUpload.value = "";
+      }
+    }
+    document.querySelector("#profile-avatar-button").onclick = async () => {
+      avatarDialog.showModal();
+      avatarStatus.textContent = "";
+      try {
+        const { avatars, avatarNames } = await import("./js/public-player-profile.js");
+        avatarOptions.replaceChildren(...Object.entries(avatars).map(([id, icon]) => {
+          const button = Object.assign(document.createElement("button"), { type: "button", textContent: icon });
+          button.setAttribute("aria-label", avatarNames[id]);
+          button.onclick = () => void chooseAvatar(() => id);
+          return button;
+        }));
+      } catch {
+        avatarStatus.textContent = "아바타 선택지를 불러오지 못했어요.";
+      }
+    };
+    avatarUpload.onchange = () => void chooseAvatar(module => module.avatarFromFile(avatarUpload.files[0]));
+    document.querySelector("#avatar-close").onclick = () => avatarDialog.close();
 
     function openProfile() {
       if (!profile.open) profile.showModal();
@@ -2849,6 +2917,29 @@
       return null;
     }
 
+    for (const [id, field, feedback] of [
+      ["login-check-nickname", input, status],
+      ["edit-check-nickname", editInput, editStatus]
+    ]) {
+      const button = document.querySelector("#"+id);
+      button.onclick = async () => {
+        const nickname = readNickname(field, feedback);
+        if (!nickname) return;
+        button.disabled = true;
+        feedback.textContent = "중복을 확인하고 있어요.";
+        try {
+          const { checkNickname } = await import("./js/nickname-index.js");
+          const available = currentPlayer?.nickname === nickname || await checkNickname(currentUid, nickname);
+          feedback.textContent = field.value.trim() !== nickname ? "변경한 닉네임을 다시 확인해 주세요."
+            : available ? "사용할 수 있는 닉네임이에요." : "이미 사용 중인 닉네임이에요.";
+        } catch (error) {
+          feedback.textContent = error.code ? "중복 확인에 실패했어요. 다시 시도해 주세요." : error.message;
+        } finally {
+          button.disabled = false;
+        }
+      };
+    }
+
     function connect() {
       playerConnection ??= (async () => {
         auth = await import("./js/auth.js");
@@ -2913,7 +3004,7 @@
         enter(player);
       } catch (error) {
         console.error("닉네임 저장 실패", error);
-        status.textContent = "닉네임을 저장하지 못했어요. 다시 시도해 주세요.";
+        status.textContent = error.code ? "닉네임을 저장하지 못했어요. 다시 시도해 주세요." : error.message;
         input.focus();
       } finally {
         submit.disabled = false;
@@ -2960,7 +3051,7 @@
         document.querySelector("#profile-button").focus();
       } catch (error) {
         console.error("닉네임 수정 실패", error);
-        editStatus.textContent = "닉네임을 저장하지 못했어요. 다시 시도해 주세요.";
+        editStatus.textContent = error.code ? "닉네임을 저장하지 못했어요. 다시 시도해 주세요." : error.message;
         editInput.focus();
       } finally {
         editSave.disabled = false;
