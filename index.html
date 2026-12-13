@@ -902,7 +902,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=google-profile"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>#login-gate .entry-admin-option{display:flex;align-items:center;gap:8px}#login-gate .entry-admin-option input,.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=game-card-layout"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"><link rel="stylesheet" href="./js/christmas-home.css?v=gold-wordmark-compact"><link rel="stylesheet" href="./js/home-popup.css?v=centered"><link rel="stylesheet" href="./js/console-recovery.css"><noscript><style>#startup-splash{display:none}</style></noscript><link rel="stylesheet" href="./js/game-reference-icons.css?v=soccer"><style>
+<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=google-profile"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=game-card-layout"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"><link rel="stylesheet" href="./js/christmas-home.css?v=gold-wordmark-compact"><link rel="stylesheet" href="./js/home-popup.css?v=centered"><link rel="stylesheet" href="./js/console-recovery.css"><noscript><style>#startup-splash{display:none}</style></noscript><link rel="stylesheet" href="./js/game-reference-icons.css?v=soccer"><style>
 .arcade-profile{position:fixed;width:min(440px,calc(100% - 28px));max-height:85dvh;margin:auto;overflow:auto;text-align:start}
 .arcade-profile::backdrop{background:#0a081cd1}
 .arcade-profile dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px}
@@ -911,7 +911,9 @@
 .arcade-profile li{margin:5px 0}
 .arcade-profile a{color:#9cf3ff}
 .profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#login-form [hidden],.arcade-profile [hidden]{display:none!important}
+#login-gate [hidden],.arcade-profile [hidden]{display:none!important}
+.admin-page-footer{text-align:center;margin-top:24px}.admin-page-footer button[hidden]{display:none!important}
+#entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
 </style></head>
 <body>
   <div id="startup-splash" class="startup-splash" role="status" aria-label="달콤한 오락실, 게임 데이터를 불러오는 중">
@@ -967,19 +969,14 @@
       <p class="entry-brand" aria-hidden="true">달콤한 오락실</p>
       <div class="login-panel">
       <button id="login-cancel" type="button" aria-label="닫기">×</button>
-      <h2 id="login-title">닉네임 등록</h2>
+      <h2 id="login-title">로그인</h2>
       <p id="login-status" role="status">닉네임을 확인하고 있어요.</p>
       <div id="login-wait" aria-hidden="true"><span class="intro-spinner"></span>잠시만 기다려 주세요</div>
+      <button id="entry-google" type="button" hidden>Google 계정으로 로그인</button>
       <form id="login-form" method="post" hidden>
-        <button id="entry-google" type="button">Google 계정으로 계속</button>
         <label id="entry-name-label" for="game-id">닉네임</label>
         <input id="game-id" name="game-id" type="text" required minlength="2" maxlength="12"
                autocomplete="nickname" aria-describedby="login-status">
-        <label class="entry-admin-option"><input id="entry-admin" type="checkbox"> 관리자</label>
-        <div id="entry-secret" hidden>
-          <label for="entry-password">관리자 비밀번호</label>
-          <input id="entry-password" type="password" autocomplete="current-password" disabled>
-        </div>
         <button id="login-submit" type="submit">입장하기</button>
       </form>
       <button id="login-retry" type="button" hidden>다시 연결</button>
@@ -1007,12 +1004,11 @@
           <dialog id="profile-dialog" class="login-panel arcade-profile" aria-labelledby="my-profile-title"><h2 id="my-profile-title">나의 프로필</h2><p id="profile-status" role="status"></p><button id="profile-google" class="player-id" type="button">Google 계정 연동</button><div id="profile-data" hidden><dl><dt>닉네임</dt><dd><strong id="profile-id" data-no-translate>게스트</strong></dd><dt>연동 Google 계정</dt><dd id="profile-email" data-no-translate></dd><dt>누적 게임 플레이 횟수</dt><dd id="profile-plays">—</dd></dl>
 <button id="player-id" class="player-id" type="button" aria-haspopup="dialog">닉네임 수정</button>
 <h3>내 금메달 게임</h3><ul id="profile-medals"></ul>
-<h3>좋아요한 게임</h3><ul id="profile-likes"></ul>
 <button id="profile-logout" class="player-id" type="button">로그아웃</button></div>
-<div class="profile-actions"><button id="profile-admin-login" class="player-id" type="button">관리자 로그인</button><button id="profile-close" class="player-id" type="button">닫기</button></div></dialog>
+<div class="profile-actions"><button id="profile-close" class="player-id" type="button">닫기</button></div></dialog>
 <dialog id="google-link-prompt" class="login-panel arcade-profile" aria-labelledby="google-link-title">
-<h2 id="google-link-title">Google 계정 연동</h2><p>Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?</p>
-<p id="google-link-status" role="status"></p><div class="profile-actions"><button id="google-link-later" class="player-id" type="button">나중에</button><button id="google-link-now" class="player-id" type="button">지금 연동</button></div></dialog>
+<h2 id="google-link-title">Google 계정 연동</h2><p id="google-link-description">Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?</p>
+<p id="google-link-status" role="status"></p><div class="profile-actions"><button id="google-link-later" class="player-id" type="button">나중에</button><button id="google-link-now" class="player-id" type="button">연동하기</button></div></dialog>
         </div>
         
 
@@ -1024,7 +1020,6 @@
 
       </div>
     </div>
-    <button id="admin-settings" class="player-id admin-settings-button" type="button" hidden>관리자</button>
     <section class="hero">
       <p class="christmas-merry" lang="en"><img src="./assets/merry-christmas-wordmark.png" width="1000" height="400" alt="Merry Christmas" decoding="async"></p>
       <div class="hero-title-row"><aside class="console-stats" aria-label="오락실 방문 및 가입 통계">
@@ -1216,7 +1211,8 @@
 </a>
 </section>
 
-  </main>
+  <footer class="admin-page-footer"><button id="admin-settings" class="player-id" type="button" hidden>관리자 페이지</button></footer>
+</main>
 
 <dialog id="edit-player-dialog" class="login-panel" aria-labelledby="edit-player-title">
     <h2 id="edit-player-title">닉네임 수정</h2>
@@ -1231,17 +1227,7 @@
       </div>
     </form>
   </dialog>
-  <dialog id="admin-login-dialog" class="login-panel admin-settings-dialog" aria-labelledby="admin-login-title">
-    <h2 id="admin-login-title">관리자 로그인</h2>
-    <form id="admin-login-form" method="post">
-      <label for="admin-login-id">관리자 ID</label>
-      <input id="admin-login-id" name="adminId" autocomplete="username" required>
-      <label for="admin-login-password">비밀번호</label>
-      <input id="admin-login-password" name="password" type="password" autocomplete="current-password" required>
-      <p id="admin-login-status" role="status"></p>
-      <div class="edit-actions"><button type="submit">로그인</button><button id="admin-login-close" type="button">닫기</button></div>
-    </form>
-  </dialog>
+</dialog>
   <dialog id="home-popup" class="login-panel home-popup" aria-labelledby="home-popup-title" aria-describedby="home-popup-body">
     <h2 id="home-popup-title"></h2>
     <p id="home-popup-body"></p>
@@ -1337,7 +1323,7 @@
       </div>
     </div>
     <form class="admin-action-row admin-session" method="dialog">
-      <button class="admin-action" id="admin-logout" type="button">로그아웃</button>
+
       <button class="admin-action" type="submit">닫기</button>
     </form>
   </dialog>
@@ -1416,7 +1402,7 @@
   </script>
   <script type="module">
     import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=dec07";
-    import { isGameVisible, previewGameId } from "./js/game-visibility-policy.mjs?v=manual-publish";
+    import { isGameVisible } from "./js/game-visibility-policy.mjs?v=manual-publish";
     import { watchGameVisibility, setGameVisibility, setCategoryOrder, categoryOrderKey, setHomeTheme, homeThemeKey, registerNewGame, newRegistrationTimeKey } from "./js/game-visibility-store.js?v=new-registration-order";
     import { markSupporter } from "./js/rank-card.js?v=medal-shine";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=google-profile";
@@ -1461,23 +1447,17 @@
     const form = document.querySelector("#login-form");
     const input = document.querySelector("#game-id");
     const submit = document.querySelector("#login-submit");
-    const entryAdmin = document.querySelector("#entry-admin");
-    const entrySecret = document.querySelector("#entry-secret");
-    const entryPassword = document.querySelector("#entry-password");
-    entryAdmin.addEventListener("change", () => {
-      entrySecret.hidden = !entryAdmin.checked;
-      entryPassword.disabled = !entryAdmin.checked;
-      entryPassword.required = entryAdmin.checked;
-      if (!entryAdmin.checked) entryPassword.value = "";
-    });
     const entryGoogle = document.querySelector("#entry-google");
     function syncEntryAccount() {
-      const needsGoogle = !entryAdmin.checked && !auth?.linkedGoogleEmail() && !alreadyEntered(currentPlayer);
+      const ready = gate.dataset.state === "entry";
+      const needsGoogle = ready && !auth?.linkedGoogleEmail();
+      form.hidden = !ready || needsGoogle;
+      input.disabled = !ready || needsGoogle;
       entryGoogle.hidden = !needsGoogle;
-      input.hidden = submit.hidden = document.querySelector("#entry-name-label").hidden = needsGoogle;
-      input.disabled = needsGoogle;
+      document.querySelector("#login-title").textContent = needsGoogle ? "Google 계정 로그인" : "닉네임 등록";
+      status.textContent = needsGoogle ? "Google 계정으로 먼저 로그인해 주세요. 로그인 후 닉네임을 등록할 수 있어요."
+        : pendingIntent?.message ?? "게임에서 사용할 닉네임을 2~12자로 입력해 주세요.";
     }
-    entryAdmin.addEventListener("change", syncEntryAccount);
     const retry = document.querySelector("#login-retry");
     const playerId = document.querySelector("#player-id");
     const editDialog = document.querySelector("#edit-player-dialog");
@@ -1685,11 +1665,10 @@
     }
     let publishedGames = readVisibilityCache(), visibilityFailed = false;
     let visibilityReady=false;
-    let verifiedAdmin = false, adminModeRevision = 0;
+    let verifiedAdmin = false, adminAccessRevision = 0;
 
     const visibilityStatus = document.querySelector("#visibility-status");
     const visibilityRetry = document.querySelector("#visibility-retry");
-    const canPreview = () => verifiedAdmin || currentPlayer?.nickname === previewGameId;
     const newGameKey = id => "shelf-new-" + id;
     const isNewGame = id => publishedGames?.get(newGameKey(id)) === true;
     const canShowGame = id => isGameVisible(id,publishedGames,verifiedAdmin);
@@ -2124,14 +2103,14 @@
         .catch(error => console.warn("게임 입장을 집계하지 못했습니다.", error));
       link.addEventListener("auxclick", event => {
         if (event.button !== 1 || event.defaultPrevented) return;
-        if (!alreadyEntered(currentPlayer)) {
-          event.preventDefault();requestGameId(translate("게임을 시작하려면 닉네임을 등록해 주세요."), navigate, link);
+        if (!alreadyEntered(currentPlayer) || needsLegacyLink()) {
+          event.preventDefault();requestGameId(translate("게임을 시작하려면 닉네임을 등록해 주세요."), navigate, link, true);
         } else void record();
       });
       link.addEventListener("click", async event => {
         if (event.defaultPrevented) return;
-        if (!alreadyEntered(currentPlayer)) {
-          event.preventDefault();requestGameId(translate("게임을 시작하려면 닉네임을 등록해 주세요."), navigate, link);
+        if (!alreadyEntered(currentPlayer) || needsLegacyLink()) {
+          event.preventDefault();requestGameId(translate("게임을 시작하려면 닉네임을 등록해 주세요."), navigate, link, true);
           return;
         }
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
@@ -2184,20 +2163,6 @@
     }
     adminGame.addEventListener("change",()=>resetControls(verifiedAdmin));
     const adminAuth = () => import("./js/admin-auth.js");
-    async function leaveAdminMode(){
-      setAdminMode(false);
-      const session=await adminAuth();
-      if(await session.hasAdminSession())await session.logoutAdmin();
-    }
-    const adminLogin = document.querySelector("#admin-login-dialog");
-    const adminForm = document.querySelector("#admin-login-form");
-    const loginStatus = document.querySelector("#admin-login-status");
-    const loginSubmit = adminForm.querySelector('button[type="submit"]');
-    document.querySelector("#admin-login-close").onclick = () => adminLogin.close();
-    adminLogin.addEventListener("close", () => {
-      adminForm.reset();
-      loginStatus.textContent = "";
-    });
     const visibilityList = document.querySelector("#admin-visibility-list");
     const visibilityFeedback = document.querySelector("#admin-visibility-status");
     const visibilityControls = new Map();
@@ -2359,17 +2324,13 @@
       homePopup?.refresh();
       if (!arcade.inert) void refreshLeaders();
     }
-    function setAdminMode(enabled) {
-      adminModeRevision++;
+    function setAdminAccess(enabled) {
+      adminAccessRevision++;
       verifiedAdmin = enabled;
       arcade.toggleAttribute("data-verified-admin",enabled);
-      adminButton.hidden = !canPreview();
+      adminButton.hidden = !verifiedAdmin;
       applyVisibility();
     }
-    document.querySelector("#profile-admin-login").addEventListener("click", () => {
-      profile.close();
-      adminButton.click();
-    });
     let visibilityUnsubscribe, visibilityTimeout, visibilityAttempt=0;
     function showVisibilityError(){
       visibilityFailed=true;
@@ -2469,57 +2430,34 @@
       adminTabs[0].focus();
       void loadAdminIds();
     }
+    function refreshAdminAccess() {
+      const revision = ++adminAccessRevision;
+      void adminAuth().then(module => module.getAdmin()).then(admin => {
+        if (revision === adminAccessRevision) setAdminAccess(Boolean(admin));
+      }).catch(error => {
+        if (revision === adminAccessRevision) setAdminAccess(false);
+        console.warn("관리자 권한 확인 실패", error);
+      });
+    }
     adminButton.addEventListener("click", async () => {
-      if (adminLogin.open || adminDialog.open || adminButton.disabled) return;
+      if (adminDialog.open || adminButton.disabled) return;
       adminButton.disabled = true;
       try {
-        if (verifiedAdmin) openAdminSettings();
-        else if (await (await adminAuth()).getAdmin()) { setAdminMode(true); openAdminSettings(); }
-        else adminLogin.showModal();
+        const admin = await (await adminAuth()).getAdmin();
+        setAdminAccess(Boolean(admin));
+        if (admin) openAdminSettings();
       } catch {
-        adminLogin.showModal();
-        loginStatus.textContent = "관리자 연결을 확인하지 못했어요. 다시 시도해 주세요.";
+        setAdminAccess(false);
       } finally {
         adminButton.disabled = false;
       }
     });
-    adminForm.addEventListener("submit", async event => {
-      event.preventDefault();
-      if (loginSubmit.disabled) return;
-      loginSubmit.disabled = true;
-      loginStatus.textContent = "로그인하는 중이에요.";
-      try {
-        await (await adminAuth()).loginAdmin(adminForm.elements.adminId.value, adminForm.elements.password.value);
-        setAdminMode(true);
-        if (adminLogin.open) {
-          adminLogin.close();
-          openAdminSettings();
-        }
-      } catch (error) {
-        loginStatus.textContent = error.code?.startsWith("auth/")
-          ? "로그인하지 못했어요. 관리자 ID와 비밀번호를 확인해 주세요."
-          : error.message;
-      } finally {
-        adminForm.elements.password.value = "";
-        loginSubmit.disabled = false;
-      }
-    });
-    const adminLogout = document.querySelector("#admin-logout");
-    adminLogout.onclick = async () => {
-      try {
-        await (await adminAuth()).logoutAdmin();
-        setAdminMode(false);
-        adminDialog.close();
-      } catch {
-        adminStatus.textContent = "로그아웃하지 못했어요. 다시 시도해 주세요.";
-      }
-    };
     async function initializeGame(kind){
       const id=kind==="ranking" && adminGame.value==="lights-maze" ? "mini-maze-season-2" : adminGame.value;
       const title=adminGame.selectedOptions[0]?.textContent;
       if(!title||!window.confirm(title+"의 "+(kind==="likes"?"좋아요":"랭킹")+" 기록을 모두 초기화할까요? 삭제한 기록은 복구할 수 없어요."))return;
       resetControls(false);
-      adminGame.disabled=true; adminLogout.disabled=true;
+      adminGame.disabled=true;
       adminStatus.textContent="초기화하는 중이에요.";
       try{
         const {resetGameData}=await import("./js/arcade-admin-reset.js?v=puzzle-renewal");
@@ -2529,7 +2467,7 @@
         console.warn("초기화 실패",error);
         adminStatus.textContent="초기화를 완료하지 못했어요. 같은 게임과 항목을 선택해 다시 실행해 주세요.";
         resetControls(true);
-        adminGame.disabled=false; adminLogout.disabled=false;
+        adminGame.disabled=false;
       }
     }
     const cleanAdminScores=document.querySelector("#remove-admin-scores");
@@ -2576,7 +2514,7 @@
     });
 
     function showPlayer(player) {
-      if (player.nickname !== previewGameId) void import("./js/game-id-visits.js").then(({recordGameIdVisit})=>recordGameIdVisit(player)).catch(error=>console.warn("닉네임 접속 집계 실패",error));
+      void import("./js/game-id-visits.js").then(({recordGameIdVisit})=>recordGameIdVisit(player)).catch(error=>console.warn("닉네임 접속 집계 실패",error));
       const changed=currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname;
       currentPlayer = player;
       void updateNoticeBadge(player.nickname);
@@ -2584,7 +2522,7 @@
       profileName.textContent = player.nickname;
       playerId.textContent = translate("닉네임 수정");
       markSupporter(profileName, player.nickname);
-      adminButton.hidden = !canPreview();
+      adminButton.hidden = !verifiedAdmin;
       applyVisibility();
 
       if(changed && likeButtonsMounted)mountConsoleLikes(player);
@@ -2602,8 +2540,23 @@
     const linkPrompt = document.querySelector("#google-link-prompt");
     const promptStatus = document.querySelector("#google-link-status");
     const linkNow = document.querySelector("#google-link-now");
+    const profileButton = document.querySelector("#profile-button");
+    let afterLegacyLink;
+
+    function needsLegacyLink() {
+      return alreadyEntered(currentPlayer) && !verifiedAdmin && !auth?.linkedGoogleEmail();
+    }
+
+    function showLegacyLink(action) {
+      if (linkPrompt.open) return;
+      afterLegacyLink = action;
+      document.querySelector("#google-link-description").textContent = action
+        ? "Google 계정을 연동한 후 게임과 프로필을 이용할 수 있어요."
+        : "Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?";
+      promptStatus.textContent = "";
+      linkPrompt.showModal();
+    }
     let profileRevision = 0;
-    const profileLikeControls = [];
 
     async function googleAction(button, feedback) {
       if (button.disabled) return;
@@ -2612,13 +2565,18 @@
       try {
         await connect();
         if (!currentUid) throw new Error("Connection unavailable");
-        const preservePlayer = alreadyEntered(currentPlayer) && currentPlayer.nickname !== previewGameId;
-        const result = await auth.connectGoogle({ preservePlayer });
-        currentUid = result.uid;
+        const preservePlayer = alreadyEntered(currentPlayer);
+        if (!auth.linkedGoogleEmail()) {
+          const result = await auth.connectGoogle({ preservePlayer });
+          currentUid = result.uid;
+        }
+        refreshAdminAccess();
         const saved = await auth.getPlayer();
         if (saved) {
+          const resume = linkPrompt.open ? afterLegacyLink : null;
           if (linkPrompt.open) linkPrompt.close();
           enter(saved);
+          resume?.(saved);
           if (profile.open) void renderProfile();
         } else {
           if (profile.open) profile.close();
@@ -2636,10 +2594,9 @@
 
     async function renderProfile() {
       const revision = ++profileRevision;
-      for (const control of profileLikeControls.splice(0)) control.dispose();
       const player = currentPlayer;
       const email = auth?.linkedGoogleEmail();
-      const ready = alreadyEntered(player) && Boolean(email) && !verifiedAdmin;
+      const ready = alreadyEntered(player) && Boolean(email);
       document.querySelector("#profile-data").hidden = !ready;
       profileGoogle.hidden = ready;
       profileGoogle.textContent = alreadyEntered(player) ? "Google 계정 연동" : "Google 계정으로 계속";
@@ -2649,47 +2606,36 @@
       document.querySelector("#profile-email").textContent = email;
       const plays = document.querySelector("#profile-plays");
       const medals = document.querySelector("#profile-medals");
-      const likes = document.querySelector("#profile-likes");
       plays.textContent = "불러오는 중…";
-      for (const list of [medals, likes]) setProfileList(list, [], "불러오는 중…");
-      const visible = gameCards.filter(card => canShowGame(card.id));
-      const [count, gold, liked] = await Promise.allSettled([
+      setProfileList(medals, [], "불러오는 중…");
+      const [count, gold] = await Promise.allSettled([
         loadActivity().then(module => module.getPersonalPlayCount(player.uid)),
-        import("./js/arcade-ranking-panel.js").then(module => profileGames(visible, async card => (await module.getGameLeaderRow(card.id))?.uid === player.uid)),
-        import("./js/game-likes.js?v=profile").then(module => profileGames(visible, async card => (await module.getLikeState(card.id, player)).liked))
+        loadProfileMedals(player.uid)
       ]);
       if (revision !== profileRevision || !profile.open) return;
       plays.textContent = count.status === "fulfilled" ? countFormat.format(count.value) + "회" : "집계 정보를 불러오지 못했어요.";
-      setProfileList(medals, gold.value ?? [], gold.status === "fulfilled" ? "금메달을 획득한 게임이 없어요." : "금메달을 불러오지 못했어요.");
-      setProfileList(likes, liked.value ?? [], liked.status === "fulfilled" ? "좋아요한 게임이 없어요." : "좋아요를 불러오지 못했어요.");
-      if (!liked.value?.length) return;
-      try {
-        const { mountLikeButton } = await import("./js/game-like-button.js?v=google-profile");
-        if (revision !== profileRevision || !profile.open) return;
-        liked.value.forEach((card, index) => {
-          const control = mountLikeButton(card.id, likes.children[index], {
-            player, compact: true,
-            onChange: count => {
-              likeCounts.set(card.id, count);
-              sortGames();
-              void renderProfile();
-            }
-          });
-          profileLikeControls.push(control);
-        });
-      } catch (error) {
-        console.warn("프로필 좋아요 목록을 수정할 수 없어요.", error);
-      }
+      const { cards = [], incomplete = true } = gold.value ?? {};
+      setProfileList(medals, cards, incomplete ? "금메달을 모두 확인하지 못했어요. 다시 열어 주세요." : "현재 금메달을 보유한 게임이 없어요.");
+      if (incomplete && cards.length) profileStatus.textContent = "일부 게임의 금메달을 확인하지 못했어요.";
     }
 
-    async function profileGames(cards, matches) {
-      const found = [];
-      for (let index = 0; index < cards.length; index += 6) {
-        const batch = cards.slice(index, index + 6);
-        const flags = await Promise.all(batch.map(matches));
-        found.push(...batch.filter((_, offset) => flags[offset]));
+    async function loadProfileMedals(uid) {
+      const [{ supportsGameRanking, getGameLeaderRow }, published] = await Promise.all([
+        import("./js/arcade-ranking-panel.js?v=profile-medals"),
+        publishedGames ?? import("./js/game-visibility-store.js?v=new-registration-order").then(module => module.getGameVisibility())
+      ]);
+      const ranked = gameCards.filter(card => isGameVisible(card.id, published) && supportsGameRanking(card.id));
+      const matches = [];
+      let incomplete = false;
+      for (let index = 0; index < ranked.length; index += 6) {
+        const batch = ranked.slice(index, index + 6);
+        const leaders = await Promise.allSettled(batch.map(card => getGameLeaderRow(card.id)));
+        leaders.forEach((leader, offset) => {
+          if (leader.status === "rejected") incomplete = true;
+          else if (leader.value?.uid === uid) matches.push(batch[offset]);
+        });
       }
-      return found;
+      return { cards: matches, incomplete };
     }
 
     function setProfileList(list, cards, empty) {
@@ -2707,25 +2653,34 @@
       }
     }
 
-    document.querySelector("#profile-button").onclick = () => {
-      openMenu("");
+    function openProfile() {
       if (!profile.open) profile.showModal();
       void renderProfile();
+    }
+    profileButton.onclick = () => {
+      openMenu("");
+      requestGameId("게임에서 사용할 닉네임을 입력해 주세요.", openProfile, profileButton, true);
     };
     profile.addEventListener("close", () => {
       ++profileRevision;
-      for (const control of profileLikeControls.splice(0)) control.dispose();
     });
     document.querySelector("#profile-close").onclick = () => profile.close();
     profileGoogle.onclick = () => void googleAction(profileGoogle, profileStatus);
     entryGoogle.onclick = () => void googleAction(entryGoogle, status);
     linkNow.onclick = () => void googleAction(linkNow, promptStatus);
-    document.querySelector("#google-link-later").onclick = () => linkPrompt.close();
+    document.querySelector("#google-link-later").onclick = () => {
+      if (!linkNow.disabled) linkPrompt.close();
+    };
+    linkPrompt.addEventListener("cancel", event => {
+      if (linkNow.disabled) event.preventDefault();
+    });
+    linkPrompt.addEventListener("close", () => {
+      if (!linkPrompt.open) afterLegacyLink = null;
+    });
     document.querySelector("#profile-logout").onclick = async event => {
       const button = event.currentTarget;
       button.disabled = true;
       try {
-        await leaveAdminMode();
         await auth.logoutPlayer();
         location.reload();
       } catch {
@@ -2737,25 +2692,29 @@
       if(gate.open)gate.close();
       gate.hidden = true;
       pendingIntent = null;
-      entryPassword.value = "";
       if(gateAnchor?.isConnected)gateAnchor.focus({preventScroll:true});
       gateAnchor = null;
     }
     document.querySelector("#login-cancel").onclick = () => {if(!submit.disabled&&!entryGoogle.disabled)closeGameId();};
     gate.addEventListener("cancel",event=>{event.preventDefault();if(!submit.disabled&&!entryGoogle.disabled)closeGameId();});
 
-    function requestGameId(message, action, anchor) {
-      if(alreadyEntered(currentPlayer)){action?.(currentPlayer);return;}
+    function requestGameId(message, action, anchor, requireGoogle = false) {
+      if(alreadyEntered(currentPlayer)){
+        if (requireGoogle && needsLegacyLink()) showLegacyLink(action);
+        else action?.(currentPlayer);
+        return;
+      }
       if(gate.open)return;
-      pendingIntent = { message, action };
+      pendingIntent = { message, action, requireGoogle };
       gateAnchor = anchor;
       status.textContent = message;
       gate.hidden = false;
       gate.showModal();
-      if(currentUid)showIdForm();
+      if(currentPlayer !== undefined)showIdForm();
       else {
         gate.dataset.state = "loading";
-        form.hidden = true;
+        syncEntryAccount();
+        status.textContent = "로그인 상태를 확인하고 있어요.";
         retry.hidden = true;
         void connect();
       }
@@ -2764,18 +2723,17 @@
       if(!gate.open)return;
       gate.dataset.state = "entry";
       retry.hidden = true;
-      form.hidden = false;
-      status.textContent = pendingIntent?.message ?? translate("닉네임을 2~12자로 입력해 주세요.");
       syncEntryAccount();
-      (input.hidden ? entryGoogle : input).focus();
+      (entryGoogle.hidden ? input : entryGoogle).focus();
     }
 
     function enter(player) {
-      const action = pendingIntent?.action;
+      const intent = pendingIntent;
       showPlayer(player);
       closeGameId();
       if(!likeButtonsMounted)mountConsoleLikes(player);
-      void action?.(player);
+      if (intent?.requireGoogle && needsLegacyLink()) showLegacyLink(intent.action);
+      else void intent?.action?.(player);
     }
 
     function bindGuestLike(button,id) {
@@ -2852,6 +2810,7 @@
       playerConnection ??= (async () => {
         auth = await import("./js/auth.js");
         currentUid = (await auth.initAuth()).uid;
+        refreshAdminAccess();
         countPageVisit();
         watchMembers();
         void refreshGameOrder();
@@ -2860,17 +2819,12 @@
         if (alreadyEntered(savedPlayer)) {
           enter(savedPlayer);
           const promptKey = "sweet-arcade:google-link:" + savedPlayer.uid;
-          if (savedPlayer.nickname !== previewGameId && !auth.linkedGoogleEmail() && !sessionStorage.getItem(promptKey) && !profile.open) {
+          if (!auth.linkedGoogleEmail() && !sessionStorage.getItem(promptKey) && !profile.open) {
             sessionStorage.setItem(promptKey, "shown");
-            linkPrompt.showModal();
-          }
-          if(savedPlayer.nickname===previewGameId){
-            const revision=adminModeRevision;
-            void adminAuth().then(module=>module.getAdmin()).then(admin=>{
-              if(revision===adminModeRevision&&currentPlayer?.nickname===previewGameId)setAdminMode(Boolean(admin));
-            }).catch(()=>{});
+            showLegacyLink();
           }
         } else {
+          currentPlayer = null;
           void updateNoticeBadge("");
           showIdForm();
         }
@@ -2892,48 +2846,12 @@
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
-      if (submit.disabled || form.hidden || (!entryAdmin.checked && !auth?.linkedGoogleEmail() && !alreadyEntered(currentPlayer))) return;
+      if (submit.disabled || form.hidden || !auth?.linkedGoogleEmail()) return;
 
       const nickname = readNickname(input, status);
       if (nickname === null) return;
 
-      if (entryAdmin.checked) {
-        submit.disabled = true;
-        entryAdmin.disabled = true;
-        input.readOnly = true;
-        status.textContent = "관리자 권한을 확인하고 있어요.";
-        try {
-          const admin = await adminAuth();
-          await admin.loginAdmin(nickname,entryPassword.value);
-          try {
-            const player = currentPlayer?.nickname === previewGameId ? currentPlayer
-              : { uid: currentUid, nickname: previewGameId };
-            setAdminMode(true);
-            enter(player);
-          } catch (error) {
-            await admin.logoutAdmin();
-            throw error;
-          }
-        } catch (error) {
-          status.textContent = error.code?.startsWith("auth/")
-            ? "로그인하지 못했어요. 관리자 ID와 비밀번호를 확인해 주세요."
-            : error.message;
-        } finally {
-          submit.disabled = false;
-          entryAdmin.disabled = false;
-          entryPassword.value = "";
-          input.readOnly = false;
-        }
-        return;
-      }
-
-      if (nickname === previewGameId && !verifiedAdmin) {
-        status.textContent = "관리자 전용 닉네임이에요. 다른 닉네임을 입력해 주세요.";
-        return;
-      }
       if (currentPlayer?.nickname === nickname) {
-        try { await leaveAdminMode(); }
-        catch { status.textContent="관리자 로그아웃을 완료하지 못했어요. 다시 시도해 주세요."; return; }
         enter(currentPlayer);
         void auth.updateLastLogin().catch(error => {
           console.warn("마지막 접속 시간을 저장하지 못했습니다.", error);
@@ -2948,7 +2866,6 @@
       status.textContent = "닉네임을 저장하고 있어요.";
 
       try {
-        await leaveAdminMode();
         const player = await (await loadStats()).registerConsolePlayer(currentUid, nickname);
         enter(player);
       } catch (error) {
@@ -2983,10 +2900,6 @@
 
       const nickname = readNickname(editInput, editStatus);
       if (nickname === null) return;
-      if (nickname === previewGameId) {
-        editStatus.textContent = "관리자 전용 닉네임이에요. 다른 닉네임을 입력해 주세요.";
-        return;
-      }
       if (nickname === currentPlayer.nickname) {
         editDialog.close();
         return;
@@ -2998,7 +2911,6 @@
       editStatus.textContent = "닉네임을 저장하고 있어요.";
 
       try {
-        await leaveAdminMode();
         showPlayer(await (await loadStats()).registerConsolePlayer(currentUid, nickname));
         if (profile.open) void renderProfile();
         editDialog.close();
@@ -3021,7 +2933,7 @@
       history.replaceState(history.state,"",new URL("./",location.href));
       requestGameId("친구에게 도전하려면 닉네임을 등록해 주세요.",()=>{
         openGameUrl("./"+challengeGame+"/?challenge="+encodeURIComponent(challengeId));
-      },document.querySelector("#profile-button"));
+      },profileButton,true);
     }
     void connect();
   </script>

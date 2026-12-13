@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc, writeBatch } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 
 let env;
 before(async () => {
@@ -44,4 +44,21 @@ test("personal plays are private and the global and personal increments can be b
   await assertFails(updateDoc(activity, { plays: 4 }));
   await assertFails(getDoc(doc(playerDb("some-other-user"), "playerActivity/counter")));
   await assertFails(getDoc(doc(db, "googleAccountChanges/counter")));
+});
+
+test("only the verified, Google-linked owner can read the registered player list", async () => {
+  const ownerEmail = "itsuelatte@gmail.com";
+  const context = (uid, email, verified, googleLinked) => env.authenticatedContext(uid, {
+    email, email_verified: verified,
+    firebase: { sign_in_provider: googleLinked ? "google.com" : "password",
+      identities: googleLinked ? { "google.com": ["provider-subject"] } : {} }
+  }).firestore();
+  for (const unauthorized of [
+    context("nickname-itsuelatte", "other@example.com", true, true),
+    context("unverified-owner", ownerEmail, false, true),
+    context("password-owner", ownerEmail, true, false)
+  ]) {
+    await assertFails(getDocs(collection(unauthorized, "users")));
+  }
+  await assertSucceeds(getDocs(collection(context("google-owner", ownerEmail, true, true), "users")));
 });

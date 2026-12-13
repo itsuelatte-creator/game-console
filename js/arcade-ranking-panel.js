@@ -3,7 +3,7 @@ import { formatThreadStageScore, threadRankMinimum } from "./thread-score.mjs?v=
 import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=santa-stage";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs?v=perfect-total";
 import { rankCard } from "./rank-card.js?v=medal-shine";
-import { getRanking, countRankingRecords } from "./ranking.js?v=puzzle-renewal";
+import { GAME_IDS, getRanking, countRankingRecords } from "./ranking.js?v=puzzle-renewal";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
 import { mazeSeasonRanking } from "../mini/maze-season.mjs";
@@ -49,6 +49,10 @@ export function makeRankingPanel(game){
     }catch{if(version===request)status.textContent="랭킹을 불러오지 못했어요. 오락실에서 닉네임을 등록했는지 확인해 주세요.";}
   }
   return {panel,refresh};
+}
+
+export function supportsGameRanking(game) {
+  return GAME_IDS.includes(rankingId(game));
 }
 
 export async function getGameLeaderRow(game) {
