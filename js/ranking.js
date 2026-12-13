@@ -47,7 +47,7 @@ async function requirePlayer() {
   const player = await getPlayer();
 
   if (!player) {
-    throw new Error("게임 ID를 먼저 등록해 주세요.");
+    throw new Error("닉네임을 먼저 등록해 주세요.");
   }
 
   return player;
@@ -132,7 +132,7 @@ export async function getRanking(gameId, count = 10) {
   let entries = [];
   do {
     const page = await getDocs(cursor ? query(base,startAfter(cursor),limit(safeCount)) : query(base,limit(safeCount)));
-    entries = visibleRankingEntries([...entries,...page.docs.map(item=>({...item.data(),uid:item.id}))],safeCount);
+    entries = visibleRankingEntries([...entries,...page.docs.map(item=>({...item.data(),uid:item.data().uid ?? item.id.split("~")[0]}))],safeCount);
     cursor = page.docs.length === safeCount ? page.docs.at(-1) : undefined;
   } while (entries.length < safeCount && cursor);
   let previousScore = null;

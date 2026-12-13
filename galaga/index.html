@@ -469,7 +469,7 @@ body[data-arcade-phase=result] #panelContent{margin:auto}
       if (!area.isConnected) return;
       const { player, rankings } = session;
       if (!player) {
-        message.textContent = "오락실에서 게임 ID를 먼저 등록해 주세요.";
+        message.textContent = "오락실에서 닉네임을 먼저 등록해 주세요.";
         return;
       }
 
@@ -844,7 +844,7 @@ body[data-arcade-phase=result] #panelContent{margin:auto}
       void connectRankings().then(({player})=>{
         startReady=Boolean(player);
         startButton.disabled=false;
-        if(!startReady)startButton.title="오락실에서 게임 ID를 등록한 뒤 시작해 주세요.";else startButton.removeAttribute("title");
+        if(!startReady)startButton.title="오락실에서 닉네임을 등록한 뒤 시작해 주세요.";else startButton.removeAttribute("title");
       }).catch(error=>{
         console.warn("갤러그 로그인 연결 실패",error);
         startButton.disabled=false;startButton.title="다시 누르면 연결을 재시도해요.";

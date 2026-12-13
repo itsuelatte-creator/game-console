@@ -57,7 +57,7 @@
   <progress id="plunger" max="100" value="0" aria-label="발사 강도"></progress>
   <p>← / → 플리퍼 · 발사 버튼 또는 스페이스를 길게 눌렀다 놓으면 강하게 발사</p>
   <p id="mission">잭팟 미션 · 서로 다른 범퍼 0 / 5</p>
-  <p id="player" role="status">게임 ID를 확인하고 있어요.</p>
+  <p id="player" role="status">닉네임을 확인하고 있어요.</p>
   <p id="status" role="status">공은 한 판에 3개예요.</p>
   <button id="retry" hidden>저장 다시 시도</button>
 </main>
@@ -429,8 +429,8 @@ async function connect() {
     const player = await auth.getPlayer();
     if (player) {
       rankings = service;
-      const accountName = document.createElement("span"); accountName.dataset.gameId = ""; accountName.textContent = player.nickname; $("player").replaceChildren("게임 ID · ", accountName);
-    } else $("player").textContent = "오락실에서 게임 ID를 등록하면 랭킹에 참여할 수 있어요.";
+      const accountName = document.createElement("span"); accountName.dataset.gameId = ""; accountName.textContent = player.nickname; $("player").replaceChildren("닉네임 · ", accountName);
+    } else $("player").textContent = "오락실에서 닉네임을 등록하면 랭킹에 참여할 수 있어요.";
   } catch (error) {
     console.error(error);
     $("player").textContent = "랭킹 연결이 끊겼어요. 연습 플레이는 가능해요.";

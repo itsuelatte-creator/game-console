@@ -77,7 +77,7 @@ function mountRun(run){
         import("../js/auth.js"),import("../js/ranking.js?v=guest-console"),target
       ]);
       const player=await getPlayer();
-      if(!player){status.textContent="홈에서 게임 ID를 등록한 뒤 다시 플레이해 주세요.";return;}
+      if(!player){status.textContent="홈에서 닉네임을 등록한 뒤 다시 플레이해 주세요.";return;}
       if(!item.saved){
         const saved=await saveScore(game,run.score,run.id);
         if(saved.excluded){status.textContent="관리자 테스트 기록은 도전장에 사용할 수 없어요.";return;}
@@ -97,7 +97,7 @@ function mountRun(run){
       status.textContent="링크가 준비됐어요. 버튼을 다시 누르면 공유하거나 복사할 수 있어요.";
     } catch(error){
       status.textContent=error?.code==="permission-denied"
-        ? step==="score"?"기록을 확인할 수 없어요. 게임 ID와 랭킹 저장 상태를 확인해 주세요.":"도전장 저장 권한이 없어요. 관리자에게 Firestore 규칙 확인을 요청해 주세요."
+        ? step==="score"?"기록을 확인할 수 없어요. 닉네임와 랭킹 저장 상태를 확인해 주세요.":"도전장 저장 권한이 없어요. 관리자에게 Firestore 규칙 확인을 요청해 주세요."
         : "공유 링크를 만들지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.";
     } finally {button.disabled=false;}
   });

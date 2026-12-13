@@ -46,7 +46,7 @@ export function makeRankingPanel(game){
         rankCard(item, row.rank, row.nickname, score); list.append(item);
       }
       status.textContent=list.childElementCount?"":"아직 등록된 기록이 없어요.";
-    }catch{if(version===request)status.textContent="랭킹을 불러오지 못했어요. 오락실에서 게임 ID를 등록했는지 확인해 주세요.";}
+    }catch{if(version===request)status.textContent="랭킹을 불러오지 못했어요. 오락실에서 닉네임을 등록했는지 확인해 주세요.";}
   }
   return {panel,refresh};
 }
@@ -55,7 +55,7 @@ export async function getGameLeaderRow(game) {
   const [leader] = await getRanking(rankingId(game), 1);
   if (!leader) return null;
   const score = displayScore(game, leader.score);
-  return score === null ? null : { nickname: leader.nickname, score };
+  return score === null ? null : { uid: leader.uid, nickname: leader.nickname, score };
 }
 
 export async function getGameLeader(game) {
