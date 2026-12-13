@@ -14,6 +14,7 @@ const dictionary = new Map([
 ["게임별 챔피언","Champions by Game","ゲーム別チャンピオン","各游戏冠军"],
 ["내 금메달","My Gold Medals","自分の金メダル","我的金牌"],
 ["도전하기","Challenge","挑戦する","挑战"],
+["도전","Challenge","挑戦","挑战"],
 ["아직 내가 획득한 금메달이 없어요.","You have no gold medals yet.","まだ金メダルを獲得していません。","你还没有获得金牌。"],
 ["내 금메달을 보려면 게임 ID로 접속해 주세요.","Sign in with your Game ID to see your gold medals.","ゲームIDでログインすると金メダルを確認できます。","请使用游戏 ID 登录以查看金牌。"],
 ["챔피언 영역","Champion Territories","チャンピオンの領地","冠军领地"],

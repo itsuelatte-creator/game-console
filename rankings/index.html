@@ -7,7 +7,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>실시간 랭킹 · 달콤한 오락실</title>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
-<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=champion-list"></script><link rel="stylesheet" href="./ranking-screen.css?v=champion-medal-cards">
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=champion-challenge"></script><link rel="stylesheet" href="./ranking-screen.css?v=champion-card-reference">
 <link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
 <body data-arcade-theme="stars" class="ranking-screen">
 <main>
@@ -139,7 +139,7 @@ function makeChampionsPanel(){
     }
     card.append(details);
     if(!leader || leader.nickname!==nickname){
-      const challenge = element("a","territory-challenge","도전하기");
+      const challenge = element("a","territory-challenge","도전");
       challenge.href=href;
       challenge.setAttribute("aria-label",title+" 도전하기");
       card.append(challenge);
