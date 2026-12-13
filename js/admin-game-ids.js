@@ -1,6 +1,7 @@
+import { nicknameIndex, nicknameKey, nicknameRef } from "./nickname-index.js";
 import {adminDb as db,getAdmin} from "./admin-auth.js";
 import {GAME_IDS} from "./ranking.js?v=puzzle-renewal";
-import {collection,doc,deleteDoc,getDocsFromServer,limit,query,runTransaction,setDoc,where,writeBatch} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {collection,doc,deleteDoc,getDocFromServer,getDocsFromServer,limit,query,runTransaction,setDoc,where,writeBatch} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 async function requireAdmin(){
   const admin=await getAdmin();
@@ -15,13 +16,19 @@ async function readRegistries(){
 }
 export async function listRegisteredIds(){
   await requireAdmin();
-  const [{profiles,registries},locks,visitDocs]=await Promise.all([
-    readRegistries(),getDocsFromServer(collection(db,"arcadeIdDeletions")),getDocsFromServer(collection(db,"arcadeGameIdVisits"))
+  const [{profiles,registries},locks,visitDocs,activity]=await Promise.all([
+    readRegistries(),getDocsFromServer(collection(db,"arcadeIdDeletions")),getDocsFromServer(collection(db,"arcadeGameIdVisits")),getDocsFromServer(collection(db,"playerActivity"))
   ]);
   const totals=new Map();
   for(const entry of visitDocs.docs){
     const {nickname,count}=entry.data();
     totals.set(nickname,(totals.get(nickname)??0)+count);
+  }
+  const counts = new Map(activity.docs.map(entry => [entry.id, entry.data().plays ?? 0]));
+  const plays = new Map();
+  for (const profile of profiles) {
+    const nickname = profile.data().nickname;
+    plays.set(nickname, (plays.get(nickname) ?? 0) + (counts.get(profile.id) ?? 0));
   }
   const ids=new Map();
   const pending=new Set(locks.docs.filter(entry=>entry.id.startsWith("id-")).map(entry=>entry.id.slice(3)));
@@ -39,7 +46,7 @@ export async function listRegisteredIds(){
     add(nickname,names.length===1&&names[0]===nickname ? createdAt : null);
   }
   for(const id of pending)add(id,null);
-  return [...ids].map(([id,registeredAt])=>({id,registeredAt,visits:totals.get(id)??0,pending:pending.has(id)})).sort((a,b)=>a.id.localeCompare(b.id,"ko"));
+  return [...ids].map(([id,registeredAt])=>({id,registeredAt,visits:totals.get(id)??0,plays:plays.get(id)??0,pending:pending.has(id)})).sort((a,b)=>b.plays-a.plays || a.id.localeCompare(b.id,"ko"));
 }
 async function deletePages(target,filter){
   for(;;){
@@ -76,6 +83,7 @@ async function deleteProfileId(uid,nickname){
     }
     if(current.data()?.nickname===nickname){
       transaction.delete(doc(db,"playerActivity",uid));
+      transaction.delete(doc(db,"publicPlayerProfiles",uid));
       transaction.delete(profile);
     }
   });
@@ -119,7 +127,38 @@ export async function deleteRegisteredId(nickname,gameIds){
     const otherId=Object.keys(histories.get(uid)??{}).some(id=>id!==nickname) ||
       (active.has(uid)&&active.get(uid)!==nickname);
     if(!otherId)await deletePages(collection(db,"dailyTarot",uid,"days"));
+    if(active.get(uid)===nickname)await deletePages(collection(db,"playerActivity",uid,"games"));
     await deleteProfileId(uid,nickname);
   }
   await deleteDoc(lock);
+}
+
+export async function prepareNicknameIndex() {
+  await requireAdmin();
+  if ((await getDocFromServer(nicknameIndex)).data()?.ready) return;
+  const { profiles, registries } = await readRegistries();
+  const claims = new Map();
+  const collect = (nickname, uid) => {
+    if (typeof nickname !== "string" || !nickname || nickname.includes("/")) return;
+    const key = nicknameKey(nickname);
+    if (!claims.has(key)) claims.set(key, new Set());
+    claims.get(key).add(uid);
+  };
+  for (const entry of profiles) collect(entry.data().nickname, entry.id);
+  for (const entry of registries) {
+    for (const nickname of Object.keys(entry.data().names ?? {})) collect(nickname, entry.id);
+  }
+  const entries = [...claims];
+  for (let offset = 0; offset < entries.length; offset += 90) {
+    const slice = entries.slice(offset, offset + 90);
+    await runTransaction(db, async transaction => {
+      const refs = slice.map(([nickname]) => nicknameRef(nickname));
+      const existing = await Promise.all(refs.map(ref => transaction.get(ref)));
+      refs.forEach((ref, index) => {
+        const owners = slice[index][1];
+        if (!existing[index].exists()) transaction.set(ref, { uid: owners.size === 1 ? [...owners][0] : "" });
+      });
+    });
+  }
+  await setDoc(nicknameIndex, { ready: true });
 }

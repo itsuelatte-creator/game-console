@@ -1,3 +1,4 @@
+import { nicknameIndex, nicknameRef } from "./nickname-index.js";
 import { legacyGameIdFor } from "./ranking-policy.mjs?v=legacy-game-id";
 import { db } from "./firebase-config.js";
 import {
@@ -39,11 +40,21 @@ export function registerConsolePlayer(uid, nickname) {
   const registry = doc(db, "consoleGameIds", uid);
   return runTransaction(db, async transaction => {
     const [existing, ids] = await Promise.all([transaction.get(profile),transaction.get(registry)]);
+    const data = existing.data();
+    const changing = data?.nickname !== nickname;
+    const claimRef = nicknameRef(nickname);
+    let claimNeeded = false;
+    if (changing) {
+      const [index, claim] = await Promise.all([transaction.get(nicknameIndex), transaction.get(claimRef)]);
+      if (index.data()?.ready !== true) throw new Error("닉네임 중복 확인을 준비하고 있어요. 잠시 후 다시 시도해 주세요.");
+      if (claim.exists() && claim.data().uid !== uid) throw new Error("이미 사용 중인 닉네임이에요.");
+      claimNeeded = !claim.exists();
+    }
     const names = ids.data()?.names ?? {};
     const newId = !Object.prototype.hasOwnProperty.call(names,nickname);
     const snapshot = newId ? await transaction.get(registrations) : null;
     const now = serverTimestamp();
-    const data = existing.data();
+    if (claimNeeded) transaction.set(claimRef, { uid });
     const likeKey = data ? data.likeKey ?? "id-" + data.nickname : "uid-" + uid;
     const legacyGameId = legacyGameIdFor(data);
     if (data) {
@@ -55,6 +66,7 @@ export function registerConsolePlayer(uid, nickname) {
       transaction.set(registry, { names: { ...names, [nickname]: now } });
       transaction.set(registrations, { count: (snapshot.data()?.count ?? 0) + 1 });
     }
+    transaction.set(doc(db, "publicPlayerProfiles", uid), { nickname }, { merge: true });
     return { uid, nickname, likeKey, ...(legacyGameId && { legacyGameId }) };
   });
 }

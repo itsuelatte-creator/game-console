@@ -24,7 +24,7 @@ export function markSupporter(element, nickname) {
   });
 }
 
-export function rankCard(element, rank, nickname, score) {
+export function rankCard(element, rank, nickname, score, onOpenProfile) {
   element.classList.add("arcade-rank-card");
   const place = document.createElement("span");
   place.className = "arcade-rank-place";
@@ -35,8 +35,9 @@ export function rankCard(element, rank, nickname, score) {
   if(metal)medal.classList.add(metal+"-medal");
   medal.setAttribute("aria-hidden", "true");
   place.setAttribute("aria-label", translate("순위") + " " + rank);
-  const name = document.createElement("span");
-  name.className = "arcade-rank-id";
+  const name = document.createElement(onOpenProfile ? "button" : "span");
+  if (onOpenProfile) { name.type = "button"; name.classList.add("rank-profile-trigger"); name.onclick = onOpenProfile; }
+  name.classList.add("arcade-rank-id");
   name.textContent = nickname;
   markSupporter(name, nickname);
   const result = document.createElement("strong");

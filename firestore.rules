@@ -21,7 +21,12 @@ service cloud.firestore {
         && request.resource.data.nickname.size() <= 12
         && !deletingGameId(request.resource.data.nickname);
       }
-      allow create: if validProfile()
+      function ownsNickname() {
+        let key = 'id-' + request.resource.data.nickname.lower();
+        return get(/databases/$(database)/documents/arcadeNicknameIndex/ready).data.ready == true
+          && getAfter(/databases/$(database)/documents/arcadeNicknames/$(key)).data.uid == uid;
+      }
+      allow create: if validProfile() && ownsNickname()
         && request.auth.token.firebase.sign_in_provider == 'google.com'
         && request.resource.data.likeKey == 'uid-' + uid
         && !('legacyGameId' in request.resource.data);
@@ -35,13 +40,41 @@ service cloud.firestore {
             : (next.get('legacyGameId', '') == previous.nickname
               || (!('legacyGameId' in next) && next.nickname == previous.nickname)));
       }
-      allow update: if validProfile() && validLegacyGameId() && (
+      allow update: if validProfile() && (request.resource.data.nickname == resource.data.nickname || ownsNickname()) && validLegacyGameId() && (
         ('likeKey' in resource.data && request.resource.data.likeKey == resource.data.likeKey)
         || (!('likeKey' in resource.data) &&
           (request.resource.data.get('likeKey', '') == ''
             || request.resource.data.likeKey == 'id-' + resource.data.nickname))
       );
       allow delete: if canManageArcade() && deletingGameId(resource.data.nickname);
+    }
+
+    match /arcadeNicknameIndex/ready {
+      allow get: if signedIn();
+      allow create, update: if canManageArcade() && request.resource.data.keys().hasOnly(['ready'])
+        && request.resource.data.ready == true;
+    }
+
+    match /arcadeNicknames/{key} {
+      allow get: if signedIn();
+      allow create: if canManageArcade() || (signedIn()
+        && get(/databases/$(database)/documents/arcadeNicknameIndex/ready).data.ready == true
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && key == 'id-' + getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname.lower());
+    }
+
+    match /publicPlayerProfiles/{uid} {
+      function validAvatar(avatar) {
+        return avatar == '' || avatar in ['fox','cat','dog','rabbit','bear','panda','frog','penguin','tiger','owl']
+          || (avatar is string && avatar.size() <= 95000 && avatar.matches('data:image/webp;base64,[A-Za-z0-9+/=]+'));
+      }
+      allow get: if signedIn();
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['nickname','avatar'])
+        && request.resource.data.nickname == getAfter(/databases/$(database)/documents/users/$(uid)).data.nickname
+        && validAvatar(request.resource.data.get('avatar',''));
+      allow delete: if canManageArcade() && deletingGameId(get(/databases/$(database)/documents/users/$(uid)).data.nickname);
     }
 
     function resetting(kind, gameId) {
@@ -142,9 +175,9 @@ service cloud.firestore {
 
     function canManageArcade() {
       return signedIn()
-        && request.auth.token.email == 'itsuelatte@gmail.com'
-        && request.auth.token.email_verified == true
-        && request.auth.token.firebase.identities.get('google.com', []).size() > 0;
+        && request.auth.token.get('email', '') == 'itsuelatte@gmail.com'
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.firebase.get('identities', {}).get('google.com', []).size() > 0;
     }
 
 
@@ -212,11 +245,28 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['plays'])
           && request.resource.data.plays is int;
       }
-      allow get: if isOwner(uid);
+      allow get: if signedIn();
+      allow list: if canManageArcade();
       allow create: if validActivity() && request.resource.data.plays == 1;
       allow update: if validActivity() && request.resource.data.plays == resource.data.plays + 1;
       allow delete: if canManageArcade() && deletingGameId(get(/databases/$(database)/documents/users/$(uid)).data.nickname);
     }
+    match /playerActivity/{uid}/games/{gameId} {
+      function validGameActivity() {
+        let total = /databases/$(database)/documents/playerActivity/$(uid);
+        let old = exists(total) ? get(total).data.plays : 0;
+        let gameCounter = /databases/$(database)/documents/gamePlayCounts/$(gameId);
+        let oldGlobal = exists(gameCounter) ? get(gameCounter).data.plays : 0;
+        return isOwner(uid) && getAfter(total).data.plays == old + 1
+          && getAfter(gameCounter).data.plays == oldGlobal + 1
+          && request.resource.data.keys().hasOnly(['plays']) && request.resource.data.plays is int;
+      }
+      allow read: if signedIn();
+      allow create: if validGameActivity() && request.resource.data.plays == 1;
+      allow update: if validGameActivity() && request.resource.data.plays == resource.data.plays + 1;
+      allow delete: if canManageArcade() && deletingGameId(get(/databases/$(database)/documents/users/$(uid)).data.nickname);
+    }
+
     match /gamePlayCounts/{gameId} {
       function knownGame() {
         return gameId in [
@@ -276,7 +326,8 @@ service cloud.firestore {
         return getAfter(total).data.count == (exists(total) ? get(total).data.count : 0) + 1;
       }
       allow read, update, delete: if canManageArcade();
-      allow get: if isOwner(uid);
+      allow get: if signedIn();
+      allow list: if canManageArcade();
       allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasOnly(['names'])
         && newGameId(/databases/$(database)/documents/consoleGameIds/$(uid),

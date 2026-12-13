@@ -8,21 +8,42 @@
 <title>실시간 랭킹 · 달콤한 오락실</title>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=champion-challenge"></script><link rel="stylesheet" href="./ranking-screen.css?v=champion-card-compact">
-<link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
+<link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/profile-dialog.css?v=avatars"></head>
 <body data-arcade-theme="stars" class="ranking-screen">
 <main>
 <header><a href="../" class="arcade-back" aria-label="이전" title="이전"></a><h1><span aria-hidden="true">🏆</span> <span>실시간 랭킹</span></h1></header>
 <div id="tabs" role="tablist" aria-label="랭킹을 확인할 게임"></div>
 <div id="panel" role="tabpanel"></div>
 </main>
+<dialog id="public-profile-dialog" aria-labelledby="public-profile-title">
+  <header class="profile-header">
+    <span class="profile-ribbon" aria-hidden="true"><b>★</b></span>
+    <h2 id="public-profile-title">플레이어 프로필</h2>
+    <button class="profile-x" type="button" aria-label="닫기">×</button>
+  </header>
+  <div class="profile-content">
+    <section class="profile-summary">
+      <div class="profile-identity">
+        <span class="profile-avatar" aria-hidden="true"></span>
+        <strong id="public-profile-name" data-no-translate></strong>
+      </div>
+      <dl class="profile-stats"><div class="profile-stat"><dt>누적 게임 플레이 횟수</dt><dd id="public-profile-count">—</dd></div></dl>
+    </section>
+    <section class="profile-medal-panel">
+      <h3>🥇 금메달 게임</h3>
+      <ul id="public-profile-medals"></ul>
+    </section>
+  </div>
+  <form method="dialog" class="profile-footer"><button class="profile-close">닫기</button></form>
+</dialog>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=santa-stage";
+import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=public-profile";
 import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible } from "../js/game-visibility-policy.mjs?v=manual-publish";
 import { getPlayer } from "../js/auth.js";
 import { getAdmin } from "../js/admin-auth.js";
 import { markSupporter } from "../js/rank-card.js?v=medal-shine";
-import { getPlayCounts } from "../js/game-popularity.js?v=champion-plays";
+import { getPersonalGamePlays, getPersonalPlayCount, getPlayCounts } from "../js/game-popularity.js?v=profile-game-plays";
 const playCounts = getPlayCounts().catch(()=>new Map());
 import { ownsRankingRecord } from "../js/ranking-policy.mjs?v=legacy-game-id";
 const champions = ["game-champions", "챔피언"];
@@ -59,7 +80,7 @@ function select(id, focus=false){
     tab.setAttribute("aria-selected",String(game===id));tab.tabIndex=game===id?0:-1;
   }
   panel.setAttribute("aria-labelledby",button.id);
-  if(!views.has(id))views.set(id,id===champions[0]?makeChampionsPanel():makeRankingPanel(id));
+  if(!views.has(id))views.set(id,id===champions[0]?makeChampionsPanel():makeRankingPanel(id,{onOpenProfile:openPublicProfile}));
   const view=views.get(id);
   panel.replaceChildren(view.panel);void view.refresh();
   if(focus)button.focus();
@@ -132,7 +153,9 @@ function makeChampionsPanel(){
     const details = element("div","champion-details");
     details.append(gameLink);
     if(leader){
-      const owner = element("strong","champion-id",leader.nickname);
+      const owner = element("button","champion-id rank-profile-trigger",leader.nickname);
+      owner.type="button";
+      owner.onclick=()=>openPublicProfile(leader);
       owner.dataset.gameId="";
       const crown = element("span","champion-crown","♛");
       crown.setAttribute("aria-hidden","true");
@@ -180,7 +203,9 @@ function makeChampionsPanel(){
       const badge = element("span","podium-rank",String(index+1)+"위");
       const crown = element("span","podium-icon","♛");
       crown.setAttribute("aria-hidden","true");
-      const name = element("strong","podium-name",nickname);
+      const name = element("button","podium-name rank-profile-trigger",nickname);
+      name.type="button";
+      name.onclick=()=>openPublicProfile(territories.find(entry=>entry.leader?.nickname===nickname)?.leader);
       markSupporter(name,nickname);
       const identity=element("div","podium-identity");
       identity.append(crown,name);
@@ -199,6 +224,55 @@ function makeChampionsPanel(){
       "";
   }};
 }
+const publicDialog = document.querySelector("#public-profile-dialog");
+const publicName = document.querySelector("#public-profile-name");
+const publicCount = document.querySelector("#public-profile-count");
+const publicMedals = document.querySelector("#public-profile-medals");
+let publicProfileRequest = 0;
+publicDialog.querySelector(".profile-x").onclick = () => publicDialog.close();
+
+async function openPublicProfile(player) {
+  if (!player?.uid) return;
+  const request = ++publicProfileRequest;
+  publicName.textContent = player.nickname;
+  publicCount.textContent = "—";
+  const avatar = publicDialog.querySelector(".profile-avatar");
+  avatar.replaceChildren();
+  avatar.classList.remove("profile-avatar-custom");
+  publicMedals.replaceChildren(element("li","profile-medal-empty","불러오는 중…"));
+  if (!publicDialog.open) publicDialog.showModal();
+  const [result, count, perGame, leaders] = await Promise.allSettled([
+    import("../js/public-player-profile.js").then(async module => ({ module, data: await module.readPublicProfile(player.uid) })),
+    getPersonalPlayCount(player.uid),
+    getPersonalGamePlays(player.uid),
+    Promise.allSettled(games.filter(([id])=>isGameVisible(gameFolder(id),visibility.value)).map(async ([id,title]) => ({
+      id, title, leader: await getGameLeaderRow(id)
+    })))
+  ]);
+  if (!publicDialog.open || request !== publicProfileRequest) return;
+  if (result.status === "fulfilled") {
+    const { module, data } = result.value;
+    publicName.textContent = data.nickname ?? player.nickname;
+    module.showAvatar(avatar,data.avatar);
+  }
+  if (count.status === "fulfilled") publicCount.textContent = count.value.toLocaleString("ko-KR") + "회";
+  const gamesWon = (leaders.value ?? []).flatMap(entry =>
+    entry.status === "fulfilled" && entry.value.leader?.uid === player.uid ? [entry.value] : []
+  );
+  publicMedals.replaceChildren(...gamesWon.map(game => {
+    const item = element("li");
+    const label = element("a","profile-medal-link");
+    label.href="../"+gameFolder(game.id)+"/";
+    const medal = element("span","gold-medal");
+    medal.setAttribute("aria-hidden","true");
+    const plays = perGame.value?.get(gameFolder(game.id)) ?? 0;
+    label.append(medal,element("span","",game.title),element("small","profile-game-plays",plays.toLocaleString("ko-KR")+"회"));
+    item.append(label);
+    return item;
+  }));
+  if (!gamesWon.length) publicMedals.append(element("li","profile-medal-empty","현재 금메달을 보유한 게임이 없어요."));
+}
+
 select(champions[0]);
 if(games.length) void orderByRecords();
 </script>
