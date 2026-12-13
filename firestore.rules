@@ -175,9 +175,9 @@ service cloud.firestore {
 
     function canManageArcade() {
       return signedIn()
-        && request.auth.token.email == 'itsuelatte@gmail.com'
-        && request.auth.token.email_verified == true
-        && request.auth.token.firebase.identities.get('google.com', []).size() > 0;
+        && request.auth.token.get('email', '') == 'itsuelatte@gmail.com'
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.firebase.get('identities', {}).get('google.com', []).size() > 0;
     }
 
 
