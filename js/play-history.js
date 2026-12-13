@@ -52,6 +52,21 @@ export async function countHistoricalGamePlays(game, player) {
   return summary;
 }
 
+export async function getKnownGamePlayCounts(games, player, tracked = new Map()) {
+  const ids = [...new Set(games)];
+  const results = await Promise.allSettled(ids.map(game => countHistoricalGamePlays(game, player)));
+  const counts = new Map(tracked);
+  results.forEach((result, index) => {
+    if (result.status !== "fulfilled") return;
+    const game = ids[index];
+    const history = result.value;
+    if (counts.has(game) || history.recorded > 0) {
+      counts.set(game, knownPlayCount(counts.get(game) ?? 0, history));
+    }
+  });
+  return counts;
+}
+
 export async function countHistoricalPlaysByName(profiles) {
   const totals = new Map();
   const users = new Map(profiles.map(entry => [entry.id, { ...entry.data(), uid: entry.id }]));
