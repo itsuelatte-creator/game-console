@@ -154,25 +154,49 @@ function showResult(score,text,id=crypto.randomUUID(),adminPractice=false){
   if(gameId==="reaction-test")window.dispatchEvent(new CustomEvent("arcade-challenge-run",{detail:run}));
   if(adminPractice){ el("result-status").textContent="관리자 플레이는 랭킹에 저장되지 않아요.";void showRanking(boardResult,rankingId); }
   else if(score>0) void persist(run);
-  else { void showRanking(boardResult,rankingId); void showPersonal(run); }
+  else {
+    el("result-status").textContent="0점 기록은 랭킹에 등록되지 않아요.";
+    void showRanking(boardResult,rankingId);
+    void showPersonal(run);
+  }
 }
 async function persist(entry){
-el("result-status").textContent="기록을 저장하고 있어요.";
-  try{
-    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=admin-practice");
-    const saved=await saveScore(entry.game,entry.score,entry.id);
-    if(run!==entry||!dialog.open)return;
-    el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);
-    if(!saved.excluded)void showPersonal(entry);
-    if(entry.game==="reaction-test" && !saved.excluded && entry.score>0)window.dispatchEvent(new CustomEvent("arcade-challenge-saved",{detail:entry}));
-    if(entry.game==="reaction-test"&&!saved.excluded){
-      const [ahead,total]=await Promise.all([countRankingRecords(entry.game,entry.score+1),countRankingRecords(entry.game,1)]);
-      if(run===entry&&dialog.open&&total>0)el("placement").textContent="등록 기록 "+total+"건 중 상위 "+Math.ceil(100*(ahead+1)/total)+"%";
+  const status = el("result-status");
+  status.textContent = "기록을 저장하고 있어요.";
+  let ranking, saved;
+  try {
+    ranking = await import("../js/ranking.js?v=admin-practice");
+    saved = await ranking.saveScore(entry.game, entry.score, entry.id);
+  } catch (error) {
+    console.warn(entry.game + " 랭킹 저장 실패", error);
+    if (run !== entry || !dialog.open) return;
+    const retry = node("button", "저장 다시 시도", "mini-button");
+    retry.type = "button";
+    retry.onclick = () => void persist(entry);
+    status.replaceChildren("기록을 저장하지 못했어요. ", retry);
+    void showRanking(boardResult, entry.game);
+    return;
+  }
+  if (run !== entry || !dialog.open) return;
+  status.textContent = saved.excluded ? "관리자 플레이는 랭킹에 저장되지 않아요."
+    : saved.recorded ? "기록을 저장했어요. 상위 10개 기록이 랭킹에 표시돼요."
+    : "이미 저장된 기록이에요.";
+  void showRanking(boardResult, entry.game);
+  if (saved.excluded) return;
+  void showPersonal(entry);
+  if (entry.game === "reaction-test") {
+    window.dispatchEvent(new CustomEvent("arcade-challenge-saved", {detail:entry}));
+    try {
+      const [ahead,total] = await Promise.all([
+        ranking.countRankingRecords(entry.game,entry.score+1),
+        ranking.countRankingRecords(entry.game,1)
+      ]);
+      if (run === entry && dialog.open && total > 0) {
+        el("placement").textContent = "등록 기록 "+total+"건 중 상위 "+Math.ceil(100*(ahead+1)/total)+"%";
+      }
+    } catch {
+      if (run === entry && dialog.open) el("placement").textContent = "상위 백분율을 불러오지 못했어요.";
     }
-  } catch{
-    if(run!==entry||!dialog.open)return;
-    el("result-status").textContent="기록 저장 또는 순위 확인에 실패했어요.";
-    void showRanking(boardResult,entry.game);
   }
 }
 async function showPersonal(entry) {
