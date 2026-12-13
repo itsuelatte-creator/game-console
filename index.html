@@ -911,6 +911,10 @@
 .arcade-profile li{margin:5px 0}
 .arcade-profile a{color:#9cf3ff}
 .profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#google-link-game-id-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:9px;border:1px solid #a68dce68;border-radius:10px;background:#241c40}
+#google-link-game-id{overflow-wrap:anywhere;color:#ffe6ad}
+#google-link-id-form{display:grid;gap:6px;margin-top:10px}
+#google-link-id-form input{width:100%;min-height:42px;box-sizing:border-box}
 #login-gate [hidden],.arcade-profile [hidden]{display:none!important}
 .admin-page-footer{text-align:center;margin-top:24px}.admin-page-footer button[hidden]{display:none!important}
 #entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
@@ -1053,9 +1057,20 @@
 </dialog>
 <dialog id="google-link-prompt" class="login-panel arcade-profile" aria-labelledby="google-link-title">
 <h2 id="google-link-title">Google 계정 연동</h2><p id="google-link-description">Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?</p>
-<p id="google-link-game-id-row" hidden>현재 게임 ID <strong id="google-link-game-id" data-no-translate></strong></p>
+<div id="google-link-game-id-row" hidden>
+  <span>로그인한 게임 ID <strong id="google-link-game-id" data-no-translate></strong></span>
+  <button id="google-link-edit-id" class="player-id" type="button" aria-controls="google-link-id-form" aria-expanded="false">수정</button>
+</div>
+<form id="google-link-id-form" hidden>
+  <label for="google-link-id-input">게임 ID</label>
+  <input id="google-link-id-input" type="text" maxlength="12" autocomplete="off">
+  <div class="profile-actions">
+    <button id="google-link-id-save" class="player-id" type="submit">저장</button>
+    <button id="google-link-id-cancel" class="player-id" type="button">취소</button>
+  </div>
+</form>
 <p id="google-link-original-id-row" hidden>기록에 연결된 기존 게임 ID <strong id="google-link-original-id" data-no-translate></strong></p>
-<p id="google-link-status" role="status"></p><div class="profile-actions"><button id="google-link-edit-id" class="player-id" type="button" aria-haspopup="dialog">게임 ID 변경</button><button id="google-link-later" class="player-id" type="button">나중에</button><button id="google-link-now" class="player-id" type="button">연동하기</button></div></dialog>
+<p id="google-link-status" role="status"></p><div class="profile-actions"><button id="google-link-later" class="player-id" type="button">나중에</button><button id="google-link-now" class="player-id" type="button">연동하기</button></div></dialog>
         </div>
         
 
@@ -2589,6 +2604,11 @@
     const linkPrompt = document.querySelector("#google-link-prompt");
     const promptStatus = document.querySelector("#google-link-status");
     const linkNow = document.querySelector("#google-link-now");
+    const editLinkId = document.querySelector("#google-link-edit-id");
+    const linkIdForm = document.querySelector("#google-link-id-form");
+    const linkIdInput = document.querySelector("#google-link-id-input");
+    const linkIdSave = document.querySelector("#google-link-id-save");
+    const linkIdCancel = document.querySelector("#google-link-id-cancel");
     const profileButton = document.querySelector("#profile-button");
     let afterLegacyLink;
     let linkPromptRevision = 0;
@@ -2606,14 +2626,21 @@
       document.querySelector("#google-link-original-id-row").hidden = !original || original === nickname;
     }
 
+    function setLinkIdEditing(editing) {
+      linkIdForm.hidden = !editing;
+      linkNow.disabled = editing;
+      editLinkId.setAttribute("aria-expanded", String(editing));
+    }
+
     function showLegacyLink(action) {
-      if (linkPrompt.open) return;
+      if (linkPrompt.open || linkIdSave.disabled || linkNow.disabled) return;
       afterLegacyLink = action;
       ++linkPromptRevision;
       document.querySelector("#google-link-description").textContent = action
         ? "Google 계정을 연동한 후 게임과 프로필을 이용할 수 있어요."
         : "Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?";
       updateLinkPromptGameIds();
+      setLinkIdEditing(false);
       promptStatus.textContent = "";
       linkPrompt.showModal();
     }
@@ -2823,13 +2850,48 @@
     profileGoogle.onclick = () => void googleAction(profileGoogle, profileStatus);
     entryGoogle.onclick = () => void googleAction(entryGoogle, status);
     linkNow.onclick = () => void googleAction(linkNow, promptStatus);
-    const editLinkId = document.querySelector("#google-link-edit-id");
     editLinkId.onclick = () => {
-      if (!linkNow.disabled) openNicknameEditor();
+      if (linkNow.disabled) return;
+      linkIdInput.value = currentPlayer.nickname;
+      promptStatus.textContent = "";
+      setLinkIdEditing(true);
+      linkIdInput.select();
+    };
+    linkIdCancel.onclick = () => {
+      setLinkIdEditing(false);
+      promptStatus.textContent = "";
+      editLinkId.focus();
+    };
+    linkIdForm.onsubmit = async event => {
+      event.preventDefault();
+      if (linkIdSave.disabled || !linkPrompt.open || linkIdForm.hidden) return;
+      const nickname = readNickname(linkIdInput, promptStatus);
+      if (nickname === null) return;
+      const revision = linkPromptRevision;
+      linkIdSave.disabled = linkIdCancel.disabled = linkIdInput.readOnly = true;
+      promptStatus.textContent = "게임 ID를 저장하고 있어요.";
+      try {
+        if (nickname !== currentPlayer.nickname) {
+          const stats = await loadStats();
+          showPlayer(await stats.registerConsolePlayer(currentUid, nickname));
+        }
+        if (!linkPrompt.open || revision !== linkPromptRevision) return;
+        updateLinkPromptGameIds();
+        setLinkIdEditing(false);
+        promptStatus.textContent = "표시된 게임 ID로 Google 계정을 연동할 수 있어요.";
+        linkNow.focus();
+      } catch (error) {
+        if (!linkPrompt.open || revision !== linkPromptRevision) return;
+        promptStatus.textContent = error.code ? "게임 ID를 저장하지 못했어요. 다시 시도해 주세요." : error.message;
+        linkIdInput.focus();
+      } finally {
+        linkIdSave.disabled = linkIdCancel.disabled = linkIdInput.readOnly = false;
+      }
     };
     document.querySelector("#google-link-later").onclick = () => {
       ++linkPromptRevision;
       afterLegacyLink = null;
+      if (!linkIdForm.hidden) setLinkIdEditing(false);
       linkPrompt.close("later");
     };
     linkPrompt.addEventListener("cancel", () => {
@@ -2837,7 +2899,10 @@
       afterLegacyLink = null;
     });
     linkPrompt.addEventListener("close", () => {
-      if (!linkPrompt.open) afterLegacyLink = null;
+      if (!linkPrompt.open) {
+        afterLegacyLink = null;
+        if (!linkIdForm.hidden) setLinkIdEditing(false);
+      }
     });
     document.querySelector("#profile-logout").onclick = async event => {
       const button = event.currentTarget;
@@ -3100,11 +3165,7 @@
         showPlayer(await (await loadStats()).registerConsolePlayer(currentUid, nickname));
         if (profile.open) void renderProfile();
         editDialog.close();
-        if (linkPrompt.open) {
-          updateLinkPromptGameIds();
-          promptStatus.textContent = "현재 게임 ID를 변경했어요.";
-          editLinkId.focus();
-        } else profileButton.focus();
+        profileButton.focus();
       } catch (error) {
         console.error("닉네임 수정 실패", error);
         editStatus.textContent = error.code ? "닉네임을 저장하지 못했어요. 다시 시도해 주세요." : error.message;
