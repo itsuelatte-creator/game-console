@@ -914,7 +914,7 @@
 #login-gate [hidden],.arcade-profile [hidden]{display:none!important}
 .admin-page-footer{text-align:center;margin-top:24px}.admin-page-footer button[hidden]{display:none!important}
 #entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
-</style></head>
+</style><link rel="stylesheet" href="./js/profile-dialog.css?v=gold-profile"></head>
 <body>
   <div id="startup-splash" class="startup-splash" role="status" aria-label="달콤한 오락실, 게임 데이터를 불러오는 중">
     <div class="startup-poster">
@@ -1001,11 +1001,38 @@
         <a href="./notices/" class="player-id console-tool console-notices" aria-label="공지사항" title="공지사항"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v5h4l9 4V6l-9 4H4zm4 5 2 5m9-10 2-2m-2 7 2 2"/></svg><span id="notice-new" aria-hidden="true" hidden></span></a>
         <div class="console-toolbox">
           <button id="profile-button" class="player-id console-tool" type="button" aria-label="프로필" aria-haspopup="dialog" aria-controls="profile-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
-          <dialog id="profile-dialog" class="login-panel arcade-profile" aria-labelledby="my-profile-title"><h2 id="my-profile-title">나의 프로필</h2><p id="profile-status" role="status"></p><button id="profile-google" class="player-id" type="button">Google 계정 연동</button><div id="profile-data" hidden><dl><dt>닉네임</dt><dd><strong id="profile-id" data-no-translate>게스트</strong></dd><dt>연동 Google 계정</dt><dd id="profile-email" data-no-translate></dd><dt>누적 게임 플레이 횟수</dt><dd id="profile-plays">—</dd></dl>
-<button id="player-id" class="player-id" type="button" aria-haspopup="dialog">닉네임 수정</button>
-<h3>내 금메달 게임</h3><ul id="profile-medals"></ul>
-<button id="profile-logout" class="player-id" type="button">로그아웃</button></div>
-<div class="profile-actions"><button id="profile-close" class="player-id" type="button">닫기</button></div></dialog>
+          <dialog id="profile-dialog" class="login-panel arcade-profile" aria-labelledby="my-profile-title">
+            <header class="profile-header">
+              <span class="profile-ribbon" aria-hidden="true"><b>★</b></span>
+              <h2 id="my-profile-title"><span class="profile-avatar profile-title-avatar" aria-hidden="true"></span> 나의 프로필</h2>
+              <button id="profile-dismiss" class="profile-x" type="button" aria-label="닫기">×</button>
+            </header>
+            <div class="profile-content">
+              <p id="profile-status" role="status"></p>
+              <button id="profile-google" class="player-id" type="button">Google 계정 연동</button>
+              <div id="profile-data" hidden>
+                <section class="profile-summary" aria-label="계정 정보">
+                  <div class="profile-identity">
+                    <span class="profile-avatar" aria-hidden="true"></span>
+                    <div><span class="profile-name-label">닉네임</span><strong id="profile-id" data-no-translate>게스트</strong></div>
+                    <button id="player-id" class="player-id profile-edit" type="button" aria-haspopup="dialog"><span aria-hidden="true">✎</span> 닉네임 수정</button>
+                  </div>
+                  <dl class="profile-stats">
+                    <div class="profile-stat"><dt><span class="profile-google-mark" aria-hidden="true">G</span> 연동 Google 계정</dt><dd id="profile-email" data-no-translate></dd></div>
+                    <div class="profile-stat"><dt><span aria-hidden="true">🎮</span> 누적 게임 플레이 횟수</dt><dd id="profile-plays">—</dd></div>
+                  </dl>
+                </section>
+                <section class="profile-medal-panel" aria-labelledby="profile-medal-title">
+                  <h3 id="profile-medal-title"><span aria-hidden="true">🥇</span> 내 금메달 게임</h3>
+                  <ul id="profile-medals"></ul>
+                </section>
+              </div>
+            </div>
+            <footer class="profile-footer">
+              <button id="profile-logout" class="player-id profile-logout" type="button" hidden>로그아웃</button>
+              <button id="profile-close" class="player-id profile-close" type="button">닫기</button>
+            </footer>
+          </dialog>
 <dialog id="google-link-prompt" class="login-panel arcade-profile" aria-labelledby="google-link-title">
 <h2 id="google-link-title">Google 계정 연동</h2><p id="google-link-description">Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?</p>
 <p id="google-link-status" role="status"></p><div class="profile-actions"><button id="google-link-later" class="player-id" type="button">나중에</button><button id="google-link-now" class="player-id" type="button">연동하기</button></div></dialog>
@@ -2522,7 +2549,6 @@
       void updateNoticeBadge(player.nickname);
       const profileName = document.querySelector("#profile-id");
       profileName.textContent = player.nickname;
-      playerId.textContent = translate("닉네임 수정");
       markSupporter(profileName, player.nickname);
       adminButton.hidden = !verifiedAdmin;
       applyVisibility();
@@ -2600,6 +2626,7 @@
       const email = auth?.linkedGoogleEmail();
       const ready = alreadyEntered(player) && Boolean(email);
       document.querySelector("#profile-data").hidden = !ready;
+      document.querySelector("#profile-logout").hidden = !ready;
       profileGoogle.hidden = ready;
       profileGoogle.textContent = alreadyEntered(player) ? "Google 계정 연동" : "Google 계정으로 계속";
       profileStatus.textContent = ready ? "" : "개인 프로필을 이용하려면 Google 계정을 연동해 주세요.";
@@ -2643,13 +2670,27 @@
     function setProfileList(list, cards, empty) {
       list.replaceChildren();
       if (!cards.length) {
-        list.append(Object.assign(document.createElement("li"), { textContent: empty }));
+        list.append(Object.assign(document.createElement("li"), { className: "profile-medal-empty", textContent: empty }));
       }
       for (const card of cards) {
         const item = document.createElement("li");
         const link = document.createElement("a");
         link.href = card.link.href;
-        link.textContent = card.title;
+        link.className = "profile-medal-link";
+        const medal = document.createElement("span");
+        medal.className = "gold-medal";
+        medal.setAttribute("aria-hidden", "true");
+        link.append(medal);
+        const artwork = card.link.querySelector(".thumb img, .thumb .game-reference-art");
+        if (artwork) {
+          const icon = artwork.cloneNode(false);
+          icon.classList.add("profile-medal-icon");
+          icon.setAttribute("aria-hidden", "true");
+          link.append(icon);
+        }
+        const name = document.createElement("span");
+        name.textContent = card.title;
+        link.append(name);
         item.append(link);
         list.append(item);
       }
@@ -2666,7 +2707,7 @@
     profile.addEventListener("close", () => {
       ++profileRevision;
     });
-    document.querySelector("#profile-close").onclick = () => profile.close();
+    document.querySelector("#profile-close").onclick = document.querySelector("#profile-dismiss").onclick = () => profile.close();
     profileGoogle.onclick = () => void googleAction(profileGoogle, profileStatus);
     entryGoogle.onclick = () => void googleAction(entryGoogle, status);
     linkNow.onclick = () => void googleAction(linkNow, promptStatus);

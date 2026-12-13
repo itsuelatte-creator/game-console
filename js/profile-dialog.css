@@ -1,0 +1,195 @@
+#profile-dialog{
+  box-sizing:border-box;
+  width:min(640px,calc(100% - 22px));
+  max-height:calc(100dvh - 24px);
+  padding:0;
+  border:2px solid #8f62b6;
+  border-radius:24px;
+  background:linear-gradient(150deg,#241748,#130d2f 58%,#21123b);
+  box-shadow:inset 0 0 0 4px #100922,inset 0 0 0 6px #ae81de35,0 20px 70px #050210ad;
+  color:#fff4ff;
+  overscroll-behavior:contain;
+}
+.profile-header{
+  position:relative;
+  padding:44px 44px 16px;
+  border-bottom:1px solid #a57bd163;
+  text-align:center;
+  background:radial-gradient(ellipse at 50% 0,#954bbb65,transparent 80%);
+}
+#profile-dialog .profile-header h2{
+  margin:0;
+  color:#ffe1a0;
+  text-shadow:0 2px #74401e,0 0 18px #f9b95575;
+  font-size:clamp(22px,5vw,34px);
+  font-weight:900;
+}
+.profile-ribbon{
+  position:absolute;
+  inset-block-start:12px;
+  inset-inline-start:50%;
+  width:49%;
+  height:19px;
+  transform:translateX(-50%);
+  border-block:2px solid #e6ba6f;
+  border-radius:35% 35% 12% 12% / 28% 28% 30% 30%;
+  background:linear-gradient(90deg,#593177,#ad68d0 48%,#5b3076);
+  box-shadow:0 4px 10px #0d051e;
+}
+.profile-ribbon b{
+  position:absolute;
+  inset:50% auto auto 50%;
+  transform:translate(-50%,-50%);
+  display:grid;
+  place-items:center;
+  width:34px;
+  aspect-ratio:1;
+  border:2px solid #ffdb8c;
+  border-radius:9px;
+  background:linear-gradient(145deg,#aa69d4,#51297f);
+  box-shadow:0 0 0 2px #75431b,0 0 14px #f7bb6c64,inset 0 0 0 2px #451f69;
+  color:#ffe4a3;
+  text-shadow:0 2px #814213;
+}
+#profile-dialog .profile-x{
+  position:absolute;
+  inset:12px 10px auto auto;
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+  background:transparent;
+  box-shadow:none;
+  border:0;
+  color:#dfccee;
+  font:400 29px/1 system-ui,sans-serif;
+}
+.profile-content{padding:clamp(10px,3.4vw,23px)}
+#profile-dialog #profile-status{margin:0 0 10px;color:#ead8fa;font-size:.86rem}
+#profile-dialog #profile-status:empty{display:none}
+.profile-summary,.profile-medal-panel{
+  border:1px solid #9877cc80;
+  border-radius:15px;
+  background:linear-gradient(135deg,#342453,#241b45);
+  box-shadow:inset 0 0 0 1px #d7aaff16;
+}
+.profile-summary{padding:clamp(8px,2.5vw,17px)}
+.profile-identity{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:clamp(6px,2vw,14px);
+  padding-block-end:12px;
+}
+.profile-avatar{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:clamp(37px,11vw,72px);
+  aspect-ratio:1;
+  border:3px solid #f9d384;
+  border-radius:50%;
+  background:radial-gradient(circle at 46% 34%,#624681,#261744 72%);
+  box-shadow:0 0 0 2px #87542b,inset 0 0 0 2px #362240,0 0 12px #e9a85248;
+}
+.profile-avatar::before,.profile-avatar::after{
+  content:"";
+  position:absolute;
+  background:linear-gradient(#efe0ff,#b69ccf);
+}
+.profile-avatar::before{inset:20% 35% auto;height:32%;border-radius:50%}
+.profile-avatar::after{inset:auto 19% 12%;height:27%;border-radius:55% 55% 45% 45%}
+.profile-title-avatar{
+  display:inline-block;
+  width:.92em;
+  margin-inline-end:.15em;
+  border-width:1px;
+  vertical-align:-.06em;
+}
+.profile-google-mark{
+  display:inline-block;
+  font-weight:950;
+  background:conic-gradient(#4285f4 0 25%,#34a853 25% 49%,#fbbc05 49% 70%,#ea4335 70% 94%,#4285f4 94%);
+  background-clip:text;
+  color:transparent;
+}
+.profile-name-label{display:block;color:#d7c3ec;font-size:.8rem}
+#profile-id{display:block;color:#ffedbf;font-size:clamp(17px,4.9vw,29px);overflow-wrap:anywhere;text-shadow:0 0 12px #e9af5667}
+#profile-dialog .profile-stats{display:block;margin:0}
+.profile-stat{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:6px;
+  align-items:center;
+  padding:8px 0;
+  border-top:1px solid #a180cb55;
+  font-size:clamp(.72rem,3.1vw,.97rem);
+}
+.profile-stat dt{color:#decdf5}
+#profile-dialog .profile-stat dd{justify-self:end;text-align:right;color:#fff;font-weight:750}
+#profile-plays{padding:2px 7px;border:1px solid #9f7bd268;border-radius:8px;background:#382954}
+.profile-medal-panel{position:relative;margin-top:24px;padding:17px 10px 10px}
+.profile-medal-panel h3{
+  width:fit-content;
+  max-width:100%;
+  margin:-29px auto 10px;
+  padding:4px 13px;
+  border:1px solid #ffda84;
+  border-radius:999px;
+  background:linear-gradient(#865824,#4b2c16);
+  box-shadow:inset 0 0 0 2px #ffcb7055,0 0 15px #d7934c43;
+  color:#ffdfa1;
+  font-size:clamp(13px,3.6vw,20px);
+  text-align:center;
+}
+#profile-dialog #profile-medals{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+#profile-dialog #profile-medals li{min-width:0;margin:0}
+.profile-medal-empty{grid-column:1/-1;padding:6px 2px;text-align:center;color:#dfd0f3}
+#profile-dialog .profile-medal-link{
+  display:flex;
+  align-items:center;
+  gap:clamp(4px,1.3vw,8px);
+  min-height:38px;
+  height:100%;
+  padding:4px 6px;
+  border:1px solid #9474c185;
+  border-radius:9px;
+  background:linear-gradient(145deg,#463568,#30234d);
+  color:#fff6ff;
+  font-size:clamp(.73rem,3.1vw,1rem);
+  font-weight:750;
+  text-decoration:none;
+  overflow-wrap:anywhere;
+}
+#profile-dialog .profile-medal-link:hover{
+  border-color:#f9c977;
+  background:linear-gradient(145deg,#614966,#3e2b50);
+}
+.profile-medal-link img,.profile-medal-icon{flex:none;width:clamp(14px,4.3vw,26px);aspect-ratio:1;object-fit:contain;border-radius:4px}
+#profile-dialog .profile-footer{
+  display:flex;
+  gap:8px;
+  padding:10px clamp(10px,3.4vw,23px) 13px;
+  border-top:1px solid #a582ca54;
+  background:#2c1c4c9c;
+}
+#profile-dialog :is(.profile-edit,.profile-close,.profile-logout){
+  min-height:40px;
+  padding:6px 10px;
+  border:1px solid #d6aaf4a8;
+  border-radius:9px;
+  color:#fff;
+  font-size:clamp(.73rem,3vw,1rem);
+  font-weight:850;
+  box-shadow:inset 0 0 0 2px #fff2;
+}
+#profile-dialog .profile-edit{background:linear-gradient(130deg,#23749a,#5c398c 60%,#953760)}
+#profile-dialog .profile-close{flex:1;border-color:#ffd881;background:linear-gradient(#286c9b,#562391);box-shadow:inset 0 0 0 2px #ffe29c53,0 0 12px #ffa44d29}
+#profile-dialog .profile-logout{background:#5b233e;color:#ffb5b3;border-color:#c9607a}
+#profile-dialog :is(button,a):focus-visible{outline:2px solid #ffdb8a;outline-offset:2px}
