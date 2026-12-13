@@ -1,3 +1,4 @@
+import { countHistoricalPlaysByName, knownPlayCount } from "./play-history.js";
 import { nicknameIndex, nicknameKey, nicknameRef } from "./nickname-index.js";
 import {adminDb as db,getAdmin} from "./admin-auth.js";
 import {GAME_IDS} from "./ranking.js?v=puzzle-renewal";
@@ -30,6 +31,7 @@ export async function listRegisteredIds(){
     const nickname = profile.data().nickname;
     plays.set(nickname, (plays.get(nickname) ?? 0) + (counts.get(profile.id) ?? 0));
   }
+  const recorded = await countHistoricalPlaysByName(profiles);
   const ids=new Map();
   const pending=new Set(locks.docs.filter(entry=>entry.id.startsWith("id-")).map(entry=>entry.id.slice(3)));
   const add=(id,date)=>{
@@ -46,7 +48,7 @@ export async function listRegisteredIds(){
     add(nickname,names.length===1&&names[0]===nickname ? createdAt : null);
   }
   for(const id of pending)add(id,null);
-  return [...ids].map(([id,registeredAt])=>({id,registeredAt,visits:totals.get(id)??0,plays:plays.get(id)??0,pending:pending.has(id)})).sort((a,b)=>b.plays-a.plays || a.id.localeCompare(b.id,"ko"));
+  return [...ids].map(([id,registeredAt])=>({id,registeredAt,visits:totals.get(id)??0,plays:knownPlayCount(plays.get(id)??0, recorded.get(id)),pending:pending.has(id)})).sort((a,b)=>b.plays-a.plays || a.id.localeCompare(b.id,"ko"));
 }
 async function deletePages(target,filter){
   for(;;){

@@ -98,13 +98,6 @@
 }
 .profile-avatar::before{inset:20% 35% auto;height:32%;border-radius:50%}
 .profile-avatar::after{inset:auto 19% 12%;height:27%;border-radius:55% 55% 45% 45%}
-.profile-title-avatar{
-  display:inline-block;
-  width:.92em;
-  margin-inline-end:.15em;
-  border-width:1px;
-  vertical-align:-.06em;
-}
 .profile-google-mark{
   display:inline-block;
   font-weight:950;
@@ -206,3 +199,4 @@
 #public-profile-name{color:#ffedbf;overflow-wrap:anywhere;font-size:clamp(17px,4.9vw,29px)}
 .rank-profile-trigger{color:inherit;font:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
 .rank-profile-trigger:hover,.rank-profile-trigger:focus-visible{text-decoration:underline}
+:is(#profile-dialog,#public-profile-dialog) .play-count-note{margin:8px 0 0;color:#cfbddf;font-size:.7rem;text-align:center}
