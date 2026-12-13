@@ -1,5 +1,5 @@
 import { getPlayer } from "./auth.js";
-import { getLikeState, setLike, readAdminSettings } from "./game-likes.js?v=admin-login";
+import { getLikeState, setLike, readAdminSettings } from "./game-likes.js?v=profile";
 
 let playerPromise;
 const gameStates = new Map();
@@ -65,11 +65,11 @@ ${intro ? `
     if(!player)playerPromise ??= getPlayer().finally(() => { playerPromise = undefined; });
     profile=player ?? await playerPromise;
     if (!profile?.uid) {
-      status.textContent = "오락실 메인에서 게임 ID를 등록해 주세요.";
+      status.textContent = "오락실 메인에서 닉네임을 등록해 주세요.";
       return;
     }
     if(profile.nickname.includes("/")){
-      status.textContent="좋아요를 사용하려면 게임 ID에서 / 문자를 빼 주세요.";
+      status.textContent="좋아요를 사용하려면 닉네임에서 / 문자를 빼 주세요.";
       return;
     }
     key=JSON.stringify([gameId,profile.uid,profile.nickname]);

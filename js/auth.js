@@ -2,7 +2,7 @@
 import { auth, db } from "./firebase-config.js";
 
 import {
-  signInAnonymously,
+  signInAnonymously, GoogleAuthProvider, linkWithPopup, signInWithPopup, signOut,
   setPersistence,
   browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
@@ -37,6 +37,25 @@ export function initAuth() {
   return authPromise;
 }
 
+export function linkedGoogleEmail() {
+  return auth.currentUser?.providerData.find(provider => provider.providerId === "google.com")?.email ?? "";
+}
+
+export async function connectGoogle({ preservePlayer = false } = {}) {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  const result = preservePlayer
+    ? await linkWithPopup(auth.currentUser, provider)
+    : await signInWithPopup(auth, provider);
+  authPromise = Promise.resolve(result.user);
+  return result.user;
+}
+
+export async function logoutPlayer() {
+  await signOut(auth);
+  authPromise = null;
+}
+
 export async function getPlayer() {
   const user = await initAuth();
   const ref = doc(db, "users", user.uid);
@@ -56,7 +75,7 @@ export async function registerPlayer(nickname) {
   nickname = String(nickname).trim();
 
   if (nickname.length < 2 || nickname.length > 12) {
-    throw new Error("게임 ID는 2~12자로 입력해 주세요.");
+    throw new Error("닉네임은 2~12자로 입력해 주세요.");
   }
 
   const user = await initAuth();

@@ -1,0 +1,37 @@
+name: Validate Google profiles
+
+on:
+  pull_request:
+    paths:
+      - firestore.rules
+      - firebase.json
+      - index.html
+      - js/auth.js
+      - js/google-account-change.js
+      - functions/**
+      - tests/profile-firestore.test.mjs
+      - .github/workflows/google-profile-validation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify Firestore rules in the emulator
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund firebase-tools@14 firebase@11.10.0 @firebase/rules-unit-testing@4
+          test_config=.firebase-profile-test.json
+          printf '%s\n' '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"auth":{"host":"127.0.0.1","port":9099}}}' > "$test_config"
+          npx --no-install firebase emulators:exec --config "$test_config" --project demo-honeygame --only firestore 'node --test tests/profile-firestore.test.mjs'
