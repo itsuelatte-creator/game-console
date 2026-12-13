@@ -18,14 +18,18 @@ export async function getPlayCounts() {
 }
 
 export async function recordPlay(gameId, player) {
-  if (await hasAdminSession()) return;
+  if (await hasAdminSession()) {
+    const [{ getGameVisibility }, { isGameVisible }] = await Promise.all([
+      import("./game-visibility-store.js"), import("./game-visibility-policy.mjs")
+    ]);
+    if (!isGameVisible(gameId, await getGameVisibility())) return;
+  }
+  const uid = (player ?? await getPlayer())?.uid;
+  if (!uid) return;
   const batch = writeBatch(db);
   batch.set(doc(db, collectionName, gameId), { plays: increment(1) }, { merge: true });
-  const uid = (player ?? await getPlayer())?.uid;
-  if (uid) {
-    batch.set(doc(db, "playerActivity", uid), { plays: increment(1) }, { merge: true });
-    batch.set(doc(db, "playerActivity", uid, "games", gameId), { plays: increment(1) }, { merge: true });
-  }
+  batch.set(doc(db, "playerActivity", uid), { plays: increment(1) }, { merge: true });
+  batch.set(doc(db, "playerActivity", uid, "games", gameId), { plays: increment(1) }, { merge: true });
   await batch.commit();
 }
 

@@ -914,7 +914,7 @@
 #login-gate [hidden],.arcade-profile [hidden]{display:none!important}
 .admin-page-footer{text-align:center;margin-top:24px}.admin-page-footer button[hidden]{display:none!important}
 #entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
-</style><link rel="stylesheet" href="./js/profile-dialog.css?v=avatars"></head>
+</style><link rel="stylesheet" href="./js/profile-dialog.css?v=profile-title"></head>
 <body>
   <div id="startup-splash" class="startup-splash" role="status" aria-label="달콤한 오락실, 게임 데이터를 불러오는 중">
     <div class="startup-poster">
@@ -1005,7 +1005,7 @@
           <dialog id="profile-dialog" class="login-panel arcade-profile" aria-labelledby="my-profile-title">
             <header class="profile-header">
               <span class="profile-ribbon" aria-hidden="true"><b>★</b></span>
-              <h2 id="my-profile-title"><span class="profile-avatar profile-title-avatar" aria-hidden="true"></span> 나의 프로필</h2>
+              <h2 id="my-profile-title">나의 프로필</h2>
               <button id="profile-dismiss" class="profile-x" type="button" aria-label="닫기">×</button>
             </header>
             <div class="profile-content">
@@ -1026,6 +1026,7 @@
                 <section class="profile-medal-panel" aria-labelledby="profile-medal-title">
                   <h3 id="profile-medal-title"><span aria-hidden="true">🥇</span> 내 금메달 게임</h3>
                   <ul id="profile-medals"></ul>
+                  <p class="play-count-note">저장된 기록 기준 · 과거 미저장 플레이 제외</p>
                 </section>
               </div>
             </div>
@@ -1345,7 +1346,7 @@
       <h3 id="admin-game-ids-title">등록된 닉네임</h3>
       <p id="admin-game-ids-status" role="status"></p>
       <div class="admin-game-id-list" tabindex="0">
-        <table><thead><tr><th scope="col">닉네임</th><th scope="col">등록일</th><th scope="col">누적 접속</th><th scope="col">누적 플레이</th><th scope="col">관리</th></tr></thead><tbody id="admin-game-id-rows"></tbody></table>
+        <table><thead><tr><th scope="col">닉네임</th><th scope="col">등록일</th><th scope="col">누적 접속</th><th scope="col">누적 플레이 (확인된 기록)</th><th scope="col">관리</th></tr></thead><tbody id="admin-game-id-rows"></tbody></table>
       </div>
     </section>
     <section class="admin-section" aria-labelledby="admin-game-title">
@@ -1803,7 +1804,7 @@
         count.className="game-like-count";
         tile.append(link,rank,count);
         decorateChristmasTile(tile,gameCards.indexOf(card));
-        bindGameLink(link,card.id);entry={tile,rank,count};entries.set(card.id,entry);
+        bindGameLink(link);entry={tile,rank,count};entries.set(card.id,entry);
       }
       entry.rank.textContent=position ?? "";
       entry.rank.hidden=position==null||position>5;
@@ -2136,15 +2137,12 @@
       }
     });
 
-    function bindGameLink(link,id) {
-      const record = () => loadActivity()
-        .then(({ recordPlay }) => recordPlay(id,currentPlayer))
-        .catch(error => console.warn("게임 입장을 집계하지 못했습니다.", error));
+    function bindGameLink(link) {
       link.addEventListener("auxclick", event => {
         if (event.button !== 1 || event.defaultPrevented) return;
         if (!alreadyEntered(currentPlayer) || needsLegacyLink()) {
           event.preventDefault();requestGameId(translate("게임을 시작하려면 닉네임을 등록해 주세요."), navigate, link, true);
-        } else void record();
+        }
       });
       link.addEventListener("click", async event => {
         if (event.defaultPrevented) return;
@@ -2152,10 +2150,7 @@
           event.preventDefault();requestGameId(translate("게임을 시작하려면 닉네임을 등록해 주세요."), navigate, link, true);
           return;
         }
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
-          void record();
-          return;
-        }
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         void navigate();
       });
@@ -2166,7 +2161,7 @@
       }
     }
 
-    for(const {link,id} of gameCards)bindGameLink(link,id);
+    for(const {link} of gameCards)bindGameLink(link);
     const adminButton=document.querySelector("#admin-settings");
     const adminDialog=document.querySelector("#admin-dialog");
     const adminTabs=[...adminDialog.querySelectorAll('[role="tab"]')];
@@ -2424,7 +2419,7 @@
     async function loadAdminIds(){
       idStatus.textContent="등록된 닉네임을 불러오는 중이에요.";
       try{
-        const {listRegisteredIds,deleteRegisteredId,prepareNicknameIndex}=await import("./js/admin-game-ids.js?v=nickname-index");
+        const {listRegisteredIds,deleteRegisteredId,prepareNicknameIndex}=await import("./js/admin-game-ids.js?v=historical-plays");
         await prepareNicknameIndex();
         const ids=await listRegisteredIds();
         idRows.replaceChildren();
@@ -2476,7 +2471,7 @@
       void adminAuth().then(module => module.getAdmin()).then(admin => {
         if (revision !== adminAccessRevision) return;
         setAdminAccess(Boolean(admin));
-        if (admin) void import("./js/admin-game-ids.js?v=nickname-index")
+        if (admin) void import("./js/admin-game-ids.js?v=historical-plays")
           .then(module => module.prepareNicknameIndex())
           .catch(error => console.warn("닉네임 목록 초기화 실패", error));
       }).catch(error => {
@@ -2663,7 +2658,20 @@
       plays.textContent = count.status === "fulfilled" ? countFormat.format(count.value) + "회" : "집계 정보를 불러오지 못했어요.";
       if (avatar.status === "fulfilled") avatar.value.module.showAvatar(document.querySelector("#profile-avatar-button"), avatar.value.avatar);
       const { cards = [], incomplete = true } = gold.value ?? {};
-      setProfileList(medals, cards, incomplete ? "금메달을 모두 확인하지 못했어요. 다시 열어 주세요." : "현재 금메달을 보유한 게임이 없어요.", gamePlays.value);
+      const recordedPlays = new Map(gamePlays.value ?? []);
+      setProfileList(medals, cards, incomplete ? "금메달을 모두 확인하지 못했어요. 다시 열어 주세요." : "현재 금메달을 보유한 게임이 없어요.", recordedPlays);
+      if (cards.length) {
+        const playHistory = await import("./js/play-history.js").catch(() => null);
+        if (!playHistory) return;
+        const counts = await Promise.allSettled(cards.map(card => playHistory.countHistoricalGamePlays(card.id, player)));
+        if (revision !== profileRevision || !profile.open) return;
+        counts.forEach((result, index) => {
+          if (result.status !== "fulfilled") return;
+          const game = cards[index].id;
+          recordedPlays.set(game, playHistory.knownPlayCount(recordedPlays.get(game) ?? 0, result.value));
+        });
+        setProfileList(medals, cards, "", recordedPlays);
+      }
       if (incomplete && cards.length) profileStatus.textContent = "일부 게임의 금메달을 확인하지 못했어요.";
     }
 
@@ -2712,8 +2720,8 @@
         link.append(name);
         const count = document.createElement("small");
         count.className = "profile-game-plays";
-        count.textContent = gamePlays ? (gamePlays.get(card.id) ?? 0).toLocaleString("ko-KR") + "회" : "—";
-        count.setAttribute("aria-label", "누적 플레이 " + count.textContent);
+        count.textContent = gamePlays ? (gamePlays.has(card.id) ? gamePlays.get(card.id).toLocaleString("ko-KR") + "회" : "—") : "—";
+        count.setAttribute("aria-label", "확인된 누적 플레이 " + count.textContent);
         link.append(count);
         item.append(link);
         list.append(item);
