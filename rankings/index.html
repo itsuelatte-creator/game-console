@@ -192,15 +192,17 @@ function makeChampionsPanel(){
     ]);
     if (version !== request) return;
     const medalsByPlayer = new Map();
+    const leadersByGame = new Map();
     for (const result of results) {
       if (result.status !== "fulfilled" || !result.value.leader) continue;
-      const { leader } = result.value;
+      const { id, leader } = result.value;
+      leadersByGame.set(id, leader);
       medalsByPlayer.set(leader.nickname,(medalsByPlayer.get(leader.nickname) ?? 0)+1);
     }
     const owners = [...medalsByPlayer].sort((a,b)=>b[1]-a[1]||alphabet.compare(a[0],b[0]));
     ownerOrder = new Map(owners.map(([nickname],index)=>[nickname,index]));
-    territories = games.map(([id,title],index)=>({
-      id,title,leader:results[index].status==="fulfilled"?results[index].value.leader:null
+    territories = games.map(([id,title])=>({
+      id,title,leader:leadersByGame.get(id) ?? null
     })).sort((a,b)=>(plays.get(gameFolder(b.id))??0)-(plays.get(gameFolder(a.id))??0)
       ||alphabet.compare(a.title,b.title));
     renderTerritories();
