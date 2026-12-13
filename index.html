@@ -1466,11 +1466,17 @@
   <script type="module">
     import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=dec07";
     import { isGameVisible } from "./js/game-visibility-policy.mjs?v=manual-publish";
-    import { watchGameVisibility, setGameVisibility, setCategoryOrder, categoryOrderKey, setHomeTheme, homeThemeKey, registerNewGame, newRegistrationTimeKey } from "./js/game-visibility-store.js?v=new-registration-order";
-    import { markSupporter } from "./js/rank-card.js?v=medal-shine";
+    import { categoryOrderKey, homeThemeKey, newRegistrationTimeKey, readPublicGameVisibility } from "./js/public-game-visibility.js";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=google-profile";
 
     import { ownsRankingRecord } from "./js/ranking-policy.mjs?v=account-owned-records";
+
+    const loadVisibilityStore = () => import("./js/game-visibility-store.js?v=public-catalog");
+    function markSupporter(element, nickname) {
+      element.dataset.gameId = "";
+      void import("./js/rank-card.js?v=medal-shine")
+        .then(module => module.markSupporter(element, nickname)).catch(() => {});
+    }
 
     const arcade = document.querySelector("main.wrap");
     const menus = [["language-button","language-menu"]];
@@ -2024,7 +2030,7 @@
       orderSaving=true;renderCategoryOrder();
       try{
         const saved=[...orderDraft];
-        await setCategoryOrder(saved);
+        await (await loadVisibilityStore()).setCategoryOrder(saved);
         publishedGames?.set(categoryOrderKey,saved);
         orderDirty=false;orderStatus.textContent="카테고리 순서를 저장했어요.";
       }catch{orderStatus.textContent="저장하지 못했어요. 잠시 후 다시 시도해 주세요.";}
@@ -2251,6 +2257,7 @@
         savingVisibility.add(id);
         toggle.disabled = true;
         try {
+          const { registerNewGame, setGameVisibility } = await loadVisibilityStore();
           if(isNew&&next)await registerNewGame(id);
           else await setGameVisibility(id,next);
           publishedGames?.set(id,next);
@@ -2285,7 +2292,7 @@
       savingVisibility.add(supportKey);
       syncVisibilityControls();
       try {
-        await setGameVisibility(supportKey, next);
+        await (await loadVisibilityStore()).setGameVisibility(supportKey, next);
         publishedGames?.set(supportKey, next);
         supportFeedback.textContent = next ? "후원 아이콘을 공개했어요." : "후원 아이콘을 숨겼어요.";
       } catch {
@@ -2333,7 +2340,7 @@
       const theme=homeTheme.value;
       savingHomeTheme=true;syncHomeTheme();
       try{
-        await setHomeTheme(theme);
+        await (await loadVisibilityStore()).setHomeTheme(theme);
         publishedGames.set(homeThemeKey,theme);
         homeThemeStatus.textContent="홈 화면 테마를 저장했어요.";
       }catch{
@@ -2390,7 +2397,7 @@
       adminButton.hidden = !verifiedAdmin;
       applyVisibility();
     }
-    let visibilityUnsubscribe, visibilityTimeout, visibilityAttempt=0;
+    let visibilityUnsubscribe, visibilityTimeout, visibilityRequest, visibilityAttempt=0;
     function showVisibilityError(){
       visibilityFailed=true;
       visibilityReady=false;
@@ -2403,33 +2410,49 @@
       visibilityRetry.hidden=false;
     }
     function connectVisibility(){
-      const attempt=++visibilityAttempt;
-      categoryLoading.dataset.started="true";
-      visibilityRetry.onclick=null;
+      const attempt = ++visibilityAttempt;
+      categoryLoading.dataset.started = "true";
+      visibilityRetry.onclick = null;
       visibilityUnsubscribe?.();
+      visibilityRequest?.abort();
       clearTimeout(visibilityTimeout);
-      visibilityFailed=false;
-      visibilityStatus.hidden=true;
-      visibilityRetry.hidden=true;
+      const request = new AbortController();
+      visibilityRequest = request;
+      visibilityFailed = false;
+      visibilityStatus.hidden = true;
+      visibilityRetry.hidden = true;
       syncCategoryEmpty();
-      visibilityTimeout=setTimeout(showVisibilityError,8000);
-      visibilityUnsubscribe=watchGameVisibility(flags=>{
-        if(attempt!==visibilityAttempt)return;
+
+      let receivedCatalog = false;
+      function showCatalog(flags, live) {
+        if (attempt !== visibilityAttempt || (!live && receivedCatalog)) return;
+        receivedCatalog = true;
+        if (live) request.abort();
         clearTimeout(visibilityTimeout);
-        publishedGames=flags;
-        visibilityReady=true;
+        publishedGames = flags;
+        visibilityReady = live;
+        visibilityFailed = false;
+        visibilityStatus.hidden = true;
+        visibilityRetry.hidden = true;
         document.dispatchEvent(new Event("arcade:catalog-ready"));
-        visibilityFailed=false;
-        visibilityStatus.hidden=true;
-        visibilityRetry.hidden=true;
-        try { localStorage.setItem(visibilityCacheKey,JSON.stringify({at:Date.now(),flags:[...flags]})); } catch {}
+        try { localStorage.setItem(visibilityCacheKey, JSON.stringify({ at: Date.now(), flags: [...flags] })); } catch {}
         renderCategoryOrder();
         applyVisibility();
-      },()=>{
-        if(attempt!==visibilityAttempt)return;
-        clearTimeout(visibilityTimeout);
-        showVisibilityError();
-      });
+      }
+
+      visibilityTimeout = setTimeout(() => {
+        request.abort();
+        if (!receivedCatalog) showVisibilityError();
+      }, 8000);
+      void readPublicGameVisibility(request.signal).then(flags => showCatalog(flags, false)).catch(() => {});
+      void loadVisibilityStore().then(({ watchGameVisibility }) => {
+        if (attempt !== visibilityAttempt) return;
+        visibilityUnsubscribe = watchGameVisibility(flags => showCatalog(flags, true), () => {
+          if (attempt !== visibilityAttempt) return;
+          visibilityReady = false;
+          syncVisibilityControls();
+        });
+      }).catch(() => {});
     }
     renderCategoryOrder();
     syncVisibilityControls();
