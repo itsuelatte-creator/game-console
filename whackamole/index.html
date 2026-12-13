@@ -1586,7 +1586,7 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
         const { player, rankings } = await connectRankings();
         if (request !== rankRequest) return;
         if (!player) {
-          statusNode.textContent = "오락실 메인에서 게임 ID를 먼저 등록해 주세요.";
+          statusNode.textContent = "오락실 메인에서 닉네임을 먼저 등록해 주세요.";
           return;
         }
 
@@ -2344,10 +2344,10 @@ body[data-arcade-theme=garden],#appShell,#appScale{background:radial-gradient(el
     renderStats();
     btnStart.disabled = true;
     btnRulesStart.disabled = true;
-    setMode("게임 ID 확인 중");
+    setMode("닉네임 확인 중");
     void connectRankings().then(async ({ player, rankings }) => {
       if (!player) {
-        setMode("오락실 메인에서 게임 ID를 등록해 주세요");
+        setMode("오락실 메인에서 닉네임을 등록해 주세요");
         return;
       }
       playerReady = true;

@@ -12,8 +12,8 @@ try {
     find("#plaque-id").textContent = player.nickname;
     find("#plaque-note").hidden = false;
     button.disabled = false;
-  } else status.textContent = "오락실에서 게임 ID를 등록한 뒤 다시 열어 주세요.";
-} catch { status.textContent = "게임 ID를 불러오지 못했어요. 새로고침해 주세요."; }
+  } else status.textContent = "오락실에서 닉네임을 등록한 뒤 다시 열어 주세요.";
+} catch { status.textContent = "닉네임을 불러오지 못했어요. 새로고침해 주세요."; }
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
