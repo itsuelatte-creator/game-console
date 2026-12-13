@@ -1,4 +1,4 @@
-import { nicknameIndex, nicknameRef } from "./nickname-index.js";
+import { nicknameIndex, nicknameKey, nicknameRef } from "./nickname-index.js";
 import {adminDb as db,getAdmin} from "./admin-auth.js";
 import {GAME_IDS} from "./ranking.js?v=puzzle-renewal";
 import {collection,doc,deleteDoc,getDocFromServer,getDocsFromServer,limit,query,runTransaction,setDoc,where,writeBatch} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -140,8 +140,9 @@ export async function prepareNicknameIndex() {
   const claims = new Map();
   const collect = (nickname, uid) => {
     if (typeof nickname !== "string" || !nickname || nickname.includes("/")) return;
-    if (!claims.has(nickname)) claims.set(nickname, new Set());
-    claims.get(nickname).add(uid);
+    const key = nicknameKey(nickname);
+    if (!claims.has(key)) claims.set(key, new Set());
+    claims.get(key).add(uid);
   };
   for (const entry of profiles) collect(entry.data().nickname, entry.id);
   for (const entry of registries) {

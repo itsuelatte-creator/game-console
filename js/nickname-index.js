@@ -2,7 +2,8 @@ import { db } from "./firebase-config.js";
 import { doc, getDocFromServer } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 export const nicknameIndex = doc(db, "arcadeNicknameIndex", "ready");
-export const nicknameRef = nickname => doc(db, "arcadeNicknames", "id-" + nickname);
+export const nicknameKey = nickname => nickname.toLowerCase();
+export const nicknameRef = nickname => doc(db, "arcadeNicknames", "id-" + nicknameKey(nickname));
 
 export async function checkNickname(uid, nickname) {
   const [index, claim] = await Promise.all([

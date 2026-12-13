@@ -19,7 +19,7 @@ test("new profiles require Google and a vote key for the same UID", async () => 
   await env.withSecurityRulesDisabled(async ctx => {
     const db = ctx.firestore();
     await setDoc(doc(db, "arcadeNicknameIndex/ready"), { ready: true });
-    await setDoc(doc(db, "arcadeNicknames/id-New player"), { uid: "new-user" });
+    await setDoc(doc(db, "arcadeNicknames/id-new player"), { uid: "new-user" });
   });
   const fields = { nickname: "New player", likeKey: "uid-new-user" };
   await assertFails(setDoc(doc(playerDb("new-user", "anonymous"), "users/new-user"), fields));
@@ -33,7 +33,7 @@ test("new profiles require Google and a vote key for the same UID", async () => 
 test("legacy profiles keep access and carry the previous vote key across a rename", async () => {
   await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), "users/legacy-user"), { nickname: "Old name" }));
   await env.withSecurityRulesDisabled(async ctx =>
-    setDoc(doc(ctx.firestore(), "arcadeNicknames/id-New name"), { uid: "legacy-user" }));
+    setDoc(doc(ctx.firestore(), "arcadeNicknames/id-new name"), { uid: "legacy-user" }));
   const profile = doc(playerDb("legacy-user", "anonymous"), "users/legacy-user");
   await assertSucceeds(getDoc(profile));
   await assertFails(updateDoc(profile, { nickname: "New name", likeKey: "id-someone" }));
@@ -41,7 +41,7 @@ test("legacy profiles keep access and carry the previous vote key across a renam
   await assertFails(updateDoc(profile, { legacyGameId: "CHO" }));
   await assertSucceeds(updateDoc(profile, { nickname: "New name", likeKey: "id-Old name", legacyGameId: "Old name" }));
   await assertFails(updateDoc(profile, { legacyGameId: "New name" }));
-  await assertFails(updateDoc(profile, { likeKey: "id-New name" }));
+  await assertFails(updateDoc(profile, { likeKey: "id-new name" }));
 });
 
 test("public play counts and private profiles are isolated and increments can be batched", async () => {
@@ -85,8 +85,8 @@ test("the nickname reservation and profile are one write and cannot be claimed t
   const attempt = async uid => {
     const db = playerDb(uid);
     const batch = writeBatch(db);
-    batch.set(doc(db, "arcadeNicknames/id-Unique player"), { uid });
-    batch.set(doc(db, "users", uid), { nickname: "Unique player", likeKey: "uid-" + uid });
+    batch.set(doc(db, "arcadeNicknames/id-unique player"), { uid });
+    batch.set(doc(db, "users", uid), { nickname: uid === "duplicate-user" ? "UNIQUE PLAYER" : "Unique player", likeKey: "uid-" + uid });
     await batch.commit();
   };
   await assertSucceeds(attempt("unique-user"));

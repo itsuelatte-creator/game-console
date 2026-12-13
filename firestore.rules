@@ -22,7 +22,7 @@ service cloud.firestore {
         && !deletingGameId(request.resource.data.nickname);
       }
       function ownsNickname() {
-        let key = 'id-' + request.resource.data.nickname;
+        let key = 'id-' + request.resource.data.nickname.lower();
         return get(/databases/$(database)/documents/arcadeNicknameIndex/ready).data.ready == true
           && getAfter(/databases/$(database)/documents/arcadeNicknames/$(key)).data.uid == uid;
       }
@@ -61,7 +61,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/arcadeNicknameIndex/ready).data.ready == true
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
-        && key == 'id-' + getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname);
+        && key == 'id-' + getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname.lower());
     }
 
     match /publicPlayerProfiles/{uid} {
