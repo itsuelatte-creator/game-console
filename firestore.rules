@@ -122,7 +122,10 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time;
       }
       allow read: if signedIn();
-      allow delete: if canManageArcade() && (resetting('ranking', gameId) || oldAdminScore(resource.data.nickname) || deletingGameId(resource.data.nickname));
+      allow delete: if canManageArcade() && (
+        resource.data.get('uid', '') == request.auth.uid || oldAdminScore(resource.data.nickname)
+        || resetting('ranking', gameId) || deletingGameId(resource.data.nickname)
+      );
       allow create: if !resetting('ranking', gameId) && isOwner(uid) && validScore();
       allow update: if !resetting('ranking', gameId) && isOwner(uid) && validScore()
         && request.resource.data.score >= resource.data.score;
