@@ -134,7 +134,19 @@
   font-size:clamp(13px,3.6vw,20px);
   text-align:center;
 }
-:is(#profile-dialog,#public-profile-dialog) :is(#profile-medals,#public-profile-medals){
+.profile-medal-panel[data-medal="silver"] h3{
+  border-color:#dcecff;
+  background:linear-gradient(#586a84,#29364d);
+  box-shadow:inset 0 0 0 2px #dcecff44,0 0 15px #b8d5ff33;
+  color:#f0f6ff;
+}
+.profile-medal-panel[data-medal="bronze"] h3{
+  border-color:#e7a777;
+  background:linear-gradient(#845036,#422a24);
+  box-shadow:inset 0 0 0 2px #e7a77744,0 0 15px #d88a5833;
+  color:#ffe0c6;
+}
+:is(#profile-dialog,#public-profile-dialog) .profile-medal-list{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:7px;
@@ -142,7 +154,7 @@
   padding:0;
   list-style:none;
 }
-:is(#profile-dialog,#public-profile-dialog) :is(#profile-medals,#public-profile-medals) li{min-width:0;margin:0}
+:is(#profile-dialog,#public-profile-dialog) .profile-medal-list li{min-width:0;margin:0}
 .profile-medal-empty{grid-column:1/-1;padding:6px 2px;text-align:center;color:#dfd0f3}
 :is(#profile-dialog,#public-profile-dialog) .profile-medal-link{
   display:flex;
