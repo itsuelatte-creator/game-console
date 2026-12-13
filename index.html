@@ -1045,6 +1045,7 @@
 </dialog>
 <dialog id="google-link-prompt" class="login-panel arcade-profile" aria-labelledby="google-link-title">
 <h2 id="google-link-title">Google 계정 연동</h2><p id="google-link-description">Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?</p>
+<p id="google-link-game-id-row" hidden>기존 게임 ID <strong id="google-link-game-id" data-no-translate></strong></p>
 <p id="google-link-status" role="status"></p><div class="profile-actions"><button id="google-link-later" class="player-id" type="button">나중에</button><button id="google-link-now" class="player-id" type="button">연동하기</button></div></dialog>
         </div>
         
@@ -2592,6 +2593,9 @@
       document.querySelector("#google-link-description").textContent = action
         ? "Google 계정을 연동한 후 게임과 프로필을 이용할 수 있어요."
         : "Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?";
+      const legacyId = currentPlayer?.legacyGameId ?? currentPlayer?.nickname ?? "";
+      document.querySelector("#google-link-game-id").textContent = legacyId;
+      document.querySelector("#google-link-game-id-row").hidden = !legacyId;
       promptStatus.textContent = "";
       linkPrompt.showModal();
     }
