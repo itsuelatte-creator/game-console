@@ -49,7 +49,6 @@ import { makeRankingPanel, getGameRankingCount, getGameLeaderRow, getGameMedalRo
 import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible } from "../js/game-visibility-policy.mjs?v=manual-publish";
 import { getPlayer } from "../js/auth.js";
-import { getAdmin } from "../js/admin-auth.js";
 import { markSupporter } from "../js/rank-card.js?v=medal-shine";
 import { getPersonalGamePlays, getPersonalPlayCount, getPlayCounts } from "../js/game-popularity.js?v=profile-game-plays";
 const playCounts = getPlayCounts().catch(()=>new Map());
@@ -63,10 +62,9 @@ function element(tag, className, text) {
 }
 const catalog=[["penalty-kick","축구"],["christmas-santa","크리스마스 산타"],["arcade-basketball","농구"],["archery","양궁"],["color-bubbles","컬러구슬"],["seven-seconds","7초를 잡아라"],["driving","드라이빙"],["find-gorilla","고릴라찾기"],["light-reflection","빛의 반사"],["sweet-target","과녁 맞추기"],["number-merge","2048"],["tile-pairs","같은 그림 찾기"],["mini-maze-season-2","미니 미로"],["reaction-test","반응속도"],["rps-streak","가위바위보"],["timing-stack","타이밍 스택"],["galaga","추억의 갤러그"],["whackamole","두더지를 잡아라"],["snake","스네이크"],["pinball","핀볼"],["colorbottles","컬러병 맞추기"],["minesweeper","지뢰찾기"],["zodiac-run","장애물 달리기"],["brick-breaker","벽돌깨기"],["card-memory","기억력 챌린지"],["number-baseball","숫자 야구"],["thread-puzzle","실타래 풀기"],["color-path","색길 채우기"],["sudoku","스도쿠"],["one-stroke","별빛 한붓그리기"],["blank-path","빈칸 채우기"]];
 const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel");
-const [visibility,player,admin]=await Promise.allSettled([getGameVisibility(),getPlayer(),getAdmin()]);
-const preview=Boolean(admin.status==="fulfilled" && admin.value);
+const [visibility,player]=await Promise.allSettled([getGameVisibility(),getPlayer()]);
 const gameFolder = id => id === "mini-maze-season-2" ? "lights-maze" : id;
-const games=catalog.filter(([id])=>isGameVisible(gameFolder(id),visibility.status==="fulfilled"?visibility.value:null,preview));
+const games=catalog.filter(([id])=>isGameVisible(gameFolder(id),visibility.status==="fulfilled"?visibility.value:null));
 if(!games.length) panel.textContent=visibility.status==="fulfilled" ? "공개된 게임 랭킹이 없어요." : "게임 공개 목록을 불러오지 못했어요.";
 const views=new Map(), buttons=new Map(), counts=new Map();
 const alphabet=new Intl.Collator("ko");
@@ -259,7 +257,7 @@ async function openPublicProfile(record) {
     import("../js/public-player-profile.js").then(async module => ({ module, data: await module.readPublicProfile(owner.uid) })),
     getPersonalPlayCount(owner.uid),
     getPersonalGamePlays(owner.uid),
-    Promise.allSettled(games.filter(([id])=>isGameVisible(gameFolder(id),visibility.value)).map(async ([id,title]) => ({
+    Promise.allSettled(games.map(async ([id,title]) => ({
       id, title, rows: await getGameMedalRows(id)
     })))
   ]);
