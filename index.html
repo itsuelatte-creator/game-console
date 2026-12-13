@@ -2709,24 +2709,18 @@
       plays.textContent = count.status === "fulfilled" ? countFormat.format(count.value) + "회" : "집계 정보를 불러오지 못했어요.";
       if (avatar.status === "fulfilled") avatar.value.module.showAvatar(document.querySelector("#profile-avatar-button"), avatar.value.avatar);
       const { matches = [[], [], []], incomplete = true } = medals.value ?? {};
-      const recordedPlays = new Map(gamePlays.value ?? []);
+      let recordedPlays = new Map(gamePlays.value ?? []);
       const renderMedals = () => medalPanels.forEach((panel, index) => {
         setProfileList(panel, matches[index], incomplete ? "일부 순위를 불러오지 못했어요." : "획득한 게임이 없어요.", recordedPlays);
       });
-      const cards = [...new Set(matches.flat())];
+      const games = matches.flat().map(card => card.id);
       renderMedals();
-      if (incomplete && cards.length) profileStatus.textContent = "일부 게임의 메달을 확인하지 못했어요.";
-      if (cards.length) {
-        const playHistory = await import("./js/play-history.js").catch(() => null);
+      if (incomplete && games.length) profileStatus.textContent = "일부 게임의 메달을 확인하지 못했어요.";
+      if (games.length) {
+        const playHistory = await import("./js/play-history.js?v=shared-profile-counts").catch(() => null);
         if (!playHistory) return;
-        const counts = await Promise.allSettled(cards.map(card => playHistory.countHistoricalGamePlays(card.id, player)));
-        if (revision !== profileRevision || !profile.open) return;
-        counts.forEach((result, index) => {
-          if (result.status !== "fulfilled") return;
-          const game = cards[index].id;
-          recordedPlays.set(game, playHistory.knownPlayCount(recordedPlays.get(game) ?? 0, result.value));
-        });
-        renderMedals();
+        recordedPlays = await playHistory.getKnownGamePlayCounts(games, player, recordedPlays);
+        if (revision === profileRevision && profile.open) renderMedals();
       }
     }
 
