@@ -1407,6 +1407,8 @@
     import { markSupporter } from "./js/rank-card.js?v=medal-shine";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=google-profile";
 
+    import { ownsRankingRecord } from "./js/ranking-policy.mjs?v=legacy-game-id";
+
     const arcade = document.querySelector("main.wrap");
     const menus = [["language-button","language-menu"]];
     function openMenu(id) {
@@ -1510,7 +1512,7 @@
     startStatsLoading();
 
     function loadStats() {
-      statsModule ??= import("./js/console-stats.js?v=google-profile").catch(error => {
+      statsModule ??= import("./js/console-stats.js?v=legacy-game-id").catch(error => {
         statsModule = undefined;
         throw error;
       });
@@ -2610,7 +2612,7 @@
       setProfileList(medals, [], "불러오는 중…");
       const [count, gold] = await Promise.allSettled([
         loadActivity().then(module => module.getPersonalPlayCount(player.uid)),
-        loadProfileMedals(player.uid)
+        loadProfileMedals(player)
       ]);
       if (revision !== profileRevision || !profile.open) return;
       plays.textContent = count.status === "fulfilled" ? countFormat.format(count.value) + "회" : "집계 정보를 불러오지 못했어요.";
@@ -2619,7 +2621,7 @@
       if (incomplete && cards.length) profileStatus.textContent = "일부 게임의 금메달을 확인하지 못했어요.";
     }
 
-    async function loadProfileMedals(uid) {
+    async function loadProfileMedals(player) {
       const [{ supportsGameRanking, getGameLeaderRow }, published] = await Promise.all([
         import("./js/arcade-ranking-panel.js?v=profile-medals"),
         publishedGames ?? import("./js/game-visibility-store.js?v=new-registration-order").then(module => module.getGameVisibility())
@@ -2632,7 +2634,7 @@
         const leaders = await Promise.allSettled(batch.map(card => getGameLeaderRow(card.id)));
         leaders.forEach((leader, offset) => {
           if (leader.status === "rejected") incomplete = true;
-          else if (leader.value?.uid === uid) matches.push(batch[offset]);
+          else if (ownsRankingRecord(player, leader.value)) matches.push(batch[offset]);
         });
       }
       return { cards: matches, incomplete };

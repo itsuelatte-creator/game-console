@@ -1,3 +1,4 @@
+import { legacyGameIdFor } from "./ranking-policy.mjs?v=legacy-game-id";
 import { db } from "./firebase-config.js";
 import {
   doc, onSnapshot, runTransaction, serverTimestamp
@@ -42,18 +43,19 @@ export function registerConsolePlayer(uid, nickname) {
     const newId = !Object.prototype.hasOwnProperty.call(names,nickname);
     const snapshot = newId ? await transaction.get(registrations) : null;
     const now = serverTimestamp();
-    if (existing.exists()) {
-      const data = existing.data();
-      const likeKey = data.likeKey ?? "id-" + data.nickname;
-      transaction.update(profile, { nickname, lastLoginAt: now, likeKey });
+    const data = existing.data();
+    const likeKey = data ? data.likeKey ?? "id-" + data.nickname : "uid-" + uid;
+    const legacyGameId = legacyGameIdFor(data);
+    if (data) {
+      transaction.update(profile, { nickname, lastLoginAt: now, likeKey, ...(legacyGameId && { legacyGameId }) });
     } else {
-      transaction.set(profile, { nickname, createdAt: now, lastLoginAt: now, likeKey: "uid-" + uid });
+      transaction.set(profile, { nickname, createdAt: now, lastLoginAt: now, likeKey });
     }
     if (newId) {
       transaction.set(registry, { names: { ...names, [nickname]: now } });
       transaction.set(registrations, { count: (snapshot.data()?.count ?? 0) + 1 });
     }
-    return { uid, nickname, likeKey: existing.exists() ? existing.data().likeKey ?? "id-" + existing.data().nickname : "uid-" + uid };
+    return { uid, nickname, likeKey, ...(legacyGameId && { legacyGameId }) };
   });
 }
 

@@ -24,6 +24,7 @@ import { getAdmin } from "../js/admin-auth.js";
 import { markSupporter } from "../js/rank-card.js?v=medal-shine";
 import { getPlayCounts } from "../js/game-popularity.js?v=champion-plays";
 const playCounts = getPlayCounts().catch(()=>new Map());
+import { ownsRankingRecord } from "../js/ranking-policy.mjs?v=legacy-game-id";
 const champions = ["game-champions", "챔피언"];
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -100,7 +101,7 @@ function makeChampionsPanel(){
   empty.setAttribute("role","status");
   gamesSection.append(filters,element("h3","territory-list-title","게임별 챔피언"),list,empty);
   const account = player.status === "fulfilled" ? player.value : null;
-  const ownsMedal = leader => Boolean(leader && account && (leader.uid ? leader.uid === account.uid : leader.nickname === account.nickname));
+  const ownsMedal = leader => ownsRankingRecord(account, leader);
   let showMine = false, territories = [], ownerOrder = new Map();
   function renderTerritories(){
     all.setAttribute("aria-pressed",String(!showMine));
