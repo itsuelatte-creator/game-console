@@ -911,7 +911,8 @@
 .arcade-profile li{margin:5px 0}
 .arcade-profile a{color:#9cf3ff}
 .profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#login-form [hidden],.arcade-profile [hidden]{display:none!important}
+#login-gate [hidden],.arcade-profile [hidden]{display:none!important}
+#entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
 </style></head>
 <body>
   <div id="startup-splash" class="startup-splash" role="status" aria-label="달콤한 오락실, 게임 데이터를 불러오는 중">
@@ -967,15 +968,15 @@
       <p class="entry-brand" aria-hidden="true">달콤한 오락실</p>
       <div class="login-panel">
       <button id="login-cancel" type="button" aria-label="닫기">×</button>
-      <h2 id="login-title">닉네임 등록</h2>
+      <h2 id="login-title">로그인</h2>
       <p id="login-status" role="status">닉네임을 확인하고 있어요.</p>
       <div id="login-wait" aria-hidden="true"><span class="intro-spinner"></span>잠시만 기다려 주세요</div>
+      <button id="entry-google" type="button" hidden>Google 계정으로 로그인</button>
+      <label id="entry-admin-option" class="entry-admin-option" hidden><input id="entry-admin" type="checkbox"> 관리자</label>
       <form id="login-form" method="post" hidden>
-        <button id="entry-google" type="button">Google 계정으로 계속</button>
         <label id="entry-name-label" for="game-id">닉네임</label>
         <input id="game-id" name="game-id" type="text" required minlength="2" maxlength="12"
                autocomplete="nickname" aria-describedby="login-status">
-        <label class="entry-admin-option"><input id="entry-admin" type="checkbox"> 관리자</label>
         <div id="entry-secret" hidden>
           <label for="entry-password">관리자 비밀번호</label>
           <input id="entry-password" type="password" autocomplete="current-password" disabled>
@@ -1011,8 +1012,8 @@
 <button id="profile-logout" class="player-id" type="button">로그아웃</button></div>
 <div class="profile-actions"><button id="profile-admin-login" class="player-id" type="button">관리자 로그인</button><button id="profile-close" class="player-id" type="button">닫기</button></div></dialog>
 <dialog id="google-link-prompt" class="login-panel arcade-profile" aria-labelledby="google-link-title">
-<h2 id="google-link-title">Google 계정 연동</h2><p>Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?</p>
-<p id="google-link-status" role="status"></p><div class="profile-actions"><button id="google-link-later" class="player-id" type="button">나중에</button><button id="google-link-now" class="player-id" type="button">지금 연동</button></div></dialog>
+<h2 id="google-link-title">Google 계정 연동</h2><p id="google-link-description">Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?</p>
+<p id="google-link-status" role="status"></p><div class="profile-actions"><button id="google-link-later" class="player-id" type="button">나중에</button><button id="google-link-now" class="player-id" type="button">연동하기</button></div></dialog>
         </div>
         
 
@@ -1472,10 +1473,17 @@
     });
     const entryGoogle = document.querySelector("#entry-google");
     function syncEntryAccount() {
-      const needsGoogle = !entryAdmin.checked && !auth?.linkedGoogleEmail() && !alreadyEntered(currentPlayer);
+      const ready = gate.dataset.state === "entry";
+      const needsGoogle = ready && !entryAdmin.checked && !auth?.linkedGoogleEmail();
+      form.hidden = !ready || needsGoogle;
+      input.disabled = !ready || needsGoogle;
       entryGoogle.hidden = !needsGoogle;
-      input.hidden = submit.hidden = document.querySelector("#entry-name-label").hidden = needsGoogle;
-      input.disabled = needsGoogle;
+      document.querySelector("#entry-admin-option").hidden = !ready;
+      document.querySelector("#login-title").textContent = entryAdmin.checked
+        ? "관리자 로그인" : needsGoogle ? "Google 계정 로그인" : "닉네임 등록";
+      document.querySelector("#entry-name-label").textContent = entryAdmin.checked ? "관리자 아이디" : "닉네임";
+      status.textContent = needsGoogle ? "Google 계정으로 먼저 로그인해 주세요. 로그인 후 닉네임을 등록할 수 있어요."
+        : pendingIntent?.message ?? "게임에서 사용할 닉네임을 2~12자로 입력해 주세요.";
     }
     entryAdmin.addEventListener("change", syncEntryAccount);
     const retry = document.querySelector("#login-retry");
@@ -2124,14 +2132,14 @@
         .catch(error => console.warn("게임 입장을 집계하지 못했습니다.", error));
       link.addEventListener("auxclick", event => {
         if (event.button !== 1 || event.defaultPrevented) return;
-        if (!alreadyEntered(currentPlayer)) {
-          event.preventDefault();requestGameId(translate("게임을 시작하려면 닉네임을 등록해 주세요."), navigate, link);
+        if (!alreadyEntered(currentPlayer) || needsLegacyLink()) {
+          event.preventDefault();requestGameId(translate("게임을 시작하려면 닉네임을 등록해 주세요."), navigate, link, true);
         } else void record();
       });
       link.addEventListener("click", async event => {
         if (event.defaultPrevented) return;
-        if (!alreadyEntered(currentPlayer)) {
-          event.preventDefault();requestGameId(translate("게임을 시작하려면 닉네임을 등록해 주세요."), navigate, link);
+        if (!alreadyEntered(currentPlayer) || needsLegacyLink()) {
+          event.preventDefault();requestGameId(translate("게임을 시작하려면 닉네임을 등록해 주세요."), navigate, link, true);
           return;
         }
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
@@ -2602,6 +2610,22 @@
     const linkPrompt = document.querySelector("#google-link-prompt");
     const promptStatus = document.querySelector("#google-link-status");
     const linkNow = document.querySelector("#google-link-now");
+    const profileButton = document.querySelector("#profile-button");
+    let afterLegacyLink;
+
+    function needsLegacyLink() {
+      return alreadyEntered(currentPlayer) && !verifiedAdmin && !auth?.linkedGoogleEmail();
+    }
+
+    function showLegacyLink(action) {
+      if (linkPrompt.open) return;
+      afterLegacyLink = action;
+      document.querySelector("#google-link-description").textContent = action
+        ? "Google 계정을 연동한 후 게임과 프로필을 이용할 수 있어요."
+        : "Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?";
+      promptStatus.textContent = "";
+      linkPrompt.showModal();
+    }
     let profileRevision = 0;
     const profileLikeControls = [];
 
@@ -2617,8 +2641,10 @@
         currentUid = result.uid;
         const saved = await auth.getPlayer();
         if (saved) {
+          const resume = linkPrompt.open ? afterLegacyLink : null;
           if (linkPrompt.open) linkPrompt.close();
           enter(saved);
+          resume?.(saved);
           if (profile.open) void renderProfile();
         } else {
           if (profile.open) profile.close();
@@ -2707,10 +2733,14 @@
       }
     }
 
-    document.querySelector("#profile-button").onclick = () => {
-      openMenu("");
+    function openProfile() {
       if (!profile.open) profile.showModal();
       void renderProfile();
+    }
+    profileButton.onclick = () => {
+      openMenu("");
+      if (verifiedAdmin) { openProfile(); return; }
+      requestGameId("게임에서 사용할 닉네임을 입력해 주세요.", openProfile, profileButton, true);
     };
     profile.addEventListener("close", () => {
       ++profileRevision;
@@ -2720,7 +2750,15 @@
     profileGoogle.onclick = () => void googleAction(profileGoogle, profileStatus);
     entryGoogle.onclick = () => void googleAction(entryGoogle, status);
     linkNow.onclick = () => void googleAction(linkNow, promptStatus);
-    document.querySelector("#google-link-later").onclick = () => linkPrompt.close();
+    document.querySelector("#google-link-later").onclick = () => {
+      if (!linkNow.disabled) linkPrompt.close();
+    };
+    linkPrompt.addEventListener("cancel", event => {
+      if (linkNow.disabled) event.preventDefault();
+    });
+    linkPrompt.addEventListener("close", () => {
+      if (!linkPrompt.open) afterLegacyLink = null;
+    });
     document.querySelector("#profile-logout").onclick = async event => {
       const button = event.currentTarget;
       button.disabled = true;
@@ -2737,6 +2775,8 @@
       if(gate.open)gate.close();
       gate.hidden = true;
       pendingIntent = null;
+      entryAdmin.checked = false;
+      entryAdmin.dispatchEvent(new Event("change"));
       entryPassword.value = "";
       if(gateAnchor?.isConnected)gateAnchor.focus({preventScroll:true});
       gateAnchor = null;
@@ -2744,18 +2784,23 @@
     document.querySelector("#login-cancel").onclick = () => {if(!submit.disabled&&!entryGoogle.disabled)closeGameId();};
     gate.addEventListener("cancel",event=>{event.preventDefault();if(!submit.disabled&&!entryGoogle.disabled)closeGameId();});
 
-    function requestGameId(message, action, anchor) {
-      if(alreadyEntered(currentPlayer)){action?.(currentPlayer);return;}
+    function requestGameId(message, action, anchor, requireGoogle = false) {
+      if(alreadyEntered(currentPlayer)){
+        if (requireGoogle && needsLegacyLink()) showLegacyLink(action);
+        else action?.(currentPlayer);
+        return;
+      }
       if(gate.open)return;
-      pendingIntent = { message, action };
+      pendingIntent = { message, action, requireGoogle };
       gateAnchor = anchor;
       status.textContent = message;
       gate.hidden = false;
       gate.showModal();
-      if(currentUid)showIdForm();
+      if(currentPlayer !== undefined)showIdForm();
       else {
         gate.dataset.state = "loading";
-        form.hidden = true;
+        syncEntryAccount();
+        status.textContent = "로그인 상태를 확인하고 있어요.";
         retry.hidden = true;
         void connect();
       }
@@ -2764,18 +2809,17 @@
       if(!gate.open)return;
       gate.dataset.state = "entry";
       retry.hidden = true;
-      form.hidden = false;
-      status.textContent = pendingIntent?.message ?? translate("닉네임을 2~12자로 입력해 주세요.");
       syncEntryAccount();
-      (input.hidden ? entryGoogle : input).focus();
+      (entryGoogle.hidden ? input : entryGoogle).focus();
     }
 
     function enter(player) {
-      const action = pendingIntent?.action;
+      const intent = pendingIntent;
       showPlayer(player);
       closeGameId();
       if(!likeButtonsMounted)mountConsoleLikes(player);
-      void action?.(player);
+      if (intent?.requireGoogle && needsLegacyLink()) showLegacyLink(intent.action);
+      else void intent?.action?.(player);
     }
 
     function bindGuestLike(button,id) {
@@ -2862,7 +2906,7 @@
           const promptKey = "sweet-arcade:google-link:" + savedPlayer.uid;
           if (savedPlayer.nickname !== previewGameId && !auth.linkedGoogleEmail() && !sessionStorage.getItem(promptKey) && !profile.open) {
             sessionStorage.setItem(promptKey, "shown");
-            linkPrompt.showModal();
+            showLegacyLink();
           }
           if(savedPlayer.nickname===previewGameId){
             const revision=adminModeRevision;
@@ -2871,6 +2915,7 @@
             }).catch(()=>{});
           }
         } else {
+          currentPlayer = null;
           void updateNoticeBadge("");
           showIdForm();
         }
@@ -3021,7 +3066,7 @@
       history.replaceState(history.state,"",new URL("./",location.href));
       requestGameId("친구에게 도전하려면 닉네임을 등록해 주세요.",()=>{
         openGameUrl("./"+challengeGame+"/?challenge="+encodeURIComponent(challengeId));
-      },document.querySelector("#profile-button"));
+      },profileButton,true);
     }
     void connect();
   </script>
