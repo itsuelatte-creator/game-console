@@ -1,5 +1,5 @@
 import { hasAdminSession } from "./admin-auth.js";
-import { cleanupNames, legacyGameIdFor, maySubmitScore, ownsRankingRecord, visibleRankingEntries } from "./ranking-policy.mjs?v=legacy-game-id";
+import { cleanupNames, legacyGameIdFor, maySubmitScore, ownsRankingRecord, visibleRankingEntries } from "./ranking-policy.mjs?v=account-owned-records";
 import { db } from "./firebase-config.js";
 import { getPlayer, initAuth } from "./auth.js";
 
@@ -174,8 +174,15 @@ async function getBestForPlayer(gameId) {
     legacyId ? getLegacyBest(scores, legacyId) : 0
   ]);
   const own = stored.data();
-  const ownBest = ownsRankingRecord(player, own && { ...own, uid: player.uid }) ? own.score : 0;
-  return Math.max(ownBest, legacyBest);
+  if (!own) return legacyBest;
+  if (ownsRankingRecord(player, { ...own, uid: player.uid })) return Math.max(own.score, legacyBest);
+
+  // Older administrator entries can occupy the UID's best-score slot.
+  const runs = await getDocs(query(scores, where("uid", "==", player.uid)));
+  return runs.docs.reduce((best, run) => {
+    const record = run.data();
+    return ownsRankingRecord(player, record) ? Math.max(best, record.score) : best;
+  }, legacyBest);
 }
 
 export function getMyBest(gameId) {

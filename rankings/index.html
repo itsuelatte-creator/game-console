@@ -45,7 +45,7 @@ import { getAdmin } from "../js/admin-auth.js";
 import { markSupporter } from "../js/rank-card.js?v=medal-shine";
 import { getPersonalGamePlays, getPersonalPlayCount, getPlayCounts } from "../js/game-popularity.js?v=profile-game-plays";
 const playCounts = getPlayCounts().catch(()=>new Map());
-import { ownsRankingRecord } from "../js/ranking-policy.mjs?v=legacy-game-id";
+import { ownsRankingRecord } from "../js/ranking-policy.mjs?v=account-owned-records";
 const champions = ["game-champions", "챔피언"];
 function element(tag, className, text) {
   const node = document.createElement(tag);

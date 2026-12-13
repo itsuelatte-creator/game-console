@@ -22,3 +22,11 @@ test("renaming retains the old Game ID and only matches the new name on the same
   assert.equal(ownsRankingRecord(renamed, { uid: renamed.uid, nickname: renamed.nickname }), true);
   assert.equal(ownsRankingRecord(renamed, { uid: "other-uid", nickname: renamed.nickname }), false);
 });
+
+test("renaming a linked legacy account repeatedly keeps play records from each earlier nickname", () => {
+  const account = { uid: legacy.uid, nickname: "Third name", likeKey: "id-CHO", legacyGameId: "CHO" };
+  assert.equal(ownsRankingRecord(account, { uid: account.uid, nickname: "Second name" }), true);
+  assert.equal(ownsRankingRecord(account, { uid: "different-account", nickname: "Second name" }), false);
+  assert.equal(ownsRankingRecord(account, choMedals[6]), true);
+  assert.equal(ownsRankingRecord(account, otherNameSameDevice), false);
+});

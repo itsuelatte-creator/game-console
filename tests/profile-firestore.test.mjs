@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
@@ -91,4 +92,26 @@ test("the nickname reservation and profile are one write and cannot be claimed t
   };
   await assertSucceeds(attempt("unique-user"));
   await assertFails(attempt("duplicate-user"));
+});
+test("renaming a Google profile keeps the public avatar and account play documents", async () => {
+  const uid = "linked-rename";
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, "users", uid), { nickname: "Old linked", likeKey: "uid-" + uid });
+    await setDoc(doc(db, "publicPlayerProfiles", uid), { nickname: "Old linked", avatar: "fox" });
+    await setDoc(doc(db, "playerActivity", uid), { plays: 8 });
+    await setDoc(doc(db, "playerActivity", uid, "games", "galaga"), { plays: 5 });
+  });
+  const db = playerDb(uid);
+  const batch = writeBatch(db);
+  batch.set(doc(db, "arcadeNicknames/id-fresh name"), { uid });
+  batch.update(doc(db, "users", uid), { nickname: "Fresh name" });
+  batch.set(doc(db, "publicPlayerProfiles", uid), { nickname: "Fresh name" }, { merge: true });
+  await assertSucceeds(batch.commit());
+  const profile = (await getDoc(doc(db, "publicPlayerProfiles", uid))).data();
+  assert.deepEqual(profile, { nickname: "Fresh name", avatar: "fox" });
+  const total = (await getDoc(doc(db, "playerActivity", uid))).data();
+  const game = (await getDoc(doc(db, "playerActivity", uid, "games", "galaga"))).data();
+  assert.equal(total.plays, 8);
+  assert.equal(game.plays, 5);
 });

@@ -1,6 +1,8 @@
+const retiredAdminNickname = "itsuelatte";
+
 export const cleanupNames = ["gjslfkEp", "itsuealtte"];
 export function maySubmitScore(player, administrator) {
-  return !administrator && player?.nickname !== "itsuelatte" && !cleanupNames.includes(player?.nickname);
+  return !administrator && player?.nickname !== retiredAdminNickname && !cleanupNames.includes(player?.nickname);
 }
 
 export function visibleRankingEntries(entries, count) {
@@ -15,7 +17,6 @@ export function legacyGameIdFor(player) {
 export function ownsRankingRecord(player, record) {
   if (!player?.uid || !record) return false;
   const gameId = legacyGameIdFor(player);
-  if (!gameId) return record.uid === player.uid;
-  return record.nickname === gameId ||
-    (record.uid === player.uid && record.nickname === player.nickname);
+  if (record.nickname === retiredAdminNickname && player.nickname !== retiredAdminNickname && gameId !== retiredAdminNickname) return false;
+  return record.uid === player.uid || Boolean(gameId && record.nickname === gameId);
 }
