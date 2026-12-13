@@ -8,7 +8,7 @@
 <title>실시간 랭킹 · 달콤한 오락실</title>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=champion-challenge"></script><link rel="stylesheet" href="./ranking-screen.css?v=profile-header-scope">
-<link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/profile-dialog.css?v=profile-title"></head>
+<link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/profile-dialog.css?v=profile-medal-lists"></head>
 <body data-arcade-theme="stars" class="ranking-screen">
 <main>
 <header><a href="../" class="arcade-back" aria-label="이전" title="이전"></a><h1><span aria-hidden="true">🏆</span> <span>실시간 랭킹</span></h1></header>
@@ -29,15 +29,23 @@
       </div>
       <dl class="profile-stats"><div class="profile-stat"><dt>누적 게임 플레이 횟수</dt><dd id="public-profile-count">—</dd></div></dl>
     </section>
-    <section class="profile-medal-panel">
-      <h3>🥇 금메달 게임</h3>
-      <ul id="public-profile-medals"></ul>
+    <section class="profile-medal-panel" data-medal="gold">
+      <h3><span aria-hidden="true">🥇</span> 금메달 게임</h3>
+      <ul class="profile-medal-list"></ul>
+    </section>
+    <section class="profile-medal-panel" data-medal="silver">
+      <h3><span aria-hidden="true">🥈</span> 은메달 게임</h3>
+      <ul class="profile-medal-list"></ul>
+    </section>
+    <section class="profile-medal-panel" data-medal="bronze">
+      <h3><span aria-hidden="true">🥉</span> 동메달 게임</h3>
+      <ul class="profile-medal-list"></ul>
     </section>
   </div>
   <form method="dialog" class="profile-footer"><button class="profile-close">닫기</button></form>
 </dialog>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount, getGameLeaderRow } from "../js/arcade-ranking-panel.js?v=public-profile";
+import { makeRankingPanel, getGameRankingCount, getGameLeaderRow, getGameMedalRows } from "../js/arcade-ranking-panel.js?v=profile-medal-lists";
 import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible } from "../js/game-visibility-policy.mjs?v=manual-publish";
 import { getPlayer } from "../js/auth.js";
@@ -227,7 +235,7 @@ function makeChampionsPanel(){
 const publicDialog = document.querySelector("#public-profile-dialog");
 const publicName = document.querySelector("#public-profile-name");
 const publicCount = document.querySelector("#public-profile-count");
-const publicMedals = document.querySelector("#public-profile-medals");
+const publicMedalPanels = [...publicDialog.querySelectorAll(".profile-medal-panel")];
 let publicProfileRequest = 0;
 publicDialog.querySelector(".profile-x").onclick = () => publicDialog.close();
 
@@ -239,14 +247,16 @@ async function openPublicProfile(player) {
   const avatar = publicDialog.querySelector(".profile-avatar");
   avatar.replaceChildren();
   avatar.classList.remove("profile-avatar-custom");
-  publicMedals.replaceChildren(element("li","profile-medal-empty","불러오는 중…"));
+  for (const panel of publicMedalPanels) {
+    panel.querySelector(".profile-medal-list").replaceChildren(element("li","profile-medal-empty","불러오는 중…"));
+  }
   if (!publicDialog.open) publicDialog.showModal();
-  const [result, count, perGame, leaders] = await Promise.allSettled([
+  const [result, count, perGame, medals] = await Promise.allSettled([
     import("../js/public-player-profile.js").then(async module => ({ module, data: await module.readPublicProfile(player.uid) })),
     getPersonalPlayCount(player.uid),
     getPersonalGamePlays(player.uid),
     Promise.allSettled(games.filter(([id])=>isGameVisible(gameFolder(id),visibility.value)).map(async ([id,title]) => ({
-      id, title, leader: await getGameLeaderRow(id)
+      id, title, rows: await getGameMedalRows(id)
     })))
   ]);
   if (!publicDialog.open || request !== publicProfileRequest) return;
@@ -256,21 +266,27 @@ async function openPublicProfile(player) {
     module.showAvatar(avatar,data.avatar);
   }
   if (count.status === "fulfilled") publicCount.textContent = count.value.toLocaleString("ko-KR") + "회";
-  const gamesWon = (leaders.value ?? []).flatMap(entry =>
-    entry.status === "fulfilled" && entry.value.leader?.uid === player.uid ? [entry.value] : []
-  );
-  publicMedals.replaceChildren(...gamesWon.map(game => {
-    const item = element("li");
-    const label = element("a","profile-medal-link");
-    label.href="../"+gameFolder(game.id)+"/";
-    const medal = element("span","gold-medal");
-    medal.setAttribute("aria-hidden","true");
-    const plays = perGame.value?.get(gameFolder(game.id)) ?? 0;
-    label.append(medal,element("span","",game.title),element("small","profile-game-plays",plays.toLocaleString("ko-KR")+"회"));
-    item.append(label);
-    return item;
-  }));
-  if (!gamesWon.length) publicMedals.append(element("li","profile-medal-empty","현재 금메달을 보유한 게임이 없어요."));
+  const results = medals.value ?? [];
+  const incomplete = medals.status === "rejected" || results.some(entry => entry.status === "rejected");
+  publicMedalPanels.forEach((panel, index) => {
+    const list = panel.querySelector(".profile-medal-list");
+    const gamesWon = results.flatMap(entry =>
+      entry.status === "fulfilled" && entry.value.rows.some(row => row.rank === index + 1 && row.uid === player.uid)
+        ? [entry.value] : []
+    );
+    list.replaceChildren(...gamesWon.map(game => {
+      const item = element("li");
+      const label = element("a","profile-medal-link");
+      label.href="../"+gameFolder(game.id)+"/";
+      const medal = element("span",panel.dataset.medal+"-medal");
+      medal.setAttribute("aria-hidden","true");
+      const plays = perGame.value?.get(gameFolder(game.id));
+      label.append(medal,element("span","",game.title),element("small","profile-game-plays",plays === undefined ? "—" : plays.toLocaleString("ko-KR")+"회"));
+      item.append(label);
+      return item;
+    }));
+    if (!gamesWon.length) list.append(element("li","profile-medal-empty",incomplete ? "일부 순위를 불러오지 못했어요." : "획득한 게임이 없어요."));
+  });
 }
 
 select(champions[0]);

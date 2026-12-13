@@ -914,7 +914,7 @@
 #login-gate [hidden],.arcade-profile [hidden]{display:none!important}
 .admin-page-footer{text-align:center;margin-top:24px}.admin-page-footer button[hidden]{display:none!important}
 #entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
-</style><link rel="stylesheet" href="./js/profile-dialog.css?v=profile-title"></head>
+</style><link rel="stylesheet" href="./js/profile-dialog.css?v=profile-medal-lists"></head>
 <body>
   <div id="startup-splash" class="startup-splash" role="status" aria-label="달콤한 오락실, 게임 데이터를 불러오는 중">
     <div class="startup-poster">
@@ -1023,11 +1023,19 @@
                     <div class="profile-stat"><dt><span aria-hidden="true">🎮</span> 누적 게임 플레이 횟수</dt><dd id="profile-plays">—</dd></div>
                   </dl>
                 </section>
-                <section class="profile-medal-panel" aria-labelledby="profile-medal-title">
-                  <h3 id="profile-medal-title"><span aria-hidden="true">🥇</span> 내 금메달 게임</h3>
-                  <ul id="profile-medals"></ul>
-                  <p class="play-count-note">저장된 기록 기준 · 과거 미저장 플레이 제외</p>
+                <section class="profile-medal-panel" data-medal="gold">
+                  <h3><span aria-hidden="true">🥇</span> 내 금메달 게임</h3>
+                  <ul class="profile-medal-list"></ul>
                 </section>
+                <section class="profile-medal-panel" data-medal="silver">
+                  <h3><span aria-hidden="true">🥈</span> 내 은메달 게임</h3>
+                  <ul class="profile-medal-list"></ul>
+                </section>
+                <section class="profile-medal-panel" data-medal="bronze">
+                  <h3><span aria-hidden="true">🥉</span> 내 동메달 게임</h3>
+                  <ul class="profile-medal-list"></ul>
+                </section>
+                <p class="play-count-note">저장된 기록 기준 · 과거 미저장 플레이 제외</p>
               </div>
             </div>
             <footer class="profile-footer">
@@ -2661,10 +2669,10 @@
 
       document.querySelector("#profile-email").textContent = email;
       const plays = document.querySelector("#profile-plays");
-      const medals = document.querySelector("#profile-medals");
+      const medalPanels = [...profile.querySelectorAll(".profile-medal-panel")];
       plays.textContent = "불러오는 중…";
-      setProfileList(medals, [], "불러오는 중…");
-      const [count, gold, gamePlays, avatar] = await Promise.allSettled([
+      for (const panel of medalPanels) setProfileList(panel, [], "불러오는 중…");
+      const [count, medals, gamePlays, avatar] = await Promise.allSettled([
         loadActivity().then(module => module.getPersonalPlayCount(player.uid)),
         loadProfileMedals(player),
         loadActivity().then(module => module.getPersonalGamePlays(player.uid)),
@@ -2673,9 +2681,14 @@
       if (revision !== profileRevision || !profile.open) return;
       plays.textContent = count.status === "fulfilled" ? countFormat.format(count.value) + "회" : "집계 정보를 불러오지 못했어요.";
       if (avatar.status === "fulfilled") avatar.value.module.showAvatar(document.querySelector("#profile-avatar-button"), avatar.value.avatar);
-      const { cards = [], incomplete = true } = gold.value ?? {};
+      const { matches = [[], [], []], incomplete = true } = medals.value ?? {};
       const recordedPlays = new Map(gamePlays.value ?? []);
-      setProfileList(medals, cards, incomplete ? "금메달을 모두 확인하지 못했어요. 다시 열어 주세요." : "현재 금메달을 보유한 게임이 없어요.", recordedPlays);
+      const renderMedals = () => medalPanels.forEach((panel, index) => {
+        setProfileList(panel, matches[index], incomplete ? "일부 순위를 불러오지 못했어요." : "획득한 게임이 없어요.", recordedPlays);
+      });
+      const cards = [...new Set(matches.flat())];
+      renderMedals();
+      if (incomplete && cards.length) profileStatus.textContent = "일부 게임의 메달을 확인하지 못했어요.";
       if (cards.length) {
         const playHistory = await import("./js/play-history.js").catch(() => null);
         if (!playHistory) return;
@@ -2686,31 +2699,38 @@
           const game = cards[index].id;
           recordedPlays.set(game, playHistory.knownPlayCount(recordedPlays.get(game) ?? 0, result.value));
         });
-        setProfileList(medals, cards, "", recordedPlays);
+        renderMedals();
       }
-      if (incomplete && cards.length) profileStatus.textContent = "일부 게임의 금메달을 확인하지 못했어요.";
     }
 
     async function loadProfileMedals(player) {
-      const [{ supportsGameRanking, getGameLeaderRow }, published] = await Promise.all([
-        import("./js/arcade-ranking-panel.js?v=profile-medals"),
+      const [{ supportsGameRanking, getGameMedalRows }, published] = await Promise.all([
+        import("./js/arcade-ranking-panel.js?v=profile-medal-lists"),
         publishedGames ?? import("./js/game-visibility-store.js?v=new-registration-order").then(module => module.getGameVisibility())
       ]);
       const ranked = gameCards.filter(card => isGameVisible(card.id, published) && supportsGameRanking(card.id));
-      const matches = [];
+      const matches = [[], [], []];
       let incomplete = false;
       for (let index = 0; index < ranked.length; index += 6) {
         const batch = ranked.slice(index, index + 6);
-        const leaders = await Promise.allSettled(batch.map(card => getGameLeaderRow(card.id)));
-        leaders.forEach((leader, offset) => {
-          if (leader.status === "rejected") incomplete = true;
-          else if (ownsRankingRecord(player, leader.value)) matches.push(batch[offset]);
+        const results = await Promise.allSettled(batch.map(card => getGameMedalRows(card.id)));
+        results.forEach((result, offset) => {
+          if (result.status === "rejected") {
+            incomplete = true;
+            return;
+          }
+          matches.forEach((cards, index) => {
+            if (result.value.some(row => row.rank === index + 1 && ownsRankingRecord(player, row))) {
+              cards.push(batch[offset]);
+            }
+          });
         });
       }
-      return { cards: matches, incomplete };
+      return { matches, incomplete };
     }
 
-    function setProfileList(list, cards, empty, gamePlays) {
+    function setProfileList(panel, cards, empty, gamePlays) {
+      const list = panel.querySelector(".profile-medal-list");
       list.replaceChildren();
       if (!cards.length) {
         list.append(Object.assign(document.createElement("li"), { className: "profile-medal-empty", textContent: empty }));
@@ -2721,7 +2741,7 @@
         link.href = card.link.href;
         link.className = "profile-medal-link";
         const medal = document.createElement("span");
-        medal.className = "gold-medal";
+        medal.className = panel.dataset.medal + "-medal";
         medal.setAttribute("aria-hidden", "true");
         link.append(medal);
         const artwork = card.link.querySelector(".thumb img, .thumb .game-reference-art");

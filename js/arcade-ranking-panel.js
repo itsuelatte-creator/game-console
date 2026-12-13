@@ -55,6 +55,11 @@ export function supportsGameRanking(game) {
   return GAME_IDS.includes(rankingId(game));
 }
 
+export async function getGameMedalRows(game) {
+  const rows = await getRanking(rankingId(game), 3);
+  return rows.filter(row => displayScore(game, row.score) !== null);
+}
+
 export async function getGameLeaderRow(game) {
   const [leader] = await getRanking(rankingId(game), 1);
   if (!leader) return null;
