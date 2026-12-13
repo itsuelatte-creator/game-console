@@ -20,7 +20,9 @@ test("new profiles require Google and a vote key for the same UID", async () => 
   await assertFails(setDoc(doc(playerDb("new-user", "anonymous"), "users/new-user"), fields));
   const profile = doc(playerDb("new-user"), "users/new-user");
   await assertFails(setDoc(profile, { ...fields, likeKey: "uid-other-user" }));
+  await assertFails(setDoc(profile, { ...fields, legacyGameId: "CHO" }));
   await assertSucceeds(setDoc(profile, fields));
+  await assertFails(updateDoc(profile, { legacyGameId: "CHO" }));
 });
 
 test("legacy profiles keep access and carry the previous vote key across a rename", async () => {
@@ -28,7 +30,10 @@ test("legacy profiles keep access and carry the previous vote key across a renam
   const profile = doc(playerDb("legacy-user", "anonymous"), "users/legacy-user");
   await assertSucceeds(getDoc(profile));
   await assertFails(updateDoc(profile, { nickname: "New name", likeKey: "id-someone" }));
-  await assertSucceeds(updateDoc(profile, { nickname: "New name", likeKey: "id-Old name" }));
+  await assertFails(updateDoc(profile, { nickname: "New name" }));
+  await assertFails(updateDoc(profile, { legacyGameId: "CHO" }));
+  await assertSucceeds(updateDoc(profile, { nickname: "New name", likeKey: "id-Old name", legacyGameId: "Old name" }));
+  await assertFails(updateDoc(profile, { legacyGameId: "New name" }));
   await assertFails(updateDoc(profile, { likeKey: "id-New name" }));
 });
 

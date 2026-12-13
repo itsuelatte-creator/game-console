@@ -1,5 +1,5 @@
 import { hasAdminSession } from "./admin-auth.js";
-import { cleanupNames, maySubmitScore, visibleRankingEntries } from "./ranking-policy.mjs";
+import { cleanupNames, legacyGameIdFor, maySubmitScore, ownsRankingRecord, visibleRankingEntries } from "./ranking-policy.mjs?v=legacy-game-id";
 import { db } from "./firebase-config.js";
 import { getPlayer, initAuth } from "./auth.js";
 
@@ -152,33 +152,39 @@ export async function getRanking(gameId, count = 10) {
   });
 }
 
-// 나의 게임별 최고점수 조회
-export async function getMyBest(gameId) {
-  const player = await requirePlayer();
+const pendingLegacyBest = new Map();
 
-  const snapshot = await getDoc(
-    doc(scoresRef(gameId), player.uid)
-  );
-
-  return snapshot.exists()
-    ? snapshot.data().score
-    : 0;
+function getLegacyBest(scores, gameId) {
+  const key = JSON.stringify([scores.path, gameId]);
+  if (!pendingLegacyBest.has(key)) {
+    const lookup = getDocs(query(scores, where("nickname", "==", gameId)))
+      .then(snapshot => snapshot.docs.reduce((best, entry) => Math.max(best, entry.data().score ?? 0), 0))
+      .finally(() => pendingLegacyBest.delete(key));
+    pendingLegacyBest.set(key, lookup);
+  }
+  return pendingLegacyBest.get(key);
 }
 
-// 나의 게임별 전체 순위 조회
-export async function getMyRank(gameId) {
+async function getBestForPlayer(gameId) {
   const player = await requirePlayer();
+  const scores = scoresRef(gameId);
+  const legacyId = legacyGameIdFor(player);
+  const [stored, legacyBest] = await Promise.all([
+    getDoc(doc(scores, player.uid)),
+    legacyId ? getLegacyBest(scores, legacyId) : 0
+  ]);
+  const own = stored.data();
+  const ownBest = ownsRankingRecord(player, own && { ...own, uid: player.uid }) ? own.score : 0;
+  return Math.max(ownBest, legacyBest);
+}
 
-  const snapshot = await getDoc(
-    doc(scoresRef(gameId), player.uid)
-  );
+export function getMyBest(gameId) {
+  return getBestForPlayer(gameId);
+}
 
-  if (!snapshot.exists()) {
-    return null;
-  }
-
-  const myScore = snapshot.data().score;
-  if(myScore<=0)return null;
+export async function getMyRank(gameId) {
+  const myScore = await getBestForPlayer(gameId);
+  if (myScore <= 0) return null;
 
   const higherScores = query(
     scoresRef(gameId),

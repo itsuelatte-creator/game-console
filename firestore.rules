@@ -15,7 +15,7 @@ service cloud.firestore {
       function validProfile() {
         return isOwner(uid)
         && request.resource.data.keys().hasAll(['nickname'])
-        && request.resource.data.keys().hasOnly(['nickname', 'createdAt', 'lastLoginAt', 'likeKey'])
+        && request.resource.data.keys().hasOnly(['nickname', 'createdAt', 'lastLoginAt', 'likeKey', 'legacyGameId'])
         && request.resource.data.nickname is string
         && request.resource.data.nickname.size() >= 2
         && request.resource.data.nickname.size() <= 12
@@ -23,8 +23,19 @@ service cloud.firestore {
       }
       allow create: if validProfile()
         && request.auth.token.firebase.sign_in_provider == 'google.com'
-        && request.resource.data.likeKey == 'uid-' + uid;
-      allow update: if validProfile() && (
+        && request.resource.data.likeKey == 'uid-' + uid
+        && !('legacyGameId' in request.resource.data);
+      function validLegacyGameId() {
+        let previous = resource.data;
+        let next = request.resource.data;
+        return 'legacyGameId' in previous
+          ? next.legacyGameId == previous.legacyGameId
+          : (previous.get('likeKey', '') == 'uid-' + uid
+            ? !('legacyGameId' in next)
+            : (next.get('legacyGameId', '') == previous.nickname
+              || (!('legacyGameId' in next) && next.nickname == previous.nickname)));
+      }
+      allow update: if validProfile() && validLegacyGameId() && (
         ('likeKey' in resource.data && request.resource.data.likeKey == resource.data.likeKey)
         || (!('likeKey' in resource.data) &&
           (request.resource.data.get('likeKey', '') == ''
