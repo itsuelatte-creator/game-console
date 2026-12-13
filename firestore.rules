@@ -131,13 +131,9 @@ service cloud.firestore {
 
     function canManageArcade() {
       return signedIn()
-        && get(/databases/$(database)/documents/arcadeAdmin/owner).data.uid == request.auth.uid
-        && request.auth.token.firebase.sign_in_provider == 'password'
-        && request.auth.token.email == 'itsuelatte@honeygame.firebaseapp.com';
-    }
-
-    match /arcadeAdmin/owner {
-      allow get: if signedIn() && resource.data.uid == request.auth.uid;
+        && request.auth.token.email == 'itsuelatte@gmail.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.identities.get('google.com', []).size() > 0;
     }
 
 
