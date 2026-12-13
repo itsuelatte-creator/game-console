@@ -1,6 +1,6 @@
 import { GAME_IDS } from "./ranking.js?v=puzzle-renewal";
 import { cleanupNames } from "./ranking-policy.mjs";
-import { adminDb as db } from "./admin-auth.js";
+import { adminDb as db, getAdmin } from "./admin-auth.js";
 import {
   collection, doc, getDocsFromServer, limit, query, where, writeBatch, setDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -30,18 +30,25 @@ export async function resetGameData(gameId, kind) {
 }
 
 
-export async function removeOldAdminScores() {
+export async function removeAdminScores() {
+  const admin = await getAdmin();
+  if (!admin) throw new Error("관리자 권한이 필요해요.");
+  const dailyGames = await getDocsFromServer(query(collection(db, "games"), where("dailySudoku", "==", true)));
+  const gameIds = new Set([...GAME_IDS, ...dailyGames.docs.map(game => game.id)]);
+  const filters = [where("uid", "==", admin.uid), where("nickname", "in", cleanupNames)];
   let deleted = 0;
-  for (const gameId of GAME_IDS) {
-    const records = collection(db,"games",gameId,"scores");
-    const matching = query(records,where("nickname","in",cleanupNames),limit(300));
-    for (;;) {
-      const page = await getDocsFromServer(matching);
-      if (page.empty) break;
-      const batch = writeBatch(db);
-      for (const entry of page.docs) batch.delete(entry.ref);
-      await batch.commit();
-      deleted += page.size;
+  for (const gameId of gameIds) {
+    const records = collection(db, "games", gameId, "scores");
+    for (const filter of filters) {
+      const matching = query(records, filter, limit(300));
+      for (;;) {
+        const page = await getDocsFromServer(matching);
+        if (page.empty) break;
+        const batch = writeBatch(db);
+        for (const entry of page.docs) batch.delete(entry.ref);
+        await batch.commit();
+        deleted += page.size;
+      }
     }
   }
   return deleted;

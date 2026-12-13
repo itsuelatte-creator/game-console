@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 
 let env;
 before(async () => {
@@ -114,4 +114,26 @@ test("renaming a Google profile keeps the public avatar and account play documen
   const game = (await getDoc(doc(db, "playerActivity", uid, "games", "galaga"))).data();
   assert.equal(total.plays, 8);
   assert.equal(game.plays, 5);
+});
+
+test("administrator ranking cleanup follows the account UID across nickname changes", async () => {
+  const path = "games/archery/scores/";
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await Promise.all([
+      setDoc(doc(db, path + "ranking-owner"), { uid: "ranking-owner", nickname: "CHO", score: 80 }),
+      setDoc(doc(db, path + "ranking-owner~previous"), { uid: "ranking-owner", nickname: "Earlier", score: 60 }),
+      setDoc(doc(db, path + "another-player"), { uid: "another-player", nickname: "CHO", score: 75 }),
+      setDoc(doc(db, path + "old-admin"), { uid: "old-admin", nickname: "gjslfkEp", score: 55 })
+    ]);
+  });
+  const admin = env.authenticatedContext("ranking-owner", {
+    email: "itsuelatte@gmail.com", email_verified: true,
+    firebase: { sign_in_provider: "google.com", identities: { "google.com": ["provider-subject"] } }
+  }).firestore();
+  await assertFails(deleteDoc(doc(playerDb("ranking-owner"), path + "ranking-owner")));
+  await assertFails(deleteDoc(doc(admin, path + "another-player")));
+  await assertSucceeds(deleteDoc(doc(admin, path + "ranking-owner")));
+  await assertSucceeds(deleteDoc(doc(admin, path + "ranking-owner~previous")));
+  await assertSucceeds(deleteDoc(doc(admin, path + "old-admin")));
 });
