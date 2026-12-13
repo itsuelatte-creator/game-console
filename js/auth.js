@@ -2,7 +2,7 @@
 import { auth, db } from "./firebase-config.js";
 
 import {
-  signInAnonymously, GoogleAuthProvider, linkWithPopup, signInWithPopup, signOut,
+  signInAnonymously, GoogleAuthProvider, linkWithPopup, signInWithPopup, reauthenticateWithPopup, signOut,
   setPersistence,
   browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
@@ -49,6 +49,15 @@ export async function connectGoogle({ preservePlayer = false } = {}) {
     : await signInWithPopup(auth, provider);
   authPromise = Promise.resolve(result.user);
   return result.user;
+}
+
+export async function reauthenticateCurrentGoogle() {
+  const user = auth.currentUser;
+  if (!user || !linkedGoogleEmail()) throw new Error("Google account required");
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  await reauthenticateWithPopup(user, provider);
+  await user.getIdToken(true);
 }
 
 export async function logoutPlayer() {
