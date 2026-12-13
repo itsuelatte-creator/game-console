@@ -5,7 +5,7 @@ import {
 
 const totals = collection(db, "gameLikes");
 const totalRef = gameId => doc(totals, gameId);
-const voteRef = (gameId, nickname) => doc(db, "gameLikes", gameId, "gameIdVotes", "id-" + nickname);
+const voteRef = (gameId, player) => doc(db, "gameLikes", gameId, "gameIdVotes", player.likeKey ?? "id-" + player.nickname);
 export async function readAdminSettings() {
   const { getAdmin } = await import("./admin-auth.js");
   return await getAdmin() ? { repeatLikes: true } : null;
@@ -19,7 +19,7 @@ export async function getLikeCounts() {
 export async function getLikeState(gameId, player) {
   const [total, vote] = await Promise.all([
     getDocFromServer(totalRef(gameId)),
-    getDocFromServer(voteRef(gameId, player.nickname))
+    getDocFromServer(voteRef(gameId, player))
   ]);
   return { count: total.data()?.count ?? 0, liked: vote.exists() };
 }
@@ -36,7 +36,7 @@ export async function setLike(gameId, player, liked, repeat = false) {
       return { count, liked: true };
     });
   }
-  const total = totalRef(gameId), vote = voteRef(gameId, player.nickname);
+  const total = totalRef(gameId), vote = voteRef(gameId, player);
   return runTransaction(db, async transaction => {
     const [totalSnapshot, voteSnapshot] = await Promise.all([
       transaction.get(total), transaction.get(vote)

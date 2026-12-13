@@ -24,7 +24,7 @@ export async function listRegisteredIds(){
     totals.set(nickname,(totals.get(nickname)??0)+count);
   }
   const ids=new Map();
-  const pending=new Set(locks.docs.map(entry=>entry.id.slice(3)));
+  const pending=new Set(locks.docs.filter(entry=>entry.id.startsWith("id-")).map(entry=>entry.id.slice(3)));
   const add=(id,date)=>{
     if(typeof id!=="string"||!id||id.includes("/"))return;
     const current=ids.get(id);
@@ -50,8 +50,8 @@ async function deletePages(target,filter){
     await batch.commit();
   }
 }
-async function deleteVote(game,nickname,admin){
-  const total=doc(db,"gameLikes",game), voteId="id-"+nickname;
+async function deleteVote(game,voteId,admin){
+  const total=doc(db,"gameLikes",game);
   const vote=doc(db,"gameLikes",game,"gameIdVotes",voteId);
   await runTransaction(db,async transaction=>{
     const [stored,voted]=await Promise.all([transaction.get(total),transaction.get(vote)]);
@@ -74,12 +74,15 @@ async function deleteProfileId(uid,nickname){
       const old=total.data()?.count??0;
       if(old>0)transaction.update(count,{count:old-1});
     }
-    if(current.data()?.nickname===nickname)transaction.delete(profile);
+    if(current.data()?.nickname===nickname){
+      transaction.delete(doc(db,"playerActivity",uid));
+      transaction.delete(profile);
+    }
   });
 }
 export async function deleteRegisteredId(nickname,gameIds){
   const admin=await requireAdmin();
-  if(typeof nickname!=="string" || nickname.length<2 || nickname.length>12 || nickname.includes("/"))throw new Error("유효한 게임 ID를 선택해 주세요.");
+  if(typeof nickname!=="string" || nickname.length<2 || nickname.length>12 || nickname.includes("/"))throw new Error("유효한 닉네임을 선택해 주세요.");
   const lock=doc(db,"arcadeIdDeletions","id-"+nickname);
   await setDoc(lock,{active:true});
   const {profiles,registries}=await readRegistries();
@@ -92,7 +95,18 @@ export async function deleteRegisteredId(nickname,gameIds){
   for(const game of [...GAME_IDS,...dailyGames.docs.map(day=>day.id)]){
     await deletePages(collection(db,"games",game,"scores"),where("nickname","==",nickname));
   }
-  for(const game of gameIds)await deleteVote(game,nickname,admin);
+  const voteIds = new Set(["id-"+nickname]);
+  for (const profile of profiles) {
+    const { nickname: currentName, likeKey } = profile.data();
+    if (currentName === nickname && likeKey) voteIds.add(likeKey);
+    if (currentName !== nickname && likeKey === "id-"+nickname) voteIds.delete(likeKey);
+  }
+  for (const voteId of voteIds) {
+    const voteLock = doc(db,"arcadeIdDeletions",voteId);
+    await setDoc(voteLock,{active:true});
+    for (const game of gameIds) await deleteVote(game,voteId,admin);
+    if (voteId !== "id-"+nickname) await deleteDoc(voteLock);
+  }
   const owned=where("nickname","==",nickname);
   await deletePages(collection(db,"arcadeChallenges"),owned);
   await deletePages(collection(db,"arcadeGameIdVisits"),owned);

@@ -118,7 +118,7 @@
           <button class="secondary" id="startRankBtn">랭킹</button>
           <a class="secondary arcade-home" href="../">홈</a>
         </div>
-        <p id="playerStatus" role="status">게임 ID를 확인하고 있어요.</p>
+        <p id="playerStatus" role="status">닉네임을 확인하고 있어요.</p>
       </div>
     </div>
 
@@ -612,16 +612,16 @@ async function connectPlayer() {
     const [auth, rankings] = await Promise.all([import("../js/auth.js"), import("../js/ranking.js?v=guest-console")]);
     const player = await auth.getPlayer();
     if (!player) {
-      playerStatus.textContent = "오락실 메인에서 게임 ID를 먼저 등록해 주세요.";
+      playerStatus.textContent = "오락실 메인에서 닉네임을 먼저 등록해 주세요.";
       return;
     }
     session = { rankings };
-    const accountName = document.createElement("span"); accountName.dataset.gameId = ""; accountName.textContent = player.nickname; playerStatus.replaceChildren("게임 ID · ", accountName);
+    const accountName = document.createElement("span"); accountName.dataset.gameId = ""; accountName.textContent = player.nickname; playerStatus.replaceChildren("닉네임 · ", accountName);
     startButtons.forEach(button => { button.disabled = false; });
     if (rankDialog.open) void loadRankings(rankDialog);
   } catch (error) {
     console.error("스네이크 로그인 연결 실패", error);
-    playerStatus.textContent = "게임 ID를 확인하지 못했어요. 페이지를 새로고침해 주세요.";
+    playerStatus.textContent = "닉네임을 확인하지 못했어요. 페이지를 새로고침해 주세요.";
   }
 }
 

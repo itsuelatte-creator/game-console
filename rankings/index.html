@@ -99,16 +99,17 @@ function makeChampionsPanel(){
   const empty = element("p","territory-empty");
   empty.setAttribute("role","status");
   gamesSection.append(filters,element("h3","territory-list-title","게임별 챔피언"),list,empty);
-  const nickname = player.status === "fulfilled" ? player.value?.nickname : null;
+  const account = player.status === "fulfilled" ? player.value : null;
+  const ownsMedal = leader => Boolean(leader && account && (leader.uid ? leader.uid === account.uid : leader.nickname === account.nickname));
   let showMine = false, territories = [], ownerOrder = new Map();
   function renderTerritories(){
     all.setAttribute("aria-pressed",String(!showMine));
     mine.setAttribute("aria-pressed",String(showMine));
-    const visible = showMine ? territories.filter(({leader})=>Boolean(leader&&nickname&&leader.nickname===nickname)) : territories;
+    const visible = showMine ? territories.filter(({leader})=>ownsMedal(leader)) : territories;
     list.replaceChildren(...visible.map(game=>makeCard(game,ownerOrder.get(game.leader?.nickname))));
     empty.hidden = visible.length>0;
     empty.textContent = showMine
-      ? (nickname ? "아직 내가 획득한 금메달이 없어요." : "내 금메달을 보려면 게임 ID로 접속해 주세요.")
+      ? (account ? "아직 내가 획득한 금메달이 없어요." : "내 금메달을 보려면 닉네임을 등록해 주세요.")
       : "아직 등록된 챔피언이 없어요.";
   }
   all.onclick=()=>{showMine=false;renderTerritories();};
@@ -138,7 +139,7 @@ function makeChampionsPanel(){
       details.append(owner);
     }
     card.append(details);
-    if(!leader || leader.nickname!==nickname){
+    if(!ownsMedal(leader)){
       const challenge = element("a","territory-challenge","도전");
       challenge.href=href;
       challenge.setAttribute("aria-label",title+" 도전하기");

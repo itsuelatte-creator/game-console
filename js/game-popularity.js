@@ -5,8 +5,10 @@ import {
   doc,
   getDocsFromServer,
   increment,
-  setDoc
+  getDoc, writeBatch
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+import { getPlayer } from "./auth.js";
 
 const collectionName = "gamePlayCounts";
 
@@ -15,7 +17,15 @@ export async function getPlayCounts() {
   return new Map(snapshot.docs.map(entry => [entry.id, entry.data().plays]));
 }
 
-export async function recordPlay(gameId) {
+export async function recordPlay(gameId, player) {
   if (await hasAdminSession()) return;
-  return setDoc(doc(db, collectionName, gameId), { plays: increment(1) }, { merge: true });
+  const batch = writeBatch(db);
+  batch.set(doc(db, collectionName, gameId), { plays: increment(1) }, { merge: true });
+  const uid = (player ?? await getPlayer())?.uid;
+  if (uid) batch.set(doc(db, "playerActivity", uid), { plays: increment(1) }, { merge: true });
+  await batch.commit();
+}
+
+export async function getPersonalPlayCount(uid) {
+  return (await getDoc(doc(db, "playerActivity", uid))).data()?.plays ?? 0;
 }

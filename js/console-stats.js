@@ -43,15 +43,17 @@ export function registerConsolePlayer(uid, nickname) {
     const snapshot = newId ? await transaction.get(registrations) : null;
     const now = serverTimestamp();
     if (existing.exists()) {
-      transaction.update(profile, { nickname, lastLoginAt: now });
+      const data = existing.data();
+      const likeKey = data.likeKey ?? "id-" + data.nickname;
+      transaction.update(profile, { nickname, lastLoginAt: now, likeKey });
     } else {
-      transaction.set(profile, { nickname, createdAt: now, lastLoginAt: now });
+      transaction.set(profile, { nickname, createdAt: now, lastLoginAt: now, likeKey: "uid-" + uid });
     }
     if (newId) {
       transaction.set(registry, { names: { ...names, [nickname]: now } });
       transaction.set(registrations, { count: (snapshot.data()?.count ?? 0) + 1 });
     }
-    return { uid, nickname };
+    return { uid, nickname, likeKey: existing.exists() ? existing.data().likeKey ?? "id-" + existing.data().nickname : "uid-" + uid };
   });
 }
 

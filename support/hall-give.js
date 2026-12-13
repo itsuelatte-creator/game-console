@@ -17,7 +17,7 @@ async function issueCode() {
     const { apply, getPlayer } = await import("./approval.js?v=amount-order");
     const player = await getPlayer();
     if (!player) {
-      status.textContent = "명패 등록을 위한 후원번호는 홈에서 게임 ID를 등록한 뒤 받을 수 있어요.";
+      status.textContent = "명패 등록을 위한 후원번호는 홈에서 닉네임을 등록한 뒤 받을 수 있어요.";
       return;
     }
     code.textContent = await apply(player);
