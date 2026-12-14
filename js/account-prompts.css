@@ -1,0 +1,183 @@
+#login-gate {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: #f2edff;
+}
+#login-gate:not([open]), #google-link-prompt:not([open]) { display: none; }
+#login-gate::backdrop, #google-link-prompt::backdrop {
+  background: radial-gradient(ellipse at 50% 38%, #36285950, #0b081de0);
+  backdrop-filter: blur(7px);
+}
+#login-gate .intro-screen { width: min(100%, 480px); padding: 0; }
+#google-link-prompt {
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 9px;
+  border: 0;
+  background: transparent;
+  color: #f2edff;
+  overscroll-behavior: contain;
+}
+#login-gate .account-prompt-panel, #google-link-prompt .account-prompt-panel {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: clamp(19px, 5vw, 32px);
+  border: 1px solid #c5b4f6a0;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at top left, #604579a0, transparent 66%),
+    linear-gradient(158deg, #2e2443, #19182d 57%, #262c50);
+  box-shadow: inset 0 0 28px #ba9cf332, 0 15px 45px #090719b8;
+  text-align: center;
+}
+.account-prompt-panel::before {
+  position: absolute;
+  content: "";
+  inset: 6px;
+  border: 1px solid #edcc9a55;
+  border-radius: 17px;
+  pointer-events: none;
+}
+.account-prompt-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  margin: 8px 0 12px;
+  font: 850 clamp(19px, 5.3vw, 27px)/1.25 system-ui, sans-serif;
+  letter-spacing: -.035em;
+  color: #f2ebff;
+}
+#login-gate #login-title {
+  font: inherit;
+  letter-spacing: inherit;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: inherit;
+}
+#login-gate:not([data-google-entry]) .account-prompt-title .account-google-mark { display: none; }
+.account-google-mark {
+  display: inline-block;
+  font: 950 1.2em/1 system-ui, sans-serif;
+  background: conic-gradient(#4285f4 0 25%, #34a853 25% 49%, #fbbc05 49% 70%, #ea4335 70% 94%, #4285f4 94%);
+  background-clip: text;
+  color: transparent;
+}
+#login-gate #login-cancel, #google-link-close {
+  position: absolute;
+  z-index: 1;
+  top: 13px;
+  right: 13px;
+  width: 39px;
+  height: 39px;
+  padding: 0;
+  border: 1px solid #e7deff35;
+  border-radius: 50%;
+  background: #c5b4ee20;
+  color: #f4edff;
+  font: 500 26px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+#login-gate #login-status, #google-link-description, .account-link-note {
+  margin: 10px 0;
+  color: #e3dcef;
+  line-height: 1.6;
+  font-size: clamp(13px, 3.8vw, 15px);
+  overflow-wrap: anywhere;
+}
+#google-link-description { font-weight: 750; color: #fff4ff; }
+.account-link-note { color: #c9bfdc; }
+#google-link-status { margin: 10px 0; color: #f2dcad; font-size: .88rem; }
+#google-link-status:empty { display: none; }
+#login-gate #entry-google, #google-link-prompt .account-google-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px;
+  border: 1px solid #ffdec1;
+  border-radius: 13px;
+  background: linear-gradient(#fff, #e2e5f8);
+  box-shadow: inset 0 0 0 3px #fff9, 0 0 14px #ceb4f266;
+  color: #211932;
+  font: 800 clamp(14px, 4.2vw, 17px)/1.25 system-ui, sans-serif;
+  cursor: pointer;
+}
+#google-link-prompt .account-google-button:disabled { opacity: .58; cursor: default; }
+.account-link-actions { display: grid; justify-items: center; gap: 9px; margin-top: 16px; }
+#google-link-later { min-height: 38px; padding-inline: 16px; }
+#google-link-prompt #google-link-game-id-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(5px, 2vw, 12px);
+  align-items: center;
+  margin: 14px 0;
+  padding: 11px 8px;
+  border: 1px solid #a99bc675;
+  border-radius: 13px;
+  background: #b9a5ec14;
+  box-shadow: inset 0 0 0 3px #b9a5ec13;
+}
+.account-link-source, .account-link-target { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+.account-link-source > span, .account-link-target > span { color: #d5cbe5; font-size: .75rem; }
+.account-link-source strong, .account-link-target strong { font-size: clamp(.79rem, 3.7vw, 1rem); overflow-wrap: anywhere; max-width: 100%; }
+.account-link-source button { min-height: 29px; padding: 2px 10px; font-size: .76rem; }
+.account-link-arrow { color: #cfc4e9; font-size: 1.5rem; }
+#google-link-original-id-row { font-size: .78rem; color: #e0d4f1; overflow-wrap: anywhere; }
+#google-link-id-form { text-align: left; }
+#google-link-id-form input { padding-inline: 10px; color: #fff; border: 1px solid #a99bc6; border-radius: 9px; background: #171329; font-size: 16px; }
+.account-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 290px);
+  height: clamp(90px, 25vw, 130px);
+  margin: 0 auto 8px;
+  background: radial-gradient(ellipse, #b379e55b, transparent 68%);
+}
+.account-hero-link { gap: clamp(8px, 3vw, 18px); margin-bottom: 12px; }
+.account-orb {
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 23vw, 100px);
+  aspect-ratio: 1;
+  border: 1px solid #eae2ffb0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, #e8d0ffad, #6b60ad65 45%, #332656 73%, #80ddcf9c);
+  box-shadow: inset 0 0 18px #f1cdf991, 0 0 20px #9872ead0;
+  font-size: clamp(37px, 12vw, 59px);
+}
+.account-float, .account-spark { position: absolute; filter: drop-shadow(0 0 8px #dca6fcad); }
+.account-float-left { left: 22%; top: 6%; font-size: clamp(23px, 7vw, 35px); transform: rotate(-17deg); }
+.account-float-right { right: 22%; top: 6%; font-size: clamp(21px, 6vw, 33px); transform: rotate(14deg); }
+.account-spark { bottom: 9%; right: 19%; color: #ffdc91; font-size: 23px; }
+.account-id-art {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 2px solid #e8ddff;
+  border-radius: 11px;
+  background: linear-gradient(#f1e6ff, #9887ca);
+  box-shadow: 0 0 19px #c4a5ff85;
+  color: #2b1a54;
+  font-size: 22px;
+  transform: rotate(-12deg);
+}
+.account-id-art small { font: 850 .57rem/1.2 system-ui,sans-serif; }
+.account-link-art { font-size: clamp(24px, 8vw, 38px); filter: drop-shadow(0 0 11px #fac76c); }
+@media (max-width: 600px) {
+  #login-gate { align-items: end; }
+  #google-link-prompt { margin-block: auto max(10px, env(safe-area-inset-bottom)); }
+}

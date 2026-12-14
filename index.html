@@ -918,7 +918,7 @@
 #login-gate [hidden],.arcade-profile [hidden]{display:none!important}
 .admin-page-footer{text-align:center;margin-top:24px}.admin-page-footer button[hidden]{display:none!important}
 #entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
-</style><link rel="stylesheet" href="./js/profile-dialog.css?v=profile-medal-lists"></head>
+</style><link rel="stylesheet" href="./js/profile-dialog.css?v=profile-medal-lists"><link rel="stylesheet" href="./js/account-prompts.css"></head>
 <body>
   <div id="startup-splash" class="startup-splash" role="status" aria-label="달콤한 오락실, 게임 데이터를 불러오는 중">
     <div class="startup-poster">
@@ -968,15 +968,17 @@
     <div class="flight-layer"></div>
   </div>
 
-  <dialog id="login-gate" class="login-gate" hidden data-state="loading" aria-labelledby="login-title">
+  <dialog id="login-gate" class="login-gate" hidden data-state="loading" aria-labelledby="login-title" aria-describedby="login-status">
     <div class="intro-screen">
-      <p class="entry-brand" aria-hidden="true">달콤한 오락실</p>
-      <div class="login-panel">
+      <div class="login-panel account-prompt-panel">
       <button id="login-cancel" type="button" aria-label="닫기">×</button>
-      <h2 id="login-title">로그인</h2>
+      <div class="account-hero account-hero-login" id="login-hero" aria-hidden="true" hidden>
+        <span class="account-orb"><span class="account-google-mark" aria-hidden="true">G</span></span><span class="account-float account-float-left">🎮</span><span class="account-float account-float-right">🛡️</span><span class="account-spark">✦</span>
+      </div>
+      <h2 class="account-prompt-title"><span class="account-google-mark" aria-hidden="true">G</span><span id="login-title">로그인</span></h2>
       <p id="login-status" role="status">닉네임을 확인하고 있어요.</p>
       <div id="login-wait" aria-hidden="true"><span class="intro-spinner"></span>잠시만 기다려 주세요</div>
-      <button id="entry-google" type="button" hidden>Google 계정으로 로그인</button>
+      <button id="entry-google" type="button" hidden><span class="account-google-mark" aria-hidden="true">G</span>Google 계정으로 로그인</button>
       <form id="login-form" method="post" hidden>
         <label id="entry-name-label" for="game-id">닉네임</label>
         <input id="game-id" name="game-id" type="text" required minlength="2" maxlength="12"
@@ -1055,11 +1057,23 @@
   <p id="avatar-status" role="status"></p>
   <button id="avatar-close" type="button">닫기</button>
 </dialog>
-<dialog id="google-link-prompt" class="login-panel arcade-profile" aria-labelledby="google-link-title">
-<h2 id="google-link-title">Google 계정 연동</h2><p id="google-link-description">Google 계정을 연동하시면 개인 프로필 정보를 관리할 수 있어요. 지금 연동하시겠습니까?</p>
+<dialog id="google-link-prompt" class="arcade-profile" aria-labelledby="google-link-title" aria-describedby="google-link-description">
+<div class="account-hero account-hero-link" aria-hidden="true">
+  <span class="account-id-art">🎮<small>GAME ID</small></span><span class="account-link-art">🔗</span><span class="account-orb"><span class="account-google-mark" aria-hidden="true">G</span></span><span class="account-spark">✦</span>
+</div>
+<div class="account-prompt-panel">
+<button id="google-link-close" class="account-prompt-close" type="button" aria-label="닫기">×</button>
+<h2 id="google-link-title" class="account-prompt-title"><span aria-hidden="true">🔗</span> Google 계정 연동</h2>
 <div id="google-link-game-id-row" hidden>
-  <span>로그인한 게임 ID <strong id="google-link-game-id" data-no-translate></strong></span>
-  <button id="google-link-edit-id" class="player-id" type="button" aria-controls="google-link-id-form" aria-expanded="false">수정</button>
+  <div class="account-link-source">
+    <span>현재 게임 ID</span>
+    <strong id="google-link-game-id" data-no-translate></strong>
+    <button id="google-link-edit-id" class="player-id" type="button" aria-controls="google-link-id-form" aria-expanded="false">수정</button>
+  </div>
+  <span class="account-link-arrow" aria-hidden="true">→</span>
+  <div class="account-link-target">
+    <span>연동할 계정</span><strong>Google 계정</strong><span><span class="account-google-mark" aria-hidden="true">G</span> 연동 대기 중</span>
+  </div>
 </div>
 <form id="google-link-id-form" hidden>
   <label for="google-link-id-input">게임 ID</label>
@@ -1070,7 +1084,15 @@
   </div>
 </form>
 <p id="google-link-original-id-row" hidden>기록에 연결된 기존 게임 ID <strong id="google-link-original-id" data-no-translate></strong></p>
-<p id="google-link-status" role="status"></p><div class="profile-actions"><button id="google-link-later" class="player-id" type="button">나중에</button><button id="google-link-now" class="player-id" type="button">연동하기</button></div></dialog>
+<p id="google-link-description">기존 게임 ID에 Google 계정을 연동해 주세요.</p>
+<p class="account-link-note">연동하면 기기를 바꿔도 기존 게임 기록을 이어서 이용할 수 있어요.</p>
+<p id="google-link-status" role="status"></p>
+<div class="account-link-actions">
+  <button id="google-link-now" class="player-id account-google-button" type="button"><span class="account-google-mark" aria-hidden="true">G</span>Google 계정 연동하기</button>
+  <button id="google-link-later" class="player-id" type="button">나중에</button>
+</div>
+</div>
+</dialog>
         </div>
         
 
@@ -1525,8 +1547,10 @@
       form.hidden = !ready || needsGoogle;
       input.disabled = !ready || needsGoogle;
       entryGoogle.hidden = !needsGoogle;
+      document.querySelector("#login-hero").hidden = !needsGoogle;
+      gate.toggleAttribute("data-google-entry", needsGoogle);
       document.querySelector("#login-title").textContent = needsGoogle ? "Google 계정 로그인" : "닉네임 등록";
-      status.textContent = needsGoogle ? "Google 계정으로 먼저 로그인해 주세요. 로그인 후 닉네임을 등록할 수 있어요."
+      status.textContent = needsGoogle ? "게임 이용을 위해 Google 계정 로그인이 필요합니다. 로그인 후 닉네임을 등록하고 게임을 시작할 수 있어요."
         : pendingIntent?.message ?? "게임에서 사용할 닉네임을 2~12자로 입력해 주세요.";
     }
     const retry = document.querySelector("#login-retry");
@@ -2905,7 +2929,7 @@
         linkIdSave.disabled = linkIdCancel.disabled = linkIdInput.readOnly = false;
       }
     };
-    document.querySelector("#google-link-later").onclick = () => {
+    document.querySelector("#google-link-close").onclick = document.querySelector("#google-link-later").onclick = () => {
       ++linkPromptRevision;
       afterLegacyLink = null;
       if (!linkIdForm.hidden) setLinkIdEditing(false);
