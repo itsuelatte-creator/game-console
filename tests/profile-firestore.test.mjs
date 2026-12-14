@@ -163,3 +163,21 @@ test("public play totals initialize once and continue one play at a time", async
   await assertSucceeds(updateDoc(counter, { plays: 42 }));
   assert.deepEqual((await getDoc(counter)).data(), { plays: 42, displayOffset: 310 });
 });
+
+test("daily game plays advance with the corresponding lifetime counter", async () => {
+  const db = playerDb("daily-play-visitor", "anonymous");
+  const day = Math.floor((Date.now() + 32400000) / 86400000);
+  const counter = doc(db, "gamePlayCounts", "find-gorilla");
+  const daily = doc(db, "gamePlayDays", "find-gorilla~" + day);
+  const entry = { gameId: "find-gorilla", day, plays: 1 };
+  await assertFails(setDoc(daily, entry));
+  const first = writeBatch(db);
+  first.set(counter, { plays: 1, displayOffset: 150 });
+  first.set(daily, entry);
+  await assertSucceeds(first.commit());
+  const next = writeBatch(db);
+  next.update(counter, { plays: 2 });
+  next.update(daily, { plays: 2 });
+  await assertSucceeds(next.commit());
+  assert.deepEqual((await getDoc(daily)).data(), { ...entry, plays: 2 });
+});

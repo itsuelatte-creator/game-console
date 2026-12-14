@@ -1140,19 +1140,19 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
     <div id="category-panel" class="arcade-shelves" aria-busy="true" role="tabpanel" aria-labelledby="category-tab-all">
       <p id="category-loading" class="shelf-empty console-loading" role="status"><i aria-hidden="true"></i><span>게임을 불러오는 중이에요.</span></p>
       <section class="arcade-shelf shelf-featured" data-shelf="recommended" hidden>
-        <h2 id="shelf-recommended">추천 TOP 5</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-recommended"></div>
+        <h2 id="shelf-recommended">요즘 다들 이거 해요</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-recommended"></div>
       </section>
       <section class="arcade-shelf" data-shelf="new" hidden>
-        <h2 id="shelf-new">신규</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-new"></div>
+        <h2 id="shelf-new">따끈따끈한 신작이에요</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-new"></div>
       </section>
       <section class="arcade-shelf" data-shelf="arcade" hidden>
-        <h2 id="shelf-arcade">아케이드</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-arcade"></div>
+        <h2 id="shelf-arcade">손이 빠르면 유리해요</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-arcade"></div>
       </section>
       <section class="arcade-shelf" data-shelf="puzzle" hidden>
-        <h2 id="shelf-puzzle">두뇌·퍼즐</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-puzzle"></div>
+        <h2 id="shelf-puzzle">생각할수록 재밌어요</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-puzzle"></div>
       </section>
       <section class="arcade-shelf" data-shelf="draw" hidden>
-        <h2 id="shelf-draw">운세·추첨</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-draw"></div>
+        <h2 id="shelf-draw">오늘은 운이 좋을까요?</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-draw"></div>
       </section>
       <section class="arcade-shelf" data-shelf="beta" hidden>
         <h2 id="shelf-beta">베타</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-beta"></div>
@@ -1526,7 +1526,7 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
   </script>
   <script type="module">
     import { formatPlayTotal, publicPlayTotal } from "./js/play-totals.mjs";
-    import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=dec07";
+    import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=recent-plays";
     import { isGameVisible } from "./js/game-visibility-policy.mjs?v=manual-publish";
     import { categoryOrderKey, homeThemeKey, newRegistrationTimeKey, readPublicGameVisibility } from "./js/public-game-visibility.js";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=google-profile";
@@ -1859,15 +1859,15 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
     const titleOrder = new Intl.Collator("ko");
     let activityModule;
     let likesModule;
-    let playCounts = new Map();
+    let playCounts = new Map(), lifetimePlayCounts = new Map(), recentPlayCounts = [];
     let likeCounts = new Map();
-    let haveLikeCounts = false, havePlayCounts = false, playCountsFailed = false, likesFailed = false;
+    let havePlayCounts = false, playCountsFailed = false;
     let orderRequest = 0;
     let likeButtonsMounted = false;
     let mountLikeControl, likeMountPromise;
 
     function loadActivity() {
-      activityModule ??= import("./js/game-popularity.js?v=public-play-totals");
+      activityModule ??= import("./js/game-popularity.js?v=recent-plays");
       return activityModule;
     }
 
@@ -2025,8 +2025,8 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
 
     function syncCategoryEmpty() {
       const recommended = selectedShelf?.dataset.shelf === "recommended";
-      const recommendationsFailed = (playCountsFailed && !havePlayCounts) || (likesFailed && !haveLikeCounts);
-      const busy = (!publishedGames && !visibilityFailed) || (recommended && !(haveLikeCounts && havePlayCounts) && !recommendationsFailed && !visibilityFailed && !recommendationsTimedOut);
+      const recommendationsFailed = playCountsFailed && !havePlayCounts;
+      const busy = (!publishedGames && !visibilityFailed) || (recommended && !havePlayCounts && !recommendationsFailed && !visibilityFailed && !recommendationsTimedOut);
       categoryPanel.setAttribute("aria-busy",String(busy));
       categoryLoading.hidden = !busy;
       const empty = selectedShelf && shelfControls.get(selectedShelf).strip.children.length===0;
@@ -2153,8 +2153,10 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
       if(!verifiedAdmin&&selectedShelf===shelves.get("beta"))selectCategory("all",restoreTabFocus);
       orderShelf("beta",verifiedAdmin&&publishedGames?shuffledCards.filter(card=>!isGameVisible(card.id,publishedGames)).map(card=>card.tile):[]);
       for(const category of ["arcade","puzzle","draw"])orderShelf(category,categoryOrder.filter(card=>card.category===category).map(card=>card.tile));
-      const top=haveLikeCounts&&havePlayCounts?rankRecommendations(visible,playCounts,likeCounts,(a,b)=>titleOrder.compare(a,b)):[];
-      orderShelf("recommended",top.map((card,index)=>copyShelfCard(card,featured,"recommended",index+1)));
+      const ranked=havePlayCounts?rankRecommendations(visible,recentPlayCounts,lifetimePlayCounts,(a,b)=>titleOrder.compare(a,b)):[];
+      const ranks=new Map(ranked.map((id,index)=>[id,index+1]));
+      const top=categoryOrder.filter(card=>ranks.has(card.id));
+      orderShelf("recommended",top.map(card=>copyShelfCard(card,featured,"recommended",ranks.get(card.id))));
       const newGames = visible.filter(card => isNewGame(card.id))
         .sort((a,b)=>compareNewRegistration(newGameKey(a.id),newGameKey(b.id)));
       orderShelf("new",newGames.map(card => copyShelfCard(card,newTiles,"new")));
@@ -2221,17 +2223,16 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
     async function refreshGameOrder() {
       const version = ++orderRequest;
       likesModule ??= import("./js/game-likes.js?v=admin-login");
-      const plays = loadActivity().then(module => module.getPlayCounts({display:true})).then(value=>{
+      const plays = loadActivity().then(module => module.getHomePlayCounts()).then(({display,lifetime,recent})=>{
         if(version!==orderRequest)return;
-        playCounts=value;havePlayCounts=true;playCountsFailed=false;sortGames();
+        playCounts=display;lifetimePlayCounts=lifetime;recentPlayCounts=recent;havePlayCounts=true;playCountsFailed=false;sortGames();
       }).catch(()=>{
         if(version!==orderRequest)return;
         playCountsFailed=true;syncCategoryEmpty();
       });
       const [likes] = await Promise.allSettled([likesModule.then(module=>module.getLikeCounts())]);
       if (version !== orderRequest) return;
-      if (likes.status === "fulfilled") { likeCounts = likes.value; haveLikeCounts=true; likesFailed=false; }
-      else likesFailed=true;
+      if (likes.status === "fulfilled") likeCounts = likes.value;
       for (const { id, counter, likeButton } of gameCards) {
         if (likes.status === "fulfilled") {
           const count = likeCounts.get(id) ?? 0;
@@ -3233,7 +3234,7 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
         playerConnection = undefined;
         currentUid = undefined;
         console.error("오락실 연결 실패",error);
-        likesFailed = true;
+        playCountsFailed = true;
         syncCategoryEmpty();
         for(const label of [visitLabel,memberLabel])if(label.dataset.state==="loading")statUnavailable(label);
         if(!gate.open)return;

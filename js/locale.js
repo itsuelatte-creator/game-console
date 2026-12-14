@@ -10,6 +10,11 @@ export function setLanguage(code) {
 }
 
 const dictionary = new Map([
+  ["요즘 다들 이거 해요", "Popular right now", "今みんなが遊んでいます", "大家最近都在玩"],
+  ["따끈따끈한 신작이에요", "Fresh releases", "できたて新作", "新游刚刚上线"],
+  ["손이 빠르면 유리해요", "Quick hands win", "すばやい操作がカギ", "手速快更有利"],
+  ["생각할수록 재밌어요", "More fun the more you think", "考えるほど面白い", "越思考越有趣"],
+  ["오늘은 운이 좋을까요?", "Feeling lucky today?", "今日は運がいいかな？", "今天运气好吗？"],
 ["게임별 영역 차지 현황","Territory Overview","領地の獲得状況","领地概况"],
 ["게임별 챔피언","Champions by Game","ゲーム別チャンピオン","各游戏冠军"],
 ["내 금메달","My Gold Medals","自分の金メダル","我的金牌"],

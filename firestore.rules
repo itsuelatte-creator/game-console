@@ -297,6 +297,25 @@ service cloud.firestore {
         ];
     }
 
+    match /gamePlayDays/{entryId} {
+      function validDailyPlay() {
+        let data = request.resource.data;
+        let counter = /databases/$(database)/documents/gamePlayCounts/$(data.gameId);
+        let before = exists(counter) ? get(counter).data.plays : 0;
+        let seoulNow = request.time.toMillis() + 32400000;
+        return signedIn() && data.keys().hasOnly(['gameId', 'day', 'plays'])
+          && data.gameId is string && data.day is int && data.plays is int
+          && entryId == data.gameId + '~' + string(data.day)
+          && seoulNow >= data.day * 86400000 - 300000
+          && seoulNow < (data.day + 1) * 86400000 + 300000
+          && getAfter(counter).data.plays == before + 1;
+      }
+
+      allow read: if signedIn();
+      allow create: if validDailyPlay() && request.resource.data.plays == 1;
+      allow update: if validDailyPlay() && request.resource.data.plays == resource.data.plays + 1;
+    }
+
     match /consoleStats/{metric} {
       function validCounter() {
         return request.resource.data.keys().hasOnly(['count'])

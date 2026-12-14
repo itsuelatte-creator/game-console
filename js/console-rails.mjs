@@ -1,9 +1,15 @@
-export function rankRecommendations(cards, plays, likes, compare, limit = 5) {
-  return [...cards].sort((a,b)=>
-    (likes.get(b.id)??0)-(likes.get(a.id)??0)
-    || (plays.get(b.id)??0)-(plays.get(a.id)??0)
-    || compare(a.title,b.title)
-  ).slice(0,limit);
+export const recentPlayWindows = [10, 30, 60, 90];
+export const seoulPlayDay = (time = Date.now()) => Math.floor((time + 32400000) / 86400000);
+
+export function rankRecommendations(cards, recentCounts, totalCounts, compare, limit = 5) {
+  const selected = new Set();
+  for (const counts of [...recentCounts, totalCounts]) {
+    const eligible = cards.filter(card => !selected.has(card.id) && (counts.get(card.id) ?? 0) > 0);
+    eligible.sort((a, b) => counts.get(b.id) - counts.get(a.id) || compare(a.title, b.title));
+    for (const card of eligible.slice(0, limit - selected.size)) selected.add(card.id);
+    if (selected.size >= limit) break;
+  }
+  return [...selected];
 }
 
 export function shuffleCards(cards, random = Math.random) {

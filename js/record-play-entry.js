@@ -10,7 +10,7 @@ if (/^[-a-z0-9]+$/.test(game ?? "")) {
   let queue = Promise.resolve();
   const record = () => {
     queue = queue.then(async () => {
-      const { recordPlay } = await import("./game-popularity.js?v=public-play-totals");
+      const { recordPlay } = await import("./game-popularity.js?v=recent-plays");
       await recordPlay(game);
     }).catch(error => console.warn("게임 플레이를 집계하지 못했습니다.", error));
   };
