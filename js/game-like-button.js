@@ -24,9 +24,9 @@ export function mountLikeButton(gameId, container, { onChange, player, initialCo
       button{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
       .heart{color:#ffabd5;font-size:19px;line-height:1}
       button[aria-pressed="true"] .heart{color:#ffe0f0}
-      .compact button{min-height:35px;min-width:44px;padding:0 6px;border:0;background:transparent;box-shadow:none;color:#fff}
+      .compact button{min-height:var(--compact-like-height,35px);min-width:var(--compact-like-min-width,44px);padding:0 var(--compact-like-padding,6px);border:0;background:transparent;box-shadow:none;color:#fff}
       .compact button[aria-pressed="true"]{color:#fff;background:transparent;box-shadow:none}
-      .compact .count{padding:0 2px;font-size:15px;color:#f4eafa}.compact .heart{color:#ff537d;text-shadow:0 0 6px #ff456c;font-size:22px}.compact button[aria-pressed="true"] .heart{color:#ffb5ce;text-shadow:0 0 12px #ff6da6}
+      .compact .count{padding:0 2px;font-size:var(--compact-like-size,15px);color:var(--compact-like-count,#f4eafa)}.compact .heart{color:#ff537d;text-shadow:0 0 6px #ff456c;font-size:var(--compact-like-heart-size,22px)}.compact button[aria-pressed="true"] .heart{color:#ffb5ce;text-shadow:0 0 12px #ff6da6}
 ${intro ? `
       button{min-height:var(--intro-button-height,46px);border-radius:999px;padding:0 clamp(8px,2vw,16px);background:linear-gradient(145deg,#382041,#21102e);border:1px solid #fa74dd;box-shadow:inset 0 0 0 2px #ff98e82b,0 0 12px #fa58ca5e;color:#ffd1f5}
       .heart{color:#ff83e3;font-size:1.45rem;text-shadow:0 0 7px #ff60d6}

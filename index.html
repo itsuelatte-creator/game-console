@@ -923,6 +923,11 @@
 .home-theme-settings p{margin:5px 0 8px}
 .home-theme-settings .home-theme-choice{display:grid;gap:5px;margin:5px 0 8px}
 #home-theme-status:empty{display:none}
+.arcade-shelf .game-tile > .game-card-metrics{position:absolute;z-index:3;inset:auto 0 var(--play-row-height) 0;display:flex;align-items:center;justify-content:center;gap:4px;height:30px;padding-inline:3px;pointer-events:none;color:#f4eafa}
+.game-card-metrics :is(button,.arcade-like){pointer-events:auto}
+.game-card-plays{white-space:nowrap;font:750 clamp(10px,2.8vw,13px) system-ui;font-variant-numeric:tabular-nums}
+.game-card-metrics button.game-like-count{border:0;background:none;cursor:pointer;padding:2px;color:#ffbddf;font-size:.72rem}
+main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inset:auto auto 5px 7px;height:23px;color:#4b5c73;--compact-like-count:#4b5c73;--compact-like-size:11px;--compact-like-min-width:30px;--compact-like-height:24px;--compact-like-padding:2px;--compact-like-heart-size:15px}
 #home-theme-end-preview{min-height:30px;padding:2px 8px;border:1px solid #8ba8d5;border-radius:6px;background:#fff;color:#20375e;cursor:pointer}
 #entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
 </style><link rel="stylesheet" href="./js/profile-dialog.css?v=profile-medal-lists"><link rel="stylesheet" href="./js/account-prompts.css?v=compact-dialog"><link rel="stylesheet" href="./js/console-light.css?v=pastel-cards"></head>
@@ -1520,6 +1525,7 @@
     },8000);
   </script>
   <script type="module">
+    import { formatPlayTotal, publicPlayTotal } from "./js/play-totals.mjs";
     import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=dec07";
     import { isGameVisible } from "./js/game-visibility-policy.mjs?v=manual-publish";
     import { categoryOrderKey, homeThemeKey, newRegistrationTimeKey, readPublicGameVisibility } from "./js/public-game-visibility.js";
@@ -1730,7 +1736,7 @@
       play.className = "console-play";
       play.textContent = "플레이";
       link.append(play);
-      tile.append(link, counter);
+      tile.append(link, createGameMetrics(counter));
       decorateChristmasTile(tile,index);
       const id = link.getAttribute("href").split("/")[1];
       bindGuestLike(counter,id);
@@ -1861,7 +1867,7 @@
     let mountLikeControl, likeMountPromise;
 
     function loadActivity() {
-      activityModule ??= import("./js/game-popularity.js?v=profile-game-plays");
+      activityModule ??= import("./js/game-popularity.js?v=public-play-totals");
       return activityModule;
     }
 
@@ -1872,6 +1878,21 @@
       const second=publishedGames?.get(newRegistrationTimeKey(b));
       return (first?.seconds??0)-(second?.seconds??0)
         || (first?.nanoseconds??0)-(second?.nanoseconds??0);
+    }
+    function createGameMetrics(likes) {
+      const metrics = document.createElement("div");
+      metrics.className = "game-card-metrics";
+      const plays = document.createElement("span");
+      plays.className = "game-card-plays";
+      plays.textContent = "—";
+      metrics.append(plays, likes);
+      return metrics;
+    }
+    function updatePlayCounter(tile, id) {
+      const label = tile.querySelector(".game-card-plays");
+      const total = havePlayCounts ? playCounts.get(id) ?? publicPlayTotal() : null;
+      label.textContent = total === null ? "—" : formatPlayTotal(total);
+      label.setAttribute("aria-label", total === null ? "플레이 집계 확인 중" : "총 플레이 " + total.toLocaleString("ko-KR") + "회");
     }
     function updateLikeCounter(counter,count) {
       counter.setAttribute("aria-label",translate("좋아요"));
@@ -1893,7 +1914,7 @@
         bindGuestLike(count,card.id);
         rank.className="shelf-rank";rank.setAttribute("aria-hidden","true");
         count.className="game-like-count";
-        tile.append(link,rank,count);
+        tile.append(link,rank,createGameMetrics(count));
         if (shelfKey === "new") {
           const badge = document.createElement("span");
           badge.className = "console-new-badge";
@@ -1906,6 +1927,7 @@
       }
       entry.rank.textContent=position ?? "";
       entry.rank.hidden=position==null||position>5;
+      updatePlayCounter(entry.tile,card.id);
       updateLikeCounter(entry.count,likeCounts.get(card.id));
       return entry.tile;
     }
@@ -2121,7 +2143,10 @@
     function sortGames() {
       const visible=gameCards.filter(card=>isGameVisible(card.id,publishedGames));
       const categoryOrder=shuffledCards.filter(card=>isGameVisible(card.id,publishedGames));
-      for(const card of gameCards)card.tile.hidden=!publishedGames;
+      for(const card of gameCards){
+        card.tile.hidden=!publishedGames;
+        updatePlayCounter(card.tile,card.id);
+      }
       const betaTab=categoryButtons.get("beta");
       const restoreTabFocus=!verifiedAdmin&&document.activeElement===betaTab;
       betaTab.hidden=!verifiedAdmin;
@@ -2196,7 +2221,7 @@
     async function refreshGameOrder() {
       const version = ++orderRequest;
       likesModule ??= import("./js/game-likes.js?v=admin-login");
-      const plays = loadActivity().then(module => module.getPlayCounts()).then(value=>{
+      const plays = loadActivity().then(module => module.getPlayCounts({display:true})).then(value=>{
         if(version!==orderRequest)return;
         playCounts=value;havePlayCounts=true;playCountsFailed=false;sortGames();
       }).catch(()=>{
@@ -3104,7 +3129,7 @@
     }
 
     function addConsoleLike(gameId,tile,player) {
-      return mountLikeControl(gameId,tile,{
+      return mountLikeControl(gameId,tile.querySelector(".game-card-metrics"),{
         player,initialCount:likeCounts.get(gameId),compact:true,
         onChange:count=>{
           ++orderRequest;
@@ -3134,7 +3159,7 @@
 
     function mountConsoleLikes(player){
       likeButtonsMounted=true;
-      likeMountPromise = import("./js/game-like-button.js?v=google-profile").then(({mountLikeButton})=>{
+      likeMountPromise = import("./js/game-like-button.js?v=public-play-totals").then(({mountLikeButton})=>{
         if(currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname)return;
         mountLikeControl=mountLikeButton;
         for(const card of gameCards){
