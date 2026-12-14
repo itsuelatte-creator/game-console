@@ -151,3 +151,33 @@ test("the verified administrator can select any of the three home themes", async
   await assertFails(setDoc(doc(playerDb("theme-visitor"), settings), { theme: "light" }));
   assert.equal((await getDoc(doc(playerDb("theme-visitor"), settings))).data().theme, "light");
 });
+
+test("public play totals initialize once and continue one play at a time", async () => {
+  const path = "gamePlayCounts/timing-stack";
+  await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), path), { plays: 40 }));
+  const counter = doc(playerDb("play-visitor", "anonymous"), path);
+  await assertFails(updateDoc(counter, { plays: 41, displayOffset: 500 }));
+  await assertSucceeds(updateDoc(counter, { plays: 41, displayOffset: 310 }));
+  await assertFails(updateDoc(counter, { plays: 42, displayOffset: 314 }));
+  await assertFails(setDoc(counter, { plays: 42 }));
+  await assertSucceeds(updateDoc(counter, { plays: 42 }));
+  assert.deepEqual((await getDoc(counter)).data(), { plays: 42, displayOffset: 310 });
+});
+
+test("daily game plays advance with the corresponding lifetime counter", async () => {
+  const db = playerDb("daily-play-visitor", "anonymous");
+  const day = Math.floor((Date.now() + 32400000) / 86400000);
+  const counter = doc(db, "gamePlayCounts", "find-gorilla");
+  const daily = doc(db, "gamePlayDays", "find-gorilla~" + day);
+  const entry = { gameId: "find-gorilla", day, plays: 1 };
+  await assertFails(setDoc(daily, entry));
+  const first = writeBatch(db);
+  first.set(counter, { plays: 1, displayOffset: 150 });
+  first.set(daily, entry);
+  await assertSucceeds(first.commit());
+  const next = writeBatch(db);
+  next.update(counter, { plays: 2 });
+  next.update(daily, { plays: 2 });
+  await assertSucceeds(next.commit());
+  assert.deepEqual((await getDoc(daily)).data(), { ...entry, plays: 2 });
+});
