@@ -36,7 +36,13 @@ jobs:
         with:
           node-version: '22'
       - name: Install Firebase CLI
-        run: npm install --global firebase-tools@14
+        run: |
+          tools_dir="$RUNNER_TEMP/firebase-deploy-tools"
+          mkdir -p "$tools_dir"
+          # Version 11.4.1 is listed in npm metadata but its tarball returns 404.
+          printf '%s\n' '{"private":true,"dependencies":{"firebase-tools":"^14.0.0"},"overrides":{"google-auth-library@^11":"11.4.0"}}' > "$tools_dir/package.json"
+          npm install --prefix "$tools_dir" --no-audit --no-fund
+          echo "$tools_dir/node_modules/.bin" >> "$GITHUB_PATH"
       - uses: google-github-actions/auth@v3
         with:
           project_id: honeygame
