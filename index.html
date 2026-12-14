@@ -917,6 +917,8 @@
 #google-link-id-form input{width:100%;min-height:42px;box-sizing:border-box}
 #login-gate [hidden],.arcade-profile [hidden]{display:none!important}
 .admin-page-footer{text-align:center;margin-top:24px}.admin-page-footer button[hidden]{display:none!important}
+#home-theme-preview-notice:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;margin:5px 0 8px;border:1px solid #c3d5f3;border-radius:8px;background:#edf4ff;color:#20375e;font-size:.8rem;font-weight:700}
+#home-theme-end-preview{min-height:30px;padding:2px 8px;border:1px solid #8ba8d5;border-radius:6px;background:#fff;color:#20375e;cursor:pointer}
 #entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
 </style><link rel="stylesheet" href="./js/profile-dialog.css?v=profile-medal-lists"><link rel="stylesheet" href="./js/account-prompts.css?v=compact-dialog"><link rel="stylesheet" href="./js/console-light.css"></head>
 <body>
@@ -1118,6 +1120,10 @@
       </a>
     </section>
 
+    <p id="home-theme-preview-notice" hidden>
+      <span>운영자 테마 미리보기</span>
+      <button id="home-theme-end-preview" type="button">고객 화면으로 돌아가기</button>
+    </p>
     <p id="console-action-status" role="status"></p>
     <div id="navigation-loading" class="console-loading" role="status" hidden><i aria-hidden="true"></i><span>게임 화면을 여는 중이에요.</span></div>
     <div id="category-tabs" class="category-tabs" role="tablist" aria-label="게임 카테고리"></div>
@@ -1359,8 +1365,17 @@
       <div role="tabpanel" id="admin-panel-home" aria-labelledby="admin-tab-home" tabindex="0" hidden>
     <section class="admin-section" aria-labelledby="admin-home-title">
       <h3 id="admin-home-title">홈 화면 테마</h3>
-      <label for="home-theme">테마</label>
-      <select id="home-theme" disabled><option value="default">기본 테마</option><option value="christmas">크리스마스 테마</option><option value="light">라이트 테마</option></select>
+      <p>현재 고객 공개 테마 <strong id="home-theme-public">불러오는 중…</strong></p>
+      <label class="admin-field" for="home-theme">운영자 미리보기
+        <select id="home-theme" aria-describedby="home-theme-help" disabled>
+          <option value="">고객 공개 테마 보기</option>
+          <option value="default">기본 테마</option>
+          <option value="christmas">크리스마스 테마</option>
+          <option value="light">라이트 테마</option>
+        </select>
+      </label>
+      <p id="home-theme-help">미리보기는 이 브라우저의 관리자 화면에만 적용돼요.</p>
+      <button id="home-theme-publish" type="button" disabled>이 테마 공개하기</button>
       <p id="home-theme-status" role="status"></p>
       <h3>홈 카테고리 순서</h3><ol id="admin-category-order"></ol>
       <button id="save-category-order" type="button">순서 저장</button><p id="category-order-status" role="status"></p>
@@ -2364,32 +2379,59 @@
       newRegisteredEmpty.hidden=registered.length>0;
     }
     const homeTheme=document.querySelector("#home-theme");
+    const homeThemePublic=document.querySelector("#home-theme-public");
+    const homeThemePublish=document.querySelector("#home-theme-publish");
+    const homeThemePreviewNotice=document.querySelector("#home-theme-preview-notice");
+    const homeThemes=new Map([...homeTheme.options].filter(option=>option.value).map(option=>[option.value,option.textContent]));
+    const homeThemePreviewKey="sweet-arcade:admin-home-theme-preview";
+    let previewHomeTheme="";
+    try {
+      const savedPreview=localStorage.getItem(homeThemePreviewKey);
+      if(homeThemes.has(savedPreview)) previewHomeTheme=savedPreview;
+    } catch {}
     const homeThemeStatus=document.querySelector("#home-theme-status");
     let savingHomeTheme=false;
     function syncHomeTheme(){
-      const savedTheme = publishedGames?.get(homeThemeKey);
-      const theme = ["default", "christmas", "light"].includes(savedTheme) ? savedTheme : "default";
+      const savedTheme=publishedGames?.get(homeThemeKey);
+      const publicTheme=homeThemes.has(savedTheme)?savedTheme:"default";
+      const preview=verifiedAdmin ? previewHomeTheme : "";
+      const theme=preview || publicTheme;
       if(arcade.dataset.homeTheme!==theme){
         arcade.dataset.homeTheme=theme;
         updateFlights();
       }
-      homeTheme.disabled=!visibilityReady||savingHomeTheme;
-      if(!savingHomeTheme)homeTheme.value=theme;
+      homeThemePreviewNotice.hidden=!preview;
+      homeThemePublic.textContent=publishedGames ? homeThemes.get(publicTheme) : "불러오는 중…";
+      homeTheme.disabled=!verifiedAdmin||savingHomeTheme;
+      homeTheme.value=preview;
+      homeThemePublish.disabled=!verifiedAdmin||!visibilityReady||savingHomeTheme||!preview||preview===publicTheme;
     }
-    homeTheme.addEventListener("change",async()=>{
-      if(!publishedGames||savingHomeTheme)return;
-      const theme=homeTheme.value;
+    function setHomeThemePreview(theme){
+      if(!verifiedAdmin||savingHomeTheme)return;
+      previewHomeTheme=homeThemes.has(theme)?theme:"";
+      try {
+        if(previewHomeTheme) localStorage.setItem(homeThemePreviewKey,previewHomeTheme);
+        else localStorage.removeItem(homeThemePreviewKey);
+      } catch {}
+      homeThemeStatus.textContent="";
+      syncHomeTheme();
+    }
+    homeTheme.addEventListener("change",()=>setHomeThemePreview(homeTheme.value));
+    document.querySelector("#home-theme-end-preview").onclick=()=>setHomeThemePreview("");
+    homeThemePublish.onclick=async()=>{
+      if(homeThemePublish.disabled)return;
+      const theme=previewHomeTheme;
       savingHomeTheme=true;syncHomeTheme();
       try{
         await (await loadVisibilityStore()).setHomeTheme(theme);
         publishedGames.set(homeThemeKey,theme);
-        homeThemeStatus.textContent="홈 화면 테마를 저장했어요.";
+        homeThemeStatus.textContent=homeThemes.get(theme)+"를 고객 화면에 공개했어요.";
       }catch{
-        homeThemeStatus.textContent="테마를 저장하지 못했어요. 다시 시도해 주세요.";
+        homeThemeStatus.textContent="테마를 공개하지 못했어요. 다시 시도해 주세요.";
       }finally{
         savingHomeTheme=false;syncHomeTheme();
       }
-    });
+    };
     function decorate(target,kind,text=""){
       if(!target)return;
       const item=document.createElement("span");
