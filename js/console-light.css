@@ -1,0 +1,246 @@
+.console-bottom-nav, .console-live-label, .console-new-badge { display: none; }
+
+body:has(> main.wrap:not([data-home-theme="christmas"])) {
+  color-scheme: light;
+  color: #152237;
+  background: radial-gradient(ellipse at 8% 0%, #e9f0ff, transparent 34rem), #f6f8fc;
+}
+body:has(> main.wrap:not([data-home-theme="christmas"])) > .arcade-bg { display: none; }
+
+main.wrap:not([data-home-theme="christmas"]) {
+  --console-blue: #245bdc;
+  --console-ink: #152237;
+  --console-muted: #4b5c73;
+  --console-border: #d8e1ed;
+  --console-card-gap: clamp(7px, 2vw, 15px);
+  width: min(100% - 24px, 1110px);
+  padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  color: var(--console-ink);
+}
+main:not([data-home-theme="christmas"]) .console-top.console-toolbar {
+  --top-height: clamp(27px, 8vw, 41px);
+  margin-bottom: 2px;
+}
+main:not([data-home-theme="christmas"]) .console-toolbar .console-brand {
+  font-size: clamp(15px, 4.3vw, 33px);
+  text-shadow: none;
+}
+main:not([data-home-theme="christmas"]) .console-brand > span {
+  background: linear-gradient(100deg, #a43c60, #2958b7);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: none;
+}
+main:not([data-home-theme="christmas"]) .console-brand svg { filter: none; }
+main:not([data-home-theme="christmas"]) .console-toolbar .console-tools .console-tool {
+  border: 1px solid var(--console-border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--console-ink);
+  box-shadow: 0 1px 3px #24406412;
+}
+main:not([data-home-theme="christmas"]) .hero {
+  margin: 0 0 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+main:not([data-home-theme="christmas"]) .hero::before,
+main:not([data-home-theme="christmas"]) .hero::after { content: none; }
+main:not([data-home-theme="christmas"]) .hero-title-row { justify-content: flex-start; gap: 6px; margin: 3px 0 9px; }
+main:not([data-home-theme="christmas"]) .console-stats {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--console-muted);
+  box-shadow: none;
+  font-size: clamp(10px, 2.9vw, 14px);
+}
+main:not([data-home-theme="christmas"]) .console-stats strong { color: var(--console-ink); }
+main:not([data-home-theme="christmas"]) .console-stats .subscribers strong { color: var(--console-blue); }
+main:not([data-home-theme="christmas"]) .console-stats span + span::before { color: var(--console-muted); }
+main:not([data-home-theme="christmas"]) .install-app { border-color: var(--console-border); background: #fff; color: var(--console-blue); }
+main:not([data-home-theme="christmas"]) .leader-marquee {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 31px;
+  margin: 0;
+  border: 1px solid #e3eaf3;
+  border-radius: 9px;
+  background: #edf2f9;
+  color: var(--console-ink);
+  box-shadow: none;
+}
+main:not([data-home-theme="christmas"]) .console-live-label {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  flex: none;
+  gap: 6px;
+  padding: 0 9px;
+  background: #e8eef7;
+  font-size: clamp(10px, 2.8vw, 13px);
+  font-weight: 800;
+}
+.console-live-label::before { content: ""; width: 6px; aspect-ratio: 1; border-radius: 50%; background: #d64254; }
+main:not([data-home-theme="christmas"]) .leader-marquee #leader-empty { padding: 0 8px; }
+main:not([data-home-theme="christmas"]) .leader-marquee .marquee-track { min-width: 0; }
+main:not([data-home-theme="christmas"]) .leader-marquee .leader-entry {
+  border-color: #d5dfeb;
+  background: #f6f8fc;
+  color: var(--console-ink) !important;
+  box-shadow: none;
+}
+main:not([data-home-theme="christmas"]) .leader-marquee .leader-entry b { color: #2053b3; text-shadow: none; }
+main:not([data-home-theme="christmas"]) .category-tabs { gap: 5px; margin: 0 0 7px; padding: 2px 1px 6px; scrollbar-color: #c0cde0 transparent; }
+main:not([data-home-theme="christmas"]) .category-tabs [role="tab"] {
+  min-height: 31px;
+  padding-inline: clamp(8px, 2.2vw, 14px);
+  border-color: var(--console-border);
+  background: #fff;
+  color: var(--console-muted);
+  font-size: clamp(.69rem, 2.9vw, .86rem);
+}
+main:not([data-home-theme="christmas"]) .category-tabs [aria-selected="true"] {
+  border-color: var(--console-blue);
+  background: var(--console-blue);
+  color: white;
+  box-shadow: none;
+}
+main:not([data-home-theme="christmas"]) .arcade-shelves { gap: clamp(10px, 3vw, 20px); }
+main:not([data-home-theme="christmas"]) .arcade-shelf h2 { color: var(--console-ink); font-size: clamp(15px, 4vw, 23px); text-shadow: none; }
+main:not([data-home-theme="christmas"]) .arcade-shelf h2::before { background: none; filter: none; }
+main:not([data-home-theme="christmas"]) .shelf-featured h2::before { content: "🏆"; }
+main:not([data-home-theme="christmas"]) [data-shelf="new"] h2::before { content: "✨"; }
+main:not([data-home-theme="christmas"]) [data-shelf="arcade"] h2::before { content: "🎮"; }
+main:not([data-home-theme="christmas"]) [data-shelf="puzzle"] h2::before { content: "🧠"; }
+main:not([data-home-theme="christmas"]) [data-shelf="draw"] h2::before { content: "🔮"; }
+main:not([data-home-theme="christmas"]) .shelf-featured h2::after { content: none; }
+main:not([data-home-theme="christmas"]) .shelf-strip {
+  gap: var(--console-card-gap);
+  padding: 2px 1px 8px;
+  scrollbar-color: #c4d3e7 transparent;
+}
+main:not([data-home-theme="christmas"]) .arcade-shelf:not(.shelf-expanded) .shelf-strip > .game-tile {
+  flex-basis: calc((100% - 2 * var(--console-card-gap)) / 3);
+}
+main:not([data-home-theme="christmas"]) .arcade-shelf .shelf-strip > .game-tile {
+  border: 1px solid var(--console-border);
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 3px 8px #223b561c;
+}
+main:not([data-home-theme="christmas"]) .arcade-shelf .game-tile > .game-card {
+  grid-template: "art art" auto "title play" auto "count play" 20px / minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: stretch;
+  gap: 0 3px;
+  padding: 4px 4px 5px;
+  color: var(--console-ink);
+}
+main:not([data-home-theme="christmas"]) .arcade-shelf .game-card .thumb {
+  grid-area: art;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(ellipse at center, #29204b, #101a32);
+}
+main:not([data-home-theme="christmas"]) .arcade-shelf .game-card .label {
+  grid-area: title;
+  width: auto;
+  min-width: 0;
+  padding: 4px 0 0;
+  text-align: left;
+}
+main:not([data-home-theme="christmas"]) .arcade-shelf .game-card .name {
+  width: 100%;
+  font-size: clamp(10px, 2.75vw, 15px);
+  color: var(--console-ink);
+  text-align: left;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+main:not([data-home-theme="christmas"]) .arcade-shelf .console-play {
+  grid-area: play;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 23px;
+  margin: 2px 0 0;
+  padding: 2px clamp(4px, 1.15vw, 10px);
+  border: 0;
+  border-radius: 99px;
+  background: var(--console-blue);
+  box-shadow: none;
+  color: #fff;
+  font-size: clamp(9px, 2.5vw, 13px);
+  white-space: nowrap;
+}
+main:not([data-home-theme="christmas"]) .arcade-shelf .game-tile > :is(.arcade-like, .game-like-count) {
+  inset: auto auto 4px 4px;
+  width: auto;
+  min-width: 0;
+  height: 20px;
+  justify-content: flex-start;
+  padding: 0;
+  color: var(--console-muted);
+  font-size: .71rem;
+}
+main:not([data-home-theme="christmas"]) .arcade-shelf .arcade-like button {
+  min-width: 0; min-height: 0; padding: 0 2px; border: 0; background: none;
+  box-shadow: none; color: var(--console-muted); font-size: .71rem;
+}
+main:not([data-home-theme="christmas"]) .arcade-shelf .arcade-like .heart { color: #b9234f; filter: none; text-shadow: none; }
+main:not([data-home-theme="christmas"]) .shelf-featured .game-tile .shelf-rank {
+  --rank-metal: #f7d36b;
+  top: 8px; left: 8px; min-width: 0; width: 1.62em; height: 1.62em;
+  border: 1px solid #fff5; border-radius: 50%; background: var(--rank-metal);
+  box-shadow: 0 2px 5px #0006; color: #251c18; text-shadow: none;
+  font: 900 clamp(11px, 3vw, 18px)/1 system-ui, sans-serif;
+}
+main:not([data-home-theme="christmas"]) .shelf-featured .game-tile:nth-child(2) .shelf-rank { --rank-metal: #dce7f4; }
+main:not([data-home-theme="christmas"]) .shelf-featured .game-tile:nth-child(3) .shelf-rank { --rank-metal: #e9ac80; }
+main:not([data-home-theme="christmas"]) .console-new-badge {
+  position: absolute; z-index: 2; top: 8px; left: 8px; display: block;
+  padding: 2px 4px; border-radius: 99px; background: #b92549; color: #fff;
+  font: 800 9px/1.2 system-ui, sans-serif; pointer-events: none;
+}
+main:not([data-home-theme="christmas"]) .shelf-view-all { color: var(--console-blue); text-shadow: none; }
+main:not([data-home-theme="christmas"]) .shelf-next {
+  height: 32px; width: 22px; background: #f7faffee; border-color: #c7d6ea;
+  color: #2454a5; box-shadow: 0 2px 6px #10254b22;
+}
+main:not([data-home-theme="christmas"]) .shelf-next::before { filter: none; border-width: 2px 2px 0 0; }
+main:not([data-home-theme="christmas"]) :is(.shelf-empty, #visibility-status, #console-action-status) { color: var(--console-muted); }
+main:not([data-home-theme="christmas"]) .console-bottom-nav {
+  position: fixed; z-index: 12; inset: auto 0 0; display: flex; justify-content: center;
+  padding: 4px 4px max(5px, env(safe-area-inset-bottom)); border-top: 1px solid var(--console-border);
+  background: #fff; box-shadow: 0 -5px 20px #243d5911;
+}
+.console-bottom-nav > :is(a, button) {
+  display: grid; place-content: center; justify-items: center; gap: 2px;
+  width: min(20%, 118px); min-height: 44px; padding: 1px;
+  border: 0; border-radius: 8px; background: transparent; color: #4b5c73;
+  font: 750 clamp(10px, 2.9vw, 13px)/1.15 system-ui, sans-serif;
+  text-decoration: none; text-align: center; cursor: pointer;
+}
+.console-bottom-nav > :is(a, button) span { font-size: 1.7em; line-height: 1; }
+.console-bottom-nav > [aria-current="page"] { color: var(--console-blue); }
+main:not([data-home-theme="christmas"]) :is(.shelf-strip, .shelf-next, .shelf-view-all, .category-tabs [role="tab"], .console-bottom-nav a, .console-bottom-nav button):focus-visible {
+  outline: 2px solid #245bdc; outline-offset: -2px;
+}
+@media (min-width: 700px) {
+  main:not([data-home-theme="christmas"]) .arcade-shelf:not(.shelf-expanded) .shelf-strip > .game-tile {
+    flex-basis: calc((100% - 4 * var(--console-card-gap)) / 5);
+  }
+}
