@@ -1,28 +1,26 @@
-#login-gate {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
+:is(#login-gate, #google-link-prompt)[open] {
+  position: fixed;
+  inset: 0;
+  display: block;
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 12px));
+  height: fit-content;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 7px;
   border: 0;
+  border-radius: 0;
   background: transparent;
+  box-shadow: none;
   color: #f2edff;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 #login-gate:not([open]), #google-link-prompt:not([open]) { display: none; }
 #login-gate::backdrop, #google-link-prompt::backdrop {
-  background: radial-gradient(ellipse at 50% 38%, #36285950, #0b081de0);
-  backdrop-filter: blur(7px);
+  background: radial-gradient(ellipse at 50% 38%, #221934, #0b081d 75%);
 }
-#login-gate .intro-screen { width: min(100%, 480px); padding: 0; }
-#google-link-prompt {
-  width: min(480px, calc(100% - 24px));
-  max-height: calc(100dvh - 24px);
-  padding: 9px;
-  border: 0;
-  background: transparent;
-  color: #f2edff;
-  overscroll-behavior: contain;
-}
+#login-gate .intro-screen { width: 100%; margin: 0; padding: 0; }
 #login-gate .account-prompt-panel, #google-link-prompt .account-prompt-panel {
   position: relative;
   isolation: isolate;
@@ -178,6 +176,7 @@
 .account-id-art small { font: 850 .57rem/1.2 system-ui,sans-serif; }
 .account-link-art { font-size: clamp(24px, 8vw, 38px); filter: drop-shadow(0 0 11px #fac76c); }
 @media (max-width: 600px) {
-  #login-gate { align-items: end; }
-  #google-link-prompt { margin-block: auto max(10px, env(safe-area-inset-bottom)); }
+  :is(#login-gate, #google-link-prompt)[open] {
+    margin-block: auto max(10px, env(safe-area-inset-bottom));
+  }
 }
