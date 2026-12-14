@@ -225,7 +225,11 @@ function showResult() {
   result.showModal();
   mountChallengeShare(el("end-actions"),"timing-stack",{record:()=>formatStackScore(encodeStackScore(run.layers,run.perfects))});
   if(run.layers>0) void commit(run);
-  else { void refreshRanking("end-ranking"); void showPersonal(run); }
+  else {
+    el("save-status").textContent="블록을 한 층 이상 쌓으면 랭킹에 기록돼요.";
+    void refreshRanking("end-ranking");
+    void showPersonal(run);
+  }
 }
 result.addEventListener("cancel", event=>{
   event.preventDefault();
@@ -240,12 +244,19 @@ async function commit(entry) {
     const { saveScore } = await import("../js/ranking.js?v=guest-console");
     const saved=await saveScore(game,score,entry.id);
     if(run!==entry || mode!=="result") return;
-    el("save-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":"";
+    el("save-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요."
+      : saved.recorded?"랭킹에 기록을 저장했어요.":"이미 저장된 기록이에요.";
     void refreshRanking("end-ranking");
     if(!saved.excluded)void showPersonal(entry);
-  } catch {
+  } catch (error) {
+    console.warn("타이밍 스택 랭킹 저장 실패",error);
     if(run!==entry || mode!=="result") return;
-    el("save-status").textContent="기록을 저장하지 못했어요.";
+    const retry=document.createElement("button");
+    retry.className="stack-button";
+    retry.type="button";
+    retry.textContent="저장 다시 시도";
+    retry.onclick=()=>void commit(entry);
+    el("save-status").replaceChildren("기록을 저장하지 못했어요. ",retry);
     void refreshRanking("end-ranking");
   }
 }

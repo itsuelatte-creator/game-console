@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 
 let env;
 before(async () => {
@@ -150,4 +150,25 @@ test("the verified administrator can select any of the three home themes", async
   await assertFails(setDoc(doc(admin, settings), { theme: "unknown" }));
   await assertFails(setDoc(doc(playerDb("theme-visitor"), settings), { theme: "light" }));
   assert.equal((await getDoc(doc(playerDb("theme-visitor"), settings))).data().theme, "light");
+});
+
+test("Timing Stack stores the best run and additional ranked runs", async () => {
+  const uid = "stack-player";
+  await env.withSecurityRulesDisabled(async ctx =>
+    setDoc(doc(ctx.firestore(), "users", uid), { nickname: "Stack Player" }));
+  const db = playerDb(uid);
+  const best = doc(db, "games", "timing-stack", "scores", uid);
+  const first = "12345678-0000-0000-0000-000000000001";
+  const lower = "12345678-0000-0000-0000-000000000002";
+  const improvement = "12345678-0000-0000-0000-000000000003";
+  const entry = (score, runId) => ({ uid, nickname: "Stack Player", score, runId, updatedAt: serverTimestamp() });
+  await assertSucceeds(setDoc(best, entry(35001, first)));
+  await assertSucceeds(setDoc(doc(best.parent, uid + "~" + lower), entry(25002, lower)));
+  await assertFails(setDoc(doc(best.parent, uid + "~12345678-0000-0000-0000-000000000004"), entry(15002, "12345678-0000-0000-0000-000000000004")));
+  const old = (await getDoc(best)).data();
+  const batch = writeBatch(db);
+  batch.set(doc(best.parent, uid + "~" + first), old);
+  batch.set(best, entry(35002, improvement));
+  await assertSucceeds(batch.commit());
+  assert.deepEqual((await getDocs(best.parent)).docs.map(record => record.data().score).sort((a,b)=>b-a), [35002, 35001, 25002]);
 });
