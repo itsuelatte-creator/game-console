@@ -460,7 +460,7 @@ service cloud.firestore {
           && request.resource.data.order.toSet().size() == 6)
         || (gameId == 'home-season-theme'
           && request.resource.data.keys().hasOnly(['theme'])
-          && request.resource.data.theme in ['default','christmas']));
+          && request.resource.data.theme in ['default','christmas','light']));
     }
 
     match /dailyTarot/{uid}/days/{day} {

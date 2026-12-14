@@ -1360,7 +1360,7 @@
     <section class="admin-section" aria-labelledby="admin-home-title">
       <h3 id="admin-home-title">홈 화면 테마</h3>
       <label for="home-theme">테마</label>
-      <select id="home-theme" disabled><option value="default">기본 테마</option><option value="christmas">크리스마스 테마</option></select>
+      <select id="home-theme" disabled><option value="default">기본 테마</option><option value="christmas">크리스마스 테마</option><option value="light">라이트 테마</option></select>
       <p id="home-theme-status" role="status"></p>
       <h3>홈 카테고리 순서</h3><ol id="admin-category-order"></ol>
       <button id="save-category-order" type="button">순서 저장</button><p id="category-order-status" role="status"></p>
@@ -2367,7 +2367,8 @@
     const homeThemeStatus=document.querySelector("#home-theme-status");
     let savingHomeTheme=false;
     function syncHomeTheme(){
-      const theme=publishedGames?.get(homeThemeKey)==="christmas"?"christmas":"default";
+      const savedTheme = publishedGames?.get(homeThemeKey);
+      const theme = ["default", "christmas", "light"].includes(savedTheme) ? savedTheme : "default";
       if(arcade.dataset.homeTheme!==theme){
         arcade.dataset.homeTheme=theme;
         updateFlights();

@@ -137,3 +137,17 @@ test("administrator ranking cleanup follows the account UID across nickname chan
   await assertSucceeds(deleteDoc(doc(admin, path + "ranking-owner~previous")));
   await assertSucceeds(deleteDoc(doc(admin, path + "old-admin")));
 });
+
+test("the verified administrator can select any of the three home themes", async () => {
+  const admin = env.authenticatedContext("theme-owner", {
+    email: "itsuelatte@gmail.com", email_verified: true,
+    firebase: { sign_in_provider: "google.com", identities: { "google.com": ["provider-subject"] } }
+  }).firestore();
+  const settings = "arcadeGameVisibility/home-season-theme";
+  for (const theme of ["default", "christmas", "light"]) {
+    await assertSucceeds(setDoc(doc(admin, settings), { theme }));
+  }
+  await assertFails(setDoc(doc(admin, settings), { theme: "unknown" }));
+  await assertFails(setDoc(doc(playerDb("theme-visitor"), settings), { theme: "light" }));
+  assert.equal((await getDoc(doc(playerDb("theme-visitor"), settings))).data().theme, "light");
+});
