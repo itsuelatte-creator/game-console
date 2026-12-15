@@ -1,6 +1,6 @@
 import { penaltyKick } from "./penalty-kick.js?v=direct-aim";
 import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=illustrated-season";
-import { archery, colorBubbles } from "./aim-games.js?v=collision-guide";
+import { archery, colorBubbles } from "./aim-games.js?v=separate-aim";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js";
 import { catalog, miniScoreText } from "./catalog.mjs?v=soccer-direct-aim";
