@@ -3,13 +3,13 @@ import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=illustrated-se
 import { archery, colorBubbles } from "./aim-games.js?v=separate-aim";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js";
-import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=christmas-edition";
+import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=winter-ui";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec07";
 
-import { giftDelivery, santaTower, snowballStorm, freezeSanta } from "./christmas-edition.mjs";
+import { giftDelivery, santaTower, snowballStorm, freezeSanta } from "./christmas-edition.mjs?v=winter-ui";
 const gameId=document.body.dataset.game;
 const game=catalog[gameId];
 const el=id=>document.getElementById(id);

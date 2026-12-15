@@ -12,3 +12,8 @@
   background-image:url("../assets/game-icons/soccer-reference.png");
   background-size:118.86% 178.29%;background-position:33.33% 14.05%;
 }
+.game-reference-art.santa-snowball-storm-art{background-image:url("../assets/game-icons/santa-snowball-storm.png")}
+.game-reference-art.santa-gift-delivery-art{background-image:url("../assets/game-icons/santa-gift-delivery.png")}
+.game-reference-art.santa-tower-art{background-image:url("../assets/game-icons/santa-tower.png")}
+.game-reference-art.freeze-santa-art{background-image:url("../assets/game-icons/freeze-santa.png")}
+.game-reference-art.seasonal-square{background-size:cover;background-position:center}
