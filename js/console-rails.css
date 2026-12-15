@@ -21,7 +21,7 @@
   scrollbar-width:thin;scrollbar-color:#a194c550 transparent;
   padding:4px 2px 10px;overscroll-behavior-inline:contain;
 }
-.shelf-strip.shelf-dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.shelf-strip.shelf-dragging{scroll-behavior:auto;scroll-snap-type:none;cursor:grabbing;user-select:none}
 .shelf-strip.shelf-dragging *{cursor:grabbing!important}
 .shelf-strip img,.shelf-strip svg{-webkit-user-drag:none}
 .arcade-shelf .shelf-strip>.game-tile{

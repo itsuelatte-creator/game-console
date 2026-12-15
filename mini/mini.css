@@ -228,7 +228,8 @@ body[data-game="lights-maze"] #controls [hidden]{display:none}
 
 .bubble-frame{position:relative;width:min(100%,360px)}
 .bubble-frame .bubble-canvas{width:100%}
-.bubble-drag-area{position:absolute;inset:auto 0 0;touch-action:none;cursor:crosshair}
+.bubble-aim-control{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px;margin-top:8px;padding:5px 10px;border:1px solid #7480b3;border-radius:11px;background:#232a4a;color:#e1f5ff;font-size:.82rem;font-weight:750}
+.bubble-aim-control input{width:100%;min-width:0;margin:0;height:30px;accent-color:#77ddff;touch-action:none;cursor:ew-resize}
 .drive-verge{
   background:repeating-linear-gradient(153deg,transparent 0 18px,#72948150 19px 35px,#233e51 36px 49px,transparent 50px 76px);
   background-position-y:calc(var(--scenery-scroll,0) * .38px);

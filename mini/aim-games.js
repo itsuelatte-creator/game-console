@@ -163,18 +163,22 @@ export function resolveBubbles(board,attached,top){
 export function colorBubbles(ui){
   const canvas=ui.node('canvas','','bubble-canvas');
   canvas.width=width;canvas.height=height;canvas.tabIndex=0;
-  canvas.setAttribute('aria-label','컬러구슬 게임판. 좌우 방향키로 조준하고 스페이스바로 발사하세요.');
+  canvas.setAttribute('aria-label','컬러구슬 게임판. 상단을 누르거나 스페이스바로 발사하세요.');
   const frame=ui.node('div','','bubble-frame');
-  const dragArea=ui.node('div','','bubble-drag-area');
-  dragArea.setAttribute('aria-hidden','true');
-  dragArea.style.height=(height-danger)/height*100+'%';
-  frame.append(canvas,dragArea);
+  const aimLabel=ui.node('label','좌우 조준','bubble-aim-control');
+  const aimBar=ui.node('input');
+  aimBar.type='range';
+  aimBar.min='-118';
+  aimBar.max='118';
+  aimBar.value='0';
+  aimLabel.append(aimBar);
+  frame.append(canvas,aimLabel);
   ui.board.className='mini-board bubble-board';ui.board.append(frame);
   const ctx=canvas.getContext('2d');
   if(!ctx)throw Error('Canvas unavailable');
   const board=new Map();
   let bursts=[];
-  let top=0,offset=radius+4,stage=1,pops=0,score=0,combo=0,aim=0,current,next,projectile,last,dragging=null;
+  let top=0,offset=radius+4,stage=1,pops=0,score=0,combo=0,aim=0,current,next,projectile,last,press=null;
   const palette=()=>colors.slice(0,Math.min(6,4+Math.floor((stage-1)/2))).map((_,index)=>index);
   const randomColor=()=>pick(board.size?[...new Set([...board.values()].map(b=>b.color))]:palette());
   function row(rowIndex,fill){
@@ -190,31 +194,38 @@ export function colorBubbles(ui){
     for(let rowIndex=0;rowIndex<Math.min(6,3+stage);rowIndex++)row(rowIndex,rowIndex===0?1:Math.min(.95,.73+stage*.04));
   }
   refill();current=randomColor();next=randomColor();
-  function setAim(event){
+  function setAim(value){
+    aim=Math.max(-118,Math.min(118,value))/100;
+    aimBar.value=String(Math.round(aim*100));
+  }
+  aimBar.addEventListener('input',()=>setAim(aimBar.valueAsNumber),{signal:ui.signal});
+  function isFireArea(event){
     const rect=canvas.getBoundingClientRect();
-    const x=(event.clientX-rect.left)*width/rect.width,y=(event.clientY-rect.top)*height/rect.height;
-    aim=Math.max(-1.18,Math.min(1.18,Math.atan2(x-width/2,Math.max(22,shooterY-y))));
+    return event.clientY>=rect.top && (event.clientY-rect.top)*height/rect.height<danger;
   }
   function fire(){
     if(projectile)return;
     projectile={x:width/2,y:shooterY,vx:Math.sin(aim),vy:-Math.cos(aim),color:current};
     ui.pulse(410);
   }
-  dragArea.addEventListener('pointerdown',event=>{
-    if(dragging!==null||!event.isPrimary||event.button!==0)return;
-    dragging=event.pointerId;setAim(event);dragArea.setPointerCapture(event.pointerId);
+  canvas.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary||event.button!==0||!isFireArea(event))return;
+    press={id:event.pointerId,x:event.clientX,y:event.clientY};
   },{signal:ui.signal});
-  dragArea.addEventListener('pointermove',event=>{if(event.pointerId===dragging)setAim(event);},{signal:ui.signal});
-  dragArea.addEventListener('pointerup',event=>{
-    if(dragging!==event.pointerId)return;
-    dragging=null;setAim(event);fire();
+  canvas.addEventListener('pointerup',event=>{
+    if(press?.id!==event.pointerId)return;
+    const tap=Math.hypot(event.clientX-press.x,event.clientY-press.y)<=12;
+    press=null;
+    if(tap&&isFireArea(event))fire();
   },{signal:ui.signal});
-  dragArea.addEventListener('pointercancel',()=>{dragging=null;},{signal:ui.signal});
+  for(const type of ['pointercancel','pointerleave']){
+    canvas.addEventListener(type,()=>{press=null;},{signal:ui.signal});
+  }
   canvas.addEventListener('keydown',event=>{
     if(!['ArrowLeft','ArrowRight',' ','Enter'].includes(event.key))return;
     event.preventDefault();
     if(event.key===' '||event.key==='Enter')fire();
-    else aim=Math.max(-1.18,Math.min(1.18,aim+(event.key==='ArrowLeft'?-.08:.08)));
+    else setAim(Math.round(aim*100)+(event.key==='ArrowLeft'?-8:8));
   },{signal:ui.signal});
 
   function advance(ball,step){
@@ -319,7 +330,7 @@ export function colorBubbles(ui){
       ctx.restore();
     }
   }
-  ui.message('붉은 점선 아래에서 드래그하고 놓으면 발사해요.');
+  ui.message('하단 막대로 조준하고, 점선 위를 눌러 발사하세요.');
   ui.loop(now=>{
     last??=now;
     const dt=Math.min(40,Math.max(0,now-last));last=now;
