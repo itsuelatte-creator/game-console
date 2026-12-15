@@ -2,7 +2,7 @@ import { db } from "./firebase-config.js";
 import { adminDb } from "./admin-auth.js";
 import { collection, doc, getDocsFromServer, onSnapshot, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-import { visibilityCollection as name, gameVisibilityFields, categoryOrderKey, homeThemeKey } from "./public-game-visibility.js";
+import { visibilityCollection as name, gameVisibilityFields, christmasEditionKey, categoryOrderKey, homeThemeKey } from "./public-game-visibility.js";
 export { categoryOrderKey, homeThemeKey, newRegistrationTimeKey } from "./public-game-visibility.js";
 
 const asMap = snapshot => new Map(snapshot.docs.flatMap(entry => gameVisibilityFields(entry.id, entry.data())));
@@ -26,6 +26,10 @@ export function registerNewGame(id) {
 
 export function setCategoryOrder(order) {
   return setDoc(doc(adminDb, name, categoryOrderKey), { order });
+}
+
+export function setChristmasEdition(settings) {
+  return setDoc(doc(adminDb, name, christmasEditionKey), settings);
 }
 
 export function setHomeTheme(theme) {

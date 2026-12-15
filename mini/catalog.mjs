@@ -1,7 +1,13 @@
 import { rankSeconds, stageTimeText } from "../js/ranking-time.mjs";
 import { santaScoreStride } from "./season-arcade.js?v=santa-stage";
 import { penaltyStride } from "./penalty-kick.js";
+import { poseTimeBase, poseMatchBase, towerScoreBase, winterTime } from "./christmas-edition.mjs";
+export const christmasGameIds = ["santa-gift-delivery","santa-tower","santa-snowball-storm","freeze-santa"];
 export const catalog = {
+  "santa-gift-delivery": {"name":"산타의 선물배송","icon":"🎁","group":"arcade","description":"60초 동안 선물을 드래그해 던지세요. 선물이 내려올 때 입구에 닿으면 배송 성공입니다."},
+  "santa-tower": {"name":"산타의 100층 도전","icon":"🛷","group":"arcade","description":"좌우로 이동하고 점프해 100층에 도착하세요. 10층마다 체크포인트가 있고, 추락해도 시간은 계속 흐릅니다."},
+  "santa-snowball-storm": {"name":"산타의 눈덩이 대소동","icon":"☃️","group":"arcade","description":"눈덩이를 피해 오래 살아남으세요. 우산은 충돌을 막고 부츠는 이동속도를 높여 줍니다."},
+  "freeze-santa": {"name":"산타를 멈춰라!","icon":"🎅","group":"arcade","description":"15초 안에 정답과 같은 동작을 하는 산타를 모두 멈추세요. 한 번 틀리면 게임이 끝나요."},
   "penalty-kick": {"name":"축구","icon":"⚽","group":"arcade","description":"골대를 눌러 조준하고, 점선을 끌어 공이 휘는 궤적을 만드세요. 제한 시간 안에 슛하고, 5번 중 3골 이상 넣으면 다음 단계로 넘어갑니다."},
   "christmas-santa": {"name":"크리스마스 산타","icon":"🎅","group":"arcade","description":"루돌프가 끄는 썰매에서 산타를 내려보내 움직이는 굴뚝에 착지하세요. 제한 시간 안에 굴뚝에 세 번 들어가면 다음 단계로 넘어갑니다. 단계가 오를수록 시간은 줄고 굴뚝은 더 빠르고 좁아집니다."},
   "arcade-basketball": {"name":"농구","icon":"🏀","group":"arcade","description":"상하 조준을 먼저 고정한 뒤 좌우가 맞을 때 슛하세요. 오른쪽 아래 조준 패널을 보고 목표 점수를 채우세요. 1단계는 30초 동안 6점에 도전합니다. 금빛 3점 구간을 노리세요."},
@@ -29,6 +35,14 @@ export function miniScoreText(game, score) {
   const base = scoreMultipliers[game];
   const main = base ? Math.floor(score / base) : score, detail = base ? score % base : 0;
   switch(game) {
+    case "santa-gift-delivery": return score+"집 배송";
+    case "santa-tower": return "100층 · "+winterTime((towerScoreBase-score)/100);
+    case "santa-snowball-storm": return winterTime(score/100)+" 생존";
+    case "freeze-santa": {
+      if (!score) return "0단계 · 0명";
+      const total = Math.floor(score / poseTimeBase);
+      return Math.floor(total / poseMatchBase)+"단계 · "+total%poseMatchBase+"명 · "+winterTime((poseTimeBase-1-score%poseTimeBase)/100);
+    }
     case "seven-seconds": return "오차 "+((70001-score)/10000).toFixed(7)+"초";
     case "find-gorilla": return stageTimeText(score);
     case "penalty-kick": return Math.floor(score/penaltyStride)+"단계 · "+score%penaltyStride+"골";

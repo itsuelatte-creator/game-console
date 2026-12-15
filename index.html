@@ -928,6 +928,7 @@
 .game-card-plays{white-space:nowrap;font:750 clamp(10px,2.8vw,13px) system-ui;font-variant-numeric:tabular-nums}
 .game-card-metrics button.game-like-count{border:0;background:none;cursor:pointer;padding:2px;color:#ffbddf;font-size:.72rem}
 main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inset:auto auto 5px 7px;height:23px;color:#4b5c73;--compact-like-count:#4b5c73;--compact-like-size:11px;--compact-like-min-width:30px;--compact-like-height:24px;--compact-like-padding:2px;--compact-like-heart-size:15px}
+#christmas-edition-games{display:grid;gap:3px;max-height:220px;overflow:auto;margin:8px 0}
 #home-theme-end-preview{min-height:30px;padding:2px 8px;border:1px solid #8ba8d5;border-radius:6px;background:#fff;color:#20375e;cursor:pointer}
 #entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
 </style><link rel="stylesheet" href="./js/profile-dialog.css?v=profile-medal-lists"><link rel="stylesheet" href="./js/account-prompts.css?v=compact-dialog"><link rel="stylesheet" href="./js/console-light.css?v=pastel-cards"></head>
@@ -1154,6 +1155,9 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
       <section class="arcade-shelf" data-shelf="draw" hidden>
         <h2 id="shelf-draw">오늘은 운이 좋을까요?</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-draw"></div>
       </section>
+      <section class="arcade-shelf" data-shelf="christmas-edition" hidden>
+        <h2 id="shelf-christmas-edition">크리스마스 에디션</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-christmas-edition"></div>
+      </section>
       <section class="arcade-shelf" data-shelf="beta" hidden>
         <h2 id="shelf-beta">베타</h2><div class="shelf-strip" tabindex="0" aria-labelledby="shelf-beta"></div>
       </section>
@@ -1164,6 +1168,10 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
       <p id="visibility-status" role="status" hidden></p>
       <button id="visibility-retry" type="button" hidden>게임 목록 다시 불러오기</button>
     </div><section id="game-source" class="game-grid" hidden>
+      <a class="game-card" href="./santa-gift-delivery/"><div class="thumb mini-game-thumb" aria-hidden="true">🎁</div><div class="label"><span class="name">산타의 선물배송</span></div></a>
+      <a class="game-card" href="./santa-tower/"><div class="thumb mini-game-thumb" aria-hidden="true">🛷</div><div class="label"><span class="name">산타의 100층 도전</span></div></a>
+      <a class="game-card" href="./santa-snowball-storm/"><div class="thumb mini-game-thumb" aria-hidden="true">☃️</div><div class="label"><span class="name">산타의 눈덩이 대소동</span></div></a>
+      <a class="game-card" href="./freeze-santa/"><div class="thumb mini-game-thumb" aria-hidden="true">🎅</div><div class="label"><span class="name">산타를 멈춰라!</span></div></a>
       <a class="game-card" href="./galaga/" style="--sprite-x:-70px;--sprite-y:-479px">
         <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/galaga.png" alt="" loading="lazy" decoding="async"></div>
         <div class="label">
@@ -1394,6 +1402,14 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
         </label>
         <p id="home-theme-help">미리보기는 이 브라우저의 관리자 화면에만 적용돼요.</p>
       </fieldset>
+      <fieldset class="home-theme-settings">
+        <legend>크리스마스 에디션 편성</legend>
+        <label class="home-popup-choice"><input type="checkbox" id="christmas-edition-visible" disabled> 카테고리 공개</label>
+        <p>편성할 게임을 선택하세요. 개별 공개 설정이 켜진 게임만 고객에게 표시돼요.</p>
+        <div id="christmas-edition-games"></div>
+        <button type="button" id="save-christmas-edition" disabled>편성 및 공개 설정 저장</button>
+        <p id="christmas-edition-status" role="status"></p>
+      </fieldset>
       <h3>홈 카테고리 순서</h3><ol id="admin-category-order"></ol>
       <button id="save-category-order" type="button">순서 저장</button><p id="category-order-status" role="status"></p>
     </section>
@@ -1528,12 +1544,12 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
     import { formatPlayTotal, publicPlayTotal } from "./js/play-totals.mjs";
     import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=recent-plays";
     import { isGameVisible } from "./js/game-visibility-policy.mjs?v=manual-publish";
-    import { categoryOrderKey, homeThemeKey, newRegistrationTimeKey, readPublicGameVisibility } from "./js/public-game-visibility.js";
+    import { categoryOrderKey, christmasEditionKey, homeThemeKey, newRegistrationTimeKey, readPublicGameVisibility } from "./js/public-game-visibility.js?v=christmas-edition";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=google-profile";
 
     import { ownsRankingRecord } from "./js/ranking-policy.mjs?v=account-owned-records";
 
-    const loadVisibilityStore = () => import("./js/game-visibility-store.js?v=public-catalog");
+    const loadVisibilityStore = () => import("./js/game-visibility-store.js?v=christmas-edition");
     function markSupporter(element, nickname) {
       element.dataset.gameId = "";
       void import("./js/rank-card.js?v=medal-shine")
@@ -1873,6 +1889,7 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
 
     const featured = new Map();
     const newTiles = new Map();
+    const christmasTiles = new Map();
     function compareNewRegistration(a,b){
       const first=publishedGames?.get(newRegistrationTimeKey(a));
       const second=publishedGames?.get(newRegistrationTimeKey(b));
@@ -2035,7 +2052,7 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
     }
 
     function selectCategory(key, focus = false) {
-      if(key==="beta"&&!verifiedAdmin)key="all";
+      if((key==="beta"&&!verifiedAdmin)||(key==="christmas-edition"&&!publishedGames?.get(christmasEditionKey)?.published))key="all";
       selectedShelf?.classList.remove("shelf-expanded");
       selectedShelf = shelves.get(key) ?? null;
       selectedShelf?.classList.add("shelf-expanded");
@@ -2055,7 +2072,7 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
       const tab = document.createElement("button");
       tab.type = "button";
       tab.id = "category-tab-"+key;
-      tab.hidden = key==="beta"&&!verifiedAdmin;
+      tab.hidden = (key==="beta"&&!verifiedAdmin)||(key==="christmas-edition"&&!publishedGames?.get(christmasEditionKey)?.published);
       tab.textContent = shelf ? shelf.querySelector("h2").textContent : "전체";
       tab.setAttribute("role","tab");
       tab.setAttribute("aria-controls",categoryPanel.id);
@@ -2160,6 +2177,14 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
       const newGames = visible.filter(card => isNewGame(card.id))
         .sort((a,b)=>compareNewRegistration(newGameKey(a.id),newGameKey(b.id)));
       orderShelf("new",newGames.map(card => copyShelfCard(card,newTiles,"new")));
+      const edition=publishedGames?.get(christmasEditionKey);
+      const editionTab=categoryButtons.get("christmas-edition");
+      editionTab.hidden=!edition?.published;
+      if(editionTab.hidden&&selectedShelf===shelves.get("christmas-edition"))selectCategory("all",document.activeElement===editionTab);
+      const publicCards=new Map(visible.map(card=>[card.id,card]));
+      const lineup=edition?.published?(edition.games??[]).map(id=>publicCards.get(id)).filter(Boolean):[];
+      orderShelf("christmas-edition",lineup.map(card=>copyShelfCard(card,christmasTiles,"christmas-edition")));
+      reconcileShelfLikes(christmasTiles,lineup);
       reconcileShelfLikes(featured,top);
       reconcileShelfLikes(newTiles,newGames);
       syncCategoryEmpty();
@@ -2244,6 +2269,7 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
           likeButton?.updateCount(count);
           featured.get(id)?.likeButton?.updateCount(count);
           newTiles.get(id)?.likeButton?.updateCount(count);
+          christmasTiles.get(id)?.likeButton?.updateCount(count);
         } else if (!likeButton) {
           updateLikeCounter(counter,null);
         }
@@ -2399,7 +2425,59 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
         syncVisibilityControls();
       }
     });
+    const editionToggle=document.querySelector("#christmas-edition-visible");
+    const editionSave=document.querySelector("#save-christmas-edition");
+    const editionStatus=document.querySelector("#christmas-edition-status");
+    const editionList=document.querySelector("#christmas-edition-games");
+    let editionDirty=false, editionSaving=false;
+    const editionControls=new Map(gameCards.map(card=>{
+      const label=document.createElement("label"), toggle=document.createElement("input");
+      label.className="home-popup-choice";
+      toggle.type="checkbox";
+      toggle.disabled=true;
+      label.append(toggle,card.title);
+      editionList.append(label);
+      return [card.id,toggle];
+    }));
+    editionList.onchange=editionToggle.onchange=()=>{
+      editionDirty=true;
+      editionStatus.textContent="";
+      syncEditionEditor();
+    };
+    function syncEditionEditor(){
+      const saved=publishedGames?.get(christmasEditionKey);
+      const disabled=!verifiedAdmin||!visibilityReady||editionSaving;
+      editionToggle.disabled=disabled;
+      if(!editionDirty)editionToggle.checked=saved?.published===true;
+      for(const [id,toggle] of editionControls){
+        if(!editionDirty)toggle.checked=saved?.games?.includes(id)??false;
+        toggle.disabled=disabled;
+      }
+      editionSave.disabled=disabled||!editionDirty;
+    }
+    editionSave.onclick=async()=>{
+      if(editionSave.disabled)return;
+      const games=[...editionControls].filter(([,toggle])=>toggle.checked).map(([id])=>id);
+      const previous=publishedGames?.get(christmasEditionKey)?.games??[];
+      const lineup=[...previous.filter(id=>games.includes(id)),...games.filter(id=>!previous.includes(id))];
+      const settings={published:editionToggle.checked,games:lineup};
+      editionSaving=true;
+      syncEditionEditor();
+      try {
+        await (await loadVisibilityStore()).setChristmasEdition(settings);
+        publishedGames?.set(christmasEditionKey,settings);
+        editionDirty=false;
+        editionStatus.textContent="크리스마스 에디션 설정을 저장했어요.";
+        applyVisibility();
+      } catch {
+        editionStatus.textContent="저장하지 못했어요. 다시 시도해 주세요.";
+      } finally {
+        editionSaving=false;
+        syncEditionEditor();
+      }
+    };
     function syncVisibilityControls() {
+      syncEditionEditor();
       if(!visibilityReady)orderSave.disabled=true;
       const showSupport = publishedGames?.get(supportKey) !== false;
       supportLink.hidden = !showSupport;

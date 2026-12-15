@@ -1,10 +1,11 @@
 export const visibilityCollection = "arcadeGameVisibility";
 export const categoryOrderKey = "home-category-order";
+export const christmasEditionKey = "home-christmas-edition";
 export const homeThemeKey = "home-season-theme";
 export const newRegistrationTimeKey = id => id + ":registeredAt";
 
 export function gameVisibilityFields(id, data) {
-  const value = id === categoryOrderKey ? data.order : id === homeThemeKey ? data.theme : data.published;
+  const value = id === christmasEditionKey ? { published: data.published === true, games: data.games ?? [] } : id === categoryOrderKey ? data.order : id === homeThemeKey ? data.theme : data.published;
   const fields = [[id, value]];
   if (data.published && data.registeredAt) fields.push([newRegistrationTimeKey(id), data.registeredAt]);
   return fields;
@@ -27,6 +28,7 @@ export async function readPublicGameVisibility(signal) {
         published: fields.published?.booleanValue,
         order: fields.order?.arrayValue?.values?.map(entry => entry.stringValue),
         theme: fields.theme?.stringValue,
+        games: fields.games?.arrayValue?.values?.map(entry => entry.stringValue),
         registeredAt: timestamp ? {
           seconds: Math.floor(Date.parse(timestamp) / 1000),
           nanoseconds: Number((timestamp.match(/\.(\d+)Z$/)?.[1] ?? "").padEnd(9, "0"))
