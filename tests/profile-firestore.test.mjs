@@ -181,3 +181,26 @@ test("daily game plays advance with the corresponding lifetime counter", async (
   await assertSucceeds(next.commit());
   assert.deepEqual((await getDoc(daily)).data(), { ...entry, plays: 2 });
 });
+
+test("only the administrator can publish the Christmas edition lineup", async () => {
+  const { christmasGameIds } = await import("../mini/catalog.mjs");
+  const admin = env.authenticatedContext("christmas-owner", {
+    email: "itsuelatte@gmail.com", email_verified: true,
+    firebase: { sign_in_provider: "google.com", identities: { "google.com": ["provider-subject"] } }
+  }).firestore();
+  const guest = env.unauthenticatedContext().firestore();
+  const path = "arcadeGameVisibility/home-christmas-edition";
+  const lineup = { published: true, games: christmasGameIds };
+  await assertFails(setDoc(doc(guest, path), lineup));
+  await assertFails(setDoc(doc(admin, path), { published:true, games:[christmasGameIds[0], christmasGameIds[0]] }));
+  await assertSucceeds(setDoc(doc(admin, path), lineup));
+  assert.deepEqual((await getDoc(doc(guest, path))).data(), lineup);
+  for (const id of christmasGameIds) {
+    const game = doc(guest, "arcadeGameVisibility", id);
+    assert.equal((await getDoc(game)).exists(), false);
+  }
+  const order = ["recommended","new","arcade","puzzle","draw","beta"];
+  const orderRef = doc(admin, "arcadeGameVisibility/home-category-order");
+  await assertSucceeds(setDoc(orderRef, {order}));
+  await assertSucceeds(setDoc(orderRef, {order:[...order,"christmas-edition"]}));
+});

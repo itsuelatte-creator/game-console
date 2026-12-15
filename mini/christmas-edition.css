@@ -1,0 +1,10 @@
+.mini-board.winter-board{display:block;width:min(100%,420px);min-height:0;overflow:hidden;margin-inline:auto;background:#152043;border:1px solid #9f83d8;border-radius:20px;box-shadow:inset 0 0 18px #b6a4ff38,0 5px 24px #150c32}
+.winter-canvas{display:block;width:100%;height:auto;touch-action:none}
+.mini-board.pose-board{display:grid;justify-items:center;gap:15px;padding:15px;background:radial-gradient(ellipse at top,#434276,#192447 62%,#15152f)}
+.pose-target,.pose-santa{display:grid;justify-items:center;gap:4px;min-width:0;color:#fff7e4}
+.pose-target{width:min(100%,150px);padding:8px;border:2px solid #ffd986;border-radius:15px;box-shadow:0 0 16px #ffce7966}
+.pose-target canvas,.pose-santa canvas{width:min(100%,100px);height:auto}
+.pose-line{width:100%;display:flex;justify-content:center;gap:5px}
+.pose-line .pose-santa{flex:0 1 112px;min-height:80px;padding:4px;background:#262950;border:1px solid #a29bd4;border-radius:12px;font-size:clamp(10px,3.5vw,15px)}
+.pose-line .pose-santa[data-result="correct"]{border-color:#8cf5b6;background:#174337;color:#c0ffda;opacity:1}
+.pose-line .pose-santa[data-result="wrong"]{border-color:#ff96a4;background:#68253f;opacity:1}

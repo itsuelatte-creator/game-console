@@ -11,6 +11,8 @@ on:
       - functions/**
       - tests/profile-firestore.test.mjs
       - tests/legacy-ranking.test.mjs
+      - tests/christmas-edition.test.mjs
+      - mini/christmas-edition.mjs
       - js/ranking-policy.mjs
       - .github/workflows/google-profile-validation.yml
   workflow_dispatch:
@@ -31,8 +33,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Verify legacy Game ID mapping
-        run: node --test tests/legacy-ranking.test.mjs
+      - name: Verify legacy Game ID mapping and Christmas games
+        run: node --test tests/legacy-ranking.test.mjs tests/christmas-edition.test.mjs
       - name: Verify Firestore rules in the emulator
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund firebase-tools@14 firebase@11.10.0 @firebase/rules-unit-testing@4
