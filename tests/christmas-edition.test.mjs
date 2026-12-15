@@ -79,3 +79,49 @@ test("pose records prioritize cleared stages, correct matches, then elapsed time
   assert.equal(miniScoreText("freeze-santa", poseScore(3, 5, 45)), "3단계 · 5명 · 00:45.00");
 });
 
+
+test("all four Christmas games start and render the first frame", async () => {
+  const { giftDelivery, santaTower, snowballStorm, freezeSanta } = await import("../mini/christmas-edition.mjs");
+  class Element {
+    children = [];
+    dataset = {};
+    events = new Map();
+    append(...items) { this.children.push(...items); }
+    replaceChildren(...items) { this.children = items; }
+    setAttribute(name,value) { this[name] = value; }
+    addEventListener(name,callback) { this.events.set(name,callback); }
+    getContext() { return context; }
+  }
+  const calls = [];
+  const context = new Proxy({}, {get(target,key) {
+    if (key in target) return target[key];
+    if (String(key).startsWith("create")) return () => ({addColorStop() {}});
+    return (...args) => { if (key === "fillText") calls.push(args[0]); };
+  }});
+  const previousWindow = globalThis.window;
+  globalThis.window = new EventTarget();
+  try {
+    for (const game of [giftDelivery,santaTower,snowballStorm,freezeSanta]) {
+      const board = new Element();
+      let frame, hud;
+      const ui = {
+        board, signal:new AbortController().signal,
+        node(tag,text,className) { return Object.assign(new Element(),{tag,textContent:text,className}); },
+        loop(callback) { frame = callback; },
+        hud(...values) { hud = values; },
+        control() {}, message() {}, pulse() {}
+      };
+      game(ui);
+      frame(performance.now()+16);
+      assert.ok(hud.length >= 3,game.name);
+      if (game === santaTower) {
+        assert.ok(calls.includes("1층"));
+        board.children[0].events.get("pointerdown")({isPrimary:true,button:0});
+        frame(performance.now()+32);
+      }
+      if (game === snowballStorm) assert.equal(board.children[1].type,"range");
+      if (game === freezeSanta) assert.match(board.children[2].children[0]["aria-label"],/^루돌프/);
+    }
+  } finally { globalThis.window = previousWindow; }
+});
+

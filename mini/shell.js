@@ -9,7 +9,7 @@ import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec07";
 
-import { giftDelivery, santaTower, snowballStorm, freezeSanta } from "./christmas-edition.mjs?v=winter-ui";
+import { giftDelivery, santaTower, snowballStorm, freezeSanta } from "./christmas-edition.mjs?v=winter-runtime";
 const gameId=document.body.dataset.game;
 const game=catalog[gameId];
 const el=id=>document.getElementById(id);
@@ -51,33 +51,54 @@ function loadIntroServices() {
   }
 }
 let gameAvailable = !christmasGameIds.includes(gameId);
-if (gameAvailable) loadIntroServices();
-else {
+let checkingAccess = false;
+async function checkChristmasAccess() {
+  if (checkingAccess) return;
+  checkingAccess = true;
   const launch = el("start");
   const status = el("launch-status");
   launch.disabled = true;
   status.textContent = "게임 공개 상태를 확인하고 있어요.";
-  async function checkChristmasAccess() {
-    const { readPublicGameVisibility } = await import("../js/public-game-visibility.js?v=christmas-edition");
-    const flags = await readPublicGameVisibility(AbortSignal.timeout(8000));
-    return flags.get(gameId) === true ||
-      Boolean(await (await import("../js/admin-auth.js")).getAdmin());
+  let unpublished = false;
+  const publicAccess = import("../js/public-game-visibility.js?v=christmas-edition")
+    .then(({readPublicGameVisibility}) => readPublicGameVisibility(AbortSignal.timeout(8000)))
+    .then(flags => {
+      unpublished = flags.get(gameId) !== true;
+      return !unpublished;
+    });
+  const adminAccess = import("../js/admin-auth.js").then(async ({getAdmin}) => Boolean(await getAdmin()));
+  let timeout;
+  try {
+    await Promise.race([
+      Promise.any([publicAccess,adminAccess].map(check => check.then(allowed => {
+        if (!allowed) throw new Error("Access not granted");
+      }))),
+      new Promise((_,reject) => { timeout=setTimeout(() => reject(new Error("Access check timed out")),8500); })
+    ]);
+    gameAvailable = true;
+    status.textContent = "";
+    loadIntroServices();
+    void import("../js/record-play-entry.js?v=christmas-edition").catch(console.warn);
+  } catch {
+    status.textContent = unpublished
+      ? "아직 공개 전인 게임이에요. 관리자 계정이라면 다시 확인해 주세요."
+      : "공개 상태를 확인하지 못했어요. 게임하기를 눌러 다시 시도해 주세요.";
+  } finally {
+    clearTimeout(timeout);
+    checkingAccess = false;
+    launch.disabled = false;
   }
-  void checkChristmasAccess().then(allowed => {
-    gameAvailable = allowed;
-    launch.disabled = !allowed;
-    status.textContent = allowed ? "" : "아직 공개 전인 게임이에요.";
-    if (allowed) {
-      loadIntroServices();
-      void import("../js/record-play-entry.js?v=christmas-edition");
-    }
-  }).catch(() => { status.textContent = "공개 상태를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요."; });
 }
+if (gameAvailable) loadIntroServices();
+else void checkChristmasAccess();
 import { optics } from "./optics.js";
 
 const executors={"santa-gift-delivery":giftDelivery,"santa-tower":santaTower,"santa-snowball-storm":snowballStorm,"freeze-santa":freezeSanta,"penalty-kick":penaltyKick,"christmas-santa":santaDrop,"arcade-basketball":arcadeBasketball,archery,"color-bubbles":colorBubbles,"seven-seconds":sevenSeconds,"driving":driving,"find-gorilla":findGorilla,"light-reflection":optics,"sweet-target":targetGame,"number-merge":merge,"tile-pairs":pairs,"lights-maze":mazeGame,"reaction-test":reaction,"rps-streak":rps};
 async function start(){
-  if(!gameAvailable)return;
+  if(!gameAvailable){
+    await checkChristmasAccess();
+    if(!gameAvailable)return;
+  }
   session?.abort();
   if(dialog.open)dialog.close();
   el("launch-status").textContent="";intro.hidden=true;play.hidden=false;
