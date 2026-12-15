@@ -46,28 +46,32 @@
   border-color:var(--home-plays-border);
   background:var(--home-plays-fill);
 }
-:is(.game-card-plays,.console-play)::before {
+.arcade-shelf .console-play::before {
   content:"";
   flex:none;
   inline-size:.8em;
   block-size:.88em;
   clip-path:polygon(0 0,100% 50%,0 100%);
-  background:linear-gradient(#fffbd6,#ffd270 54%,#d78322);
+  background:linear-gradient(#fff,#e0c8ff);
 }
-.arcade-shelf .console-play {
+main .arcade-shelf .game-tile > .game-card .console-play.console-play {
   display:flex;
   align-items:center;
   justify-content:center;
   gap:.32em;
-  width:76%;
+  box-sizing:border-box;
+  width:78%;
   height:38px;
   margin:5px auto 9px;
-  border:2px solid #ffda83;
-  background:linear-gradient(165deg,#fff5bb63,transparent 48%),
-    linear-gradient(105deg,#eeb03b,#c46a60 43%,#7b24c7 78%,#6517a4);
-  color:#fff8e2;
-  text-shadow:0 1px 2px #452038;
-  box-shadow:inset 0 0 0 2px #ffedab58,inset 0 -3px #25103052,0 3px 0 #a56836,0 0 12px #e5a05557;
+  border:2px solid #d792ff;
+  border-radius:11px;
+  background:radial-gradient(ellipse at 12% 8%,#fff5ffb0,transparent 19%),
+    linear-gradient(180deg,#b74df3,#862bd1 49%,#571b9a);
+  color:#fff5ff;
+  font-weight:850;
+  text-shadow:0 2px 2px #45116e;
+  box-shadow:inset 0 0 0 2px #f4b7ff66,inset 0 -3px #50138b,
+    0 3px 0 #631ca3,0 0 12px #a73ee580;
 }
 main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card {
   grid-template:"art" auto "title" minmax(27px,auto) "count" 34px "play" 52px / minmax(0,1fr);
@@ -84,15 +88,5 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics {
 }
 main[data-home-theme="light"] .arcade-shelf .game-card .label {padding-inline:3px;text-align:center}
 main[data-home-theme="light"] .arcade-shelf .game-card .name {text-align:center}
-main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card .console-play {
-  width:76%;
-  height:38px;
-  margin:5px auto 9px;
-  border:2px solid #ffd183;
-  background:linear-gradient(165deg,#fff5bb63,transparent 48%),
-    linear-gradient(105deg,#eeb03b,#c46a60 43%,#7b24c7 78%,#6517a4);
-  color:#fff8e2;
-  box-shadow:inset 0 0 0 2px #ffedab58,inset 0 -3px #25103052,0 3px 0 #a56836;
-}
-main[data-home-theme="light"] .console-play::after {content:none}
 
+main[data-home-theme="light"] .console-play::after {content:none}
