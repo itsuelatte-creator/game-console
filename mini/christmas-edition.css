@@ -8,3 +8,84 @@
 .pose-line .pose-santa{flex:0 1 112px;min-height:80px;padding:4px;background:#262950;border:1px solid #a29bd4;border-radius:12px;font-size:clamp(10px,3.5vw,15px)}
 .pose-line .pose-santa[data-result="correct"]{border-color:#8cf5b6;background:#174337;color:#c0ffda;opacity:1}
 .pose-line .pose-santa[data-result="wrong"]{border-color:#ff96a4;background:#68253f;opacity:1}
+body:is([data-game="freeze-santa"],[data-game="santa-snowball-storm"],[data-game="santa-gift-delivery"],[data-game="santa-tower"]) #play {
+  background:radial-gradient(ellipse at top,#3b2454,#171837 65%,#10152f);
+  border-color:#a897c569;
+}
+body:is([data-game="freeze-santa"],[data-game="santa-snowball-storm"],[data-game="santa-gift-delivery"],[data-game="santa-tower"]) #play-title {
+  margin:0 0 12px;
+  text-align:center;
+  color:#ffe3a3;
+  font-size:clamp(1.1rem,5.2vw,2rem);
+  text-shadow:0 -2px #fff9e8,0 2px #9b581d,0 0 16px #ffb85c70;
+}
+body:is([data-game="freeze-santa"],[data-game="santa-snowball-storm"],[data-game="santa-gift-delivery"],[data-game="santa-tower"]) #hud span {
+  border:2px solid #cf9e61a0;
+  background:linear-gradient(145deg,#686183,#303650 75%);
+  box-shadow:inset 0 0 0 2px #eef4ff2b,0 3px 0 #0c1025;
+}
+body[data-game="santa-snowball-storm"] .winter-board {
+  overflow:visible;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+body:is([data-game="santa-snowball-storm"],[data-game="santa-gift-delivery"],[data-game="santa-tower"]) .winter-canvas {
+  box-sizing:border-box;
+  border:2px solid #a0cde5;
+  border-radius:18px;
+  box-shadow:0 0 0 3px #b9e5ff34,0 0 22px #9cd7ff30;
+}
+.storm-rail {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  height:44px;
+  margin:10px 0 0;
+  padding:0 10px;
+  border:1px solid #86b7ef80;
+  border-radius:12px;
+  background:linear-gradient(#233756,#161f39);
+  accent-color:#a1e6ff;
+  cursor:ew-resize;
+  touch-action:none;
+}
+body[data-game="freeze-santa"] .pose-board {
+  background:radial-gradient(circle at 12% 18%,#a6dcff24 0 2px,transparent 3px) 0 0/40px 44px,
+    radial-gradient(ellipse at top,#434276,#152f50 72%,#111a32);
+  border:2px solid #b1c9e4;
+  box-shadow:inset 0 0 0 3px #d9edff30,inset 0 0 20px #ccecff40;
+}
+.pose-instruction {
+  margin:0;
+  text-align:center;
+  color:#fff2c9;
+  font-weight:750;
+}
+body[data-game="freeze-santa"] .pose-target {
+  background:radial-gradient(ellipse at center,#fff5c5,#edc871 85%);
+  color:#573412;
+  border-color:#fff0ab;
+  box-shadow:inset 0 0 0 3px #fff8d6a0,0 0 19px #ffcb6090;
+}
+body[data-game="freeze-santa"] .pose-target span {
+  background:#ffecab;
+  border:1px solid #c48638;
+  border-radius:8px;
+  padding:2px 8px;
+  font-weight:800;
+}
+body[data-game="freeze-santa"] .pose-line {gap:8px;}
+body[data-game="freeze-santa"] .pose-line .pose-santa {
+  background:linear-gradient(#6ca0c8,#cae9fc 83%,#f0faff);
+  border:2px solid #b9e2fa;
+  box-shadow:inset 0 0 0 3px #eaffff50,0 4px 0 #122042;
+}
+body[data-game="freeze-santa"] .pose-line .pose-santa[data-result="correct"] {
+  border-color:#aff8b9;
+  background:linear-gradient(#4c9a72,#ccf5c4);
+}
+body[data-game="freeze-santa"] .pose-line .pose-santa[data-result="wrong"] {
+  border-color:#ff99a9;
+  background:linear-gradient(#a34d66,#f4adba);
+}

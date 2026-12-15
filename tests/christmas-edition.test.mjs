@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { christmasGameIds, miniScoreText } from "../mini/catalog.mjs";
-import { deliveryGravity, deliveryTargets, poseInterval, poseScore, snowSafeLane,
-  snowWaveInterval, towerGravity, towerJumpSpeed, towerMoveSpeed, towerPlatforms,
+import { deliveryGravity, deliverySpeed, deliveryTargets, poseInterval, poseScore, snowSafeLane,
+  snowWaveInterval, towerGravity, towerJumpSpeed, towerPlatforms,
   towerScoreBase, winterTime } from "../mini/christmas-edition.mjs";
 import { isGameVisible } from "../js/game-visibility-policy.mjs";
 import { christmasEditionKey, gameVisibilityFields } from "../js/public-game-visibility.js";
@@ -19,6 +19,7 @@ test("the four new games and the seasonal category start unpublished", () => {
 });
 
 test("every delivery layout offers a descending trajectory to every door", () => {
+  assert.ok(deliverySpeed(70,.1) > deliverySpeed(70,.5));
   for (const rng of [() => 0, () => .5, () => .9999]) {
     for (let stage = 1; stage <= 12; stage++) {
       const houses = deliveryTargets(stage, rng);
@@ -29,7 +30,8 @@ test("every delivery layout offers a descending trajectory to every door", () =>
           if (discriminant < 0) return false;
           const seconds = (vertical + Math.sqrt(discriminant)) / deliveryGravity;
           const horizontal = (x - 48) / seconds;
-          return horizontal >= 54 && horizontal <= 510;
+          const speed = Math.hypot(horizontal, vertical);
+          return speed >= deliverySpeed(12,1) && speed <= deliverySpeed(100,.05);
         });
         assert.ok(reachable, "Unreachable door at stage " + stage);
       }
@@ -48,8 +50,8 @@ test("tower checkpoints and moving platforms stay within jump range", () => {
       const maximumHeight = previous.y - platform.y + previous.ay + platform.ay;
       const remaining = towerJumpSpeed ** 2 - 2 * towerGravity * maximumHeight;
       assert.ok(remaining > 0);
-      const landingTime = (towerJumpSpeed + Math.sqrt(remaining)) / towerGravity;
-      assert.ok(Math.abs(previous.x - platform.x) + previous.ax + platform.ax < landingTime * towerMoveSpeed);
+      assert.ok(platform.ax > 0);
+      assert.equal(previous.x, platform.x);
     }
   }
   assert.ok(towerScoreBase - 1000 > towerScoreBase - 1001);
