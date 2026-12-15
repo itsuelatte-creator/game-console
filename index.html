@@ -902,7 +902,7 @@
 <style>#login-gate{background-image:linear-gradient(#08091c61,#100c2699),url("./assets/arcade-room-login.png?v=full-screen");background-position:center;background-size:cover}</style>
 <style>.section-head{justify-content:flex-start}.game-filters{justify-content:flex-start;margin-inline:0 auto}</style>
 <link rel="stylesheet" href="./support/support.css"><style>.console-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}.console-top .console-stats{margin:0}.hero-share-support{display:inline-flex;align-items:stretch;flex:0 0 auto;gap:8px}.hero-share-support #share-app{white-space:nowrap}.hero-share-support .support-gold{min-height:35px}@media(max-width:450px){.hero-share-support .support-gold{font-size:12px;padding-inline:8px}.console-top .console-stats{font-size:10px;padding-inline:6px}}</style>
-<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=google-profile"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=responsive-drag"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"><link rel="stylesheet" href="./js/christmas-home.css?v=gold-wordmark-compact"><link rel="stylesheet" href="./js/home-popup.css?v=centered"><link rel="stylesheet" href="./js/console-recovery.css"><noscript><style>#startup-splash{display:none}</style></noscript><link rel="stylesheet" href="./js/game-reference-icons.css?v=santa-games"><style>
+<link rel="stylesheet" href="./js/global-ui.css?v=medal-shine"><script type="module" src="./js/locale.js?v=google-profile"></script><style>.thumb.saju-thumb{display:grid;place-items:center;background:none}.saju-card-icon{display:block;width:78px;height:78px;object-fit:contain;border-radius:13px;box-shadow:0 4px 12px #130b2b8f}</style><style>.admin-dashboard .admin-visibility-row input{width:18px;height:18px;min-height:0;accent-color:#f7d189}#admin-visibility-list{display:grid;gap:3px;max-height:205px;overflow:auto}#admin-visibility-list .admin-visibility-row{display:flex;justify-content:space-between;margin:0;padding:5px 7px;border-bottom:1px solid #bcb3df33;color:#f3eaff}#admin-visibility-status{margin:0;font-size:12px;color:#d5c6e8}</style><style>.thumb.timing-stack-thumb{display:grid;place-content:center;justify-items:center;gap:5px;background:none}.timing-stack-thumb i{display:block;width:55px;height:13px;border-radius:4px;border:1px solid #fff9;background:linear-gradient(135deg,#caa7ff,#8b5ce0);box-shadow:0 0 10px #ac80f98f}.timing-stack-thumb i:nth-child(2){width:72px;background:linear-gradient(135deg,#a9fff3,#5fcacf)}.timing-stack-thumb i:nth-child(3){width:89px;background:linear-gradient(135deg,#ffb7b6,#f7729e)}</style><style>.thumb.mini-game-thumb{display:grid;place-items:center;background:none;font-size:clamp(36px,6vw,55px);filter:drop-shadow(0 4px 0 #211d3a) drop-shadow(0 4px 12px #b493fd80)}</style><link rel="stylesheet" href="./js/console-rails.css?v=beta-drag"><link rel="stylesheet" href="./js/arcade-back.css?v=neon"><link rel="modulepreload" href="./js/auth.js"><link rel="stylesheet" href="./js/christmas-home.css?v=gold-wordmark-compact"><link rel="stylesheet" href="./js/home-popup.css?v=centered"><link rel="stylesheet" href="./js/console-recovery.css"><noscript><style>#startup-splash{display:none}</style></noscript><link rel="stylesheet" href="./js/game-reference-icons.css?v=santa-games"><style>
 .arcade-profile{position:fixed;width:min(440px,calc(100% - 28px));max-height:85dvh;margin:auto;overflow:auto;text-align:start}
 .arcade-profile::backdrop{background:#0a081cd1}
 .arcade-profile dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px}
@@ -923,15 +923,10 @@
 .home-theme-settings p{margin:5px 0 8px}
 .home-theme-settings .home-theme-choice{display:grid;gap:5px;margin:5px 0 8px}
 #home-theme-status:empty{display:none}
-.arcade-shelf .game-tile > .game-card-metrics{position:absolute;z-index:3;inset:auto 0 var(--play-row-height) 0;display:flex;align-items:center;justify-content:center;gap:4px;height:30px;padding-inline:3px;pointer-events:none;color:#f4eafa}
-.game-card-metrics :is(button,.arcade-like){pointer-events:auto}
-.game-card-plays{white-space:nowrap;font:750 clamp(10px,2.8vw,13px) system-ui;font-variant-numeric:tabular-nums}
-.game-card-metrics button.game-like-count{border:0;background:none;cursor:pointer;padding:2px;color:#ffbddf;font-size:.72rem}
-main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inset:auto auto 5px 7px;height:23px;color:#4b5c73;--compact-like-count:#4b5c73;--compact-like-size:11px;--compact-like-min-width:30px;--compact-like-height:24px;--compact-like-padding:2px;--compact-like-heart-size:15px}
 #christmas-edition-games{display:grid;gap:3px;max-height:220px;overflow:auto;margin:8px 0}
 #home-theme-end-preview{min-height:30px;padding:2px 8px;border:1px solid #8ba8d5;border-radius:6px;background:#fff;color:#20375e;cursor:pointer}
 #entry-google{width:100%;min-height:48px;margin:8px 0;border:1px solid #a9e8ff;border-radius:12px;background:#f7fbff;color:#17213d;font:800 16px system-ui;cursor:pointer}
-</style><link rel="stylesheet" href="./js/profile-dialog.css?v=profile-medal-lists"><link rel="stylesheet" href="./js/account-prompts.css?v=compact-dialog"><link rel="stylesheet" href="./js/console-light.css?v=pastel-cards"></head>
+</style><link rel="stylesheet" href="./js/profile-dialog.css?v=profile-medal-lists"><link rel="stylesheet" href="./js/account-prompts.css?v=compact-dialog"><link rel="stylesheet" href="./js/console-light.css?v=pastel-cards"><link rel="stylesheet" href="./js/home-card-controls.css?v=gold-play"></head>
 <body>
   <div id="startup-splash" class="startup-splash" role="status" aria-label="달콤한 오락실, 게임 데이터를 불러오는 중">
     <div class="startup-poster">
@@ -1913,7 +1908,11 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
     }
     function updateLikeCounter(counter,count) {
       counter.setAttribute("aria-label",translate("좋아요"));
-      counter.textContent="♡ "+(count==null?"—":count>99?"99+":String(count));
+      const heart=document.createElement("span");
+      heart.className="home-like-outline";
+      heart.setAttribute("aria-hidden","true");
+      heart.textContent="♡";
+      counter.replaceChildren(heart,document.createTextNode(count==null?"—":count>99?"99+":String(count)));
     }
     function copyShelfCard(card, entries, shelfKey, position) {
       let entry=entries.get(card.id);
@@ -1957,10 +1956,11 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
     function updateShelfControls(shelf) {
       const {strip, next, previous, all, back} = shelfControls.get(shelf);
       const expanded = shelf === expandedShelf || shelf === selectedShelf;
+      const grid = shelf.classList.contains("shelf-expanded");
       all.hidden = expanded || strip.children.length < 7;
       back.hidden = shelf !== expandedShelf;
-      previous.hidden = expanded || strip.clientWidth === 0 || strip.scrollLeft <= 2;
-      next.hidden = expanded || strip.clientWidth === 0 ||
+      previous.hidden = grid || strip.clientWidth === 0 || strip.scrollLeft <= 2;
+      next.hidden = grid || strip.clientWidth === 0 ||
         strip.scrollWidth - strip.clientWidth - strip.scrollLeft <= 2;
     }
 
@@ -2053,9 +2053,9 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
 
     function selectCategory(key, focus = false) {
       if((key==="beta"&&!verifiedAdmin)||(key==="christmas-edition"&&!publishedGames?.get(christmasEditionKey)?.published))key="all";
-      selectedShelf?.classList.remove("shelf-expanded");
+      selectedShelf?.classList.remove("shelf-expanded","shelf-selected-beta");
       selectedShelf = shelves.get(key) ?? null;
-      selectedShelf?.classList.add("shelf-expanded");
+      selectedShelf?.classList.add(key==="beta" ? "shelf-selected-beta" : "shelf-expanded");
       arcade.classList.toggle("arcade-category-tab-view",Boolean(selectedShelf));
       for(const [id,button] of categoryButtons){
         button.setAttribute("aria-selected",String(id===key));
@@ -2265,7 +2265,7 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
       for (const { id, counter, likeButton } of gameCards) {
         if (likes.status === "fulfilled") {
           const count = likeCounts.get(id) ?? 0;
-          counter.textContent = "♡ " + (count > 99 ? "99+" : String(count));
+          updateLikeCounter(counter,count);
           likeButton?.updateCount(count);
           featured.get(id)?.likeButton?.updateCount(count);
           newTiles.get(id)?.likeButton?.updateCount(count);
@@ -3213,7 +3213,7 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
 
     function addConsoleLike(gameId,tile,player) {
       return mountLikeControl(gameId,tile.querySelector(".game-card-metrics"),{
-        player,initialCount:likeCounts.get(gameId),compact:true,
+        player,initialCount:likeCounts.get(gameId),compact:true,homeCard:true,
         onChange:count=>{
           ++orderRequest;
           likeCounts.set(gameId,count);
@@ -3242,7 +3242,7 @@ main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics{inse
 
     function mountConsoleLikes(player){
       likeButtonsMounted=true;
-      likeMountPromise = import("./js/game-like-button.js?v=public-play-totals").then(({mountLikeButton})=>{
+      likeMountPromise = import("./js/game-like-button.js?v=gold-play").then(({mountLikeButton})=>{
         if(currentPlayer?.uid!==player.uid||currentPlayer?.nickname!==player.nickname)return;
         mountLikeControl=mountLikeButton;
         for(const card of gameCards){

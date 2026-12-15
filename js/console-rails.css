@@ -267,8 +267,8 @@ html:not([lang=ko]) .console-toolbar .console-brand {font-size:clamp(14px,4vw,46
 }
 .category-tabs [aria-selected=true]{color:#0c2842;background:linear-gradient(140deg,#a5fff1,#5bccff);border-color:#b6fbff;box-shadow:0 0 10px #62dcff6d}
 .category-tabs [role=tab]:focus-visible{outline:2px solid #e6ffff;outline-offset:2px}
-.arcade-category-view>.category-tabs,.arcade-category-tab-view .arcade-shelf:not(.shelf-expanded){display:none}
-.arcade-category-tab-view .shelf-expanded .shelf-heading{margin-bottom:12px}
+.arcade-category-view>.category-tabs,.arcade-category-tab-view .arcade-shelf:not(.shelf-expanded,.shelf-selected-beta){display:none}
+.arcade-category-tab-view :is(.shelf-expanded,.shelf-selected-beta) .shelf-heading{margin-bottom:12px}
 .shelf-empty{margin:8px 0 0;padding:15px 12px;border:1px solid #9d89d45c;border-radius:12px;color:#e3dbfa;text-align:center}
 
 .console-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:108px}

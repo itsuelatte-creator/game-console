@@ -1,0 +1,98 @@
+.arcade-shelf .game-tile > .game-card {
+  grid-template-rows:auto minmax(36px,auto) 34px 52px;
+}
+.arcade-shelf .game-tile > .game-card-metrics {
+  position:absolute;
+  z-index:3;
+  inset:auto 5px 52px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:center;
+  gap:4px;
+  height:34px;
+  pointer-events:none;
+  --home-badge-height:27px;
+  --home-badge-font:clamp(10px,2.8vw,14px);
+  --home-badge-text:#fff7fe;
+  --home-outline:#efdae9;
+  --home-like-border:#ad8bc5;
+  --home-like-fill:linear-gradient(155deg,#48405a,#282639);
+  --home-plays-fill:linear-gradient(155deg,#3c5164,#303047);
+  --home-plays-border:#93b6d3;
+}
+.game-card-metrics :is(button,.arcade-like) {pointer-events:auto;min-width:0}
+.game-card-metrics :is(.game-card-plays,.game-like-count) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  box-sizing:border-box;
+  min-width:0;
+  height:var(--home-badge-height);
+  padding:0 3px;
+  border:1px solid var(--home-like-border);
+  border-radius:999px;
+  background:var(--home-like-fill);
+  box-shadow:inset 0 1px 3px #fff4;
+  color:var(--home-badge-text);
+  font:800 var(--home-badge-font) system-ui;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.game-card-metrics .game-like-count[hidden] {display:none}
+.game-card-metrics .game-like-count {cursor:pointer}
+.home-like-outline {color:var(--home-outline);font-size:1.38em;line-height:1}
+.game-card-metrics .game-card-plays {
+  border-color:var(--home-plays-border);
+  background:var(--home-plays-fill);
+}
+:is(.game-card-plays,.console-play)::before {
+  content:"";
+  flex:none;
+  inline-size:.8em;
+  block-size:.88em;
+  clip-path:polygon(0 0,100% 50%,0 100%);
+  background:linear-gradient(#fffbd6,#ffd270 54%,#d78322);
+}
+.arcade-shelf .console-play {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.32em;
+  width:76%;
+  height:38px;
+  margin:5px auto 9px;
+  border:2px solid #ffda83;
+  background:linear-gradient(165deg,#fff5bb63,transparent 48%),
+    linear-gradient(105deg,#eeb03b,#c46a60 43%,#7b24c7 78%,#6517a4);
+  color:#fff8e2;
+  text-shadow:0 1px 2px #452038;
+  box-shadow:inset 0 0 0 2px #ffedab58,inset 0 -3px #25103052,0 3px 0 #a56836,0 0 12px #e5a05557;
+}
+main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card {
+  grid-template:"art" auto "title" minmax(27px,auto) "count" 34px "play" 52px / minmax(0,1fr);
+  justify-items:center;
+  padding-bottom:0;
+}
+main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card-metrics {
+  --home-like-border:#c4acd5;
+  --home-like-fill:linear-gradient(#fffaff,#ecdef5);
+  --home-plays-border:#a8bdd7;
+  --home-plays-fill:linear-gradient(#fff,#e1ecf8);
+  --home-badge-text:#242844;
+  --home-outline:#74516d;
+}
+main[data-home-theme="light"] .arcade-shelf .game-card .label {padding-inline:3px;text-align:center}
+main[data-home-theme="light"] .arcade-shelf .game-card .name {text-align:center}
+main[data-home-theme="light"] .arcade-shelf .game-tile > .game-card .console-play {
+  width:76%;
+  height:38px;
+  margin:5px auto 9px;
+  border:2px solid #ffd183;
+  background:linear-gradient(165deg,#fff5bb63,transparent 48%),
+    linear-gradient(105deg,#eeb03b,#c46a60 43%,#7b24c7 78%,#6517a4);
+  color:#fff8e2;
+  box-shadow:inset 0 0 0 2px #ffedab58,inset 0 -3px #25103052,0 3px 0 #a56836;
+}
+main[data-home-theme="light"] .console-play::after {content:none}
+

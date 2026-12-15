@@ -61,8 +61,10 @@ function winterSky(ctx, time, zone = 0, village = true, moon = true) {
   skies[zone].forEach((color, i) => sky.addColorStop(i, color));
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
-  dot(ctx, W - 62, 60, 25, "#fff1c5");
-  dot(ctx, W - 50, 53, 23, skies[zone][0]);
+  if (moon) {
+    dot(ctx, W - 62, 60, 25, "#fff1c5");
+    dot(ctx, W - 50, 53, 23, skies[zone][0]);
+  }
   for (let i = 0; i < 46; i++) {
     const x = (37 + i * 97 + Math.sin(i + time * .7) * 9) % W;
     const y = (24 + i * 53 + time * (10 + i % 13)) % H;
@@ -216,8 +218,8 @@ function platformPosition(platform, time) {
 }
 
 export function santaTower(ui) {
-  const [, ctx] = winterCanvas(ui, "산타의 100층 점프 발판");
-  const platforms = towerPlatforms(), held = new Set();
+  const [canvas, ctx] = winterCanvas(ui, "산타의 100층 점프 발판");
+  const platforms = towerPlatforms();
   let x = W / 2, y = 0, speed = 0, camera = -H + 50, highest = 1, checkpoint = 1, standing = 1;
   let finishTime;
   function jump() {
@@ -247,8 +249,6 @@ export function santaTower(ui) {
       if (age >= .65) ui.end(Math.max(1,towerScoreBase-Math.floor(finishTime*100)), "100층 도착 · " + winterTime(finishTime));
       return;
     }
-    const direction = Number(held.has("ArrowRight")) - Number(held.has("ArrowLeft"));
-    x = clamp(x + direction * towerMoveSpeed * dt, 13, W - 13);
     if (standing) {
       const platform = platforms[standing - 1], pos = platformPosition(platform, time);
       x = clamp(x + pos.x - platformPosition(platform, time - dt).x, 13, W - 13);
@@ -293,8 +293,14 @@ export function santaTower(ui) {
     for (const platform of platforms) {
       const pos = platformPosition(platform, time), py = pos.y - camera;
       if (py < -25 || py > H + 20) continue;
-      drawBox(ctx, pos.x - platform.width / 2, py, platform.width, 12, platform.checkpoint ? "#dcb35d" : "#828cd0", 5);
-      drawBox(ctx, pos.x - platform.width / 2, py, platform.width, 4, "#edf5ff", 3);
+      const left = pos.x - platform.width / 2;
+      drawBox(ctx,left,py,platform.width,14,"#557f9d",6);
+      drawBox(ctx,left,py,platform.width,5,"#eaf8ff",3);
+      for (const offset of [.18,.43,.74]) drawBox(ctx,left+platform.width*offset,py+3,9,6,"#b3daef",3);
+      drawBox(ctx,W-46,py-8,41,19,"#14253de8",6);
+      ctx.fillStyle = platform.checkpoint ? "#ffe0a0" : "#ebf7ff";
+      icon(ctx,platform.floor+"층",W-25,py+1,12);
+      if (platform.checkpoint && platform.floor > 1 && platform.floor < 100) icon(ctx,"🚩",pos.x,py-14,19);
       if (platform.floor === 100) icon(ctx, "🦌🛷", pos.x, py - 25, 28);
     }
     paintPose(ctx,poses[standing ? 0 : 2],x,y-camera-25,.63,false);
@@ -393,8 +399,8 @@ export function snowballStorm(ui) {
     const speed = effects.boots > time ? 345 : 230;
     if (direction) { x = clamp(x + direction * speed * dt, 16, W - 16); target = x; }
     else x += clamp(target - x, -speed * dt, speed * dt);
-    winterSky(ctx, time, 2);
-    icon(ctx, "🎄", W / 2, H - 70, 100);
+    rail.value = String(Math.round(target));
+    stormScenery(ctx,time);
     let hit = false;
     objects = objects.filter(item => {
       const y = playerY + (time - item.arrival) * item.speed;
@@ -414,8 +420,7 @@ export function snowballStorm(ui) {
         return false;
       }
       if (item.kind === "snow") {
-        dot(ctx, item.x, y, item.radius, "#d2e7ff");
-        dot(ctx, item.x - item.radius / 4, y - item.radius / 4, item.radius * .54, "#fff");
+        stormBall(ctx,item.x,y,item.radius);
       } else icon(ctx, item.kind === "shield" ? "☂️" : "👢", item.x, y, 26);
       return true;
     });
@@ -442,11 +447,20 @@ const poses = [
   {name:"발차기", arms:[[-23,9],[23,-6]], legs:[[-13,36],[30,1]]}
 ];
 
-function showPose(canvas, index) {
-  const ctx = canvas.getContext("2d"), pose = poses[index];
-  ctx.clearRect(0, 0, 100, 100);
+function showPose(canvas,index,rudolph=false) {
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,100,100);
+  ctx.fillStyle="#16223c35";
+  ctx.beginPath(); ctx.ellipse(50,92,21,4,0,0,Math.PI*2); ctx.fill();
+  paintPose(ctx,poses[index],50,53,1,rudolph);
+}
+
+function paintPose(ctx,pose,x,y,scale,rudolph) {
   ctx.save();
-  ctx.translate(50, 53);
+  ctx.translate(x,y);
+  ctx.scale(scale,scale);
+  if (pose.lean) ctx.rotate(.38);
+  const coat=rudolph ? "#ad6b45" : "#d84664";
   function limb(x, y, end, color) {
     ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.strokeStyle = color;
     ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(...end); ctx.stroke();
@@ -459,9 +473,25 @@ function showPose(canvas, index) {
     limb((i ? 1 : -1) * 9, -5, end, coat);
     dot(ctx, ...end, 5, rudolph ? "#5c392c" : "#fbf4dc");
   });
-  drawBox(ctx, -13, -11, 26, 28, "#d84664", 8);
-  drawBox(ctx, -13, 8, 26, 5, "#2a2741", 2);
-  icon(ctx, "🎅", pose.lean ? 14 : 0, pose.lean ? 2 : -23, 29);
+  drawBox(ctx,-13,-11,26,28,coat,8);
+  if (rudolph) {
+    dot(ctx,0,1,8,"#e8b883");
+    const headX=pose.lean ? 10 : 0, headY=pose.lean ? -12 : -23;
+    for (const side of [-1,1]) {
+      limb(headX+side*5,headY-6,[headX+side*11,headY-20],"#694331");
+      limb(headX+side*9,headY-12,[headX+side*15,headY-16],"#694331");
+      dot(ctx,headX+side*12,headY-3,5,"#c68556");
+    }
+    dot(ctx,headX,headY,12,"#bc7a4d");
+    dot(ctx,headX,headY+5,8,"#f1c497");
+    for (const side of [-1,1]) dot(ctx,headX+side*4,headY-2,1.7,"#311d20");
+    dot(ctx,headX,headY+4,4,"#e82744");
+    dot(ctx,headX-1,headY+3,1.3,"#ff9a9e");
+  } else {
+    drawBox(ctx,-13,8,26,5,"#2a2741",2);
+    drawBox(ctx,-3,7,6,7,"#ffce72",2);
+    icon(ctx,"🎅",pose.lean ? 10 : 0,pose.lean ? -9 : -23,31);
+  }
   ctx.restore();
 }
 
@@ -494,8 +524,8 @@ export function freezeSanta(ui) {
     slot.bag = slot.bag.filter(item => item !== slot.pose);
   }
   function draw(slot) {
-    showPose(slot.art, slot.pose);
-    slot.label.textContent = poses[slot.pose].name + (slot.locked ? " · 통과!" : "");
+    showPose(slot.art, slot.pose, true);
+    slot.button.setAttribute("aria-label", "루돌프 · " + poses[slot.pose].name + (slot.locked ? " · 통과" : ""));
   }
   function begin(now) {
     selected = choice(poses.length, selected);
