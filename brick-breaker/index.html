@@ -285,7 +285,18 @@ dialog li { padding:6px 0; border-bottom:1px solid #50406b; overflow-wrap:anywhe
     }else if(!passes&&(oldX+R<=brick.x||oldX-R>=brick.x+brick.w)){
       active.x=oldX;active.vx=-active.vx;
     }else if(!passes){
-      active.x=oldX;active.y=oldY;active.vy=-active.vy;
+      // A split ball or a ball leaving pierce mode can already overlap a brick.
+      // Restoring that same overlapping position reverses its velocity every step.
+      const exits=[
+        {distance:active.y-(brick.y-R), axis:"y", edge:brick.y-R, direction:-1},
+        {distance:brick.y+brick.h+R-active.y, axis:"y", edge:brick.y+brick.h+R, direction:1},
+        {distance:active.x-(brick.x-R), axis:"x", edge:brick.x-R, direction:-1},
+        {distance:brick.x+brick.w+R-active.x, axis:"x", edge:brick.x+brick.w+R, direction:1}
+      ];
+      const exit=exits.reduce((nearest,face)=>face.distance<nearest.distance?face:nearest);
+      active[exit.axis]=exit.edge+exit.direction*.01;
+      const velocity=exit.axis==="x"?"vx":"vy";
+      active[velocity]=exit.direction*Math.max(Math.abs(active[velocity]),stageConfig(stage).speed*.12);
     }
     spark(active.x,active.y,brick.color,brick.steel?5:12);
     if(brick.steel)return;
