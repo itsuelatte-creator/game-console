@@ -3,7 +3,7 @@ import { formatThreadStageScore, threadRankMinimum } from "./thread-score.mjs?v=
 import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=christmas-edition";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs?v=perfect-total";
 import { rankCard } from "./rank-card.js?v=public-profile";
-import { GAME_IDS, getRanking, countRankingRecords } from "./ranking.js?v=christmas-edition";
+import { GAME_IDS, getRanking, countRankingRecords } from "./ranking.js?v=all-ranks";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
 import { mazeSeasonRanking } from "../mini/maze-season.mjs";
@@ -26,10 +26,14 @@ export function makeRankingPanel(game,{onOpenProfile}={}){
   const panel=document.createElement("section");
   panel.className="arcade-inline-ranking";
   const heading=document.createElement("h2");
-  heading.textContent="TOP 10";
+  heading.textContent="전체 랭킹";
   const status=document.createElement("p");
   status.setAttribute("role","status");
   const list=document.createElement("ol");
+  list.tabIndex=0;
+  list.setAttribute("aria-label","전체 랭킹");
+  list.style.maxHeight="min(55dvh, 440px)";
+  list.style.overflowY="auto";
   panel.append(heading,status,list);
   let request=0;
   async function refresh(){
@@ -37,7 +41,7 @@ export function makeRankingPanel(game,{onOpenProfile}={}){
     status.textContent="랭킹을 불러오는 중이에요.";
     list.replaceChildren();
     try{
-      const rows=await getRanking(rankingId(game),10);
+      const rows=await getRanking(rankingId(game),Infinity);
       if(version!==request)return;
       for(const row of rows){
         const score=displayScore(game,row.score);

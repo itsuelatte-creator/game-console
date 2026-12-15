@@ -119,22 +119,25 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
   return saved;
 }
 
-// 게임별 TOP 10 랭킹 조회
+// 게임별 랭킹 조회
 export async function getRanking(gameId, count = 10) {
   await initAuth();
 
-  const safeCount = Math.max(
-    1,
-    Math.min(100, Math.floor(count) || 10)
-  );
+  const all = count === Infinity;
+  const safeCount = all ? Infinity : Math.max(1, Math.min(100, Math.floor(count) || 10));
+  const pageSize = all ? 100 : safeCount;
 
   const base = query(scoresRef(gameId), where("score", ">", 0), orderBy("score", "desc"));
   let cursor;
-  let entries = [];
+  const entries = [];
   do {
-    const page = await getDocs(cursor ? query(base,startAfter(cursor),limit(safeCount)) : query(base,limit(safeCount)));
-    entries = visibleRankingEntries([...entries,...page.docs.map(item=>({...item.data(),uid:item.data().uid ?? item.id.split("~")[0]}))],safeCount);
-    cursor = page.docs.length === safeCount ? page.docs.at(-1) : undefined;
+    const page = await getDocs(cursor ? query(base,startAfter(cursor),limit(pageSize)) : query(base,limit(pageSize)));
+    const rows = page.docs.map(item => {
+      const data = item.data();
+      return {...data, uid:data.uid ?? item.id.split("~")[0]};
+    });
+    entries.push(...visibleRankingEntries(rows,safeCount - entries.length));
+    cursor = page.docs.length === pageSize ? page.docs.at(-1) : undefined;
   } while (entries.length < safeCount && cursor);
   let previousScore = null;
   let rank = 0;
