@@ -1,3 +1,4 @@
+import "../js/game-controls.js";
 import { penaltyKick } from "./penalty-kick.js?v=direct-aim";
 import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=illustrated-season";
 import { archery, colorBubbles } from "./aim-games.js?v=separate-aim";

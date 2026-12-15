@@ -171,3 +171,13 @@ body.arcade-standard-flow dialog.arcade-unified-result,.arcade-unified-result:is
 .arcade-unified-result :is(button,a,[role=button]):not(.arcade-result-actions *),
 .arcade-unified-result .arcade-result-close {display:none!important}
 .arcade-flow-actions .arcade-flow-intro-home{position:static;inset:auto;flex:none}
+
+/* Keep touch zoom and browser callouts out of gameplay while retaining page gestures. */
+:where(:is(canvas, #board:not(dialog), #grid, .keypad, #play.mini-panel:not([hidden]), #galaga-rail)) {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+:where(canvas, #board:not(dialog), #grid, .keypad, #galaga-rail) {
+  -webkit-user-select: none;
+  user-select: none;
+}
