@@ -1,3 +1,4 @@
+import "./game-controls.js";
 import { translate } from "./locale.js?v=friend-share";
 
 const parts = location.pathname.split("/").filter(Boolean);

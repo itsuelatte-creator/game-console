@@ -8,3 +8,10 @@ document.addEventListener("click", event => {
   if (target) target.click();
   else document.dispatchEvent(new Event("arcade-restart"));
 });
+
+document.addEventListener("contextmenu", event => {
+  const target = event.target;
+  if (!(target instanceof Element) ||
+      target.closest("dialog, a[href], input:not([type=range]), textarea, select, [contenteditable]")) return;
+  if (target.closest(":is(canvas, #board:not(dialog), #grid, .keypad, #play.mini-panel:not([hidden]), #galaga-rail)")) event.preventDefault();
+});
