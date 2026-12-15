@@ -172,12 +172,17 @@ body.arcade-standard-flow dialog.arcade-unified-result,.arcade-unified-result:is
 .arcade-unified-result .arcade-result-close {display:none!important}
 .arcade-flow-actions .arcade-flow-intro-home{position:static;inset:auto;flex:none}
 
-/* Keep touch zoom and browser callouts out of gameplay while retaining page gestures. */
-:where(:is(canvas, #board:not(dialog), #grid, .keypad, #play.mini-panel:not([hidden]), #galaga-rail)) {
+/* Preserve scrolling and pinch zoom while disabling double-tap zoom in play. */
+body[data-arcade-phase=playing],
+#play.mini-panel:not([hidden]),
+:where(canvas, #board:not(dialog), #grid, .keypad, #galaga-rail) {
   touch-action: manipulation;
   -webkit-touch-callout: none;
-}
-:where(canvas, #board:not(dialog), #grid, .keypad, #galaga-rail) {
   -webkit-user-select: none;
   user-select: none;
+}
+body[data-arcade-phase=playing] :is(dialog, a[href], input, textarea, select, [contenteditable]) {
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto;
+  user-select: auto;
 }
