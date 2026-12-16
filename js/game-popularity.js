@@ -8,7 +8,7 @@ import {
   getDoc, getDocs, query, where, runTransaction
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-import { initialPlayOffset, publicPlayTotal } from "./play-totals.mjs";
+import { initialPlayOffset, startingPlayCount, displayedGamePlayTotal } from "./play-totals.mjs?v=starting-count";
 import { getPlayer } from "./auth.js";
 import { recentPlayWindows, seoulPlayDay } from "./console-rails.mjs?v=recent-plays";
 
@@ -18,7 +18,7 @@ export async function getPlayCounts({ display = false } = {}) {
   const snapshot = await getDocsFromServer(collection(db, collectionName));
   return new Map(snapshot.docs.map(entry => {
     const { plays, displayOffset } = entry.data();
-    return [entry.id, display ? publicPlayTotal(plays, displayOffset) : plays];
+    return [entry.id, display ? displayedGamePlayTotal(entry.id, plays, displayOffset) : plays];
   }));
 }
 
@@ -33,7 +33,7 @@ export async function getHomePlayCounts() {
   const display = new Map(), lifetime = new Map();
   for (const entry of totals.docs) {
     const { plays, displayOffset } = entry.data();
-    display.set(entry.id, publicPlayTotal(plays, displayOffset));
+    display.set(entry.id, displayedGamePlayTotal(entry.id, plays, displayOffset));
     lifetime.set(entry.id, plays);
   }
   const recent = recentPlayWindows.map(() => new Map());
@@ -60,7 +60,7 @@ export async function recordPlay(gameId, player) {
   await runTransaction(db, async transaction => {
     const stored = (await transaction.get(counter)).data();
     const plays = stored?.plays ?? 0;
-    const displayOffset = stored?.displayOffset ?? initialPlayOffset(plays);
+    const displayOffset = stored?.displayOffset ?? (stored ? initialPlayOffset(plays) : startingPlayCount(gameId));
     transaction.set(counter, { plays: plays + 1, displayOffset }, { merge: true });
     const day = seoulPlayDay();
     transaction.set(doc(db, "gamePlayDays", gameId + "~" + day),

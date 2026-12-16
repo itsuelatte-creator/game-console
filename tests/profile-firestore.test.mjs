@@ -153,6 +153,13 @@ test("the verified administrator can select any of the three home themes", async
 });
 
 test("public play totals initialize once and continue one play at a time", async () => {
+  const fresh = doc(playerDb("new-play-visitor", "anonymous"), "gamePlayCounts/santa-tower");
+  await assertFails(setDoc(fresh, { plays: 1, displayOffset: 99 }));
+  await assertFails(setDoc(fresh, { plays: 1, displayOffset: 201 }));
+  await assertSucceeds(setDoc(fresh, { plays: 1, displayOffset: 128 }));
+  await assertSucceeds(updateDoc(fresh, { plays: 2 }));
+  assert.deepEqual((await getDoc(fresh)).data(), { plays: 2, displayOffset: 128 });
+
   const path = "gamePlayCounts/timing-stack";
   await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), path), { plays: 40 }));
   const counter = doc(playerDb("play-visitor", "anonymous"), path);

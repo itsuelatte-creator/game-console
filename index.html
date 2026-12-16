@@ -1536,7 +1536,7 @@
     },8000);
   </script>
   <script type="module">
-    import { formatPlayTotal, publicPlayTotal } from "./js/play-totals.mjs";
+    import { formatPlayTotal, startingPlayCount } from "./js/play-totals.mjs?v=starting-count";
     import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=recent-plays";
     import { isGameVisible } from "./js/game-visibility-policy.mjs?v=manual-publish";
     import { categoryOrderKey, christmasEditionKey, homeThemeKey, newRegistrationTimeKey, readPublicGameVisibility } from "./js/public-game-visibility.js?v=christmas-edition";
@@ -1878,7 +1878,7 @@
     let mountLikeControl, likeMountPromise;
 
     function loadActivity() {
-      activityModule ??= import("./js/game-popularity.js?v=recent-plays");
+      activityModule ??= import("./js/game-popularity.js?v=starting-count");
       return activityModule;
     }
 
@@ -1902,7 +1902,7 @@
     }
     function updatePlayCounter(tile, id) {
       const label = tile.querySelector(".game-card-plays");
-      const total = havePlayCounts ? playCounts.get(id) ?? publicPlayTotal() : null;
+      const total = havePlayCounts ? playCounts.get(id) ?? startingPlayCount(id) : null;
       label.textContent = total === null ? "—" : formatPlayTotal(total);
       label.setAttribute("aria-label", total === null ? "플레이 집계 확인 중" : "총 플레이 " + total.toLocaleString("ko-KR") + "회");
     }
