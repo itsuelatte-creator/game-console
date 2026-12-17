@@ -4,13 +4,13 @@ import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=illustrated-se
 import { archery, colorBubbles } from "./aim-games.js?v=separate-aim";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js";
-import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=winter-ui";
+import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=gift-train";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec07";
 
-import { giftDelivery, santaTower, snowballStorm, freezeSanta } from "./christmas-edition.mjs?v=winter-runtime";
+import { giftDelivery, santaTower, snowballStorm, freezeSanta, santaGiftTrain } from "./christmas-edition.mjs?v=gift-train";
 const gameId=document.body.dataset.game;
 const game=catalog[gameId];
 const el=id=>document.getElementById(id);
@@ -35,7 +35,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=all-ranks");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=gift-train");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
@@ -94,7 +94,7 @@ if (gameAvailable) loadIntroServices();
 else void checkChristmasAccess();
 import { optics } from "./optics.js";
 
-const executors={"santa-gift-delivery":giftDelivery,"santa-tower":santaTower,"santa-snowball-storm":snowballStorm,"freeze-santa":freezeSanta,"penalty-kick":penaltyKick,"christmas-santa":santaDrop,"arcade-basketball":arcadeBasketball,archery,"color-bubbles":colorBubbles,"seven-seconds":sevenSeconds,"driving":driving,"find-gorilla":findGorilla,"light-reflection":optics,"sweet-target":targetGame,"number-merge":merge,"tile-pairs":pairs,"lights-maze":mazeGame,"reaction-test":reaction,"rps-streak":rps};
+const executors={"santa-gift-delivery":giftDelivery,"santa-tower":santaTower,"santa-snowball-storm":snowballStorm,"freeze-santa":freezeSanta,"santa-gift-train":santaGiftTrain,"penalty-kick":penaltyKick,"christmas-santa":santaDrop,"arcade-basketball":arcadeBasketball,archery,"color-bubbles":colorBubbles,"seven-seconds":sevenSeconds,"driving":driving,"find-gorilla":findGorilla,"light-reflection":optics,"sweet-target":targetGame,"number-merge":merge,"tile-pairs":pairs,"lights-maze":mazeGame,"reaction-test":reaction,"rps-streak":rps};
 async function start(){
   if(!gameAvailable){
     await checkChristmasAccess();
@@ -208,7 +208,7 @@ function showResult(score,text,id=crypto.randomUUID(),adminPractice=false){
 async function persist(entry){
 el("result-status").textContent="기록을 저장하고 있어요.";
   try{
-    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=christmas-edition");
+    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=gift-train");
     const saved=await saveScore(entry.game,entry.score,entry.id);
     if(run!==entry||!dialog.open)return;
     el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);

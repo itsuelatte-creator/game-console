@@ -1166,6 +1166,7 @@
       <a class="game-card" href="./santa-gift-delivery/"><div class="thumb reference-game-icon" aria-hidden="true"><span class="game-reference-art seasonal-square santa-gift-delivery-art"></span></div><div class="label"><span class="name">산타의 선물배송</span></div></a>
       <a class="game-card" href="./santa-tower/"><div class="thumb reference-game-icon" aria-hidden="true"><span class="game-reference-art seasonal-square santa-tower-art"></span></div><div class="label"><span class="name">산타의 100층 도전</span></div></a>
       <a class="game-card" href="./santa-snowball-storm/"><div class="thumb reference-game-icon" aria-hidden="true"><span class="game-reference-art seasonal-square santa-snowball-storm-art"></span></div><div class="label"><span class="name">산타의 눈덩이 대소동</span></div></a>
+      <a class="game-card" href="./santa-gift-train/"><div class="thumb mini-game-thumb" aria-hidden="true">🚂</div><div class="label"><span class="name">루돌프 선물 열차</span></div></a>
       <a class="game-card" href="./freeze-santa/"><div class="thumb reference-game-icon" aria-hidden="true"><span class="game-reference-art seasonal-square freeze-santa-art"></span></div><div class="label"><span class="name">산타를 멈춰라!</span></div></a>
       <a class="game-card" href="./galaga/" style="--sprite-x:-70px;--sprite-y:-479px">
         <div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/galaga.png" alt="" loading="lazy" decoding="async"></div>
@@ -1765,7 +1766,7 @@
     async function refreshLeaders(){
       const version=++leaderVersion;
       try{
-        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=santa-stage");
+        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=gift-train");
         const cards=gameCards.filter(card=>!["lotto","saju","daily-tarot"].includes(card.id)&&canShowGame(card.id))
           .sort((a,b)=>titleOrder.compare(a.title,b.title));
         const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));
@@ -1795,7 +1796,7 @@
       }catch(error){console.warn("게임별 1위 목록을 불러오지 못했습니다.",error);}
     }
     const categories = {
-      arcade: new Set(["penalty-kick","christmas-santa","arcade-basketball","galaga","whackamole","snake","pinball","zodiac-run","brick-breaker","timing-stack","sweet-target","reaction-test","rps-streak","seven-seconds","driving","archery"]),
+      arcade: new Set(["santa-gift-train","penalty-kick","christmas-santa","arcade-basketball","galaga","whackamole","snake","pinball","zodiac-run","brick-breaker","timing-stack","sweet-target","reaction-test","rps-streak","seven-seconds","driving","archery"]),
       draw: new Set(["lotto","saju","daily-tarot"])
     };
 
@@ -2966,7 +2967,7 @@
 
     async function loadProfileMedals(player) {
       const [{ supportsGameRanking, getGameMedalRows }, published] = await Promise.all([
-        import("./js/arcade-ranking-panel.js?v=profile-medal-lists"),
+        import("./js/arcade-ranking-panel.js?v=gift-train"),
         publishedGames ?? import("./js/game-visibility-store.js?v=new-registration-order").then(module => module.getGameVisibility())
       ]);
       const ranked = gameCards.filter(card => isGameVisible(card.id, published) && supportsGameRanking(card.id));

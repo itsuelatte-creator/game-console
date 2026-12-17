@@ -7,8 +7,8 @@ import { deliveryGravity, deliverySpeed, deliveryTargets, poseInterval, poseScor
 import { isGameVisible } from "../js/game-visibility-policy.mjs";
 import { christmasEditionKey, gameVisibilityFields } from "../js/public-game-visibility.js";
 
-test("the four new games and the seasonal category start unpublished", () => {
-  assert.equal(christmasGameIds.length, 4);
+test("the seasonal games and the seasonal category start unpublished", () => {
+  assert.equal(christmasGameIds.length, 5);
   for (const id of christmasGameIds) {
     assert.equal(isGameVisible(id, new Map()), false);
     assert.equal(isGameVisible(id, new Map(), true), true);
@@ -80,8 +80,8 @@ test("pose records prioritize cleared stages, correct matches, then elapsed time
 });
 
 
-test("all four Christmas games start and render the first frame", async () => {
-  const { giftDelivery, santaTower, snowballStorm, freezeSanta } = await import("../mini/christmas-edition.mjs");
+test("all five Christmas games start and render the first frame", async () => {
+  const { giftDelivery, santaTower, snowballStorm, freezeSanta, santaGiftTrain } = await import("../mini/christmas-edition.mjs");
   class Element {
     children = [];
     dataset = {};
@@ -101,7 +101,7 @@ test("all four Christmas games start and render the first frame", async () => {
   const previousWindow = globalThis.window;
   globalThis.window = new EventTarget();
   try {
-    for (const game of [giftDelivery,santaTower,snowballStorm,freezeSanta]) {
+    for (const game of [giftDelivery,santaTower,snowballStorm,freezeSanta,santaGiftTrain]) {
       const board = new Element();
       let frame, hud;
       const ui = {
@@ -109,7 +109,7 @@ test("all four Christmas games start and render the first frame", async () => {
         node(tag,text,className) { return Object.assign(new Element(),{tag,textContent:text,className}); },
         loop(callback) { frame = callback; },
         hud(...values) { hud = values; },
-        control() {}, message() {}, pulse() {}
+        control() { return {style:{setProperty() {}}}; }, message() {}, pulse() {}
       };
       game(ui);
       frame(performance.now()+16);
@@ -119,7 +119,7 @@ test("all four Christmas games start and render the first frame", async () => {
         board.children[0].events.get("pointerdown")({isPrimary:true,button:0});
         frame(performance.now()+32);
       }
-      if (game === snowballStorm) assert.equal(board.children[1].type,"range");
+      if (game === snowballStorm) assert.equal(board.children[1].className,"storm-drag-zone");
       if (game === freezeSanta) assert.match(board.children[2].children[0]["aria-label"],/^루돌프/);
     }
   } finally { globalThis.window = previousWindow; }
