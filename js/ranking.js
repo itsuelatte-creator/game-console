@@ -18,7 +18,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 export const GAME_IDS = [
-  "santa-gift-delivery", "santa-tower", "santa-snowball-storm", "freeze-santa",
+  "santa-gift-delivery", "santa-tower", "santa-snowball-storm", "freeze-santa", "santa-gift-train",
   "galaga",
   "whackamole",
   "snake", "snake-points",

@@ -220,10 +220,37 @@ function platformPosition(platform, time) {
 export function santaTower(ui) {
   const [canvas, ctx] = winterCanvas(ui, "산타의 100층 점프 발판");
   const platforms = towerPlatforms();
-  let x = W / 2, y = 0, speed = 0, camera = -H + 50, highest = 1, checkpoint = 1, standing = 1;
-  let finishTime;
+  let x = W / 2, y = 0, speed = 0, camera = -H + 50, highest = 1, standing = 1;
+  const startedAt = performance.now();
+  let finishTime, stageStarted = 0, boostUntil = 0, ride;
+  const collected = new Set();
+  const items = new Map([[4,"boots"],[7,"rocket"],[24,"boots"],[37,"rocket"],[54,"boots"],[67,"rocket"],[84,"boots"]]);
+  const stageOf = floor => Math.min(10, Math.floor(floor / 10) + 1);
+  function reachedFloor(floor,time) {
+    const oldStage = stageOf(highest);
+    highest = Math.max(highest,floor);
+    if (stageOf(highest) !== oldStage) stageStarted = time;
+    const item = items.get(floor);
+    if (!item || collected.has(floor)) return;
+    collected.add(floor);
+    ui.pulse(740);
+    if (item === "boots") {
+      boostUntil = time + 10;
+      ui.message("👢 10초 동안 더 높이 점프합니다!");
+    } else {
+      ride = {from:y, floor:Math.min(100,floor+12), until:time+1};
+      ui.message("🚀 로켓으로 12층 상승!");
+    }
+  }
+  function fail(reason) {
+    ui.end(highest * 1000000, stageOf(highest) + "단계 · " + highest + "층 · " + reason);
+  }
   function jump() {
-    if (standing) { standing = 0; speed = -towerJumpSpeed; ui.pulse(460); }
+    if (standing && !ride && finishTime === undefined) {
+      standing = 0;
+      speed = -towerJumpSpeed * ((performance.now()-startedAt)/1000 < boostUntil ? 1.23 : 1);
+      ui.pulse(460);
+    }
   }
   canvas.addEventListener("pointerdown", event => {
     if (event.isPrimary && event.button === 0) jump();
@@ -235,7 +262,7 @@ export function santaTower(ui) {
     event.preventDefault();
     if (!event.repeat) jump();
   }, {signal:ui.signal});
-  ui.message("화면을 터치해 점프하세요. 10층마다 체크포인트가 열려요.");
+  ui.message("화면을 터치해 점프하세요. 10층마다 제한시간이 새로 시작돼요.");
   gameLoop(ui, (dt, time) => {
     if (finishTime !== undefined) {
       winterSky(ctx,time,3,false);
@@ -249,13 +276,27 @@ export function santaTower(ui) {
       if (age >= .65) ui.end(Math.max(1,towerScoreBase-Math.floor(finishTime*100)), "100층 도착 · " + winterTime(finishTime));
       return;
     }
-    if (standing) {
+    const stage = stageOf(highest);
+    const remaining = Math.max(0,45-(stage-1)*2-(time-stageStarted));
+    if (!remaining) { fail("시간 초과"); return; }
+    if (ride) {
+      const position = platformPosition(platforms[ride.floor-1],time);
+      y = ride.from + (position.y-ride.from) * clamp(1-(ride.until-time),0,1);
+      x += (position.x-x)*Math.min(1,dt*9);
+      if (time >= ride.until) {
+        standing = ride.floor;
+        x = position.x;
+        speed = 0;
+        ride = undefined;
+        reachedFloor(standing,time);
+      }
+    } else if (standing) {
       const platform = platforms[standing - 1], pos = platformPosition(platform, time);
       x = clamp(x + pos.x - platformPosition(platform, time - dt).x, 13, W - 13);
       if (Math.abs(x - pos.x) <= platform.width / 2 + 8) y = pos.y;
       else standing = 0;
     }
-    if (!standing) {
+    if (!standing && !ride) {
       const before = y;
       speed += towerGravity * dt;
       y += speed * dt;
@@ -266,12 +307,7 @@ export function santaTower(ui) {
           y = pos.y;
           speed = 0;
           standing = platform.floor;
-          highest = Math.max(highest, standing);
-          const reachedCheckpoint = Math.floor(standing / 10) * 10;
-          if (reachedCheckpoint > checkpoint) {
-            checkpoint = reachedCheckpoint;
-            ui.message(checkpoint + "층 체크포인트 도착!");
-          }
+          reachedFloor(standing,time);
           break;
         }
       }
@@ -279,14 +315,10 @@ export function santaTower(ui) {
     if (highest === 100) {
       finishTime = time;
       ui.message("🎆 루돌프와 썰매가 기다리는 100층에 도착했어요!");
-      ui.hud(["경과 시간", winterTime(time)], ["현재 층", "100 / 100층"], ["체크포인트", "100층"]);
+      ui.hud(["경과 시간", winterTime(time)], ["현재 층", "100 / 100층"], ["단계","10 / 10"]);
       return;
     }
-    if (y - camera > H + 25) {
-      const safe = platformPosition(platforms[checkpoint - 1], time);
-      x = safe.x; y = safe.y; speed = 0; standing = checkpoint; camera = y - H + 50;
-      ui.message(checkpoint + "층 체크포인트로 돌아왔어요. 시간은 계속 흘러요.");
-    }
+    if (y > 43) { fail("바닥으로 추락"); return; }
     camera += (Math.min(-H + 50, y - H * .48) - camera) * Math.min(1, dt * 7);
     stormScenery(ctx,time,false,false);
     if (highest <= 60) icon(ctx, highest <= 30 ? "🏘️" : "🎄", W / 2, H - 84, 108);
@@ -300,12 +332,13 @@ export function santaTower(ui) {
       drawBox(ctx,W-46,py-8,41,19,"#14253de8",6);
       ctx.fillStyle = platform.checkpoint ? "#ffe0a0" : "#ebf7ff";
       icon(ctx,platform.floor+"층",W-25,py+1,12);
-      if (platform.checkpoint && platform.floor > 1 && platform.floor < 100) icon(ctx,"🚩",pos.x,py-14,19);
+      if (items.has(platform.floor) && !collected.has(platform.floor)) icon(ctx,items.get(platform.floor)==="boots" ? "👢" : "🚀",pos.x,py-18,24);
       if (platform.floor === 100) icon(ctx, "🦌🛷", pos.x, py - 25, 28);
     }
+    if (ride) icon(ctx,"🚀",x,y-camera-12,46);
     paintPose(ctx,poses[standing ? 0 : 2],x,y-camera-25,.63,false);
     const currentFloor = standing || platforms.findLast(platform => y <= platform.y)?.floor || 1;
-    ui.hud(["경과 시간", winterTime(time)], ["현재 층", currentFloor + " / 100층"], ["체크포인트", checkpoint + "층"]);
+    ui.hud(["경과 시간", winterTime(time)], ["현재 층", currentFloor + " / 100층"], ["단계",stage+" / 10"], ["남은 시간",Math.ceil(remaining)+"초"]);
   });
 }
 
@@ -354,33 +387,44 @@ export function snowballStorm(ui) {
   const playerY = H - 50, held = new Set();
   let x = W / 2, target = x, safe = 2, next = 1.25, objects = [], powder = [], pointer = null;
   const effects = {shield:0, boots:0};
-  for (const type of ["pointerdown","pointermove"]) {
-    canvas.addEventListener(type, event => {
-      if (type === "pointerdown") {
-        if (!event.isPrimary || event.button !== 0) return;
-        pointer = event.pointerId;
-        canvas.setPointerCapture(pointer);
-      }
-      if (pointer === event.pointerId) target = clamp(point(canvas,event).x, 16, W - 16);
-    }, {signal:ui.signal});
+  const dragZone = ui.node("div","↔ 좌우로 드래그","storm-drag-zone");
+  dragZone.tabIndex = 0;
+  dragZone.setAttribute("aria-label","좌우로 드래그하거나 방향키로 산타를 이동하세요");
+  ui.board.append(dragZone);
+  const banner = ui.node("div","","storm-stage-banner");
+  banner.setAttribute("aria-live","polite");
+  ui.board.append(banner);
+  let lastStage = 1, anchor = 0, initialTarget = x;
+  for (const surface of [canvas,dragZone]) {
+    surface.addEventListener("pointerdown",event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      pointer = event.pointerId;
+      anchor = event.clientX;
+      initialTarget = x;
+      surface.setPointerCapture(pointer);
+    },{signal:ui.signal});
+    surface.addEventListener("pointermove",event => {
+      if (pointer !== event.pointerId) return;
+      const delta = (event.clientX-anchor)*W/Math.max(1,surface.getBoundingClientRect().width);
+      target = clamp(initialTarget+delta*1.25,20,W-20);
+    },{signal:ui.signal});
+    for (const type of ["pointerup","pointercancel","lostpointercapture"]) {
+      surface.addEventListener(type,event => { if (pointer === event.pointerId) pointer = null; },{signal:ui.signal});
+    }
   }
-  for (const type of ["pointerup","pointercancel"]) canvas.addEventListener(type, () => { pointer = null; }, {signal:ui.signal});
   window.addEventListener("keydown", event => {
-    if (event.target === rail || !["ArrowLeft","ArrowRight"].includes(event.code)) return;
+    if (!["ArrowLeft","ArrowRight"].includes(event.code)) return;
     held.add(event.code); event.preventDefault();
   }, {signal:ui.signal});
   window.addEventListener("keyup", event => held.delete(event.code), {signal:ui.signal});
   window.addEventListener("blur", () => held.clear(), {signal:ui.signal});
-  const rail = ui.node("input", "", "storm-rail");
-  rail.type = "range";
-  rail.min = "16";
-  rail.max = String(W - 16);
-  rail.value = String(x);
-  rail.setAttribute("aria-label", "산타 좌우 이동");
-  rail.addEventListener("input", () => { target = Number(rail.value); }, {signal:ui.signal});
-  ui.board.append(rail);
   gameLoop(ui, (dt, time) => {
     const stage = Math.floor(time / 10) + 1;
+    if (stage !== lastStage) {
+      lastStage = stage;
+      banner.textContent = stage + "단계!";
+      banner.animate?.([{opacity:0,transform:"translate(-50%,-50%) scale(.75)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)",offset:.25},{opacity:1,offset:.7},{opacity:0}],1200);
+    }
     if (time >= next) {
       safe = snowSafeLane(safe);
       const interval = snowWaveInterval(stage);
@@ -393,19 +437,18 @@ export function snowballStorm(ui) {
         const radius = random(11, Math.min(28, 16 + stage * 2));
         objects.push({x:laneX(lane), speed, arrival, radius, kind:"snow"});
       }
-      if (Math.random() < .24) objects.push({x:laneX(safe), speed, arrival, radius:12, kind:pick(["shield","boots"])});
+      if (Math.random() < .24) objects.push({x:laneX(safe), speed, arrival, radius:17, kind:pick(["shield","boots"])});
     }
     const direction = Number(held.has("ArrowRight")) - Number(held.has("ArrowLeft"));
     const speed = effects.boots > time ? 345 : 230;
     if (direction) { x = clamp(x + direction * speed * dt, 16, W - 16); target = x; }
     else x += clamp(target - x, -speed * dt, speed * dt);
-    rail.value = String(Math.round(target));
     stormScenery(ctx,time);
     let hit = false;
     objects = objects.filter(item => {
       const y = playerY + (time - item.arrival) * item.speed;
       if (item.kind === "snow" && item.radius > 21 && y > 90) dot(ctx, item.x, H - 20, item.radius * .7, "#24264980");
-      if (Math.hypot(x - item.x, playerY - y) <= item.radius + 11) {
+      if (Math.hypot(x - item.x, playerY - y) <= item.radius + 15) {
         if (item.kind === "snow") {
           if (effects.shield <= time) hit = true;
           else powder.push({x:item.x,y,until:time+.24});
@@ -421,7 +464,7 @@ export function snowballStorm(ui) {
       }
       if (item.kind === "snow") {
         stormBall(ctx,item.x,y,item.radius);
-      } else icon(ctx, item.kind === "shield" ? "☂️" : "👢", item.x, y, 26);
+      } else icon(ctx, item.kind === "shield" ? "☂️" : "👢", item.x, y, 37);
       return true;
     });
     powder = powder.filter(p => {
@@ -430,8 +473,8 @@ export function snowballStorm(ui) {
       return true;
     });
     if (effects.boots > time) icon(ctx, "🔥", x, playerY + 16, 21);
-    paintPose(ctx, poses[0], x, playerY, .45, false);
-    if (effects.shield > time) icon(ctx, "☂️", x, playerY - 23, 32);
+    paintPose(ctx, poses[0], x, playerY, .65, false);
+    if (effects.shield > time) icon(ctx, "☂️", x, playerY - 33, 41);
     ui.hud(["생존 시간", winterTime(time)], ["단계", stage],
       ["☂️ 보호막", Math.ceil(Math.max(0,effects.shield - time)) + "초"],
       ["👢 부츠", Math.ceil(Math.max(0,effects.boots - time)) + "초"]);
@@ -589,3 +632,112 @@ export function freezeSanta(ui) {
   });
 }
 
+
+const trainColors = [
+  {name:"빨강",fill:"#ff4f72",symbol:"●"},
+  {name:"파랑",fill:"#48b4ff",symbol:"◆"},
+  {name:"초록",fill:"#3ad989",symbol:"▲"},
+  {name:"노랑",fill:"#ffca50",symbol:"★"}
+];
+
+export function santaGiftTrain(ui) {
+  const [canvas,ctx] = winterCanvas(ui,"루돌프 열차와 선물을 기다리는 아이");
+  const origin = {x:W/2,y:430};
+  let color = 0, stage = 1, score = 0, delivered = 0, chances = 3, distance = 0;
+  let child, drag, gift, nextChild = 0;
+  const select = ui.control("",cycleColor);
+  function cycleColor() {
+    color = (color+1)%trainColors.length;
+    updateColor();
+  }
+  function updateColor() {
+    const next = trainColors[color];
+    select.textContent = next.symbol + " " + next.name + " 선물 · 색 바꾸기";
+    select.style.setProperty("--train-gift-color",next.fill);
+  }
+  updateColor();
+  function drawGift(x,y,index,size) {
+    const giftColor = trainColors[index];
+    drawBox(ctx,x-size/2,y-size/2,size,size,giftColor.fill,5);
+    drawBox(ctx,x-size/2,y-3,size,6,"#fff4d2",2);
+    dot(ctx,x,y,8,"#17253e");
+    ctx.fillStyle="#fff";
+    icon(ctx,giftColor.symbol,x,y,12);
+  }
+  canvas.addEventListener("pointerdown",event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    const start = point(canvas,event);
+    if (Math.hypot(start.x-origin.x,start.y-origin.y)>54) return;
+    drag = {id:event.pointerId,...start};
+    canvas.setPointerCapture(event.pointerId);
+  },{signal:ui.signal});
+  canvas.addEventListener("pointerup",event => {
+    if (drag?.id !== event.pointerId) return;
+    const end = point(canvas,event), dx=end.x-drag.x, dy=end.y-drag.y;
+    const length = Math.hypot(dx,dy);
+    drag = undefined;
+    if (length<14) { cycleColor(); return; }
+    if (!child || gift) return;
+    gift = {...origin,vx:dx/length*630,vy:dy/length*630,color};
+  },{signal:ui.signal});
+  canvas.addEventListener("lostpointercapture",() => { drag = undefined; },{signal:ui.signal});
+  ui.message("선물 상자의 색을 바꾸고, 열차 위 상자를 아이 쪽으로 끌어 놓으세요.");
+  function resolve(delivery,time) {
+    if (delivery) {
+      score += 100*stage;
+      delivered++;
+      if (delivered%5 === 0) {
+        stage++;
+        ui.message(stage + "단계! 루돌프 열차가 더 빨라져요.");
+      } else ui.message("배송 성공! +" + (100*stage) + "점");
+      ui.pulse(760);
+    } else {
+      chances--;
+      ui.message("배송 실패 · 남은 기회 " + chances + "회");
+    }
+    child = gift = drag = undefined;
+    nextChild = time+.45;
+  }
+  gameLoop(ui,(dt,time) => {
+    if (!chances) { ui.end(score,stage+"단계 · 선물 "+delivered+"개 배송"); return; }
+    const speed = Math.min(220,66+(stage-1)*19);
+    distance += speed*dt;
+    if (!child && time >= nextChild) {
+      child = {x:Math.random()<.5 ? 76 : W-76,y:116,color:Math.floor(Math.random()*trainColors.length)};
+    }
+    stormScenery(ctx,time,false,false);
+    ctx.fillStyle="#142640";
+    ctx.fillRect(0,95,W,H-95);
+    for (let i=-1;i<14;i++) {
+      const y = 100+i*33+distance%33;
+      const curve = Math.sin((distance-y)*.018)*24;
+      drawBox(ctx,W/2-42+curve,y,84,8,"#8198a8",2);
+      for (const side of [-1,1]) drawBox(ctx,W/2+curve+side*31,y,5,36,"#e5e9f4",2);
+    }
+    for (let i=0;i<7;i++) {
+      const y = 110+(i*74+distance)%410;
+      icon(ctx,i%2 ? "🍭" : "🎁",i%2 ? 28 : W-28,y,25);
+    }
+    drawBox(ctx,W/2-42,origin.y-24,84,79,"#a61e47",20);
+    icon(ctx,"🦌",W/2,origin.y-57,45);
+    icon(ctx,"🎅",W/2,origin.y+31,33);
+    drawGift(origin.x,origin.y,color,32);
+    if (child) {
+      child.y += speed*dt;
+      const outfit = trainColors[child.color];
+      drawBox(ctx,child.x-17,child.y-8,34,31,outfit.fill,8);
+      dot(ctx,child.x,child.y-18,11,"#ffd7b4");
+      ctx.fillStyle="#101b36";
+      icon(ctx,outfit.symbol,child.x,child.y+7,19);
+      if (gift) {
+        gift.x += gift.vx*dt;
+        gift.y += gift.vy*dt;
+        drawGift(gift.x,gift.y,gift.color,25);
+        if (Math.hypot(gift.x-child.x,gift.y-child.y)<29) resolve(gift.color===child.color,time);
+        else if (gift.x<0 || gift.x>W || gift.y<0 || gift.y>H) resolve(false,time);
+      }
+      if (child && child.y>455) resolve(false,time);
+    }
+    ui.hud(["점수",score],["단계",stage],["남은 기회",chances]);
+  });
+}
