@@ -4,7 +4,8 @@ import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=illustrated-se
 import { archery, colorBubbles } from "./aim-games.js?v=separate-aim";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js";
-import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=gift-train";
+import { quickGames } from "./quick-game-catalog.mjs";
+import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=quick-games";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
@@ -35,7 +36,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=gift-train");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=quick-games");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
@@ -51,9 +52,10 @@ function loadIntroServices() {
     void showRanking(boardHeading,rankingId);
   }
 }
-let gameAvailable = !christmasGameIds.includes(gameId);
+const quickGame = Object.hasOwn(quickGames,gameId);
+let gameAvailable = !quickGame && !christmasGameIds.includes(gameId);
 let checkingAccess = false;
-async function checkChristmasAccess() {
+async function checkGameAccess() {
   if (checkingAccess) return;
   checkingAccess = true;
   const launch = el("start");
@@ -91,13 +93,13 @@ async function checkChristmasAccess() {
   }
 }
 if (gameAvailable) loadIntroServices();
-else void checkChristmasAccess();
+else void checkGameAccess();
 import { optics } from "./optics.js";
 
 const executors={"santa-gift-delivery":giftDelivery,"santa-tower":santaTower,"santa-snowball-storm":snowballStorm,"freeze-santa":freezeSanta,"santa-gift-train":santaGiftTrain,"penalty-kick":penaltyKick,"christmas-santa":santaDrop,"arcade-basketball":arcadeBasketball,archery,"color-bubbles":colorBubbles,"seven-seconds":sevenSeconds,"driving":driving,"find-gorilla":findGorilla,"light-reflection":optics,"sweet-target":targetGame,"number-merge":merge,"tile-pairs":pairs,"lights-maze":mazeGame,"reaction-test":reaction,"rps-streak":rps};
 async function start(){
   if(!gameAvailable){
-    await checkChristmasAccess();
+    await checkGameAccess();
     if(!gameAvailable)return;
   }
   session?.abort();
@@ -115,7 +117,16 @@ async function start(){
   }
   if(gameId==="daily-tarot")void import("./tarot.js?v=friend-share").then(({tarot})=>{if(!controller.signal.aborted)return tarot(ui);}).catch(()=>ui.message("카드를 불러오지 못했어요."));
   else {
-    try { executors[gameId](ui); }
+    try {
+      if (quickGame) {
+        ui.difficulty = Number(el("quick-difficulty")?.value ?? 0);
+        const {quickExecutors} = await import("./quick-games.mjs?v=launch");
+        if (!controller.signal.aborted) {
+          board.classList.add("quick-board");
+          quickExecutors[gameId](ui);
+        }
+      } else executors[gameId](ui);
+    }
     catch(error) {
       console.error(gameId+" 실행 오류",error);
       controller.abort();play.hidden=true;intro.hidden=false;el("play-home").hidden=true;
@@ -177,18 +188,24 @@ function createUI(controller){
       gain.gain.setValueAtTime(.065,now);gain.gain.exponentialRampToValueAtTime(.001,now+.14);
       oscillator.connect(gain).connect(audio.destination);oscillator.start(now);oscillator.stop(now+.14);
     },
-    end(score,text,id){
+    end(score,text,id,preview){
       if(signal.aborted)return;
-      controller.abort();showResult(score,text,id,this.adminPractice);
+      controller.abort();showResult(score,text,id,this.adminPractice,preview);
     },
     share:shareText,image:saveImage
   };
 }
 
-function showResult(score,text,id=crypto.randomUUID(),adminPractice=false){
+function showResult(score,text,id=crypto.randomUUID(),adminPractice=false,preview){
   mountChallengeShare(el("result-actions"),gameId,{record:()=>run?.score>0?miniScoreText(rankingId,run.score):""});
   run={ score,text,id,game:rankingId };
   el("result-text").textContent=text;
+  const figure=el("quick-result-preview");
+  if (figure) {
+    figure.hidden=!preview;
+    if (preview) figure.src=preview;
+    else figure.removeAttribute("src");
+  }
   const scoreParts=miniScoreText(rankingId,score).split(" · ");
   el("finish-score").textContent=gameId==="seven-seconds"?(text.match(/^최고 기록 ([0-9.]+초)/)?.[1]??"—"):rankingId===mazeSeasonRanking ? (scoreParts[1] ?? "—") : scoreParts[0];
   const stage=text.match(/(?:라운드|단계)\s*(\d+)|([\d,]+)단계/);
@@ -208,7 +225,7 @@ function showResult(score,text,id=crypto.randomUUID(),adminPractice=false){
 async function persist(entry){
 el("result-status").textContent="기록을 저장하고 있어요.";
   try{
-    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=gift-train");
+    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=quick-games");
     const saved=await saveScore(entry.game,entry.score,entry.id);
     if(run!==entry||!dialog.open)return;
     el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);
@@ -226,7 +243,7 @@ el("result-status").textContent="기록을 저장하고 있어요.";
 }
 async function showPersonal(entry) {
   try {
-    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=admin-practice");
+    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=quick-games");
     const [best,rank] = await Promise.all([getMyBest(entry.game),getMyRank(entry.game)]);
     if(run===entry && dialog.open && rank!==null)
       el("finish-personal").textContent="내 최고 기록 "+miniScoreText(entry.game,best)+" · 내 순위 "+rank+"위";

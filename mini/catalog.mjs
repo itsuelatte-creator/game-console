@@ -1,9 +1,11 @@
+import { quickGames } from "./quick-game-catalog.mjs";
 import { rankSeconds, stageTimeText } from "../js/ranking-time.mjs";
 import { santaScoreStride } from "./season-arcade.js?v=santa-stage";
 import { penaltyStride } from "./penalty-kick.js";
 import { poseTimeBase, poseMatchBase, towerScoreBase, winterTime } from "./christmas-edition.mjs";
 export const christmasGameIds = ["santa-gift-delivery","santa-tower","santa-snowball-storm","freeze-santa","santa-gift-train"];
 export const catalog = {
+  ...quickGames,
   "santa-gift-train": {"name":"루돌프 선물 열차","icon":"🚂","group":"arcade","description":"선물 상자를 눌러 색을 바꾸고, 같은 색의 옷을 입은 아이에게 선물을 드래그해 던지세요. 배송할수록 열차가 빨라져요."},
   "santa-gift-delivery": {"name":"산타의 선물배송","icon":"🎁","group":"arcade","description":"60초 동안 선물을 드래그해 던지세요. 선물이 내려올 때 입구에 닿으면 배송 성공입니다."},
   "santa-tower": {"name":"산타의 100층 도전","icon":"🛷","group":"arcade","description":"화면을 터치해 움직이는 발판을 타고 100층에 도착하세요. 10층마다 다음 단계가 열립니다. 제한시간이 끝나거나 맨 아래 바닥까지 떨어지면 종료됩니다."},
@@ -36,6 +38,13 @@ export function miniScoreText(game, score) {
   const base = scoreMultipliers[game];
   const main = base ? Math.floor(score / base) : score, detail = base ? score % base : 0;
   switch(game) {
+    case "up-down": return score ? (11-score)+"회 만에 성공" : "실패";
+    case "number-order": {
+      if (!score) return "미완주";
+      const difficulty = Math.ceil(score/1000000);
+      return (difficulty+2)**2+"개 · "+((difficulty*1000000-score)/1000).toFixed(2)+"초";
+    }
+    case "traffic-start": return score ? (1000000-score)+"ms" : "부정출발";
     case "santa-gift-delivery": return score+"집 배송";
     case "santa-tower": return score <= 100000000 ? Math.floor(score/1000000)+"층" : "100층 · "+winterTime((towerScoreBase-score)/100);
     case "santa-snowball-storm": return winterTime(score/100);

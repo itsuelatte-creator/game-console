@@ -1,3 +1,4 @@
+import { quickGameIds } from "../mini/quick-game-catalog.mjs";
 import { hasAdminSession } from "./admin-auth.js";
 import { cleanupNames, legacyGameIdFor, maySubmitScore, ownsRankingRecord, visibleRankingEntries } from "./ranking-policy.mjs?v=account-owned-records";
 import { db } from "./firebase-config.js";
@@ -18,6 +19,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 export const GAME_IDS = [
+  ...quickGameIds,
   "santa-gift-delivery", "santa-tower", "santa-snowball-storm", "freeze-santa", "santa-gift-train",
   "galaga",
   "whackamole",
