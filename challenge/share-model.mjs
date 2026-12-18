@@ -3,7 +3,7 @@ export const shareGames = {
   ...Object.fromEntries(Object.entries(quickGames).map(([id,game]) => [id,game.name])),
   "santa-gift-delivery":"산타의 선물배송", "santa-tower":"산타의 100층 도전",
   "santa-snowball-storm":"산타의 눈덩이 대소동", "freeze-santa":"산타를 멈춰라!", "santa-gift-train":"루돌프 선물 열차",
-  "christmas-santa":"크리스마스 산타",
+  "christmas-santa":"굴뚝들어가는 산타",
   "arcade-basketball":"농구",
   "penalty-kick":"축구",
   "archery":"양궁",

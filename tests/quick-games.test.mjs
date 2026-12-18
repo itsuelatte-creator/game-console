@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { quickGameIds, quickGames } from "../mini/quick-game-catalog.mjs";
+import { santaSearchStage } from "../mini/find-santa.mjs";
 import { quickExecutors } from "../mini/quick-games.mjs";
 import { miniScoreText } from "../mini/catalog.mjs";
 import { shareGames } from "../challenge/share-model.mjs";
@@ -26,6 +27,8 @@ function makeUI(difficulty=0) {
     replaceChildren(...items){this.children=items;}
     setAttribute(name,value){this[name]=value;}
     getContext(){return ctx;}
+    getBoundingClientRect(){return {left:0,top:0,width:420,height:500};}
+    setPointerCapture(){}
     toDataURL(){return "data:image/png;base64,AA==";}
     addEventListener(name,fn){listeners.set(this.tag+":"+name,fn);}
   }
@@ -42,8 +45,8 @@ function makeUI(difficulty=0) {
   return {ui,listeners,ticks,timers,results,controls};
 }
 
-test("all 31 titles have a route, runner, ranking and challenge registration",()=>{
-  assert.equal(quickGameIds.length,31);
+test("all 25 titles have a route, runner, ranking and challenge registration",()=>{
+  assert.equal(quickGameIds.length,25);
   assert.deepEqual(Object.keys(quickExecutors).sort(),[...quickGameIds].sort());
   const home=readFileSync(new URL("../index.html",import.meta.url),"utf8");
   const rankings=readFileSync(new URL("../rankings/index.html",import.meta.url),"utf8");
@@ -101,3 +104,39 @@ test("zero-prefixed answers can clear all six digit-memory stages",()=>{
   }finally{Math.random=original;}
 });
 
+
+test("Santa search keeps one target and increases crowd size and speed", () => {
+  const early = santaSearchStage(1, () => 0);
+  const late = santaSearchStage(10, () => 0);
+  assert.equal(early.crowd.filter(santa => santa.target).length, 1);
+  assert.equal(late.crowd.filter(santa => santa.target).length, 1);
+  assert.ok(late.crowd.length > early.crowd.length);
+  assert.ok(late.crowd[0].speed > early.crowd[0].speed);
+  assert.ok(late.seconds < early.seconds);
+  assert.equal(new Set([1,3,5,7,9].map(n => santaSearchStage(n).theme[0])).size, 5);
+});
+
+test("Santa search distinguishes a drag from a target tap and saves clears on timeout", () => {
+  const original = Math.random;
+  Math.random = () => 0;
+  try {
+    const {ui, listeners, ticks, results, controls} = makeUI();
+    quickExecutors["find-santa"](ui);
+    const event = (x,y) => ({pointerId:1, pointerType:"touch", clientX:x, clientY:y});
+    const dispatch = (name,x,y) => listeners.get("canvas:" + name)(event(x,y));
+    const target = santaSearchStage(1, () => 0).crowd.find(santa => santa.target);
+    const time = performance.now();
+    ticks[0](time);
+    assert.equal(controls[2].disabled, true);
+    dispatch("pointerdown", target.x, target.y);
+    dispatch("pointermove", target.x+30, target.y);
+    dispatch("pointerup", target.x, target.y);
+    assert.equal(controls[2].disabled, true);
+    dispatch("pointerdown", target.x, target.y);
+    dispatch("pointerup", target.x, target.y);
+    ticks[0](performance.now() + 32000);
+    assert.equal(results[0].score, 1);
+  } finally {
+    Math.random = original;
+  }
+});

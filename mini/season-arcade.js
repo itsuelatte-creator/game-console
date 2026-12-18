@@ -9,7 +9,7 @@ export const santaScoreStride=10000;
 export const santaScore=(stage,deliveries)=>stage*santaScoreStride+Math.min(deliveries,santaScoreStride-1);
 export const santaTuning=stage=>({
   seconds:Math.max(20,34-(stage-1)*2),
-  roofSpeed:Math.min(138,44+stage*8),
+  roofSpeed:52+108*(1-Math.exp(-(stage-1)/6)),
   mouth:Math.max(27,61-stage*3),
   sledSpeed:Math.min(162,85+stage*5)
 });
@@ -90,9 +90,6 @@ export function santaDrop(ui) {
       ctx.beginPath();ctx.ellipse(roof,247,(mouth-16)/2,4,0,0,Math.PI*2);ctx.stroke();
       ctx.restore();
     }else santaCottage(ctx,roof,mouth);
-    ctx.lineWidth=1.5;
-    ctx.setLineDash([5,5]);neonLine(ctx,fall?.x??sled,114,fall?.x??sled,247,"#fff0ad");
-    ctx.setLineDash([]);
     const bob=Math.sin(now/165)*1.8;
     if(!drawArt(ctx,sleigh,sled-45,51+bob,140,70))santaSleigh(ctx,sled,now);
     const sx=fall?.x??sled,sy=fall?.y??(93+bob);

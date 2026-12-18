@@ -255,7 +255,7 @@ export function santaTower(ui) {
   canvas.addEventListener("pointerdown", event => {
     if (event.isPrimary && event.button === 0) jump();
   }, {signal:ui.signal});
-  ui.control("점프",jump);
+  ui.control("점프 🥾",jump);
   window.addEventListener("keydown", event => {
     if (event.target.closest?.("button") && event.code === "Space") return;
     if (!["ArrowUp","Space"].includes(event.code)) return;
@@ -321,18 +321,20 @@ export function santaTower(ui) {
     if (y > 43) { fail("바닥으로 추락"); return; }
     camera += (Math.min(-H + 50, y - H * .48) - camera) * Math.min(1, dt * 7);
     stormScenery(ctx,time,false,false);
-    if (highest <= 60) icon(ctx, highest <= 30 ? "🏘️" : "🎄", W / 2, H - 84, 108);
+
     for (const platform of platforms) {
       const pos = platformPosition(platform, time), py = pos.y - camera;
       if (py < -25 || py > H + 20) continue;
-      const left = pos.x - platform.width / 2;
-      drawBox(ctx,left,py,platform.width,14,"#557f9d",6);
-      drawBox(ctx,left,py,platform.width,5,"#eaf8ff",3);
-      for (const offset of [.18,.43,.74]) drawBox(ctx,left+platform.width*offset,py+3,9,6,"#b3daef",3);
-      drawBox(ctx,W-46,py-8,41,19,"#14253de8",6);
-      ctx.fillStyle = platform.checkpoint ? "#ffe0a0" : "#ebf7ff";
-      icon(ctx,platform.floor+"층",W-25,py+1,12);
-      if (items.has(platform.floor) && !collected.has(platform.floor)) icon(ctx,items.get(platform.floor)==="boots" ? "👢" : "🚀",pos.x,py-18,24);
+      drawTowerPlatform(ctx,pos.x,py,platform.width,platform.floor,time);
+      if (platform.floor === 1) drawTowerCabin(ctx,pos.x,py);
+      if (items.has(platform.floor) && !collected.has(platform.floor)) {
+        ctx.save();
+        ctx.shadowColor="#ffd465";
+        ctx.shadowBlur=16;
+        ctx.fillStyle="#fff5c9";
+        icon(ctx,items.get(platform.floor)==="boots" ? "👢" : "🚀",pos.x,py-23,28);
+        ctx.restore();
+      }
       if (platform.floor === 100) icon(ctx, "🦌🛷", pos.x, py - 25, 28);
     }
     if (ride) icon(ctx,"🚀",x,y-camera-12,46);
@@ -340,6 +342,64 @@ export function santaTower(ui) {
     const currentFloor = standing || platforms.findLast(platform => y <= platform.y)?.floor || 1;
     ui.hud(["경과 시간", winterTime(time)], ["현재 층", currentFloor + " / 100층"], ["단계",stage+" / 10"], ["남은 시간",Math.ceil(remaining)+"초"]);
   });
+}
+
+const towerLights = ["#ffe7a0","#e39aa5","#a2eaca","#a6d7ff"];
+
+function drawTowerPlatform(ctx,x,y,width,floor,time) {
+  const left=x-width/2;
+  const edge=ctx.createLinearGradient(0,y,0,y+18);
+  edge.addColorStop(0,"#d5f2ff");
+  edge.addColorStop(.55,"#557a9b");
+  edge.addColorStop(1,"#234466");
+  drawBox(ctx,left,y-2,width,18,edge,8);
+  ctx.fillStyle="#b5ecff";
+  for(const part of [.14,.27,.79,.89]){
+    const tip=left+width*part;
+    ctx.beginPath();
+    ctx.moveTo(tip-2,y+10);
+    ctx.lineTo(tip,y+21+7*part);
+    ctx.lineTo(tip+3,y+11);
+    ctx.fill();
+  }
+  drawBox(ctx,left,y-3,width,8,"#e9f9ff",4);
+  for(const [offset,scale] of [[.13,.28],[.39,.34],[.7,.19]]){
+    drawBox(ctx,left+width*offset,y,width*scale,6,"#f5fcff",3);
+  }
+  ctx.save();
+  for(let i=0;i<10;i++){
+    const px=left+(i+.65)*width/10;
+    ctx.globalAlpha=.68+.3*Math.sin(time*2.8+i+floor);
+    ctx.shadowBlur=9;
+    ctx.shadowColor=towerLights[i%4];
+    dot(ctx,px,y+12+(i%2)*2,2.1,towerLights[i%4]);
+  }
+  ctx.restore();
+  const badgeY=clamp(y-9,3,H-24);
+  drawBox(ctx,W-50,badgeY,45,22,"#b7e4f6",6);
+  drawBox(ctx,W-48,badgeY+2,41,18,"#315675",5);
+  drawBox(ctx,W-47,badgeY,26,4,"#edfaff",2);
+  ctx.fillStyle="#fff4d8";
+  icon(ctx,floor+"층",W-27,badgeY+11,12);
+}
+
+function drawTowerCabin(ctx,x,y) {
+  drawBox(ctx,x-34,y-44,68,42,"#885136",5);
+  ctx.beginPath();
+  ctx.moveTo(x-43,y-40);
+  ctx.lineTo(x,y-79);
+  ctx.lineTo(x+43,y-40);
+  ctx.closePath();
+  ctx.fillStyle="#794435";ctx.fill();
+  ctx.strokeStyle="#ecf9ff";ctx.lineWidth=5;ctx.stroke();
+  drawBox(ctx,x-9,y-30,18,28,"#4b2929",5);
+  drawBox(ctx,x-26,y-32,13,15,"#ffd58b",3);
+  drawBox(ctx,x+13,y-32,13,15,"#ffd58b",3);
+  dot(ctx,x,y-54,7,"#3e9a65");
+  dot(ctx,x,y-52,2,"#ff606b");
+  ctx.fillStyle="#fff";
+  icon(ctx,"🎄",x-42,y-12,23);
+  icon(ctx,"🎄",x+42,y-12,23);
 }
 
 function stormScenery(ctx,time,centerTree=true,ground=true) {
@@ -372,17 +432,78 @@ function stormScenery(ctx,time,centerTree=true,ground=true) {
   }
 }
 function stormBall(ctx,x,y,radius) {
-  const trail=ctx.createLinearGradient(0,y-radius*3,0,y);
-  trail.addColorStop(0,"#a4ddff00"); trail.addColorStop(1,"#a4ddff9e");
-  drawBox(ctx,x-radius*.6,y-radius*3,radius*1.2,radius*3,trail,radius*.6);
+  const trail=ctx.createLinearGradient(0,y-radius*4.5,0,y);
+  trail.addColorStop(0,"#a4ddff00");
+  trail.addColorStop(1,"#b9edffae");
+  for(const offset of [-.5,-.18,.2,.46]){
+    drawBox(ctx,x+radius*offset,y-radius*(4.1-Math.abs(offset)),radius*.16,radius*3.8,trail,radius*.08);
+  }
   const ice=ctx.createRadialGradient(x-radius*.35,y-radius*.4,0,x,y,radius);
-  ice.addColorStop(0,"#fff"); ice.addColorStop(.64,"#def4ff"); ice.addColorStop(1,"#82bbdb");
-  ctx.save(); ctx.shadowColor="#a4e4ff"; ctx.shadowBlur=12;
-  dot(ctx,x,y,radius,ice); ctx.restore();
+  ice.addColorStop(0,"#fff");
+  ice.addColorStop(.64,"#def4ff");
+  ice.addColorStop(1,"#82bbdb");
+  ctx.save();
+  ctx.shadowColor="#a4e4ff";ctx.shadowBlur=12;
+  dot(ctx,x,y,radius,ice);
+  ctx.shadowBlur=0;
+  for(const [dx,dy,size] of [[-.36,-.36,.28],[.17,-.28,.31],[-.19,.21,.34],[.31,.26,.21]]){
+    dot(ctx,x+dx*radius,y+dy*radius,radius*size,"#f5fdff8c");
+  }
+  ctx.restore();
+}
+
+function drawStormItem(ctx,x,y,kind) {
+  const shield=kind==="shield";
+  ctx.save();
+  ctx.shadowBlur=14;
+  ctx.shadowColor=shield?"#c686ff":"#ffbc55";
+  dot(ctx,x,y,19,shield?"#806bce91":"#bb793d99");
+  ctx.lineWidth=2;
+  ctx.strokeStyle=shield?"#ecc2ff":"#fff1a4";
+  ctx.beginPath();ctx.arc(x,y,19,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle="#fff";
+  icon(ctx,shield?"☂️":"👢",x,y,29);
+  ctx.restore();
+}
+
+function drawStormVillage(ctx,time) {
+  stormScenery(ctx,time,false,false);
+  const glow=ctx.createRadialGradient(W*.56,H*.43,0,W*.56,H*.43,W*.66);
+  glow.addColorStop(0,"#5ad1ca23");
+  glow.addColorStop(1,"#5ad1ca00");
+  ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<9;i++){
+    const x=12+i*50;
+    ctx.save();
+    ctx.translate(x,H-30+i%3*5);
+    const size=.37+i%3*.06;
+    ctx.scale(size,size);
+    drawTowerCabin(ctx,0,0);
+    ctx.restore();
+  }
+  const snow=ctx.createLinearGradient(0,H-42,0,H);
+  snow.addColorStop(0,"#b8d9ef");
+  snow.addColorStop(1,"#f7fcff");
+  ctx.fillStyle=snow;
+  ctx.beginPath();ctx.moveTo(0,H-23);
+  ctx.bezierCurveTo(105,H-64,164,H-17,230,H-34);
+  ctx.bezierCurveTo(315,H-55,350,H-44,W,H-18);
+  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#fff3b7";
+  for(const [x,y,size] of [[46,H-43,55],[210,H-56,83],[372,H-43,58]]){
+    icon(ctx,"🎄",x,y,size);
+    icon(ctx,"✦",x,y-size*.54,19);
+  }
+  for(let i=0;i<18;i++){
+    const x=(i*67+time*13)%W;
+    const y=(i*43+time*(19+i%4*4))%H;
+    dot(ctx,x,y,1+i%3*.49,"#f1f8ff9e");
+  }
 }
 
 export function snowballStorm(ui) {
   const [canvas, ctx] = winterCanvas(ui, "눈덩이가 떨어지는 크리스마스 광장");
+  ui.board.className += " storm-art-board";
   const laneX = lane => (lane + .5) * W / snowLanes;
   const playerY = H - 50, held = new Set();
   let x = W / 2, target = x, safe = 2, next = 1.25, objects = [], powder = [], pointer = null;
@@ -439,11 +560,12 @@ export function snowballStorm(ui) {
       }
       if (Math.random() < .24) objects.push({x:laneX(safe), speed, arrival, radius:17, kind:pick(["shield","boots"])});
     }
+    const lastX=x;
     const direction = Number(held.has("ArrowRight")) - Number(held.has("ArrowLeft"));
     const speed = effects.boots > time ? 345 : 230;
     if (direction) { x = clamp(x + direction * speed * dt, 16, W - 16); target = x; }
     else x += clamp(target - x, -speed * dt, speed * dt);
-    stormScenery(ctx,time);
+    drawStormVillage(ctx,time);
     let hit = false;
     objects = objects.filter(item => {
       const y = playerY + (time - item.arrival) * item.speed;
@@ -464,7 +586,7 @@ export function snowballStorm(ui) {
       }
       if (item.kind === "snow") {
         stormBall(ctx,item.x,y,item.radius);
-      } else icon(ctx, item.kind === "shield" ? "☂️" : "👢", item.x, y, 37);
+      } else drawStormItem(ctx,item.x,y,item.kind);
       return true;
     });
     powder = powder.filter(p => {
@@ -473,9 +595,14 @@ export function snowballStorm(ui) {
       return true;
     });
     if (effects.boots > time) icon(ctx, "🔥", x, playerY + 16, 21);
-    paintPose(ctx, poses[0], x, playerY, .65, false);
+    const moving=Math.abs(x-lastX)>.3;
+    const swing=moving?Math.sin(time*16)*15:0;
+    ctx.fillStyle="#253e6855";
+    ctx.beginPath();ctx.ellipse(x,playerY+22,19,4,0,0,Math.PI*2);ctx.fill();
+    paintPose(ctx,{arms:[[-22,-11],[24,-17]],legs:[[-12+swing,34],[12-swing,34]]},
+      x,playerY-(moving?Math.abs(swing)*.21:0),.73,false);
     if (effects.shield > time) icon(ctx, "☂️", x, playerY - 33, 41);
-    ui.hud(["생존 시간", winterTime(time)], ["단계", stage],
+    ui.hud(["♥ 생존 시간", winterTime(time)], ["🏅 단계", stage],
       ["☂️ 보호막", Math.ceil(Math.max(0,effects.shield - time)) + "초"],
       ["👢 부츠", Math.ceil(Math.max(0,effects.boots - time)) + "초"]);
     if (hit) ui.end(Math.max(1,Math.floor(time * 100)), stage + "단계");
@@ -642,7 +769,13 @@ const trainColors = [
 
 export function santaGiftTrain(ui) {
   const [canvas,ctx] = winterCanvas(ui,"루돌프 열차와 선물을 기다리는 아이");
-  const origin = {x:W/2,y:430};
+  ui.board.className += " train-art-board";
+  const art = typeof Image === "undefined" ? null : new Image();
+  if (art) art.src = new URL("../assets/rudolph-train-reference.png",import.meta.url).href;
+  const renderedHeight = Math.round(W * 9 / 16);
+  canvas.height = renderedHeight;
+  ctx.scale(1,renderedHeight/H);
+  const origin = {x:W*.338,y:H*.57};
   let color = 0, stage = 1, score = 0, delivered = 0, chances = 3, distance = 0;
   let child, drag, gift, nextChild = 0, combo = 0;
   const launch = direction => {
@@ -725,13 +858,20 @@ export function santaGiftTrain(ui) {
     const speed = trainSpeed();
     distance += speed*dt;
     if (!child && time >= nextChild) {
-      child = {x:Math.random()<.5 ? 76 : W-76,y:116,color:Math.floor(Math.random()*trainColors.length)};
+      child = {x:Math.random()<.5 ? 62 : W-61,y:116,color:Math.floor(Math.random()*trainColors.length)};
     }
-    drawGiftTrainScene(ctx,time,distance);
-    drawGift(origin.x,origin.y,color,32);
+    if (art?.complete && art.naturalWidth) {
+      // Crop away the reference's sample HUD and printed controls.
+      const top = art.naturalHeight*.208;
+      const bottom = art.naturalHeight*.86;
+      ctx.drawImage(art,0,top,art.naturalWidth,bottom-top,0,0,W,H);
+      drawTrainSnow(ctx,time);
+    } else drawGiftTrainScene(ctx,time,distance);
+    drawGift(origin.x,origin.y,color,34);
     if (child) {
       child.y += speed*dt;
       const outfit = trainColors[child.color];
+      diskTrainTarget(ctx,child.x,child.y,outfit.fill);
       drawBox(ctx,child.x-17,child.y-8,34,31,outfit.fill,8);
       dot(ctx,child.x,child.y-18,11,"#ffd7b4");
       ctx.fillStyle="#101b36";
@@ -803,4 +943,23 @@ function drawGiftTrainScene(ctx,time,distance) {
   icon(ctx,"🧤",W/2-33,440,37);
   drawBox(ctx,164,468,113,34,"#162f47",6);
   for(let i=0;i<5;i++) dot(ctx,183+i*18,485,4,i%2?"#ffdc74":"#73edb1");
+}
+
+function drawTrainSnow(ctx,time) {
+  for (let i=0;i<34;i++) {
+    const x=(i*79+time*18)%W, y=(i*41+time*(22+i%4*7))%H;
+    dot(ctx,x,y,1+i%3*.48,"#f4fbffb0");
+  }
+}
+
+function diskTrainTarget(ctx,x,y,color) {
+  ctx.save();
+  ctx.strokeStyle=color;
+  ctx.lineWidth=3;
+  ctx.shadowBlur=12;
+  ctx.shadowColor=color;
+  ctx.beginPath();
+  ctx.ellipse(x,y,25,37,0,0,Math.PI*2);
+  ctx.stroke();
+  ctx.restore();
 }
