@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { quickGameIds, quickGames } from "../mini/quick-game-catalog.mjs";
 import { santaSearchStage } from "../mini/find-santa.mjs";
-import { quickExecutors } from "../mini/quick-games.mjs";
+import { makeQuickMathQuestion, quickExecutors } from "../mini/quick-games.mjs";
 import { miniScoreText } from "../mini/catalog.mjs";
 import { shareGames } from "../challenge/share-model.mjs";
 import { isGameVisible } from "../js/game-visibility-policy.mjs";
@@ -45,8 +45,8 @@ function makeUI(difficulty=0) {
   return {ui,listeners,ticks,timers,results,controls};
 }
 
-test("all 25 titles have a route, runner, ranking and challenge registration",()=>{
-  assert.equal(quickGameIds.length,25);
+test("all 24 titles have a route, runner, ranking and challenge registration",()=>{
+  assert.equal(quickGameIds.length,24);
   assert.deepEqual(Object.keys(quickExecutors).sort(),[...quickGameIds].sort());
   const home=readFileSync(new URL("../index.html",import.meta.url),"utf8");
   const rankings=readFileSync(new URL("../rankings/index.html",import.meta.url),"utf8");
@@ -138,5 +138,51 @@ test("Santa search distinguishes a drag from a target tap and saves clears on ti
     assert.equal(results[0].score, 1);
   } finally {
     Math.random = original;
+  }
+});
+
+test("quick math includes integer division and increases the number of operands", () => {
+  for (let mode=0; mode<4; mode++) {
+    for (const [difficulty,round,count] of [[0,10,2],[1,1,2],[1,6,3],[2,1,3],[2,6,4]]) {
+      for (let repetition=0; repetition<30; repetition++) {
+        const question=makeQuickMathQuestion(difficulty,round,mode);
+        const {expression,answer}=question;
+        const tokens=expression.match(/\d+/g);
+        assert.equal(tokens.length,count,expression);
+        assert.ok(expression.includes(["+","−","×","÷"][mode]),expression);
+        assert.ok(Number.isInteger(answer) && answer>=0,expression);
+        if (mode===3) {
+          const [, dividend, divisor]=expression.match(/(\d+) ÷ (\d+)/);
+          assert.equal(Number(dividend)%Number(divisor),0,expression);
+        }
+      }
+    }
+  }
+});
+
+test("up down updates the possible range and newest directional record", () => {
+  const original=Math.random;
+  Math.random=()=>0.49;
+  try {
+    const {ui,listeners,results}=makeUI();
+    quickExecutors["up-down"](ui);
+    const [range,form,records]=ui.board.children;
+    const input=form.children[0];
+    const submit=value=>{
+      input.value=String(value);
+      listeners.get("form:submit")({preventDefault(){}});
+    };
+    submit(20);
+    submit(70);
+    assert.equal(range.children[1].textContent,"21 ~ 69");
+    const history=records.children[2];
+    assert.equal(history.children[0].children[2].textContent,"DOWN ↓");
+    assert.equal(history.children[1].children[2].textContent,"UP ↑");
+    submit(80);
+    assert.equal(history.children.length,2);
+    submit(50);
+    assert.equal(results[0].score,8);
+  } finally {
+    Math.random=original;
   }
 });

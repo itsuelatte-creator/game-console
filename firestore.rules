@@ -109,7 +109,7 @@ service cloud.firestore {
     }
 
     function quickArcadeGame(gameId) {
-      return gameId in ['find-santa', 'up-down', 'number-order', 'exact-half', 'odd-color', 'digit-memory', 'red-dot', 'pixel-match', 'coin-edge', 'fake-touch', 'one-shot-basketball', 'balloon-limit', 'ice-break', 'rotating-arrow', 'dice-predict', 'circle-size', 'magnet-match', 'elevator-stop', 'egg-drop', 'quick-math', 'blink-count', 'parachute-landing', 'frog-jump', 'traffic-start', 'cut-fuse'];
+      return gameId in ['find-santa', 'up-down', 'number-order', 'exact-half', 'odd-color', 'digit-memory', 'red-dot', 'coin-edge', 'fake-touch', 'one-shot-basketball', 'balloon-limit', 'ice-break', 'rotating-arrow', 'dice-predict', 'circle-size', 'magnet-match', 'elevator-stop', 'egg-drop', 'quick-math', 'blink-count', 'parachute-landing', 'frog-jump', 'traffic-start', 'cut-fuse'];
     }
 
     match /games/{gameId}/scores/{uid} {

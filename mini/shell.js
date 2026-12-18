@@ -11,7 +11,7 @@ import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec07";
 
-import { giftDelivery, santaTower, snowballStorm, freezeSanta, santaGiftTrain } from "./christmas-edition.mjs?v=storm-art";
+import { giftDelivery, santaTower, snowballStorm, freezeSanta, santaGiftTrain } from "./christmas-edition.mjs?v=moving-train";
 const gameId=document.body.dataset.game;
 const game=catalog[gameId];
 const el=id=>document.getElementById(id);
@@ -105,7 +105,8 @@ async function start(){
   session?.abort();
   if(dialog.open)dialog.close();
   el("launch-status").textContent="";intro.hidden=true;play.hidden=false;
-  el("play-home").hidden=false;header.textContent=game.name;
+  el("play-home").hidden=false;
+  (header.querySelector("[data-play-title-text]") ?? header).textContent=game.name;
   const controller=new AbortController();session=controller;
   board.className="mini-board";board.removeAttribute("style");board.removeAttribute("tabindex");
   board.replaceChildren();hud.replaceChildren();controls.replaceChildren();feedback.textContent="";
@@ -120,7 +121,7 @@ async function start(){
     try {
       if (quickGame) {
         ui.difficulty = Number(el("quick-difficulty")?.value ?? 0);
-        const {quickExecutors} = await import("./quick-games.mjs?v=find-santa");
+        const {quickExecutors} = await import("./quick-games.mjs?v=up-down-art");
         if (!controller.signal.aborted) {
           board.classList.add("quick-board");
           quickExecutors[gameId](ui);

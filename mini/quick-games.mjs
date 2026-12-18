@@ -58,11 +58,19 @@ function numericForm(ui,label,submit){
 function upDown(ui){
   const started=now(), answer=rand(1,100);
   let low=1,high=100,attempts=0;
-  const bounds=ui.node("p","1 – 100","quick-prompt");
+  const range=ui.node("div","","up-down-range");
+  const bounds=ui.node("p","1 ~ 100","quick-prompt");
+  range.append(ui.node("span","정답 범위"),bounds);
+  ui.board.append(range);
+  const records=ui.node("section","","up-down-records");
   const history=ui.node("ol","","quick-history");
-  ui.board.append(bounds);
-  numericForm(ui,"1부터 100 사이 숫자",(value,input)=>{
+  const empty=ui.node("p","아직 시도 기록이 없어요.","up-down-empty");
+  records.append(ui.node("h3","시도 기록"),empty,history);
+  const status=ui.board.parentElement?.querySelector(".up-down-feedback");
+  if(status)delete status.dataset.direction;
+  const guessInput=numericForm(ui,"1부터 100 사이 숫자",(value,input)=>{
     if(!/^\d{1,3}$/.test(value)||+value<low||+value>high){
+      if(status)delete status.dataset.direction;
       ui.message(low+"~"+high+" 사이의 숫자를 입력하세요.");
       return;
     }
@@ -74,16 +82,26 @@ function upDown(ui){
       return;
     }
     const hint=guess<answer?"UP ↑":"DOWN ↓";
-    history.prepend(ui.node("li",guess+" · "+hint));
+    const direction=guess<answer?"up":"down";
+    const row=ui.node("li");
+    const badge=ui.node("span",hint,"up-down-badge");
+    badge.dataset.direction=direction;
+    row.append(ui.node("span",attempts+".","up-down-attempt"),ui.node("strong",String(guess)),badge);
+    history.prepend(row);
+    history.scrollTop=0;
+    empty.hidden=true;
     if(attempts===10){ui.end(0,"10회 사용 · 정답 "+answer+" · "+format(time));return;}
     if(guess<answer)low=guess+1;
     else high=guess-1;
-    bounds.textContent=low+" – "+high;
+    bounds.textContent=low+" ~ "+high;
     ui.hud(["남은 시도",10-attempts]);
+    if(status)status.dataset.direction=direction;
     ui.message(hint);
     input.value="";
   });
-  ui.board.append(history);
+  guessInput.placeholder="숫자를 입력하세요";
+  guessInput.maxLength=3;
+  ui.board.append(records);
   ui.hud(["남은 시도",10]);
 }
 function numberOrder(ui){
@@ -202,22 +220,49 @@ function dicePredict(ui){
   function update(){ui.hud(["굴린 횟수",rounds+"/10"],["정답",correct]);}
   update();
 }
+export function makeQuickMathQuestion(difficulty, round, operator) {
+  const count = difficulty === 2 ? (round >= 6 ? 4 : 3) : difficulty === 1 && round >= 6 ? 3 : 2;
+  const limit = difficulty === 0 ? 7 : 9;
+  let answer = rand(1, limit);
+  let expression = String(answer);
+  for (let i = 1; i < count; i++) {
+    const mode = i === 1 ? operator : rand(0, 1);
+    let term = rand(2, limit);
+    if (mode === 0) answer += term;
+    if (mode === 1) {
+      if (term > answer) {
+        expression = term + " − " + (i === 1 ? expression : "(" + expression + ")");
+        answer = term - answer;
+        continue;
+      }
+      answer -= term;
+    }
+    if (mode === 2) answer *= term;
+    if (mode === 3) {
+      expression = answer * term + " ÷ " + term;
+      continue;
+    }
+    expression = (i === 1 ? expression : "(" + expression + ")") + " " + ["+", "−", "×"][mode] + " " + term;
+  }
+  return {expression, answer, count};
+}
+
 function quickMath(ui){
   const question=ui.node("p","","quick-prompt");
   ui.board.append(question);
   const choices=grid(ui,2);
+  let operators=[];
   let round=0, correct=0, responseTotal=0, answered=0, deadline, started;
   function next(){
     if(round===10){
+      deadline=0;
       ui.end(correct,"정답 "+correct+"/10 · 정답률 "+correct*10+"% · 평균 응답 "+(answered?format(responseTotal/answered):"—"));
       return;
     }
     round++;
-    const mode=rand(0,ui.difficulty===2?2:1), limit=ui.difficulty?35:9;
-    let a=rand(1,mode===2?12:limit), b=rand(1,mode===2?9:limit);
-    if(mode===1&&b>a)[a,b]=[b,a];
-    const answer=mode===0?a+b:mode===1?a-b:a*b;
-    question.textContent=a+" "+["+","−","×"][mode]+" "+b+" = ?";
+    if (!operators.length) operators=shuffle([0,1,2,3]);
+    const {expression,answer}=makeQuickMathQuestion(ui.difficulty,round,operators.pop());
+    question.textContent=expression+" = ?";
     choices.replaceChildren();
     const offsets=shuffle([-5,-4,-3,-2,-1,1,2,3,4,5]).filter(n=>answer+n>=0).slice(0,3);
     started=now();deadline=started+3000;
@@ -297,7 +342,6 @@ function caption(ctx,text,x,y,color="#f5edff",size=20){
 }
 const timingConfigs={
   "exact-half":{target:50,scale:100,digits:1,unit:"%",range:50},
-  "pixel-match":{target:180,scale:360,digits:0,unit:"px",range:180},
   "coin-edge":{target:90,scale:180,digits:0,unit:"°",range:90},
   "rotating-arrow":{target:0,scale:360,digits:0,unit:"°",range:180},
   "circle-size":{target:75,scale:105,digits:0,unit:"px",range:75},

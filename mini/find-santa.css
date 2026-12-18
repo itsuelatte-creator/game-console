@@ -14,3 +14,4 @@
 .santa-search-field:focus-visible { outline: 3px solid #ffd780; outline-offset: 2px; }
 [data-game="find-santa"] .mini-controls { flex-wrap: wrap; }
 [data-game="find-santa"] .mini-controls button { min-height: 44px; }
+[data-game="find-santa"] .intro-icon img { max-width: 100%; height: auto; border-radius: 18%; }
