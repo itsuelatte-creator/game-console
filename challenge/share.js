@@ -1,4 +1,4 @@
-import { cleanRecord, shareGames } from './share-model.mjs';
+import { cleanRecord, shareGames } from './share-model.mjs?v=quick-games';
 
 export function mountChallengeShare(actions,game,{record=()=>'',label=()=>shareGames[game]}={}){
   if(!actions||actions.querySelector(':scope > .friend-challenge')||!Object.hasOwn(shareGames,game))return;

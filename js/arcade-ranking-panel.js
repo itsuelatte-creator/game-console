@@ -1,9 +1,9 @@
 import { rankSeconds as seconds, stageTimeText } from "./ranking-time.mjs";
 import { formatThreadStageScore, threadRankMinimum } from "./thread-score.mjs?v=tension";
-import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=gift-train";
+import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=quick-games";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs?v=perfect-total";
 import { rankCard } from "./rank-card.js?v=public-profile";
-import { GAME_IDS, getRanking, countRankingRecords } from "./ranking.js?v=gift-train";
+import { GAME_IDS, getRanking, countRankingRecords } from "./ranking.js?v=quick-games";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
 import { mazeSeasonRanking } from "../mini/maze-season.mjs";
