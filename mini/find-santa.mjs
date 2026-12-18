@@ -33,7 +33,9 @@ export function santaSearchStage(stage, random = Math.random) {
 
 function position(santa, time) {
   const phase = santa.phase + santa.speed * time / 1000;
-  return {...santa, x: santa.x + Math.sin(phase) * 17, y: santa.y + Math.cos(phase * 1.2) * 4};
+  const stride = Math.sin(time / 1000 * (5 + santa.speed * 2) + santa.phase);
+  return {...santa, stride, direction: Math.cos(phase) >= 0 ? 1 : -1,
+    x: santa.x + Math.sin(phase) * 17, y: santa.y + Math.abs(stride) * 2};
 }
 
 function disk(ctx, x, y, radius, color) {
@@ -43,12 +45,71 @@ function disk(ctx, x, y, radius, color) {
   ctx.fill();
 }
 
+function shape(ctx, color, points) {
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function cabin(ctx, x, y, size, trim) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.fillStyle = "#764e58";
+  ctx.fillRect(-22, -22, 44, 24);
+  ctx.fillStyle = trim;
+  ctx.fillRect(10, -39, 7, 15);
+  shape(ctx, trim, [[-29,-22], [0,-47], [29,-22]]);
+  shape(ctx, "#fdfeff", [[-30,-24], [0,-49], [30,-24], [23,-23], [0,-42], [-23,-23]]);
+  ctx.fillStyle = "#fff0ac";
+  ctx.fillRect(-15,-15,9,9);
+  ctx.fillRect(7,-15,9,9);
+  ctx.fillStyle = "#503951";
+  ctx.fillRect(-4,-10,8,12);
+  disk(ctx,3,-4,0.8,"#ffd287");
+  ctx.restore();
+}
+
+function pine(ctx, x, y, size) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(size,size);
+  ctx.fillStyle="#765046";
+  ctx.fillRect(-3,-7,6,10);
+  for(let tier=0;tier<3;tier++) {
+    const base=tier*8;
+    shape(ctx, "#36717a", [[-10-tier*2,-22+base], [0,-43+base], [10+tier*2,-22+base]]);
+    shape(ctx, "#edfaff", [[-5-tier,-30+base], [0,-43+base], [5+tier,-30+base], [0,-34+base]]);
+  }
+  ctx.restore();
+}
+
 function drawSanta(ctx, santa) {
   ctx.save();
   ctx.translate(santa.x, santa.y);
-  disk(ctx, -8, 15, 5, "#2f2541");
-  disk(ctx, 8, 15, 5, "#2f2541");
-  disk(ctx, 0, 7, 13, santa.decoy ? "#932758" : "#c93548");
+  const coat = santa.decoy ? "#932758" : "#c93548";
+  for (const side of [-1,1]) {
+    const swing = santa.stride * side * santa.direction;
+    const footX=side*6+swing*5;
+    const footY=17-Math.max(0,swing)*4;
+    const handX=side*15-swing*3;
+    const handY=6+swing*5;
+    ctx.strokeStyle=coat;
+    ctx.lineWidth=6;
+    ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.moveTo(side*6,9);
+    ctx.lineTo(footX,footY);
+    ctx.moveTo(side*8,1);
+    ctx.lineTo(handX,handY);
+    ctx.stroke();
+    disk(ctx,footX,footY,4,"#2f2541");
+    disk(ctx,handX,handY,3.5,"#fff1dc");
+  }
+  disk(ctx, 0, 7, 11, coat);
   ctx.fillStyle = "#432939";
   ctx.fillRect(-11, 9, 22, 4);
   ctx.fillStyle = "#ffd477";
@@ -196,15 +257,25 @@ export function findSanta(ui) {
       const y = (i * 41 + elapsed * 0.012) % height;
       disk(ctx, (i * 73 + 13) % width, y, i % 3 + 1, "#ffffffba");
     }
+    shape(ctx, "#749ab7", [[0,65], [54,18], [105,66], [158,29], [215,66], [286,21], [351,66], [420,35], [420,85], [0,85]]);
+    for (let i = 0; i < 7; i++) {
+      const x=17+i*66;
+      cabin(ctx,x,64+(i%2)*4,0.85,trim);
+      pine(ctx,x+29,64,0.72);
+    }
     for (let i = 0; i < 8; i++) {
       const y = 108 + i * 54;
-      ctx.fillStyle = trim + "21";
-      ctx.fillRect(0, y, width, 14);
-      ctx.font = "17px system-ui";
-      ctx.fillText(i % 2 ? landmark : "🎁", 68 + i % 4 * 83, y + 5);
+      ctx.fillStyle = trim + "26";
+      ctx.fillRect(0, y, width, 24);
+      for (let j=0;j<4;j++) {
+        const x=83+j*83;
+        if ((i+j)%3===0) cabin(ctx,x,y+9,0.55,trim);
+        else pine(ctx,x,y+8,0.59);
+        if (i%2===1) disk(ctx,x+13,y-7,2,"#ffda89");
+      }
     }
-    ctx.font = "32px system-ui";
-    for (let i = 0; i < 5; i++) ctx.fillText(landmark, 30 + i * 80, 61 - (i % 2) * 13);
+    ctx.font="23px system-ui";
+    ctx.fillText(landmark, 189, 39);
     visible = scene.crowd.map(santa => position(santa, elapsed)).sort((a, b) => a.y - b.y);
     for (const santa of visible) {
       if (santa.target && time < markedUntil) {

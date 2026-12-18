@@ -770,12 +770,10 @@ const trainColors = [
 export function santaGiftTrain(ui) {
   const [canvas,ctx] = winterCanvas(ui,"루돌프 열차와 선물을 기다리는 아이");
   ui.board.className += " train-art-board";
-  const art = typeof Image === "undefined" ? null : new Image();
-  if (art) art.src = new URL("../assets/rudolph-train-reference.png",import.meta.url).href;
   const renderedHeight = Math.round(W * 9 / 16);
   canvas.height = renderedHeight;
   ctx.scale(1,renderedHeight/H);
-  const origin = {x:W*.338,y:H*.57};
+  const origin = {x:W*.27,y:H*.68};
   let color = 0, stage = 1, score = 0, delivered = 0, chances = 3, distance = 0;
   let child, drag, gift, nextChild = 0, combo = 0;
   const launch = direction => {
@@ -860,13 +858,14 @@ export function santaGiftTrain(ui) {
     if (!child && time >= nextChild) {
       child = {x:Math.random()<.5 ? 62 : W-61,y:116,color:Math.floor(Math.random()*trainColors.length)};
     }
-    if (art?.complete && art.naturalWidth) {
-      // Crop away the reference's sample HUD and printed controls.
-      const top = art.naturalHeight*.208;
-      const bottom = art.naturalHeight*.86;
-      ctx.drawImage(art,0,top,art.naturalWidth,bottom-top,0,0,W,H);
-      drawTrainSnow(ctx,time);
-    } else drawGiftTrainScene(ctx,time,distance);
+    drawGiftTrainScene(ctx,time,distance);
+    ctx.save();
+    ctx.translate(origin.x,origin.y);
+    ctx.rotate(.30);
+    drawBox(ctx,-15,7,28,121,"#b63343",13);
+    drawBox(ctx,-16,8,30,18,"#fff4e7",7);
+    dot(ctx,-1,8,13,"#fff4e7");
+    ctx.restore();
     drawGift(origin.x,origin.y,color,34);
     if (child) {
       child.y += speed*dt;
@@ -897,14 +896,15 @@ function drawGiftTrainScene(ctx,time,distance) {
   snow.addColorStop(1,"#d9eaf8");
   ctx.fillStyle = snow;
   ctx.fillRect(0,150,W,H-150);
-  const railX = p => W/2 + Math.sin((1-p)*3.4+distance*.008)*42*(1-p);
+  const railX = p => W/2 + Math.sin((1-p)*3.4+distance*.008)*42;
+  const engineX = railX(0.92);
   for (let i=0;i<18;i++) {
     const p = (i/18+distance/380)%1, y=150+p*p*286, x=railX(p);
     const width=8+p*91;
     drawBox(ctx,x-width/2,y,width,2+p*6,"#74696a",2);
   }
   for (const side of [-1,1]) {
-    ctx.strokeStyle="#f7fcff";
+    ctx.strokeStyle="#68768b";
     ctx.lineWidth=4;
     ctx.beginPath();
     for(let i=0;i<=25;i++) {
@@ -914,7 +914,7 @@ function drawGiftTrainScene(ctx,time,distance) {
     ctx.stroke();
     for(let i=0;i<5;i++) {
       const p=(i/5+distance/560)%1, scale=.3+p*.75;
-      const x=W/2+side*(70+102*p), y=155+p*p*255, size=47*scale;
+      const x=railX(p)+side*(58+103*p), y=155+p*p*255, size=70*scale;
       drawBox(ctx,x-size/2,y-size,size,size,"#865538",5);
       ctx.beginPath();
       ctx.moveTo(x-size*.64,y-size*.86);
@@ -924,19 +924,37 @@ function drawGiftTrainScene(ctx,time,distance) {
       ctx.fillStyle="#edf7ff";
       ctx.fill();
       for(const offset of [-.27,.16]) drawBox(ctx,x+size*offset,y-size*.66,size*.17,size*.28,"#ffd780",2);
+      drawBox(ctx,x-size*.10,y-size*.32,size*.20,size*.32,"#704129",2);
+      for (let light=0; light<5; light++) {
+        const lx=x-size*.44+light*size*.22;
+        dot(ctx,lx,y-size*.82,1+p*1.5,light%2?"#ff9da8":"#ffe695");
+      }
       icon(ctx,"🎄",x-side*size*.76,y-size*.45,size*.78);
     }
   }
-  for(let i=0;i<34;i++){
-    const x=(i*79+time*18)%W, y=(i*41+time*(22+i%4*7))%H;
-    dot(ctx,x,y,1+i%3*.56,"#f4fbffba");
+  ctx.save();
+  ctx.translate(engineX, Math.sin(distance*.10)*2);
+  for (let i=0; i<6; i++) {
+    const puff=(i/6+distance/98)%1;
+    dot(ctx, Math.sin(puff*4+time)*puff*36, 290-puff*110, 6+puff*17,
+      "rgba(225,240,255,"+(1-puff)*.35+")");
   }
-  drawBox(ctx,130,358,160,101,"#216b50",24);
-  drawBox(ctx,177,294,66,90,"#323240",14);
-  drawBox(ctx,166,288,88,17,"#a67b42",8);
-  icon(ctx,"🦌",W/2,365,103);
-  dot(ctx,W/2,374,13,"#ff3c37");
-  dot(ctx,W/2-4,370,4,"#ffe79e");
+  drawBox(ctx,-74,359,148,82,"#8e3038",22);
+  drawBox(ctx,-65,355,130,75,"#206653",20);
+  drawBox(ctx,-35,291,70,111,"#232e43",21);
+  drawBox(ctx,-42,281,84,20,"#b97d38",7);
+  for (const side of [-1,1]) {
+    dot(ctx,side*60,422,18,"#2c2836");
+    dot(ctx,side*60,422,12,"#bd7743");
+    dot(ctx,side*60+Math.cos(distance*.12)*8,422+Math.sin(distance*.12)*8,3,"#ffe7a0");
+  }
+  dot(ctx,0,376,49,"#c48a49");
+  icon(ctx,"🦌",0,354,99);
+  dot(ctx,0,375,12,"#ff3c37");
+  dot(ctx,-4,371,4,"#ffe79e");
+  dot(ctx,0,407,9,"#ffe19a");
+  ctx.restore();
+  drawTrainSnow(ctx,time);
   drawBox(ctx,-15,451,W+30,112,"#aa7140",28);
   drawBox(ctx,-4,460,W+8,96,"#3a4353",21);
   icon(ctx,"🎅",W-62,476,50);
