@@ -644,8 +644,28 @@ export function santaGiftTrain(ui) {
   const [canvas,ctx] = winterCanvas(ui,"루돌프 열차와 선물을 기다리는 아이");
   const origin = {x:W/2,y:430};
   let color = 0, stage = 1, score = 0, delivered = 0, chances = 3, distance = 0;
-  let child, drag, gift, nextChild = 0;
+  let child, drag, gift, nextChild = 0, combo = 0;
+  const launch = direction => {
+    if (!child || gift) return;
+    const dx = direction*Math.abs(child.x-origin.x);
+    const travel = Math.hypot(dx,child.y-origin.y)/630;
+    const dy = child.y-origin.y+trainSpeed()*travel;
+    const length = Math.hypot(dx,dy);
+    gift = {...origin,vx:dx/length*630,vy:dy/length*630,color};
+  };
+  const left = ui.control("🎁 왼쪽 던지기",() => launch(-1));
   const select = ui.control("",cycleColor);
+  const right = ui.control("오른쪽 던지기 🎁",() => launch(1));
+  left.className += " train-throw-left";
+  right.className += " train-throw-right";
+  select.className += " train-color";
+  const progress = ui.node("progress","","train-stage-progress");
+  progress.max = 5;
+  progress.value = 0;
+  progress.setAttribute("aria-label","다음 단계까지 배송 진행도");
+  ui.board.before?.(progress);
+  ui.signal.addEventListener("abort",() => progress.remove?.(),{once:true});
+  const trainSpeed = () => Math.min(220,66+(stage-1)*19);
   function cycleColor() {
     color = (color+1)%trainColors.length;
     updateColor();
@@ -686,6 +706,7 @@ export function santaGiftTrain(ui) {
     if (delivery) {
       score += 100*stage;
       delivered++;
+      combo++;
       if (delivered%5 === 0) {
         stage++;
         ui.message(stage + "단계! 루돌프 열차가 더 빨라져요.");
@@ -693,6 +714,7 @@ export function santaGiftTrain(ui) {
       ui.pulse(760);
     } else {
       chances--;
+      combo=0;
       ui.message("배송 실패 · 남은 기회 " + chances + "회");
     }
     child = gift = drag = undefined;
@@ -700,27 +722,12 @@ export function santaGiftTrain(ui) {
   }
   gameLoop(ui,(dt,time) => {
     if (!chances) { ui.end(score,stage+"단계 · 선물 "+delivered+"개 배송"); return; }
-    const speed = Math.min(220,66+(stage-1)*19);
+    const speed = trainSpeed();
     distance += speed*dt;
     if (!child && time >= nextChild) {
       child = {x:Math.random()<.5 ? 76 : W-76,y:116,color:Math.floor(Math.random()*trainColors.length)};
     }
-    stormScenery(ctx,time,false,false);
-    ctx.fillStyle="#142640";
-    ctx.fillRect(0,95,W,H-95);
-    for (let i=-1;i<14;i++) {
-      const y = 100+i*33+distance%33;
-      const curve = Math.sin((distance-y)*.018)*24;
-      drawBox(ctx,W/2-42+curve,y,84,8,"#8198a8",2);
-      for (const side of [-1,1]) drawBox(ctx,W/2+curve+side*31,y,5,36,"#e5e9f4",2);
-    }
-    for (let i=0;i<7;i++) {
-      const y = 110+(i*74+distance)%410;
-      icon(ctx,i%2 ? "🍭" : "🎁",i%2 ? 28 : W-28,y,25);
-    }
-    drawBox(ctx,W/2-42,origin.y-24,84,79,"#a61e47",20);
-    icon(ctx,"🦌",W/2,origin.y-57,45);
-    icon(ctx,"🎅",W/2,origin.y+31,33);
+    drawGiftTrainScene(ctx,time,distance);
     drawGift(origin.x,origin.y,color,32);
     if (child) {
       child.y += speed*dt;
@@ -738,6 +745,62 @@ export function santaGiftTrain(ui) {
       }
       if (child && child.y>455) resolve(false,time);
     }
-    ui.hud(["점수",score],["단계",stage],["남은 기회",chances]);
+    progress.value = delivered%5;
+    ui.hud(["점수",score.toLocaleString("ko-KR")],["단계",stage],["배송",delivered],["연속",combo],["기회",chances],["시간",winterTime(time).split(".")[0]]);
   });
+}
+
+function drawGiftTrainScene(ctx,time,distance) {
+  stormScenery(ctx,time,false,false);
+  const snow = ctx.createLinearGradient(0,130,0,H);
+  snow.addColorStop(0,"#9eb5d6");
+  snow.addColorStop(1,"#d9eaf8");
+  ctx.fillStyle = snow;
+  ctx.fillRect(0,150,W,H-150);
+  const railX = p => W/2 + Math.sin((1-p)*3.4+distance*.008)*42*(1-p);
+  for (let i=0;i<18;i++) {
+    const p = (i/18+distance/380)%1, y=150+p*p*286, x=railX(p);
+    const width=8+p*91;
+    drawBox(ctx,x-width/2,y,width,2+p*6,"#74696a",2);
+  }
+  for (const side of [-1,1]) {
+    ctx.strokeStyle="#f7fcff";
+    ctx.lineWidth=4;
+    ctx.beginPath();
+    for(let i=0;i<=25;i++) {
+      const p=i/25, x=railX(p)+side*(3+40*p), y=150+p*p*287;
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    for(let i=0;i<5;i++) {
+      const p=(i/5+distance/560)%1, scale=.3+p*.75;
+      const x=W/2+side*(70+102*p), y=155+p*p*255, size=47*scale;
+      drawBox(ctx,x-size/2,y-size,size,size,"#865538",5);
+      ctx.beginPath();
+      ctx.moveTo(x-size*.64,y-size*.86);
+      ctx.lineTo(x,y-size*1.68);
+      ctx.lineTo(x+size*.64,y-size*.86);
+      ctx.closePath();
+      ctx.fillStyle="#edf7ff";
+      ctx.fill();
+      for(const offset of [-.27,.16]) drawBox(ctx,x+size*offset,y-size*.66,size*.17,size*.28,"#ffd780",2);
+      icon(ctx,"🎄",x-side*size*.76,y-size*.45,size*.78);
+    }
+  }
+  for(let i=0;i<34;i++){
+    const x=(i*79+time*18)%W, y=(i*41+time*(22+i%4*7))%H;
+    dot(ctx,x,y,1+i%3*.56,"#f4fbffba");
+  }
+  drawBox(ctx,130,358,160,101,"#216b50",24);
+  drawBox(ctx,177,294,66,90,"#323240",14);
+  drawBox(ctx,166,288,88,17,"#a67b42",8);
+  icon(ctx,"🦌",W/2,365,103);
+  dot(ctx,W/2,374,13,"#ff3c37");
+  dot(ctx,W/2-4,370,4,"#ffe79e");
+  drawBox(ctx,-15,451,W+30,112,"#aa7140",28);
+  drawBox(ctx,-4,460,W+8,96,"#3a4353",21);
+  icon(ctx,"🎅",W-62,476,50);
+  icon(ctx,"🧤",W/2-33,440,37);
+  drawBox(ctx,164,468,113,34,"#162f47",6);
+  for(let i=0;i<5;i++) dot(ctx,183+i*18,485,4,i%2?"#ffdc74":"#73edb1");
 }
