@@ -1,3 +1,4 @@
+import { findSanta } from "./find-santa.mjs";
 
 const rand = (min,max) => min+Math.floor(Math.random()*(max-min+1));
 const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
@@ -262,26 +263,6 @@ function blinkCount(ui){
   }
   next();
 }
-function appleWeight(ui){
-  const fruit=ui.node("p","🍎","quick-prompt");
-  ui.board.append(fruit);
-  const step=[100,50,25][ui.difficulty];
-  const weight=100+rand(0,400/step)*step;
-  fruit.style.fontSize=(42+Math.cbrt(weight/100)*35)+"px";
-  ui.message("사과의 크기를 기억하세요.");
-  ui.later(2000,()=>{
-    fruit.textContent="";
-    const picks=grid(ui,3);
-    ui.message("사과는 몇 g이었나요?");
-    for(let value=100;value<=500;value+=step){
-      const button=ui.node("button",value+"g","quick-tile");
-      button.onclick=()=>ui.end(Math.max(0,100-Math.round(Math.abs(value-weight)/4)),"실제 "+weight+"g · 선택 "+value+"g · 오차 "+Math.abs(value-weight)+"g");
-      picks.append(button);
-    }
-  });
-}
-
-
 const width=360,height=270;
 const oscillate = cycle => 1-Math.abs((cycle%2)-1);
 const precision = (error,range) => clamp(Math.round(100*(1-error/range)),0,100);
@@ -321,14 +302,12 @@ const timingConfigs={
   "rotating-arrow":{target:0,scale:360,digits:0,unit:"°",range:180},
   "circle-size":{target:75,scale:105,digits:0,unit:"px",range:75},
   "magnet-match":{target:180,scale:360,digits:0,unit:"px",range:180},
-  "elevator-stop":{target:7,scale:9,digits:2,unit:"층",range:6,min:1},
-  "thread-needle":{target:180,scale:360,digits:0,unit:"px",range:18}
+  "elevator-stop":{target:7,scale:9,digits:2,unit:"층",range:6,min:1}
 };
 function timing(ui,id){
   const config=timingConfigs[id], {canvas,ctx}=court(ui,"목표와 움직이는 표시");
   const started=now(), offset=Math.random()*2, speed=.82+ui.difficulty*.29;
   const angular=id==="rotating-arrow"||id==="coin-edge";
-  const tolerance=[13,9,6][ui.difficulty];
   const current=()=>{
     const cycle=offset+elapsed(started)/1000*speed;
     return (angular?cycle%1:oscillate(cycle))*config.scale+(config.min??0);
@@ -366,11 +345,6 @@ function timing(ui,id){
         disk(ctx,180,134,[33,25,17][ui.difficulty],"#ffd681",true);
         caption(ctx,"🧲",180,155,"#fff",52);
         caption(ctx,"🧲",x,110,"#fff",43);
-      }else if(id==="thread-needle"){
-        line(ctx,180,56,180,221,"#c0cce7",8);
-        disk(ctx,180,133,tolerance,"#090e23",true);
-        line(ctx,x,159,x,133,"#71f2c2",4);
-        disk(ctx,x,133,4,"#71f2c2");
       }else{
         line(ctx,20,134,340,134,"#42567e",15);
         line(ctx,180,69,180,196,"#ffdc88",Math.max(2,6-ui.difficulty*2));
@@ -388,12 +362,12 @@ function timing(ui,id){
     const shown=id==="rotating-arrow"?position%360:position;
     const distance=Math.abs(shown-config.target);
     const error=id==="rotating-arrow"?Math.min(distance,360-distance):distance;
-    const score=id==="thread-needle"&&error>tolerance?0:precision(error,config.range);
+    const score=precision(error,config.range);
     draw(shown);
     if(id==="coin-edge"&&!error)canvas.animate?.([{transform:"rotate(-5deg)"},{transform:"rotate(3deg)"},{transform:"rotate(0deg)"}],430);
     const result=id==="circle-size"?"일치율 "+(100*(1-error/config.target)).toFixed(1)+"%":
       "정지 "+shown.toFixed(config.digits)+config.unit+" · 오차 "+error.toFixed(config.digits)+config.unit;
-    const title=!error?"PERFECT! · ":id==="thread-needle"?(score?"통과 · ":"실패 · "):"";
+    const title=!error?"PERFECT! · ":"";
     finishAfter(ui,score,title+result,420,canvas);
   }
   const button=ui.control(id==="magnet-match"?"붙이기":"정지",stop);
@@ -451,14 +425,14 @@ function fakeTouch(ui){
   };
   ui.later(430,advance);
 }
-function fuse(ui,id){
+function fuse(ui){
   const {ctx,canvas}=court(ui,"폭탄과 도화선");
-  const visible=id==="cut-fuse", duration=visible?rand(4400,7600):rand(3000,10000), started=now();
+  const duration=rand(4400,7600), started=now();
   let done=false;
   function render(ms,blast=false){
     background(ctx,blast?"#76262b":"#171e38");
     caption(ctx,blast?"💥":"💣",302,166,"#fff",65);
-    const front=visible?30+235*clamp(ms/duration,0,1):44+Math.sin(ms/470)*14;
+    const front=30+235*clamp(ms/duration,0,1);
     line(ctx,30,141,277,141,"#c39660",7);
     if(!blast)caption(ctx,"🔥",front,149,"#fff",30);
   }
@@ -468,10 +442,10 @@ function fuse(ui,id){
     const left=Math.max(0,duration-elapsed(started));
     const distance=235*left/duration;
     render(duration-left,!success);
-    const detail=visible?"남은 도화선 "+distance.toFixed(1)+"px":"폭발까지 "+Math.round(left)+"ms";
+    const detail="남은 도화선 "+distance.toFixed(1)+"px";
     finishAfter(ui,success?Math.max(1,precision(left,duration)):0,success?detail:"폭발! · "+detail,480,canvas);
   }
-  const button=ui.control(visible?"끊기":"정지",()=>end(elapsed(started)<duration));
+  const button=ui.control("끊기",()=>end(elapsed(started)<duration));
   ui.loop(()=>{
     if(done)return;
     const ms=elapsed(started);
@@ -529,42 +503,6 @@ function iceBreak(ui){
 }
 
 
-function pointerDrag(ui,canvas,point,allow,complete){
-  let start;
-  canvas.addEventListener("pointerdown",event=>{
-    if(!event.isPrimary||event.button!==0||start)return;
-    const first=point(event);
-    if(!allow(first))return;
-    start={...first,id:event.pointerId};
-    canvas.setPointerCapture(event.pointerId);
-  },{signal:ui.signal});
-  canvas.addEventListener("pointerup",event=>{
-    if(start?.id!==event.pointerId)return;
-    const first=start;start=undefined;
-    complete(first,point(event));
-  },{signal:ui.signal});
-  canvas.addEventListener("lostpointercapture",()=>{start=undefined;},{signal:ui.signal});
-}
-function lineLength(ui){
-  const {canvas,ctx,point}=court(ui,"기억한 길이만큼 가로로 드래그하세요");
-  const target=rand(58,254);
-  let phase="show";
-  background(ctx);
-  line(ctx,(width-target)/2,133,(width+target)/2,133,"#8adffc",6);
-  ui.later(2000,()=>{phase="draw";background(ctx);caption(ctx,"기억한 길이만큼 드래그",180,140);});
-  pointerDrag(ui,canvas,point,()=>phase==="draw",(a,b)=>{
-    const length=Math.round(Math.abs(b.x-a.x));
-    if(length<4)return;
-    phase="end";
-    const error=Math.abs(length-target), percent=100*error/target;
-    background(ctx);
-    line(ctx,(width-target)/2,100,(width+target)/2,100,"#ffce78",6);
-    line(ctx,(width-length)/2,168,(width+length)/2,168,"#8adffc",6);
-    caption(ctx,"기준 "+target+"px",180,80);
-    caption(ctx,"입력 "+length+"px",180,151);
-    finishAfter(ui,precision(error,target),"기준 "+target+"px · 입력 "+length+"px · 오차 "+error+"px ("+percent.toFixed(1)+"%)",420,canvas);
-  });
-}
 function holdButton(ui,button,onStart,onEnd,onCancel){
   let held=false;
   const begin=()=>{
@@ -644,36 +582,13 @@ function movingCatch(ui,basketball){
     finishAfter(ui,score,caught?(basketball?"골인!":"성공!"):score?"림에 맞았어요":"실패",500,canvas);
   });
 }
-function hardBrake(ui){
-  const {ctx,canvas}=court(ui,"자동차와 정지선");
-  const started=now(), stopX=296, velocity=110, deceleration=160, startX=45;
-  let brakeAt=null, done=false;
-  const button=ui.control("브레이크",()=>{
-    if(brakeAt!==null)return;
-    brakeAt=elapsed(started)/1000;button.disabled=true;
-  });
-  ui.loop(()=>{
-    if(done)return;
-    const t=elapsed(started)/1000;
-    const slowdown=brakeAt===null?0:Math.min(t-brakeAt,velocity/deceleration);
-    const x=brakeAt===null?startX+velocity*t:startX+velocity*(brakeAt+slowdown)-deceleration*slowdown**2/2;
-    background(ctx);
-    line(ctx,0,169,360,169,"#7180a0",34);
-    line(ctx,stopX,115,stopX,189,"#ffd98b",4);
-    caption(ctx,"🚗",Math.min(x,345)-15,160,"#fff",40);
-    if(x<=stopX&&(brakeAt===null||slowdown<velocity/deceleration))return;
-    done=true;button.disabled=true;
-    const distance=stopX-x;
-    finishAfter(ui,distance<0?0:precision(distance,160),(distance<0?"정지선 초과 ":"정지선까지 ")+Math.abs(distance).toFixed(1)+"px",400,canvas);
-  });
-}
-function launchDistance(ui,frog){
-  const {ctx,canvas}=court(ui,frog?"개구리와 연잎":"돌멩이와 착지 목표");
-  const start=38, target=frog?rand(195,232)+ui.difficulty*26:rand(170,296);
-  const tolerance=frog?36-ui.difficulty*7:100;
+function frogJump(ui){
+  const {ctx,canvas}=court(ui,"개구리와 연잎");
+  const start=38, target=rand(195,232)+ui.difficulty*26;
+  const tolerance=36-ui.difficulty*7;
   let began=null, flight=null, done=false;
   const power=()=>began===null?0:clamp(elapsed(began)/1600,0,1);
-  const button=ui.control(frog?"길게 눌러 점프":"길게 눌러 힘 충전",()=>{});
+  const button=ui.control("길게 눌러 점프",()=>{});
   holdButton(ui,button,()=>{began=now();},()=>{
     const strength=power();
     flight={start:now(),strength,x:start+300*strength};button.disabled=true;
@@ -682,43 +597,18 @@ function launchDistance(ui,frog){
     if(done)return;
     const t=flight?clamp(elapsed(flight.start)/700,0,1):0;
     const x=flight?start+(flight.x-start)*t:start;
-    background(ctx,frog?"#144653":"#23304d");
-    line(ctx,0,214,360,214,frog?"#58c2b3":"#788ab1",4);
-    ctx.fillStyle=frog?"#66bb61":"#f5bf76";ctx.fillRect(target-25,202,50,12);
+    background(ctx,"#144653");
+    line(ctx,0,214,360,214,"#58c2b3",4);
+    ctx.fillStyle="#66bb61";ctx.fillRect(target-25,202,50,12);
     line(ctx,target,190,target,220,"#fff1ca",2);
-    caption(ctx,frog?"🐸":"🪨",x,204-92*Math.sin(Math.PI*t),"#fff",33);
+    caption(ctx,"🐸",x,204-92*Math.sin(Math.PI*t),"#fff",33);
     const strength=flight?.strength??power();
     ui.hud(["충전",Math.round(strength*100)+"%"],["목표 거리",target-start+"px"]);
     if(!flight||t<1)return;
     done=true;
-    const error=Math.abs(x-target), success=!frog||error<=tolerance;
+    const error=Math.abs(x-target), success=error<=tolerance;
     if(!success)caption(ctx,"💦",x,230,"#fff",35);
     finishAfter(ui,success?precision(error,tolerance):0,(success?"착지":"물에 빠졌어요")+" · 힘 "+Math.round(strength*100)+"% · 이동 "+(x-start).toFixed(1)+"px · 오차 "+error.toFixed(1)+"px",460,canvas);
-  });
-}
-function coinToss(ui){
-  const {canvas,ctx,point}=court(ui,"동전을 목표 원 쪽으로 드래그하세요");
-  const origin={x:180,y:220}, goal={x:rand(66,294),y:rand(52,117)};
-  const radius=[36,26,18][ui.difficulty];
-  let flight, done=false;
-  pointerDrag(ui,canvas,point,p=>!flight&&Math.hypot(p.x-origin.x,p.y-origin.y)<40,(a,b)=>{
-    const dx=b.x-a.x,dy=b.y-a.y;
-    if(Math.hypot(dx,dy)<12)return;
-    flight={start:now(),x:clamp(origin.x+dx*1.25,4,width-4),y:clamp(origin.y+dy*1.25,4,height-4)};
-  });
-  ui.loop(()=>{
-    if(done)return;
-    const t=flight?clamp(elapsed(flight.start)/690,0,1):0;
-    const x=flight?origin.x+(flight.x-origin.x)*t:origin.x;
-    const y=flight?origin.y+(flight.y-origin.y)*t-57*Math.sin(Math.PI*t):origin.y;
-    background(ctx);
-    disk(ctx,goal.x,goal.y,radius,"#ffd67d",true);
-    disk(ctx,goal.x,goal.y,3,"#ffd67d");
-    caption(ctx,"🪙",x,y,"#fff",32);
-    if(t<1)return;
-    done=true;
-    const error=Math.hypot(x-goal.x,y-goal.y);
-    finishAfter(ui,error<=radius?Math.max(1,precision(error,radius)):0,(error<=radius?"성공":"실패")+" · 중심 오차 "+error.toFixed(1)+"px",450,canvas);
   });
 }
 function parachute(ui){
@@ -749,14 +639,15 @@ function parachute(ui){
   });
 }
 const quickExecutors={
+  "find-santa": findSanta,
   "up-down":upDown,"number-order":numberOrder,"odd-color":oddColor,"digit-memory":digitMemory,
-  "red-dot":redDot,"line-length":lineLength,"fake-touch":fakeTouch,"balloon-limit":balloon,
-  "ice-break":iceBreak,"dice-predict":dicePredict,"hard-brake":hardBrake,"quick-math":quickMath,
-  "blink-count":blinkCount,"parachute-landing":parachute,"coin-toss":coinToss,
-  "apple-weight":appleWeight,"traffic-start":trafficStart,
-  "stop-bomb":ui=>fuse(ui,"stop-bomb"),"cut-fuse":ui=>fuse(ui,"cut-fuse"),
+  "red-dot":redDot,"fake-touch":fakeTouch,"balloon-limit":balloon,
+  "ice-break":iceBreak,"dice-predict":dicePredict,"quick-math":quickMath,
+  "blink-count":blinkCount,"parachute-landing":parachute,
+  "traffic-start":trafficStart,
+  "cut-fuse":fuse,
   "one-shot-basketball":ui=>movingCatch(ui,true),"egg-drop":ui=>movingCatch(ui,false),
-  "stone-flick":ui=>launchDistance(ui,false),"frog-jump":ui=>launchDistance(ui,true)
+  "frog-jump":frogJump
 };
 for(const id of Object.keys(timingConfigs))quickExecutors[id]=ui=>timing(ui,id);
 export {quickExecutors};
