@@ -1,10 +1,11 @@
 const W=400,H=475,floorHeight=3.2;
+const baseFloors=20, firstWallFloor=1-baseFloors, topFloor=100;
 const gradeFor=floors=>floors===0?"PERFECT":floors<=2?"GREAT":floors<=5?"GOOD":"MISS";
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 export const giftScoreBase=200000;
 export function giftThrowResult(target,power){
-  const height=1+99*(power<=1?power**1.35:1+1.35*(power-1));
-  const floor=Math.max(1,Math.round(height));
+  const height=firstWallFloor+(topFloor-firstWallFloor)*(power<=1?power**1.35:1+1.35*(power-1));
+  const floor=Math.round(height);
   const centimeters=Math.round(Math.abs(target-height)*floorHeight*100);
   return {height,floor,centimeters,grade:gradeFor(Math.abs(target-floor)),score:Math.max(0,giftScoreBase-centimeters)};
 }
@@ -60,6 +61,7 @@ function towerFloor(ctx,y,floor,marked,time){
     box(ctx,229,y-16+row*9,121,1,"#653b3a66");
     for(let x=232+row%2*9;x<350;x+=19)box(ctx,x,y-16+row*9,1,8,"#673d3c77");
   }
+  if(floor<1)return;
   shape(ctx,[[350,y+13],[375,y+21],[375,y+25],[350,y+17]],"#9e9299");
   box(ctx,226,y+12,125,5,"#eaf2ef");
   box(ctx,226,y+17,125,2,"#928997");
@@ -101,7 +103,7 @@ export function towerGift(ui){
   resultBadge.hidden=true;
   resultBadge.setAttribute("role","status");
   ui.board.append(resultBadge);
-  let target=1+Math.floor(Math.random()*100);
+  let target=1+Math.floor(Math.random()*topFloor);
   let throws=0,best=null,personal=null,charging=null,shot=null,owner=null,done=false,lastHud="";
   let tone;
   const chargeMs=2200;
@@ -166,21 +168,22 @@ export function towerGift(ui){
     resultBadge.hidden=false;
     stopSound();
     if(!best||shot.score>best.score)best=shot;
-    ui.message(shot.grade+" · "+shot.floor+"층 도착 · 오차 "+(shot.centimeters/100).toFixed(2)+"m");
+    const arrival=shot.floor<1?"벽 구간 도착":shot.floor+"층 도착";
+    ui.message(shot.grade+" · "+arrival+" · 오차 "+(shot.centimeters/100).toFixed(2)+"m");
     if(shot.grade==="PERFECT")ui.pulse(900);
     ui.later(1100,()=>{
       if(throws===5){done=true;ui.end(best.score,"최소 오차 "+(best.centimeters/100).toFixed(2)+"m · "+best.grade);return;}
       shot=null;
       resultBadge.hidden=true;
-      const next=1+Math.floor(Math.random()*99);
+      const next=1+Math.floor(Math.random()*(topFloor-1));
       target=next>=target?next+1:next;
       button.disabled=false;
       prompt();
     });
   }
   function draw(time,power,progress){
-    const height=shot?1+(shot.height-1)*(1-(1-progress)**2):1;
-    const camera=Math.max(0,height-8);
+    const height=shot?firstWallFloor+(shot.height-firstWallFloor)*(1-(1-progress)**2):firstWallFloor;
+    const camera=Math.max(0,height-firstWallFloor-7);
     const palette=camera<22?["#142a51","#5388ad"]:camera<56?["#131d4b","#39518c"]:["#111633","#2f747e"];
     ctx.setTransform(2,0,0,2,0,0);
     box(ctx,0,0,W,H,paint(ctx,0,0,W,H,palette[0],palette[1]));
@@ -201,7 +204,7 @@ export function towerGift(ui){
       const x=(18+i*83+time*.016)%W,y=(i*67+time*(.018+i%3*.009))%H;
       oval(ctx,x,y,1+i%4*.6,1+i%4*.6,"#e4f4ff87");
     }
-    const floorY=floor=>405-(floor-1-camera)*33;
+    const floorY=floor=>405-(floor-firstWallFloor-camera)*33;
     const targetY=floorY(target);
     const offscreen=targetY<63||targetY>H-36;
     const aimX=offscreen?202:273,aimY=clamp(targetY,75,H-40);
@@ -222,12 +225,12 @@ export function towerGift(ui){
         box(ctx,i*51+11,361-i%2*20,10,15,"#ffd98a");
       }
     }
-    for(let floor=Math.max(1,Math.floor(camera)-1);floor<=Math.min(100,camera+14);floor++){
+    for(let floor=Math.max(firstWallFloor,firstWallFloor+Math.floor(camera)-1);floor<=Math.min(topFloor,firstWallFloor+camera+14);floor++){
       const y=floorY(floor), marked=floor===target;
       towerFloor(ctx,y,floor,marked,time);
     }
-    if(camera+14>=100){
-      const roof=floorY(100)-17;
+    if(firstWallFloor+camera+14>=topFloor){
+      const roof=floorY(topFloor)-17;
       shape(ctx,[[223,roof],[235,roof-8],[348,roof-8],[379,roof+3],[375,roof+9],[350,roof+4],[225,roof+5]],"#f6faf4");
     }
     if(offscreen){
@@ -245,7 +248,7 @@ export function towerGift(ui){
       else santaArt(ctx,Math.min(power,1));
     }
     if(shot){
-      const x=110+progress*163,y=floorY(height);
+      const x=110+progress*163,y=floorY(height)-45*(1-progress);
       if(!shot.resolved||shot.grade!=="PERFECT")giftArt(ctx,x,shot.resolved&&shot.grade==="MISS"?y+22+Math.sin(time/60)*8:y+9,26);
       if(shot.resolved&&shot.grade==="PERFECT"){
         const radius=18+(time-shot.start-1450)*.09;

@@ -128,7 +128,7 @@ async function start(){
     try {
       if (quickGame) {
         ui.difficulty = Number(el("quick-difficulty")?.value ?? 0);
-        const {quickExecutors} = await import("./quick-games.mjs?v=error-badge");
+        const {quickExecutors} = await import("./quick-games.mjs?v=raised-tower");
         if (!controller.signal.aborted) {
           board.classList.add("quick-board");
           quickExecutors[gameId](ui);

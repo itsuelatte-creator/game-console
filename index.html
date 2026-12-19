@@ -2226,8 +2226,7 @@
       const editionTab=categoryButtons.get("christmas-edition");
       editionTab.hidden=!edition?.published;
       if(editionTab.hidden&&selectedShelf===shelves.get("christmas-edition"))selectCategory("all",document.activeElement===editionTab);
-      const publicCards=new Map(visible.map(card=>[card.id,card]));
-      const lineup=edition?.published?(edition.games??[]).map(id=>publicCards.get(id)).filter(Boolean):[];
+      const lineup=edition?.published?shuffledCards.filter(card=>editionGames.has(card.id)&&isGameVisible(card.id,publishedGames)):[];
       orderShelf("christmas-edition",lineup.map(card=>copyShelfCard(card,christmasTiles,"christmas-edition")));
       reconcileShelfLikes(christmasTiles,lineup);
       reconcileShelfLikes(featured,top);
