@@ -238,7 +238,7 @@ test("Santa belly uses one control and renders a burst before ending at zero",()
 });
 
 test("tower gifts score exact floor centers highest and distinguish centimeter error",()=>{
-  const power=Math.pow(73/99,1/1.35);
+  const power=Math.pow((74+19)/119,1/1.35);
   const perfect=giftThrowResult(74,power);
   const near=giftThrowResult(74,power-.0003);
   const wrong=giftThrowResult(74,.3);
@@ -246,6 +246,8 @@ test("tower gifts score exact floor centers highest and distinguish centimeter e
   assert.equal(perfect.centimeters,0);
   assert.equal(perfect.grade,"PERFECT");
   assert.ok(near.centimeters>0 && near.score<perfect.score && near.score>wrong.score);
+  assert.equal(giftThrowResult(1,0).floor,-19);
+  assert.equal(giftThrowResult(1,Math.pow(20/119,1/1.35)).centimeters,0);
   assert.equal(giftThrowResult(100,1).centimeters,0);
   assert.ok(giftThrowResult(100,1.2).floor>100);
   assert.equal(giftThrowResult(100,100).score,0);
