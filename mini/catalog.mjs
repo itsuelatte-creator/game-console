@@ -1,3 +1,4 @@
+import { pourPercent } from "./pouring-games.mjs";
 import { giftScoreBase } from "./tower-gift.mjs";
 import { quickGames } from "./quick-game-catalog.mjs";
 import { rankSeconds, stageTimeText } from "../js/ranking-time.mjs";
@@ -36,6 +37,8 @@ export function packedScore(game, main, detail = 0) {
   return base ? main * base + Math.max(0,Math.min(base-1, detail)) : main;
 }
 export function miniScoreText(game, score) {
+  if(game==="titanic-pour")return pourPercent(score);
+  if(game==="santa-cocoa")return score?pourPercent(1000000-score)+" 오차":"0점";
   if(game==="tower-gift")return ((giftScoreBase-score)/100).toFixed(2)+"m 오차";
   if (game === "santa-belly") return (Number(score)/10000).toFixed(4) + "%";
   if (game === "find-santa") return Number(score) + "단계 통과";

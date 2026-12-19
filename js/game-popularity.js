@@ -45,7 +45,7 @@ export async function getHomePlayCounts() {
       counts.set(gameId, (counts.get(gameId) ?? 0) + plays);
     });
   }
-  return { display, lifetime, recent };
+  return { display, lifetime, recent, recentAvailable: Boolean(days) };
 }
 
 export async function recordPlay(gameId, player) {
