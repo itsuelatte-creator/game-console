@@ -1385,6 +1385,14 @@
       <p id="admin-visibility-status" role="status"></p>
       <div id="admin-visibility-list"></div>
     </section>
+    <section class="admin-section" aria-labelledby="admin-game-name-heading">
+      <h3 id="admin-game-name-heading">게임 이름 수정</h3>
+      <label for="admin-game-name-id">게임</label><select id="admin-game-name-id"></select>
+      <label for="admin-game-name-value">표시 이름</label>
+      <input id="admin-game-name-value" type="text" maxlength="50" placeholder="비워 두면 기본 이름으로 복원">
+      <button type="button" id="admin-game-name-save" disabled>이름 저장</button>
+      <p id="admin-game-name-status" role="status"></p>
+    </section>
       </div>
       <div role="tabpanel" id="admin-panel-home" aria-labelledby="admin-tab-home" tabindex="0" hidden>
     <section class="admin-section" aria-labelledby="admin-home-title">
@@ -1566,12 +1574,12 @@
     import { formatPlayTotal, startingPlayCount } from "./js/play-totals.mjs?v=starting-count";
     import { rankRecommendations, recentPlayWindows, shuffleCards } from "./js/console-rails.mjs?v=recent-plays";
     import { isGameVisible } from "./js/game-visibility-policy.mjs?v=manual-publish";
-    import { categoryOrderKey, christmasEditionKey, homeThemeKey, newRegistrationTimeKey, readPublicGameVisibility } from "./js/public-game-visibility.js?v=christmas-edition";
+    import { categoryOrderKey, christmasEditionKey, displayGameTitle, gameTitleKey, homeThemeKey, newRegistrationTimeKey, readPublicGameVisibility } from "./js/public-game-visibility.js?v=game-names";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=google-profile";
 
     import { ownsRankingRecord } from "./js/ranking-policy.mjs?v=account-owned-records";
 
-    const loadVisibilityStore = () => import("./js/game-visibility-store.js?v=christmas-edition");
+    const loadVisibilityStore = () => import("./js/game-visibility-store.js?v=game-names");
     function markSupporter(element, nickname) {
       element.dataset.gameId = "";
       void import("./js/rank-card.js?v=medal-shine")
@@ -1779,7 +1787,8 @@
       const id = link.getAttribute("href").split("/")[1];
       bindGuestLike(counter,id);
       return { link, tile, counter, id,
-        title: link.querySelector(".name").textContent.trim() };
+        title: link.querySelector(".name").textContent.trim(),
+        baseTitle: link.querySelector(".name").textContent.trim() };
     });
     const leaderTrack=document.querySelector("#leader-track");
     const leaderMarquee=leaderTrack.parentElement;
@@ -1967,12 +1976,14 @@
           tile.append(badge);
         }
         decorateChristmasTile(tile,gameCards.indexOf(card));
-        bindGameLink(link);entry={tile,rank,count};entries.set(card.id,entry);
+        bindGameLink(link);entry={tile,rank,count,link};entries.set(card.id,entry);
       }
       entry.rank.textContent=position ?? "";
       entry.rank.hidden=position==null||position>5;
       updatePlayCounter(entry.tile,card.id);
       updateLikeCounter(entry.count,likeCounts.get(card.id));
+      const label=entry.link.querySelector(".name");
+      if(label.textContent!==card.title)label.textContent=card.title;
       return entry.tile;
     }
     let expandedShelf = null, selectedShelf = null;
@@ -2186,6 +2197,11 @@
       requestAnimationFrame(()=>{strip.style.scrollSnapType="";updateShelfControls(shelf);});
     }
     function sortGames() {
+      for(const card of gameCards){
+        card.title=displayGameTitle(publishedGames,card.id,card.baseTitle);
+        const label=card.link.querySelector(".name");
+        if(label.textContent!==card.title)label.textContent=card.title;
+      }
       const visible=gameCards.filter(card=>isGameVisible(card.id,publishedGames));
       const edition=publishedGames?.get(christmasEditionKey);
       const editionGames=new Set(edition?.games??[]);
@@ -2777,7 +2793,40 @@
     }
     document.querySelector("#admin-play-period").addEventListener("change",renderAdminPlayTotals);
 
+    const nameGame=document.querySelector("#admin-game-name-id");
+    const nameValue=document.querySelector("#admin-game-name-value");
+    const nameSave=document.querySelector("#admin-game-name-save");
+    const nameStatus=document.querySelector("#admin-game-name-status");
+    function selectGameName() {
+      const card=gameCards.find(item=>item.id===nameGame.value);
+      nameValue.value=card?displayGameTitle(publishedGames,card.id,card.baseTitle):"";
+      nameSave.disabled=!verifiedAdmin||!card;
+      nameStatus.textContent="";
+    }
+    nameGame.addEventListener("change",selectGameName);
+    nameSave.addEventListener("click",async()=>{
+      if(!verifiedAdmin||nameSave.disabled)return;
+      const id=nameGame.value,title=nameValue.value.trim();
+      nameSave.disabled=nameGame.disabled=nameValue.disabled=true;
+      nameStatus.textContent="이름을 저장하고 있어요.";
+      try{
+        await (await loadVisibilityStore()).setGameTitle(id,title);
+        publishedGames ??= new Map();
+        publishedGames.set(gameTitleKey(id),title);
+        sortGames();
+        if(nameGame.value===id){
+          const savedTitle=gameCards.find(card=>card.id===id).title;
+          nameGame.selectedOptions[0].textContent=savedTitle;
+          nameValue.value=savedTitle;
+        }
+        nameStatus.textContent="게임 이름을 저장했어요.";
+        void refreshLeaders();
+      }catch{ nameStatus.textContent="게임 이름을 저장하지 못했어요."; }
+      finally{nameSave.disabled=nameGame.disabled=nameValue.disabled=false;}
+    });
     function openAdminSettings() {
+      nameGame.replaceChildren(...[...gameCards].sort((a,b)=>titleOrder.compare(a.title,b.title)).map(card=>new Option(card.title,card.id)));
+      selectGameName();
       homePopup?.loadEditor();
       syncVisibilityControls();
       visibilityFeedback.textContent = publishedGames ? "체크하면 일반 사용자에게 공개됩니다." : "게임 공개 목록을 불러오는 중이에요.";

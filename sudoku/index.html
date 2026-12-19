@@ -9,10 +9,10 @@
 <script src="../js/arcade-clock.js"></script>
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06"><link rel="stylesheet" href="./game.css?v=logic-sudoku">
 <style>body[data-arcade-phase=playing] :is(#show-rank,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=friend-share"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=friend-share"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/arcade-title.css"><script type="module" src="../js/arcade-title.js"></script></head>
 <body data-arcade-theme="velvet" data-puzzle="sudoku">
 <main class="sudoku-main">
-  <header><h1>스도쿠</h1><a href="../" class="arcade-standard">홈</a></header>
+  <header><h1 data-arcade-title="스도쿠">스도쿠</h1><a href="../" class="arcade-standard">홈</a></header>
   <div class="sudoku-launch" aria-label="스도쿠 모드">
     <button id="start" type="button">단계 도전</button>
     <button id="daily" type="button">일일 챌린지</button>

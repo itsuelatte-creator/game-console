@@ -19,3 +19,5 @@
 .tower-gift-gauge {border:0;background:none;overflow:visible;box-shadow:none}
 .tower-gift-gauge div {border-radius:15px;box-shadow:0 0 15px #ffd16a;background:linear-gradient(transparent,#ffe8a2 23%,#ee7e30)}
 .tower-gift-gauge[data-charging="true"] div {outline:1px solid #ffe8a266}
+
+.tower-gift-error {position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:2;padding:.4em .8em;border:2px solid #ffe09b;border-radius:12px;background:#172638f2;color:#fff0b7;font-size:clamp(1.15rem,5vw,2rem);font-weight:900;white-space:nowrap;pointer-events:none}

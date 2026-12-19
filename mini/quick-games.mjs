@@ -1,6 +1,6 @@
 import { kartRace } from "./kart-race.mjs?v=dash";
 import { pouringGame } from "./pouring-games.mjs?v=tavern";
-import { towerGift } from "./tower-gift.mjs?v=unlimited";
+import { towerGift } from "./tower-gift.mjs?v=error-badge";
 import { santaBelly } from "./santa-belly.mjs?v=expression";
 import { drawEggBarn } from "./egg-barn.mjs";
 import { findSanta } from "./find-santa.mjs?v=ten-seconds";

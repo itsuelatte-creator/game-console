@@ -44,10 +44,10 @@
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#rank,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=friend-share"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=friend-share"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/arcade-title.css"><script type="module" src="../js/arcade-title.js"></script></head>
 <body data-arcade-theme="chrome">
 <main>
-  <header><h1>핀볼</h1><a class="arcade-home" href="../">홈</a></header>
+  <header><h1 data-arcade-title="핀볼">핀볼</h1><a class="arcade-home" href="../">홈</a></header>
   <div class="stats"><span>점수 <strong id="score">0</strong></span><span>남은 공 <strong id="balls">3</strong></span></div><div class="actions arcade-one-row"><button id="rank">랭킹</button></div>
   <div class="cabinet"><canvas id="table" width="360" height="580" aria-label="핀볼 테이블"></canvas></div>
   <div class="table-stats"><span id="combo">배수 ×1</span><span id="targets">타깃 0 / 3</span><span id="bonus">추가 공 대기</span></div>

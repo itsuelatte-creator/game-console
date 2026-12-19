@@ -97,8 +97,12 @@ export function towerGift(ui){
   const fill=ui.node("div");
   gauge.append(fill);gauge.setAttribute("aria-label","파워 게이지");
   ui.board.append(gauge);
+  const resultBadge=ui.node("div","","tower-gift-error");
+  resultBadge.hidden=true;
+  resultBadge.setAttribute("role","status");
+  ui.board.append(resultBadge);
   let target=1+Math.floor(Math.random()*100);
-  let throws=0,best=null,personal=null,rank=null,charging=null,shot=null,owner=null,done=false,lastHud="";
+  let throws=0,best=null,personal=null,charging=null,shot=null,owner=null,done=false,lastHud="";
   let tone;
   const chargeMs=2200;
   const powerAt=time=>Math.max(0,(time-charging)/chargeMs);
@@ -107,9 +111,7 @@ export function towerGift(ui){
   const button=ui.control("꾹 눌러 파워 모으기!",()=>{});
   const prompt=()=>ui.message(target+"층 창문을 향해 파워를 모으고 손을 떼세요.");
   prompt();
-  ui.personalRanking?.().then(info=>{
-    if(!ui.signal.aborted){personal=info.best>0?giftScoreBase-info.best:null;rank=info.rank;}
-  }).catch(()=>{});
+  ui.personalBest?.().then(score=>{if(!ui.signal.aborted&&score>0)personal=giftScoreBase-score;}).catch(()=>{});
 
   function stopSound(){
     if(tone){void tone.audio.close().catch(()=>{});tone=undefined;}
@@ -160,6 +162,8 @@ export function towerGift(ui){
 
   function resolve(){
     shot.resolved=true;
+    resultBadge.textContent="오차 "+(shot.centimeters/100).toFixed(2)+"m";
+    resultBadge.hidden=false;
     stopSound();
     if(!best||shot.score>best.score)best=shot;
     ui.message(shot.grade+" · "+shot.floor+"층 도착 · 오차 "+(shot.centimeters/100).toFixed(2)+"m");
@@ -167,6 +171,7 @@ export function towerGift(ui){
     ui.later(1100,()=>{
       if(throws===5){done=true;ui.end(best.score,"최소 오차 "+(best.centimeters/100).toFixed(2)+"m · "+best.grade);return;}
       shot=null;
+      resultBadge.hidden=true;
       const next=1+Math.floor(Math.random()*99);
       target=next>=target?next+1:next;
       button.disabled=false;
@@ -263,9 +268,9 @@ export function towerGift(ui){
     }
     if(progress===1&&!shot.resolved)resolve();
     const error=Math.min(best?.centimeters??Infinity,personal??Infinity);
-    const key=[target,throws,error,rank].join("/");
+    const key=[target,throws,error].join("/");
     if(key!==lastHud){
-      ui.hud(["목표 층",target+"층"],["현재 랭킹",rank===null?"—":rank+"위"],["최소 오차",Number.isFinite(error)?(error/100).toFixed(2)+"m":"—"],["남은 선물",(5-throws)+" / 5"]);
+      ui.hud(["목표 층",target+"층"],["최소 오차",Number.isFinite(error)?(error/100).toFixed(2)+"m":"—"],["남은 선물",(5-throws)+" / 5"]);
       lastHud=key;
     }
     draw(time,power,progress);

@@ -1,3 +1,4 @@
+import { displayGameTitle, gameVisibilityFields } from "../js/public-game-visibility.js";
 import { advanceKart, kartScore, kartTime } from "../mini/kart-race.mjs";
 import { cocoaAmount, pourPercent, pourResult } from "../mini/pouring-games.mjs";
 import { giftThrowResult } from "../mini/tower-gift.mjs";
@@ -270,4 +271,12 @@ test("kart acceleration is time-based and scoring keeps four decimal places",()=
   assert.equal(advanceKart(10,2,-9).speed,0);
   assert.equal(kartTime(6230.2),"6.2302초");
   assert.ok(kartScore(6230.2)>kartScore(6230.3));
+});
+
+test("name overrides stay independent from game visibility and can be reset",()=>{
+  const flags=new Map([["archery",true],...gameVisibilityFields("game-name-archery",{title:"겨울 양궁"})]);
+  assert.equal(displayGameTitle(flags,"archery","양궁"),"겨울 양궁");
+  assert.equal(isGameVisible("archery",flags),true);
+  flags.set("game-name-archery","");
+  assert.equal(displayGameTitle(flags,"archery","양궁"),"양궁");
 });
