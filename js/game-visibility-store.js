@@ -2,8 +2,8 @@ import { db } from "./firebase-config.js";
 import { adminDb } from "./admin-auth.js";
 import { collection, doc, getDocsFromServer, onSnapshot, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-import { visibilityCollection as name, gameVisibilityFields, christmasEditionKey, categoryOrderKey, homeThemeKey } from "./public-game-visibility.js";
-export { categoryOrderKey, homeThemeKey, newRegistrationTimeKey } from "./public-game-visibility.js";
+import { visibilityCollection as name, gameVisibilityFields, gameTitleKey, christmasEditionKey, categoryOrderKey, homeThemeKey } from "./public-game-visibility.js?v=game-names";
+export { categoryOrderKey, homeThemeKey, newRegistrationTimeKey } from "./public-game-visibility.js?v=game-names";
 
 const asMap = snapshot => new Map(snapshot.docs.flatMap(entry => gameVisibilityFields(entry.id, entry.data())));
 export function watchGameVisibility(onChange, onError) {
@@ -34,4 +34,8 @@ export function setChristmasEdition(settings) {
 
 export function setHomeTheme(theme) {
   return setDoc(doc(adminDb, name, homeThemeKey), { theme });
+}
+
+export function setGameTitle(id,title) {
+  return setDoc(doc(adminDb,name,gameTitleKey(id)),{title});
 }

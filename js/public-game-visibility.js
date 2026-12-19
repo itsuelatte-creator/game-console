@@ -1,3 +1,5 @@
+export const gameTitleKey = id => "game-name-" + id;
+export const displayGameTitle = (flags,id,fallback) => flags?.get(gameTitleKey(id))?.trim() || fallback;
 export const visibilityCollection = "arcadeGameVisibility";
 export const categoryOrderKey = "home-category-order";
 export const christmasEditionKey = "home-christmas-edition";
@@ -5,6 +7,7 @@ export const homeThemeKey = "home-season-theme";
 export const newRegistrationTimeKey = id => id + ":registeredAt";
 
 export function gameVisibilityFields(id, data) {
+  if(id.startsWith("game-name-"))return [[id,data.title]];
   const value = id === christmasEditionKey ? { published: data.published === true, games: data.games ?? [] } : id === categoryOrderKey ? data.order : id === homeThemeKey ? data.theme : data.published;
   const fields = [[id, value]];
   if (data.published && data.registeredAt) fields.push([newRegistrationTimeKey(id), data.registeredAt]);
@@ -25,6 +28,7 @@ export async function readPublicGameVisibility(signal) {
       const id = name.split("/").at(-1);
       const timestamp = fields.registeredAt?.timestampValue;
       const data = {
+        title: fields.title?.stringValue,
         published: fields.published?.booleanValue,
         order: fields.order?.arrayValue?.values?.map(entry => entry.stringValue),
         theme: fields.theme?.stringValue,

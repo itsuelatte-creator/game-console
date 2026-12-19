@@ -45,8 +45,9 @@
   <form method="dialog" class="profile-footer"><button class="profile-close">닫기</button></form>
 </dialog>
 <script type="module">
+import { displayGameTitle } from "../js/public-game-visibility.js?v=game-names";
 import { makeRankingPanel, getGameRankingCount, getGameLeaderRow, getGameMedalRows } from "../js/arcade-ranking-panel.js?v=kart-dash";
-import { getGameVisibility } from "../js/game-visibility-store.js";
+import { getGameVisibility } from "../js/game-visibility-store.js?v=game-names";
 import { isGameVisible } from "../js/game-visibility-policy.mjs?v=manual-publish";
 import { getPlayer } from "../js/auth.js";
 import { getAdmin } from "../js/admin-auth.js";
@@ -65,7 +66,7 @@ const tabs=document.querySelector("#tabs"), panel=document.querySelector("#panel
 const [visibility,player,admin]=await Promise.allSettled([getGameVisibility(),getPlayer(),getAdmin()]);
 const preview=Boolean(admin.status==="fulfilled" && admin.value);
 const gameFolder = id => id === "mini-maze-season-2" ? "lights-maze" : id;
-const games=catalog.filter(([id])=>isGameVisible(gameFolder(id),visibility.status==="fulfilled"?visibility.value:null,preview));
+const games=catalog.filter(([id])=>isGameVisible(gameFolder(id),visibility.status==="fulfilled"?visibility.value:null,preview)).map(([id,title])=>[id,displayGameTitle(visibility.status==="fulfilled"?visibility.value:null,gameFolder(id),title)]);
 if(!games.length) panel.textContent=visibility.status==="fulfilled" ? "공개된 게임 랭킹이 없어요." : "게임 공개 목록을 불러오지 못했어요.";
 const views=new Map(), buttons=new Map(), counts=new Map();
 const alphabet=new Intl.Collator("ko");

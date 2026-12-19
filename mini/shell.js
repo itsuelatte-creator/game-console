@@ -113,7 +113,7 @@ async function start(){
   if(dialog.open)dialog.close();
   el("launch-status").textContent="";intro.hidden=true;play.hidden=false;
   el("play-home").hidden=false;
-  (header.querySelector("[data-play-title-text]") ?? header).textContent=game.name;
+  (header.querySelector("[data-play-title-text]") ?? header).textContent=header.dataset.displayTitle??game.name;
   const controller=new AbortController();session=controller;
   board.className="mini-board";board.removeAttribute("style");board.removeAttribute("tabindex");
   board.replaceChildren();hud.replaceChildren();controls.replaceChildren();feedback.textContent="";
@@ -128,7 +128,7 @@ async function start(){
     try {
       if (quickGame) {
         ui.difficulty = Number(el("quick-difficulty")?.value ?? 0);
-        const {quickExecutors} = await import("./quick-games.mjs?v=kart-dash");
+        const {quickExecutors} = await import("./quick-games.mjs?v=error-badge");
         if (!controller.signal.aborted) {
           board.classList.add("quick-board");
           quickExecutors[gameId](ui);
@@ -148,6 +148,10 @@ function createUI(controller){
   let hudText;
   return {
     node,board,signal,
+    async personalBest(){
+      const {getMyBest}=await import("../js/ranking.js?v=kart-100m");
+      return getMyBest(rankingId);
+    },
     async personalRanking(){
       const {getMyBest,getMyRank}=await import("../js/ranking.js?v=kart-100m");
       const [best,rank]=await Promise.all([getMyBest(rankingId),getMyRank(rankingId)]);

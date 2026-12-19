@@ -1,0 +1,19 @@
+:root body [data-arcade-title] {
+  display:block;
+  margin:0 0 12px !important;
+  padding:0 !important;
+  width:auto !important;
+  border:0 !important;
+  background:none !important;
+  box-shadow:none !important;
+  color:#ffe1a1 !important;
+  font-family:system-ui,sans-serif !important;
+  font-size:clamp(1.35rem,6vw,2rem) !important;
+  font-weight:900 !important;
+  line-height:1.2 !important;
+  text-align:start !important;
+  text-shadow:0 0 13px #ffbd6288 !important;
+  letter-spacing:normal !important;
+}
+[data-arcade-title]::before,[data-arcade-title]::after {content:none!important}
+[data-arcade-title] .up-down-title-arrow,[data-arcade-title] .up-down-title-sub {display:none}

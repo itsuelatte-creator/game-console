@@ -57,10 +57,10 @@ dialog{background:#271d17;border-color:#9b7857;color:#f6ebd5}
 <link rel="stylesheet" href="../js/game-theme.css?v=dec06">
 <script src="../js/arcade-clock.js"></script>
 <style>body[data-arcade-phase=playing] :is(#show-ranking,header a[href="../"]){display:none!important}</style>
-<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=friend-share"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/neon-play.css?v=dec07"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=friend-share"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/neon-play.css?v=dec07"><link rel="stylesheet" href="../js/arcade-title.css"><script type="module" src="../js/arcade-title.js"></script></head>
 <body data-arcade-theme="stadium" class="neon-play baseball-neon">
 <main>
-<header><h1>숫자 야구</h1><a class="button" href="../">홈</a></header>
+<header><h1 data-arcade-title="숫자 야구">숫자 야구</h1><a class="button" href="../">홈</a></header>
 <section class="baseball-play"><p>서로 다른 숫자 3개를 맞히세요. 숫자와 자리가 모두 맞으면 스트라이크(S), 숫자만 맞으면 볼(B)이에요. 첫 숫자는 0이 아니에요. 10번 안에 맞히세요.</p>
 <div class="metrics"><span><span aria-hidden="true">◴</span> 기록 <strong id="time">0.00초</strong></span><span><span aria-hidden="true">⚾</span> 남은 기회 <strong id="attempts">10</strong></span></div>
 <div class="actions"><button class="primary" id="start" type="button">게임 시작</button><button id="show-ranking" type="button">랭킹</button></div>

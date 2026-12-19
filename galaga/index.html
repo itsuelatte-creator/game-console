@@ -299,10 +299,11 @@ body[data-arcade-phase=start] #startBtn:not([hidden]){display:inline-flex}
 body[data-arcade-phase=result] #overlay{position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;height:100dvh;padding:12px;box-sizing:border-box}
 body[data-arcade-phase=result] #panelContent{margin:auto}
 </style>
-<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=friend-share"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"></head>
+<link rel="stylesheet" href="../js/global-ui.css?v=medal-shine"><script type="module" src="../js/locale.js?v=game-icons"></script><link rel="stylesheet" href="../js/game-intro.css?v=glass"><link rel="stylesheet" href="../js/game-result.css?v=friend-share"><link rel="stylesheet" href="../js/arcade-back.css?v=neon"><link rel="stylesheet" href="../js/arcade-title.css"><script type="module" src="../js/arcade-title.js"></script></head>
 <body data-arcade-theme="space">
   <a id="galaga-playing-home" class="arcade-standard" href="../">홈</a>
   <div class="wrap">
+    <h1 data-arcade-title="추억의 갤러그">추억의 갤러그</h1>
     <div class="game-shell">
       <canvas id="game"></canvas>
       <button class="arcade-standard arcade-start" id="startBtn" type="button" hidden disabled>게임 시작</button>
