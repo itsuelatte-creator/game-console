@@ -206,7 +206,7 @@ export function towerPlatforms() {
       x:W/2, y:-i*94, width:checkpoint ? 126 : Math.max(76,134-band*6),
       ax:floor === 1 ? 0 : 54 + band*5,
       ay:!checkpoint && floor % 4 === 0 ? 8 + band : 0,
-      rate:random(1.35,2.05) + band*.14,
+      rate:(random(1.35,2.05) + band*.14) * (!checkpoint && Math.random()<.24 ? 1.48 : 1),
       phase:random(0,Math.PI*2), checkpoint, floor
     };
   });
@@ -224,12 +224,25 @@ export function santaTower(ui) {
   const startedAt = performance.now();
   let finishTime, stageStarted = 0, boostUntil = 0, ride;
   const collected = new Set();
-  const items = new Map([[4,"boots"],[7,"rocket"],[24,"boots"],[37,"rocket"],[54,"boots"],[67,"rocket"],[84,"boots"]]);
+  const items = new Map();
+  for (let floor=3;floor<100;floor+=4.5) {
+    const slot=Math.floor(floor);
+    items.set(slot%10===0?slot+1:slot, slot%3===1?"rocket":"boots");
+  }
+  const banner=ui.node("div","","storm-stage-banner");
+  banner.setAttribute("role","status");
+  ui.board.className+=" tower-stage-board";
+  ui.board.append(banner);
   const stageOf = floor => Math.min(10, Math.floor(floor / 10) + 1);
   function reachedFloor(floor,time) {
     const oldStage = stageOf(highest);
     highest = Math.max(highest,floor);
-    if (stageOf(highest) !== oldStage) stageStarted = time;
+    if (stageOf(highest) !== oldStage) {
+      stageStarted = time;
+      banner.textContent=stageOf(highest)+"단계!";
+      banner.getAnimations?.().forEach(animation=>animation.cancel());
+      banner.animate?.([{opacity:0},{opacity:1,offset:.22},{opacity:1,offset:.75},{opacity:0}],1200);
+    }
     const item = items.get(floor);
     if (!item || collected.has(floor)) return;
     collected.add(floor);

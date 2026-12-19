@@ -1,16 +1,17 @@
 
 .santa-search-field {
   display: block;
-  width: min(100%, 420px, 52svh);
+  width: min(100%, 560px, 70svh);
   height: auto;
   margin-inline: auto;
   border: 2px solid #92cde3;
   border-radius: 18px;
   box-shadow: 0 0 22px #70c8ee3d;
   touch-action: none;
-  cursor: grab;
+  cursor: pointer;
 }
-.santa-search-field:active { cursor: grabbing; }
+[data-game="find-santa"] #board { position: relative; padding: 0; border: 0; background: none; }
+.santa-search-banner { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); opacity:0; pointer-events:none; padding:.35em .7em; border:2px solid #ffd991; border-radius:.45em; background:#22264f; color:#fff0b7; font-size:clamp(1.5rem,8vw,3rem); font-weight:900; white-space:nowrap; }
 .santa-search-field:focus-visible { outline: 3px solid #ffd780; outline-offset: 2px; }
 [data-game="find-santa"] .mini-controls { flex-wrap: wrap; }
 [data-game="find-santa"] .mini-controls button { min-height: 44px; }

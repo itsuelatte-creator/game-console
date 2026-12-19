@@ -228,3 +228,5 @@ body[data-game="santa-snowball-storm"] .storm-drag-zone {
   background:linear-gradient(#365a7b,#263f5d);
   box-shadow:inset 0 1px 5px #b6e1fc42,0 2px 5px #081429;
 }
+
+.tower-stage-board { position:relative; }

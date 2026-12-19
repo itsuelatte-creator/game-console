@@ -1,0 +1,19 @@
+[data-game="santa-belly"] #play {background:radial-gradient(ellipse at top,#82432c,#301a1b 70%);border:2px solid #b97546}
+[data-game="santa-belly"] #play-title {text-align:center;color:#ffe0a0;text-shadow:0 3px #a53223;font-size:clamp(1.6rem,7vw,3.2rem)}
+[data-game="santa-belly"] #board {background:#3f251c;border:2px solid #dba663;padding:clamp(8px,2vw,16px);gap:7px}
+.belly-readout {display:block;text-align:center;background:#2a1411;border:2px solid #f1bd69;border-radius:14px;color:#ffe077;font:900 clamp(2rem,10vw,4.6rem) ui-monospace,monospace;text-shadow:0 0 10px #df8330}
+.belly-room {position:relative;overflow:hidden;min-height:clamp(230px,45vh,410px);border-radius:12px;background:linear-gradient(0deg,#845032 0 18%,transparent 18%),repeating-linear-gradient(90deg,#75492f 0 28px,#65402c 28px 31px)}
+.belly-tree,.belly-fire {position:absolute;bottom:12%;font-size:clamp(2.5rem,15vw,7rem)}
+.belly-tree {left:2%}.belly-fire {right:4%;font-size:clamp(2rem,11vw,5rem)}
+.belly-santa {position:absolute;inset:14% 18% 8%;display:grid;place-items:center}
+.belly-head {position:absolute;top:0;font-size:clamp(3.8rem,17vw,7.5rem);z-index:1;filter:brightness(calc(1 - var(--belly-heat,0) * .35)) saturate(calc(1 + var(--belly-heat,0) * 3))}
+.belly-coat {position:absolute;bottom:8%;width:60%;height:59%;border-radius:48% 48% 36% 36%;border-bottom:7px solid #fff3d9;background:linear-gradient(90deg,transparent 45%,#fff1d5 46% 54%,transparent 55%),radial-gradient(ellipse at 50% 20%,#f76548,#9f2025 72%);box-shadow:inset 0 -14px #402426,0 9px #442624;transform:scale(var(--belly-scale,.85),calc(.62 + var(--belly-scale,.85) * .38))}
+.belly-buttons {position:absolute;left:50%;top:28%;transform:translateX(-50%);color:#bc7d39;text-shadow:0 12px #bc7d39,0 24px #bc7d39}
+.belly-room[data-strain="high"] .belly-buttons {transform:translate(3em,-1em) rotate(60deg);transition:transform .13s ease-out}
+.belly-room[data-popped="true"] .belly-coat {opacity:0}
+.belly-room[data-popped="true"]::after {content:"펑!";position:absolute;inset:35% 0 auto;text-align:center;color:#ffd787;font-size:3rem;font-weight:900;text-shadow:0 2px #6f2a21;z-index:2}
+.belly-meter {width:100%;accent-color:#ee6639}
+[data-game="santa-belly"] #controls {flex-wrap:wrap}
+[data-game="santa-belly"] #controls button {min-height:44px;touch-action:none}
+[data-game="santa-belly"] #controls button:first-child {background:linear-gradient(#dc5536,#943023);border:2px solid #f2c37a;color:#fff0d2;font-weight:850}
+

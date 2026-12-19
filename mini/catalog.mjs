@@ -35,6 +35,7 @@ export function packedScore(game, main, detail = 0) {
   return base ? main * base + Math.max(0,Math.min(base-1, detail)) : main;
 }
 export function miniScoreText(game, score) {
+  if (game === "santa-belly") return (Number(score)/10000).toFixed(4) + "%";
   if (game === "find-santa") return Number(score) + "단계 통과";
   const base = scoreMultipliers[game];
   const main = base ? Math.floor(score / base) : score, detail = base ? score % base : 0;
