@@ -1,12 +1,13 @@
+import { freezeTimeRankingId } from "./christmas-edition.mjs?v=result-medals";
 import { santaSprintRankingId } from "./santa-sprint.mjs";
-import "../js/game-controls.js";
+import "../js/game-controls.js?v=result-medals";
 import { penaltyKick } from "./penalty-kick.js?v=direct-aim";
-import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=chimney-sprint";
+import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=rapid-delivery";
 import { archery, colorBubbles } from "./aim-games.js?v=separate-aim";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js?v=chimney-santa";
 import { quickGames } from "./quick-game-catalog.mjs";
-import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=chimney-sprint";
+import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=result-medals";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
@@ -25,7 +26,7 @@ const intro=el("intro"), play=el("play"), dialog=el("result");
 const header=el("play-title"), board=el("board"), hud=el("hud"), controls=el("controls"), feedback=el("feedback");
 const boardHeading=el("rank-intro"), boardResult=el("rank-result");
 let session, run, audio;
-const rankingId=gameId==="christmas-santa"?santaSprintRankingId:gameId==="lights-maze"?mazeSeasonRanking:gameId==="light-reflection"?"light-reflection-season-2":gameId;
+const rankingId=gameId==="freeze-santa"?freezeTimeRankingId:gameId==="christmas-santa"?santaSprintRankingId:gameId==="lights-maze"?mazeSeasonRanking:gameId==="light-reflection"?"light-reflection-season-2":gameId;
 function addLikes(container){
   void import("../js/game-like-button.js?v=glass-result").then(({mountLikeButton})=>mountLikeButton(gameId,container,{intro:true})).catch(()=>{
     const unavailable=node("button","좋아요","mini-button");unavailable.disabled=true;
@@ -37,7 +38,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=winter-timing");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=result-medals");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
@@ -126,7 +127,7 @@ async function start(){
     try {
       if (quickGame) {
         ui.difficulty = Number(el("quick-difficulty")?.value ?? 0);
-        const {quickExecutors} = await import("./quick-games.mjs?v=winter-timing");
+        const {quickExecutors} = await import("./quick-games.mjs?v=result-medals");
         if (!controller.signal.aborted) {
           board.classList.add("quick-board");
           quickExecutors[gameId](ui);
@@ -205,6 +206,9 @@ function createUI(controller){
 function showResult(score,text,id=crypto.randomUUID(),adminPractice=false,preview){
   mountChallengeShare(el("result-actions"),gameId,{record:()=>run?.score>0?miniScoreText(rankingId,run.score):""});
   run={ score,text,id,game:rankingId };
+  dialog.dataset.rankGame=rankingId;
+  dialog.dataset.rankRun=id;
+  dialog.querySelector(".arcade-medal-burst")?.remove();
   el("result-text").textContent=text;
   const figure=el("quick-result-preview");
   if (figure) {
@@ -216,6 +220,8 @@ function showResult(score,text,id=crypto.randomUUID(),adminPractice=false,previe
   el("finish-score").textContent=gameId==="seven-seconds"?(text.match(/^최고 기록 ([0-9.]+초)/)?.[1]??"—"):rankingId===mazeSeasonRanking ? (scoreParts[1] ?? "—") : scoreParts[0];
   const stage=text.match(/(?:라운드|단계)\s*(\d+)|([\d,]+)단계/);
   el("finish-stage").textContent=stage ? (stage[1] ?? stage[2])+"단계" : "—";
+  if(gameId==="freeze-santa")el("finish-score").textContent=text.split(" · ")[1]??"—";
+  if(gameId==="santa-tower")el("finish-score").textContent=scoreParts[1]??"미완주";
   el("finish-rank").textContent="—";
   el("finish-personal").textContent="";
   el("result-status").textContent="";
@@ -231,10 +237,10 @@ function showResult(score,text,id=crypto.randomUUID(),adminPractice=false,previe
 async function persist(entry){
 el("result-status").textContent="기록을 저장하고 있어요.";
   try{
-    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=winter-timing");
+    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=result-medals");
     const saved=await saveScore(entry.game,entry.score,entry.id);
     if(run!==entry||!dialog.open)return;
-    el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);
+    el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; if(gameId!=="freeze-santa")void showRanking(boardResult,entry.game);
     if(!saved.excluded)void showPersonal(entry);
     if(entry.game==="reaction-test" && !saved.excluded && entry.score>0)window.dispatchEvent(new CustomEvent("arcade-challenge-saved",{detail:entry}));
     if(entry.game==="reaction-test"&&!saved.excluded){
@@ -249,10 +255,13 @@ el("result-status").textContent="기록을 저장하고 있어요.";
 }
 async function showPersonal(entry) {
   try {
-    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=winter-timing");
+    if(gameId==="freeze-santa")return;
+    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=result-medals");
     const [best,rank] = await Promise.all([getMyBest(entry.game),getMyRank(entry.game)]);
     if(run===entry && dialog.open && rank!==null)
-      el("finish-personal").textContent="내 최고 기록 "+miniScoreText(entry.game,best)+" · 내 순위 "+rank+"위";
+      el("finish-personal").textContent=gameId==="santa-tower"
+        ? "최고 기록 "+miniScoreText(entry.game,best).split(" · ")[1]
+        : "내 최고 기록 "+miniScoreText(entry.game,best)+" · 내 순위 "+rank+"위";
   } catch {}
 }
 async function shareText(title,text){
@@ -293,7 +302,7 @@ function saveImage(title,text){
 el("start").onclick=start;
 el("restart").onclick=start;
 window.addEventListener("arcade-run-rank",event=>{
-  if(dialog.open&&event.detail.gameId===run?.game&&event.detail.score===run.score)el("finish-rank").textContent=event.detail.rank+"위";
+  if(dialog.open&&event.detail.gameId===run?.game&&event.detail.runId===run.id)el("finish-rank").textContent=event.detail.rank+"위";
 });
 dialog.addEventListener("close",()=>{
   if(session?.signal.aborted){play.hidden=true;intro.hidden=false;el("play-home").hidden=true;if(gameId!=="daily-tarot")void showRanking(boardHeading,rankingId);}

@@ -56,13 +56,13 @@ export function santaDrop(ui) {
   const sleigh=loadArt("santa-sleigh-illustrated.png");
   const mouth=58;
   const deliveredHouses=new Set();
-  let stage=1,started,sled=18,fall=null,readyAt=0,finished=false;
+  let stage=1,started,sled=18,falls=[],feedbackUntil=0,deliveries=0,finished=false;
   const secondsAt=now=>Math.max(0,(now-started)/1000);
   let feedback="";
   const drop=()=>{
     const now=performance.now();
-    if(finished||fall||started===undefined||secondsAt(now)>=santaSprintSeconds||now<readyAt)return;
-    fall={x:sled,y:96,started:secondsAt(now)};
+    if(finished||started===undefined||secondsAt(now)>=santaSprintSeconds)return;
+    falls.push({x:sled,y:96,started:secondsAt(now)});
     ui.message("굴뚝을 향해 내려가는 중…");
   };
   const button=ui.control("산타 내려보내기",drop);
@@ -91,10 +91,12 @@ export function santaDrop(ui) {
     }
     const bob=Math.sin(now/165)*1.8;
     if(!drawArt(ctx,sleigh,sled-45,51+bob,140,70))santaSleigh(ctx,sled,now);
-    const sx=fall?.x??sled,sy=fall?.y??(93+bob);
-    if(santa.complete&&santa.naturalWidth)ctx.drawImage(santa,sx-15,sy-37,30,40);
-    else ctx.fillText("🎅",sx-15,sy);
-    ctx.font="16px system-ui";ctx.fillText("🎁",sx+8,sy);
+    for(const {x:sx,y:sy} of [{x:sled,y:93+bob},...falls]){
+      ctx.font="16px system-ui";
+      if(santa.complete&&santa.naturalWidth)ctx.drawImage(santa,sx-15,sy-37,30,40);
+      else ctx.fillText("🎅",sx-15,sy);
+      ctx.fillText("🎁",sx+8,sy);
+    }
     if(feedback){
       ctx.font="bold 20px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff0b4";ctx.fillText(feedback,180,180);ctx.textAlign="start";
     }
@@ -104,22 +106,26 @@ export function santaDrop(ui) {
     if(finished)return;
     started??=now;
     const elapsed=secondsAt(now);
-    if(fall){
+    falls=falls.filter(fall=>{
       const landing=fall.started+santaDropSeconds;
-      if(elapsed>=landing && landing<=santaSprintSeconds){
-        const hit=santaSprintHouses(landing).find(house=>!deliveredHouses.has(house.id)&&santaFits(fall.x,house.x,mouth));
-        fall=null;
-        readyAt=now+320;
-        if(hit)deliveredHouses.add(hit.id);
-        feedback=hit?"선물 배달 성공!":"굴뚝을 놓쳤어요!";
-        ui.message(hit?"다음 굴뚝을 노려보세요.":"다음 집에 다시 도전하세요.");
-      }else fall.y=96+325*(elapsed-fall.started)**2;
-    }
+      if(elapsed<landing||landing>santaSprintSeconds){
+        fall.y=96+325*(elapsed-fall.started)**2;
+        return true;
+      }
+      const hit=santaSprintHouses(landing).find(house=>!deliveredHouses.has(house.id)&&santaFits(fall.x,house.x,mouth));
+      if(hit)deliveredHouses.add(hit.id);
+      const penalty=!hit&&deliveries>0;
+      deliveries=Math.max(0,deliveries+(hit?1:-1));
+      feedback=hit?"+1 선물 배달!":penalty?"−1 굴뚝을 놓쳤어요!":"굴뚝을 놓쳤어요 · 0개";
+      feedbackUntil=now+650;
+      ui.message(feedback);
+      return false;
+    });
     if(elapsed>=santaSprintSeconds){
       finished=true;
       button.disabled=true;
-      ui.hud(["1분 카운트","00:00"],["단계",stage],["선물 배달",deliveredHouses.size+"개"]);
-      ui.end(deliveredHouses.size,"1분 완료 · 선물 "+deliveredHouses.size+"개 배달");
+      ui.hud(["1분 카운트","00:00"],["단계",stage],["선물 배달",deliveries+"개"]);
+      ui.end(deliveries,"1분 완료 · 선물 "+deliveries+"개 배달");
       return;
     }
     const nextStage=santaSprintStage(elapsed);
@@ -128,12 +134,11 @@ export function santaDrop(ui) {
       ui.message(stage+"단계! 집이 더 빨라져요.");
     }
     sled=(36+elapsed*94)%(W+36)-18;
-    if(now>=readyAt)feedback="";
+    if(now>=feedbackUntil)feedback="";
     const timeLeft=Math.ceil(santaSprintSeconds-elapsed);
-    button.disabled=Boolean(fall)||now<readyAt;
     ui.board.parentElement?.classList.toggle("santa-urgent",timeLeft<=5);
     const clock=timeLeft===60?"01:00":"00:"+String(timeLeft).padStart(2,"0");
-    ui.hud(["1분 카운트",clock],["단계",stage],["선물 배달",deliveredHouses.size+"개"]);
+    ui.hud(["1분 카운트",clock],["단계",stage],["선물 배달",deliveries+"개"]);
     draw(now,santaSprintHouses(elapsed));
   });
 }

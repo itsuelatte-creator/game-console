@@ -45,14 +45,13 @@
   <form method="dialog" class="profile-footer"><button class="profile-close">닫기</button></form>
 </dialog>
 <script type="module">
-import { makeRankingPanel, getGameRankingCount, getGameLeaderRow, getGameMedalRows } from "../js/arcade-ranking-panel.js?v=winter-timing";
+import { makeRankingPanel, getGameRankingCount, getGameLeaderRow, getGameMedalRows } from "../js/arcade-ranking-panel.js?v=result-medals";
 import { getGameVisibility } from "../js/game-visibility-store.js";
 import { isGameVisible } from "../js/game-visibility-policy.mjs?v=manual-publish";
 import { getPlayer } from "../js/auth.js";
 import { getAdmin } from "../js/admin-auth.js";
 import { markSupporter } from "../js/rank-card.js?v=medal-shine";
-import { getPersonalGamePlays, getPersonalPlayCount, getPlayCounts } from "../js/game-popularity.js?v=profile-game-plays";
-const playCounts = getPlayCounts().catch(()=>new Map());
+import { getPersonalGamePlays, getPersonalPlayCount } from "../js/game-popularity.js?v=profile-game-plays";
 import { ownsRankingRecord } from "../js/ranking-policy.mjs?v=account-owned-records";
 const champions = ["game-champions", "챔피언"];
 function element(tag, className, text) {
@@ -186,10 +185,7 @@ function makeChampionsPanel(){
     topThree.replaceChildren(); list.replaceChildren();
     podium.hidden = gamesSection.hidden = true;
     status.textContent = "랭킹을 불러오는 중이에요.";
-    const [results, plays] = await Promise.all([
-      Promise.allSettled(games.map(async ([id,title]) => ({ id, title, leader:await getGameLeaderRow(id) }))),
-      playCounts
-    ]);
+    const results = await Promise.allSettled(games.map(async ([id,title]) => ({ id, title, leader:await getGameLeaderRow(id,{includeChangeTime:true}) })));
     if (version !== request) return;
     const medalsByPlayer = new Map();
     const leadersByGame = new Map();
@@ -203,7 +199,7 @@ function makeChampionsPanel(){
     ownerOrder = new Map(owners.map(([nickname],index)=>[nickname,index]));
     territories = games.map(([id,title])=>({
       id,title,leader:leadersByGame.get(id) ?? null
-    })).sort((a,b)=>(plays.get(gameFolder(b.id))??0)-(plays.get(gameFolder(a.id))??0)
+    })).sort((a,b)=>(b.leader?.changedAt??0)-(a.leader?.changedAt??0)
       ||alphabet.compare(a.title,b.title));
     renderTerritories();
     const winners = owners.slice(0,3);

@@ -1,3 +1,5 @@
+import { championChangedAt } from "../js/champion-history.mjs";
+import { freezeTimeScore } from "../mini/christmas-edition.mjs";
 import { towerFinishScore, towerFinishScoreMinimum } from "../mini/christmas-edition.mjs";
 import { santaSprintHouses, santaSprintSeconds, santaSprintStage, santaSprintRankingId } from "../mini/santa-sprint.mjs";
 import assert from "node:assert/strict";
@@ -152,4 +154,17 @@ test("tower ranks only completions and prioritizes the shorter elapsed time",()=
   assert.ok(towerFinishScore(89.99)>towerFinishScore(90));
   assert.ok(towerFinishScore(360)>=towerFinishScoreMinimum);
   assert.ok(99*1000000<towerFinishScoreMinimum);
+});
+
+test("freeze Santa ranks higher cleared stages first and shorter total times second",()=>{
+  assert.ok(freezeTimeScore(3,90)>freezeTimeScore(2,1));
+  assert.ok(freezeTimeScore(3,20.01)>freezeTimeScore(3,20.02));
+  assert.equal(miniScoreText("freeze-santa-time",freezeTimeScore(3,20)),"3단계 · 00:20.00");
+});
+
+test("champion recency changes at a takeover, while score improvements keep the same recency",()=>{
+  const row=(uid,score,time)=>({uid,score,updatedAt:{toMillis:()=>time}});
+  const rows=[row("a",50,700),row("b",40,500),row("a",35,400),row("b",30,300),row("a",20,100),row("a",15,50)];
+  assert.equal(championChangedAt(rows),700);
+  assert.equal(championChangedAt([row("a",60,900),...rows]),700);
 });

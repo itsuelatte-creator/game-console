@@ -8,6 +8,8 @@ export const towerScoreBase = 10000000000;
 export const towerFinishScoreMinimum = 100000001;
 export const towerFinishScore = seconds => towerScoreBase - Math.floor(seconds*100);
 export const poseTimeBase = 10000000;
+export const freezeTimeRankingId = "freeze-santa-time";
+export const freezeTimeScore = (stage,seconds) => stage ? stage*poseTimeBase+Math.max(1,poseTimeBase-1-Math.floor(seconds*100)) : 0;
 export const poseMatchBase = 10000;
 export const deliveryGravity = 480;
 export const towerGravity = 1060;
@@ -329,7 +331,7 @@ export function santaTower(ui) {
     }
     if (highest === 100) {
       finishTime = time;
-      banner.textContent="100층 도전!";
+      banner.textContent="100층!";
       banner.getAnimations?.().forEach(animation=>animation.cancel());
       banner.animate?.([{opacity:0,scale:.68},{opacity:1,scale:1.12,offset:.22},{opacity:1,scale:1}],1200);
       ui.message("🎆 루돌프와 썰매가 기다리는 100층에 도착했어요!");
@@ -700,8 +702,8 @@ export function freezeSanta(ui) {
   target.append(ui.node("span", "정답 동작"), targetArt, targetName);
   const line = ui.node("div", "", "pose-line");
   ui.board.append(instruction, target, line);
-  let stage = 1, cleared = 0, matches = 0, endAt = 0, nextStage = 0, failed = false;
-  let selected, lastMatchTime = 0;
+  let stage = 1, cleared = 0, endAt = 0, nextStage = 0, failed = false;
+  let selected;
   const button = ui.node("button", "", "pose-santa mini-button");
   const art = ui.node("canvas");
   art.width = art.height = 100;
@@ -712,13 +714,11 @@ export function freezeSanta(ui) {
   const slot = {button, art, pose:-1, bag:[], next:0, locked:false};
   const started = performance.now();
   const elapsed = () => (performance.now() - started) / 1000;
-  function finish(reason) {
+  function finish(reason,time=elapsed()) {
     if (failed) return;
     failed = true;
     ui.message(reason);
-    const time = elapsed();
-    const score = cleared || matches ? poseScore(cleared, matches, lastMatchTime) : 0;
-    ui.end(score, cleared + "단계 통과 · " + matches + "명 정답 · " + winterTime(matches ? lastMatchTime : time));
+    ui.end(freezeTimeScore(cleared,time), cleared + "단계 · " + winterTime(time));
   }
   function advancePose(slot) {
     if (!slot.bag.length) slot.bag = poses.map((_, index) => index);
@@ -745,18 +745,16 @@ export function freezeSanta(ui) {
   button.onclick = () => {
     if (slot.locked || failed || nextStage) return;
     const time = elapsed();
-    if (time >= endAt) { finish("제한시간이 끝났어요."); return; }
+    if (time >= endAt) { finish("제한시간이 끝났어요.",endAt); return; }
     button.disabled = true;
     if (slot.pose !== selected) {
       button.dataset.result = "wrong";
       failed = true;
       ui.message("실패!");
-      ui.later(420, () => { failed = false; finish("동작이 달라요."); });
+      ui.later(420, () => { failed = false; finish("동작이 달라요.",time); });
       return;
     }
     slot.locked = true;
-    matches++;
-    lastMatchTime = time;
     button.dataset.result = "correct";
     draw(slot);
     ui.pulse(700);
@@ -768,13 +766,13 @@ export function freezeSanta(ui) {
   gameLoop(ui, (_dt, time) => {
     if (failed) return;
     if (nextStage && time >= nextStage) { stage++; begin(time); ui.message(""); }
-    if (!nextStage && time >= endAt) { finish("제한시간이 끝났어요."); return; }
+    if (!nextStage && time >= endAt) { finish("제한시간이 끝났어요.",endAt); return; }
     if (!slot.locked && time >= slot.next) {
       advancePose(slot);
       slot.next = time + poseInterval(stage);
       draw(slot);
     }
-    ui.hud(["단계", stage], ["남은 시간", Math.max(0,Math.ceil(endAt - time)) + "초"], ["정답", matches + "명"]);
+    ui.hud(["단계", stage], ["남은 시간", Math.max(0,Math.ceil(endAt - time)) + "초"], ["총 경과시간", winterTime(time)]);
   });
 }
 

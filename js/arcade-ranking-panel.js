@@ -1,17 +1,19 @@
+import { championChangedAt } from "./champion-history.mjs";
+import { freezeTimeRankingId } from "../mini/christmas-edition.mjs?v=result-medals";
 import { santaSprintRankingId } from "../mini/santa-sprint.mjs";
 import { rankSeconds as seconds, stageTimeText } from "./ranking-time.mjs";
 import { formatThreadStageScore, threadRankMinimum } from "./thread-score.mjs?v=tension";
-import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=chimney-sprint";
+import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=result-medals";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs?v=perfect-total";
 import { rankCard } from "./rank-card.js?v=public-profile";
-import { GAME_IDS, getRanking, countRankingRecords, watchRankingLeaders } from "./ranking.js?v=winter-timing";
+import { GAME_IDS, getRanking, countRankingRecords, watchRankingLeaders } from "./ranking.js?v=result-medals";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
 import { mazeSeasonRanking } from "../mini/maze-season.mjs";
 
-const rankingId=game=>game==="christmas-santa"?santaSprintRankingId:game==="snake"?"snake-points":game==="lights-maze"?mazeSeasonRanking:game==="light-reflection"?"light-reflection-season-2":game==="thread-puzzle"?"thread-puzzle-season-2":game;
+const rankingId=game=>game==="freeze-santa"?freezeTimeRankingId:game==="christmas-santa"?santaSprintRankingId:game==="snake"?"snake-points":game==="lights-maze"?mazeSeasonRanking:game==="light-reflection"?"light-reflection-season-2":game==="thread-puzzle"?"thread-puzzle-season-2":game;
 function displayScore(game,score){
-  if(game===santaSprintRankingId||Object.hasOwn(miniGames,game)||game==="mini-maze"||game===mazeSeasonRanking)return miniScoreText(game,score);
+  if(game===freezeTimeRankingId||game===santaSprintRankingId||Object.hasOwn(miniGames,game)||game==="mini-maze"||game===mazeSeasonRanking)return miniScoreText(game,score);
   if(game==="timing-stack")return score<stackStride?null:formatStackScore(score);
   if(game==="number-baseball")return seconds(600000-score);
   if(game==="thread-puzzle")return formatThreadStageScore(score);
@@ -84,11 +86,12 @@ export async function getGameMedalRows(game) {
   return rows.filter(row => displayScore(game, row.score) !== null);
 }
 
-export async function getGameLeaderRow(game) {
-  const [leader] = await getRanking(rankingId(game), 1);
+export async function getGameLeaderRow(game,{includeChangeTime=false}={}) {
+  const rows=await getRanking(rankingId(game),includeChangeTime?Infinity:1);
+  const [leader]=rows;
   if (!leader) return null;
   const score = displayScore(game, leader.score);
-  return score === null ? null : { uid: leader.uid, nickname: leader.nickname, score };
+  return score === null ? null : { uid: leader.uid, nickname: leader.nickname, score, changedAt: includeChangeTime?championChangedAt(rows):undefined };
 }
 
 export async function getGameLeader(game) {
