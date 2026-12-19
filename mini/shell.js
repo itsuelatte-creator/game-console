@@ -11,7 +11,7 @@ import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec07";
 
-import { giftDelivery, santaTower, snowballStorm, freezeSanta, santaGiftTrain } from "./christmas-edition.mjs?v=moving-train";
+import { giftDelivery, santaTower, snowballStorm, freezeSanta, santaGiftTrain } from "./christmas-edition.mjs?v=storm-items";
 const gameId=document.body.dataset.game;
 const game=catalog[gameId];
 const el=id=>document.getElementById(id);
@@ -121,7 +121,7 @@ async function start(){
     try {
       if (quickGame) {
         ui.difficulty = Number(el("quick-difficulty")?.value ?? 0);
-        const {quickExecutors} = await import("./quick-games.mjs?v=up-down-art");
+        const {quickExecutors} = await import("./quick-games.mjs?v=star-count");
         if (!controller.signal.aborted) {
           board.classList.add("quick-board");
           quickExecutors[gameId](ui);
