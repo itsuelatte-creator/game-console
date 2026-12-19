@@ -457,12 +457,12 @@ function drawStormItem(ctx,x,y,kind) {
   ctx.save();
   ctx.shadowBlur=14;
   ctx.shadowColor=shield?"#c686ff":"#ffbc55";
-  dot(ctx,x,y,19,shield?"#806bce91":"#bb793d99");
+  dot(ctx,x,y,21,shield?"#48289a":"#a33d14");
   ctx.lineWidth=2;
   ctx.strokeStyle=shield?"#ecc2ff":"#fff1a4";
-  ctx.beginPath();ctx.arc(x,y,19,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,21,0,Math.PI*2);ctx.stroke();
   ctx.fillStyle="#fff";
-  icon(ctx,shield?"☂️":"👢",x,y,29);
+  icon(ctx,shield?"🛡️":"👢",x,y,32);
   ctx.restore();
 }
 
@@ -594,16 +594,23 @@ export function snowballStorm(ui) {
       for (let i = 0; i < 6; i++) dot(ctx, p.x + Math.cos(i) * (15 + 80 * (.24 - (p.until - time))), p.y + Math.sin(i) * 12, 2, "#eaf9ff");
       return true;
     });
-    if (effects.boots > time) icon(ctx, "🔥", x, playerY + 16, 21);
+    if (effects.boots > time) {
+      dot(ctx,x,playerY+19,17,"#a83b15");
+      icon(ctx,"🔥",x,playerY+19,28);
+    }
     const moving=Math.abs(x-lastX)>.3;
     const swing=moving?Math.sin(time*16)*15:0;
     ctx.fillStyle="#253e6855";
     ctx.beginPath();ctx.ellipse(x,playerY+22,19,4,0,0,Math.PI*2);ctx.fill();
     paintPose(ctx,{arms:[[-22,-11],[24,-17]],legs:[[-12+swing,34],[12-swing,34]]},
       x,playerY-(moving?Math.abs(swing)*.21:0),.73,false);
-    if (effects.shield > time) icon(ctx, "☂️", x, playerY - 33, 41);
+    if (effects.shield > time) {
+      ctx.beginPath();ctx.arc(x,playerY,30,0,Math.PI*2);
+      ctx.strokeStyle="#fff3ff";ctx.lineWidth=4;ctx.stroke();
+      drawStormItem(ctx,x,playerY-39,"shield");
+    }
     ui.hud(["♥ 생존 시간", winterTime(time)], ["🏅 단계", stage],
-      ["☂️ 보호막", Math.ceil(Math.max(0,effects.shield - time)) + "초"],
+      ["🛡️ 보호막", Math.ceil(Math.max(0,effects.shield - time)) + "초"],
       ["👢 부츠", Math.ceil(Math.max(0,effects.boots - time)) + "초"]);
     if (hit) ui.end(Math.max(1,Math.floor(time * 100)), stage + "단계");
   });

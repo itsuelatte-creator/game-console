@@ -10,19 +10,19 @@ const themes = [
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
 export function santaSearchStage(stage, random = Math.random) {
-  const count = Math.min(40, 8 + stage * 3);
+  const count = Math.min(60, 16 + stage * 4);
   const target = Math.floor(random() * count);
-  const cells = Array.from({length: 40}, (_, index) => index);
+  const cells = Array.from({length: 63}, (_, index) => index);
   for (let i = cells.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [cells[i], cells[j]] = [cells[j], cells[i]];
   }
   return {
-    seconds: Math.max(16, 33 - stage),
+    seconds: Math.max(13, 28 - stage),
     theme: themes[Math.min(themes.length - 1, Math.floor((stage - 1) / 2))],
     crowd: cells.slice(0, count).map((cell, index) => ({
-      x: 43 + cell % 5 * 83,
-      y: 88 + Math.floor(cell / 5) * 54,
+      x: 31 + cell % 7 * 59,
+      y: 88 + Math.floor(cell / 7) * 46,
       phase: random() * Math.PI * 2,
       speed: Math.min(3.5, 0.55 + stage * 0.19) * (0.85 + random() * 0.3),
       target: index === target,
@@ -35,7 +35,8 @@ function position(santa, time) {
   const phase = santa.phase + santa.speed * time / 1000;
   const stride = Math.sin(time / 1000 * (5 + santa.speed * 2) + santa.phase);
   return {...santa, stride, direction: Math.cos(phase) >= 0 ? 1 : -1,
-    x: santa.x + Math.sin(phase) * 17, y: santa.y + Math.abs(stride) * 2};
+    x: clamp(santa.x + Math.sin(phase) * 49, 19, width - 19),
+    y: clamp(santa.y + Math.sin(phase * 0.61 + santa.phase) * 29 + Math.abs(stride) * 2, 78, height - 22)};
 }
 
 function disk(ctx, x, y, radius, color) {
@@ -276,7 +277,7 @@ export function findSanta(ui) {
     }
     ctx.font="23px system-ui";
     ctx.fillText(landmark, 189, 39);
-    visible = scene.crowd.map(santa => position(santa, elapsed)).sort((a, b) => a.y - b.y);
+    visible = scene.crowd.map(santa => position(santa, elapsed)).sort((a, b) => Number(a.target) - Number(b.target) || a.y - b.y);
     for (const santa of visible) {
       if (santa.target && time < markedUntil) {
         ctx.beginPath();

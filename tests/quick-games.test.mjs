@@ -45,8 +45,8 @@ function makeUI(difficulty=0) {
   return {ui,listeners,ticks,timers,results,controls};
 }
 
-test("all 24 titles have a route, runner, ranking and challenge registration",()=>{
-  assert.equal(quickGameIds.length,24);
+test("all 13 titles have a route, runner, ranking and challenge registration",()=>{
+  assert.equal(quickGameIds.length,13);
   assert.deepEqual(Object.keys(quickExecutors).sort(),[...quickGameIds].sort());
   const home=readFileSync(new URL("../index.html",import.meta.url),"utf8");
   const rankings=readFileSync(new URL("../rankings/index.html",import.meta.url),"utf8");
@@ -134,7 +134,7 @@ test("Santa search distinguishes a drag from a target tap and saves clears on ti
     assert.equal(controls[2].disabled, true);
     dispatch("pointerdown", target.x, target.y);
     dispatch("pointerup", target.x, target.y);
-    ticks[0](performance.now() + 32000);
+    ticks[0](performance.now() + 28000);
     assert.equal(results[0].score, 1);
   } finally {
     Math.random = original;
