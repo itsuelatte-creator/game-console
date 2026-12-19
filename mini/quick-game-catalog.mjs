@@ -1,5 +1,5 @@
 export const quickGames = {
-  "santa-belly": {"name":"산타의 배 빵빵!","icon":"🎅","group":"arcade","description":"꾹 눌러 산타의 배를 부풀리고 100% 직전에 손을 떼세요."},
+  "santa-belly": {"name":"산타의 배 빵빵!","icon":"🎅","group":"arcade","description":"산타할아버지 배를 최대한 빵빵하게 키워보세요."},
   "find-santa": {"name":"안경쓴 산타를 찾아라","icon":"🎅","group":"puzzle","description":"제한 시간 안에 움직이는 산타들 사이에서 둥근 안경을 쓴 산타 한 명을 찾으세요."},
   "up-down": {"name":"업다운","icon":"🔢","group":"puzzle","description":"1~100 사이의 숨은 수를 10번 안에 맞히세요. UP과 DOWN으로 범위를 좁힐 수 있어요."},
   "number-order": {"name":"숫자 순서대로","icon":"🔢","group":"puzzle","description":"1부터 순서대로 누르세요. 오터치마다 1초가 더해집니다."},

@@ -22,19 +22,11 @@ export function santaBelly(ui) {
     art.onload=()=>paintScene();
     art.src=new URL("../assets/santa-belly-room.png",import.meta.url).href;
   }
-  let hidden=false, started=null, finished=false, alarm=false, owner=null;
+  let started=null, finished=false, alarm=false, owner=null;
   let sound, vibrationLevel=0;
   const duration=2800+Math.random()*900;
   const button=ui.control("꾹 눌러 부풀리기!",()=>{});
-  const hide=ui.control("게이지 가리기",()=>{
-    if(started!==null||finished)return;
-    hidden=!hidden;
-    hide.textContent=hidden?"게이지 보이기":"게이지 가리기";
-    hide.setAttribute("aria-pressed",String(hidden));
-    draw(0);
-  });
-  hide.setAttribute("aria-pressed","false");
-  ui.message("100%가 되기 직전에 손을 떼세요.");
+  ui.message("산타할아버지 배를 최대한 빵빵하게 키워보세요.");
 
   function paintScene(){
     if(!art?.naturalWidth)return;
@@ -57,7 +49,7 @@ export function santaBelly(ui) {
   }
 
   function shuffleDigits(time){
-    if(hidden||time-lastShuffle<40)return;
+    if(time-lastShuffle<40)return;
     lastShuffle=time;
     digits.textContent=(Math.floor(Math.random()*1000000)/10000).toFixed(4)+"%";
   }
@@ -70,7 +62,6 @@ export function santaBelly(ui) {
     if(finished||started!==null)return false;
     owner=id;
     started=performance.now();
-    hide.disabled=true;
     shuffleDigits(started);
     const Audio=globalThis.AudioContext ?? globalThis.webkitAudioContext;
     if(Audio)try{
@@ -94,23 +85,32 @@ export function santaBelly(ui) {
     const score=inflationScore(elapsed,duration);
     finished=true;
     mute();
-    button.disabled=hide.disabled=true;
+    button.disabled=true;
     room.dataset.popped=String(popped);
     const percentage=((popped?1000000:score)/10000).toFixed(4)+"%";
     draw(popped?1000000:score);
     digits.textContent=percentage;
     resultOutput.textContent=percentage;
-    if(popped)vibrate(100);
+    if(popped){
+      vibrate(100);
+      const sparks=ui.node("div","","belly-sparks");
+      for(let i=0;i<8;i++){
+        const spark=ui.node("span",i%2?"✦":"✧","belly-spark");
+        spark.style.setProperty("--spark-angle",i*45+"deg");
+        sparks.append(spark);
+      }
+      room.append(sparks);
+      ui.later(110,()=>draw(0));
+    }
     const result=popped?"펑! 100.0000%에 도달했어요.":"팽창률 "+(score/10000).toFixed(4)+"%";
     ui.message(result);
-    ui.later(480,()=>ui.end(score,result));
+    ui.later(popped?650:480,()=>ui.end(score,result));
   }
   function cancel(){
     if(finished)return;
     started=owner=null;
     alarm=false;
     vibrationLevel=0;
-    hide.disabled=false;
     digits.textContent="—.————%";
     lastShuffle=-Infinity;
     draw(0);

@@ -215,3 +215,17 @@ test("Santa belly shuffles decorative digits and reveals the measured value only
     Math.random=original;
   }
 });
+
+test("Santa belly uses one control and renders a burst before ending at zero",()=>{
+  const {ui,listeners,ticks,timers,results,controls}=makeUI();
+  quickExecutors["santa-belly"](ui);
+  assert.deepEqual(controls.map(button=>button.textContent),["꾹 눌러 부풀리기!"]);
+  listeners.get("button:keydown")({key:" ",preventDefault(){}});
+  ticks[0](performance.now()+4000);
+  const room=ui.board.children[1];
+  assert.equal(room.dataset.popped,"true");
+  assert.equal(room.children[1].children.length,8);
+  assert.equal(ui.board.children[0].children[1].textContent,"100.0000%");
+  for(const timer of timers)timer.callback();
+  assert.equal(results[0].score,0);
+});
