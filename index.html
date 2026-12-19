@@ -1178,7 +1178,7 @@
       <a class="game-card" href="./quick-math/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/quick-math.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">순간 계산왕</span></div></a>
       <a class="game-card" href="./blink-count/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/blink-count.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">눈 깜빡하면 패배</span></div></a>
       <a class="game-card" href="./traffic-start/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/traffic-start.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">신호등 출발</span></div></a>
-      <a class="game-card" href="./santa-belly/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/santa-belly.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">산타의 배 빵빵!</span></div></a>
+      <a class="game-card" href="./santa-belly/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/santa-belly.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">산타 배를 빵빵하게</span></div></a>
       <a class="game-card" href="./find-santa/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/find-santa.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">안경쓴 산타를 찾아라</span></div></a>
       <a class="game-card" href="./santa-gift-train/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/santa-gift-train.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">루돌프 선물 열차</span></div></a>
       <a class="game-card" href="./freeze-santa/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/freeze-santa.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">산타를 멈춰라!</span></div></a>
@@ -1780,7 +1780,7 @@
     async function refreshLeaders(){
       const version=++leaderVersion;
       try{
-        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=gold-tower");
+        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=winter-timing");
         const cards=gameCards.filter(card=>!["lotto","saju","daily-tarot"].includes(card.id)&&canShowGame(card.id))
           .sort((a,b)=>titleOrder.compare(a.title,b.title));
         const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));
@@ -2981,7 +2981,7 @@
 
     async function loadProfileMedals(player) {
       const [{ supportsGameRanking, getGameMedalRows }, published] = await Promise.all([
-        import("./js/arcade-ranking-panel.js?v=gold-tower"),
+        import("./js/arcade-ranking-panel.js?v=winter-timing"),
         publishedGames ?? import("./js/game-visibility-store.js?v=new-registration-order").then(module => module.getGameVisibility())
       ]);
       const ranked = gameCards.filter(card => isGameVisible(card.id, published) && supportsGameRanking(card.id));

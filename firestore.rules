@@ -138,7 +138,7 @@ service cloud.firestore {
 
     match /games/{gameId}/scores/{scoreId} {
       function supportedGame() {
-        return quickArcadeGame(gameId) || gameId in ['galaga', 'whackamole', 'snake', 'snake-points', 'pinball', 'minesweeper', 'zodiac-run', 'brick-breaker', 'card-memory', 'number-baseball', 'thread-puzzle', 'color-path', 'sudoku', 'one-stroke', 'blank-path', 'colorbottles', 'timing-stack', 'light-reflection', 'sweet-target', 'number-merge', 'tile-pairs', 'lights-maze', 'mini-maze', 'mini-maze-season-2', 'reaction-test', 'rps-streak', 'seven-seconds', 'driving', 'find-gorilla', 'christmas-santa', 'santa-gift-delivery', 'santa-tower', 'santa-snowball-storm', 'freeze-santa', 'santa-gift-train', 'arcade-basketball', 'penalty-kick', 'archery', 'color-bubbles', 'light-reflection-season-2', 'thread-puzzle-season-2'] || gameId.matches('^sudoku-daily-[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+        return quickArcadeGame(gameId) || gameId in ['galaga', 'whackamole', 'snake', 'snake-points', 'pinball', 'minesweeper', 'zodiac-run', 'brick-breaker', 'card-memory', 'number-baseball', 'thread-puzzle', 'color-path', 'sudoku', 'one-stroke', 'blank-path', 'colorbottles', 'timing-stack', 'light-reflection', 'sweet-target', 'number-merge', 'tile-pairs', 'lights-maze', 'mini-maze', 'mini-maze-season-2', 'reaction-test', 'rps-streak', 'seven-seconds', 'driving', 'find-gorilla', 'christmas-santa', 'christmas-santa-60s', 'santa-gift-delivery', 'santa-tower', 'santa-snowball-storm', 'freeze-santa', 'santa-gift-train', 'arcade-basketball', 'penalty-kick', 'archery', 'color-bubbles', 'light-reflection-season-2', 'thread-puzzle-season-2'] || gameId.matches('^sudoku-daily-[0-9]{4}-[0-9]{2}-[0-9]{2}$');
       }
 
       function validOwnedEntry() {

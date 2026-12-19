@@ -1,3 +1,4 @@
+import { towerFinishScoreMinimum } from "../mini/christmas-edition.mjs?v=tower-finish";
 import { quickGameIds } from "../mini/quick-game-catalog.mjs";
 import { hasAdminSession } from "./admin-auth.js";
 import { cleanupNames, legacyGameIdFor, maySubmitScore, ownsRankingRecord, visibleRankingEntries } from "./ranking-policy.mjs?v=account-owned-records";
@@ -31,7 +32,7 @@ export const GAME_IDS = [
   "brick-breaker",
   "card-memory",
   "number-baseball",
-  "penalty-kick", "christmas-santa", "arcade-basketball", "colorbottles", "thread-puzzle", "color-path", "sudoku", "one-stroke", "blank-path", "timing-stack", "light-reflection", "sweet-target", "number-merge", "tile-pairs", "lights-maze", "mini-maze", "mini-maze-season-2", "reaction-test", "rps-streak", "seven-seconds", "driving", "find-gorilla", "archery", "color-bubbles", "light-reflection-season-2", "thread-puzzle-season-2"
+  "penalty-kick", "christmas-santa", "christmas-santa-60s", "arcade-basketball", "colorbottles", "thread-puzzle", "color-path", "sudoku", "one-stroke", "blank-path", "timing-stack", "light-reflection", "sweet-target", "number-merge", "tile-pairs", "lights-maze", "mini-maze", "mini-maze-season-2", "reaction-test", "rps-streak", "seven-seconds", "driving", "find-gorilla", "archery", "color-bubbles", "light-reflection-season-2", "thread-puzzle-season-2"
 ];
 
 const isDailySudoku = gameId => /^sudoku-daily-[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(gameId);
@@ -145,7 +146,7 @@ export async function getRanking(gameId, count = 10) {
   const safeCount = all ? Infinity : Math.max(1, Math.min(100, Math.floor(count) || 10));
   const pageSize = all ? 100 : safeCount;
 
-  const base = query(scoresRef(gameId), where("score", ">", 0), orderBy("score", "desc"));
+  const base = query(scoresRef(gameId), where("score", ">=", gameId==="santa-tower"?towerFinishScoreMinimum:1), orderBy("score", "desc"));
   let cursor;
   const entries = [];
   do {
@@ -212,7 +213,7 @@ export function getMyBest(gameId) {
 }
 
 export async function getMyRank(gameId) {
-  const myScore = await getBestForPlayer(gameId);
+  const myScore = await getMyBest(gameId);
   if (myScore <= 0) return null;
 
   const higherScores = query(
@@ -230,7 +231,7 @@ export async function getMyRank(gameId) {
 
 export async function countRankingRecords(gameId, minimumScore = 0) {
   await initAuth();
-  const records = query(scoresRef(gameId), where("score", ">=", Math.max(1,minimumScore)));
+  const records = query(scoresRef(gameId), where("score", ">=", Math.max(gameId==="santa-tower"?towerFinishScoreMinimum:1,minimumScore)));
   return (await getCountFromServer(records)).data().count;
 }
 

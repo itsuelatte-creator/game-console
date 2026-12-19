@@ -7,11 +7,13 @@
 [data-game="santa-belly"] #play-title {
   position:relative;
   margin:0 auto 10px;
-  width:min(100%,490px);
-  aspect-ratio:676 / 124;
-  background:url("../assets/santa-belly-title.png") center / contain no-repeat;
+  text-align:center;
+  color:#ffdc82;
+  font-size:clamp(1.55rem,6.5vw,3.3rem);
+  font-weight:900;
+  text-shadow:0 -2px #fff5db,0 3px #a64628,0 5px #541c16;
 }
-[data-game="santa-belly"] [data-play-title-text], .belly-result-output {
+.belly-result-output {
   position:absolute;
   width:1px;
   height:1px;

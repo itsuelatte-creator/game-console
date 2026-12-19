@@ -1,3 +1,5 @@
+import { towerFinishScore, towerFinishScoreMinimum } from "../mini/christmas-edition.mjs";
+import { santaSprintHouses, santaSprintSeconds, santaSprintStage, santaSprintRankingId } from "../mini/santa-sprint.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { christmasGameIds, miniScoreText } from "../mini/catalog.mjs";
@@ -129,3 +131,25 @@ test("all five Christmas games start and render the first frame", async () => {
   } finally { globalThis.window = previousWindow; }
 });
 
+
+test("chimney sprint streams houses continuously and accelerates every fifteen seconds",()=>{
+  assert.equal(santaSprintSeconds,60);
+  const speeds=[74,96,120,148];
+  for(let stage=1;stage<=4;stage++){
+    const time=(stage-1)*15+1;
+    assert.equal(santaSprintStage(time),stage);
+    const house=santaSprintHouses(time).find(item=>item.x>145&&item.x<400);
+    const later=santaSprintHouses(time+.1).find(item=>item.id===house.id);
+    assert.ok(Math.abs(house.x-later.x-speeds[stage-1]/10)<1e-6);
+  }
+  for(let time=0;time<60;time+=.1){
+    assert.ok(santaSprintHouses(time).some(house=>house.x>=0&&house.x<=360));
+  }
+  assert.notEqual(santaSprintRankingId,"christmas-santa");
+});
+
+test("tower ranks only completions and prioritizes the shorter elapsed time",()=>{
+  assert.ok(towerFinishScore(89.99)>towerFinishScore(90));
+  assert.ok(towerFinishScore(360)>=towerFinishScoreMinimum);
+  assert.ok(99*1000000<towerFinishScoreMinimum);
+});
