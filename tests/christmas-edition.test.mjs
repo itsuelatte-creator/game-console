@@ -59,7 +59,7 @@ test("tower checkpoints and moving platforms stay within jump range", () => {
     }
   }
   assert.ok(towerScoreBase - 1000 > towerScoreBase - 1001);
-  assert.equal(miniScoreText("santa-tower", towerScoreBase - 8345), "100층 · 01:23.45");
+  assert.equal(miniScoreText("santa-tower", towerScoreBase - 8345), "01:23.45");
 });
 
 test("snowfall always has an adjacent safe lane at a reachable spawn interval", () => {
@@ -156,10 +156,11 @@ test("tower ranks only completions and prioritizes the shorter elapsed time",()=
   assert.ok(99*1000000<towerFinishScoreMinimum);
 });
 
-test("freeze Santa ranks higher cleared stages first and shorter total times second",()=>{
+test("freeze Santa ranks higher reached stages first and shorter total times second",()=>{
+  assert.ok(freezeTimeScore(1,15)>0);
   assert.ok(freezeTimeScore(3,90)>freezeTimeScore(2,1));
   assert.ok(freezeTimeScore(3,20.01)>freezeTimeScore(3,20.02));
-  assert.equal(miniScoreText("freeze-santa-time",freezeTimeScore(3,20)),"3단계 · 00:20.00");
+  assert.equal(miniScoreText("freeze-santa-stage-time",freezeTimeScore(3,20)),"3단계 · 00:20.00");
 });
 
 test("champion recency changes at a takeover, while score improvements keep the same recency",()=>{

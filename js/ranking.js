@@ -1,7 +1,7 @@
 import { towerFinishScoreMinimum } from "../mini/christmas-edition.mjs?v=tower-finish";
 import { quickGameIds } from "../mini/quick-game-catalog.mjs";
 import { hasAdminSession } from "./admin-auth.js";
-import { cleanupNames, legacyGameIdFor, maySubmitScore, ownsRankingRecord, visibleRankingEntries } from "./ranking-policy.mjs?v=account-owned-records";
+import { cleanupNames, legacyGameIdFor, maySubmitScore, ownsRankingRecord, visibleRankingEntries, rankByScoreAndPlays, tiedPlayerIds } from "./ranking-policy.mjs?v=rank-play-ties";
 import { db } from "./firebase-config.js";
 import { getPlayer, initAuth } from "./auth.js";
 
@@ -22,7 +22,7 @@ import {
 
 export const GAME_IDS = [
   ...quickGameIds,
-  "santa-gift-delivery", "santa-tower", "santa-snowball-storm", "freeze-santa", "freeze-santa-time", "santa-gift-train",
+  "santa-gift-delivery", "santa-tower", "santa-snowball-storm", "freeze-santa", "freeze-santa-time", "freeze-santa-stage-time", "santa-gift-train",
   "galaga",
   "whackamole",
   "snake", "snake-points",
@@ -116,8 +116,9 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
     return { recorded: true, updated: false, bestScore };
   });
   if(typeof window!=="undefined"){
-    void getCountFromServer(query(scores,where("score",">",score))).then(result=>{
-      window.dispatchEvent(new CustomEvent("arcade-run-rank",{detail:{gameId,score,runId,rank:result.data().count+1}}));
+    void getRankForScore(gameId,score,player.uid).then(rank=>{
+      if(rank===null)return;
+      window.dispatchEvent(new CustomEvent("arcade-run-rank",{detail:{gameId,score,runId,rank}}));
     }).catch(()=>{});
   }
   return saved;
@@ -126,16 +127,12 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
 // 게임별 랭킹 조회
 export async function watchRankingLeaders(gameId, next, onError) {
   await initAuth();
-  return onSnapshot(query(scoresRef(gameId),where("score",">",0),orderBy("score","desc"),limit(20)),snapshot=>{
+  return onSnapshot(query(scoresRef(gameId),where("score",">",0),orderBy("score","desc")),snapshot=>{
     const rows=visibleRankingEntries(snapshot.docs.map(item=>{
       const data=item.data();
       return {...data,uid:data.uid ?? item.id.split("~")[0]};
-    }),10);
-    let rank=0;
-    next(rows.map((row,index)=>{
-      if(index===0||row.score!==rows[index-1].score)rank=index+1;
-      return {...row,rank};
-    }));
+    }),Infinity);
+    void finishRanking(rows).then(ranked=>next(ranked.slice(0,10)),onError);
   },onError);
 }
 
@@ -144,7 +141,7 @@ export async function getRanking(gameId, count = 10) {
 
   const all = count === Infinity;
   const safeCount = all ? Infinity : Math.max(1, Math.min(100, Math.floor(count) || 10));
-  const pageSize = all ? 100 : safeCount;
+  const pageSize = 100;
 
   const base = query(scoresRef(gameId), where("score", ">=", gameId==="santa-tower"?towerFinishScoreMinimum:1), orderBy("score", "desc"));
   let cursor;
@@ -155,24 +152,42 @@ export async function getRanking(gameId, count = 10) {
       const data = item.data();
       return {...data, uid:data.uid ?? item.id.split("~")[0]};
     });
-    entries.push(...visibleRankingEntries(rows,safeCount - entries.length));
+    entries.push(...visibleRankingEntries(rows,Infinity));
     cursor = page.docs.length === pageSize ? page.docs.at(-1) : undefined;
-  } while (entries.length < safeCount && cursor);
-  let previousScore = null;
-  let rank = 0;
+  } while (cursor && (all || entries.length<safeCount || entries.at(-1).score===entries[safeCount-1].score));
+  const cutoff=entries[safeCount-1]?.score??0;
+  return (await finishRanking(entries.filter(entry=>entry.score>=cutoff))).slice(0,safeCount);
+}
 
-  return entries.map((data, index) => {
+async function finishRanking(rows) {
+  const totals=await loadPlayTotals(tiedPlayerIds(rows));
+  return rankByScoreAndPlays(rows,totals);
+}
 
-    if (data.score !== previousScore) {
-      rank = index + 1;
-      previousScore = data.score;
+const pendingPlayTotals=new Map();
+async function loadPlayTotals(uids) {
+  return new Map(await Promise.all(uids.filter(uid=>typeof uid==="string"&&uid&&!uid.includes("/")).map(async uid=>{
+    if(!pendingPlayTotals.has(uid)){
+      pendingPlayTotals.set(uid,getDoc(doc(db,"playerActivity",uid)).then(snapshot=>snapshot.data()?.plays??0)
+        .finally(()=>pendingPlayTotals.delete(uid)));
     }
+    return [uid,await pendingPlayTotals.get(uid)];
+  })));
+}
 
-    return {
-      ...data,
-      rank
-    };
-  });
+async function getRankForScore(gameId,score,uid,legacyId="") {
+  const scores=scoresRef(gameId);
+  const [higher,ties]=await Promise.all([
+    getCountFromServer(query(scores,where("score",">",score))),
+    getDocs(query(scores,where("score","==",score))),
+  ]);
+  const rows=visibleRankingEntries(ties.docs.map(item=>{
+    const data=item.data();
+    return {...data,uid:data.uid??item.id.split("~")[0]};
+  }),Infinity);
+  const ranked=await finishRanking(rows);
+  const own=ranked.find(row=>row.uid===uid)??ranked.find(row=>legacyId&&row.nickname===legacyId);
+  return own?higher.data().count+own.rank:null;
 }
 
 const pendingLegacyBest = new Map();
@@ -216,14 +231,8 @@ export async function getMyRank(gameId) {
   const myScore = await getMyBest(gameId);
   if (myScore <= 0) return null;
 
-  const higherScores = query(
-    scoresRef(gameId),
-    where("score", ">", myScore)
-  );
-
-  const result = await getCountFromServer(higherScores);
-
-  return result.data().count + 1;
+  const player=await requirePlayer();
+  return getRankForScore(gameId,myScore,player.uid,legacyGameIdFor(player));
 }
 
 

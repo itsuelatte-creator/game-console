@@ -1,4 +1,5 @@
 export const quickGames = {
+  "tower-gift": {"name":"산타의 100층 선물 던지기!","icon":"🎁","group":"arcade","description":"꾹 눌러 힘을 모으고 손을 떼어 목표 층 창문에 선물을 던지세요. 다섯 번 중 최소 오차가 기록됩니다."},
   "santa-belly": {"name":"산타 배를 빵빵하게","icon":"🎅","group":"arcade","description":"산타할아버지 배를 최대한 빵빵하게 키워보세요."},
   "find-santa": {"name":"안경쓴 산타를 찾아라","icon":"🎅","group":"puzzle","description":"제한 시간 안에 움직이는 산타들 사이에서 둥근 안경을 쓴 산타 한 명을 찾으세요."},
   "up-down": {"name":"업다운","icon":"🔢","group":"puzzle","description":"1~100 사이의 숨은 수를 10번 안에 맞히세요. UP과 DOWN으로 범위를 좁힐 수 있어요."},

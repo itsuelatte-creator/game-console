@@ -1,3 +1,4 @@
+import { rankByScoreAndPlays, tiedPlayerIds } from "../js/ranking-policy.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ownsRankingRecord } from "../js/ranking-policy.mjs";
@@ -29,4 +30,10 @@ test("renaming a linked legacy account repeatedly keeps play records from each e
   assert.equal(ownsRankingRecord(account, { uid: "different-account", nickname: "Second name" }), false);
   assert.equal(ownsRankingRecord(account, choMedals[6]), true);
   assert.equal(ownsRankingRecord(account, otherNameSameDevice), false);
+});
+test("equal scores favor a player's total arcade plays, with exact ties sharing rank",()=>{
+  const rows=[{uid:"a",score:20},{uid:"b",score:20},{uid:"c",score:19},{uid:"d",score:20}];
+  assert.deepEqual(tiedPlayerIds(rows),["a","b","d"]);
+  const ranked=rankByScoreAndPlays(rows,new Map([["a",3],["b",8],["c",900],["d",8]]));
+  assert.deepEqual(ranked.map(({uid,rank})=>[uid,rank]),[["b",1],["d",1],["a",3],["c",4]]);
 });

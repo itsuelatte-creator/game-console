@@ -20,3 +20,23 @@ export function ownsRankingRecord(player, record) {
   if (record.nickname === retiredAdminNickname && player.nickname !== retiredAdminNickname && gameId !== retiredAdminNickname) return false;
   return record.uid === player.uid || Boolean(gameId && record.nickname === gameId);
 }
+
+export function rankByScoreAndPlays(rows, totals) {
+  const playsOf=row=>totals.get(row.uid)??0;
+  const ordered=[...rows].sort((a,b)=>b.score-a.score||playsOf(b)-playsOf(a));
+  let rank=0;
+  return ordered.map((row,index)=>{
+    const previous=ordered[index-1];
+    if(!previous||row.score!==previous.score||playsOf(row)!==playsOf(previous))rank=index+1;
+    return {...row,rank};
+  });
+}
+
+export function tiedPlayerIds(rows) {
+  const byScore=new Map();
+  for(const row of rows){
+    if(!byScore.has(row.score))byScore.set(row.score,new Set());
+    byScore.get(row.score).add(row.uid);
+  }
+  return [...new Set([...byScore.values()].filter(ids=>ids.size>1).flatMap(ids=>[...ids]))];
+}

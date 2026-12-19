@@ -8,7 +8,7 @@ export const towerScoreBase = 10000000000;
 export const towerFinishScoreMinimum = 100000001;
 export const towerFinishScore = seconds => towerScoreBase - Math.floor(seconds*100);
 export const poseTimeBase = 10000000;
-export const freezeTimeRankingId = "freeze-santa-time";
+export const freezeTimeRankingId = "freeze-santa-stage-time";
 export const freezeTimeScore = (stage,seconds) => stage ? stage*poseTimeBase+Math.max(1,poseTimeBase-1-Math.floor(seconds*100)) : 0;
 export const poseMatchBase = 10000;
 export const deliveryGravity = 480;
@@ -702,7 +702,7 @@ export function freezeSanta(ui) {
   target.append(ui.node("span", "정답 동작"), targetArt, targetName);
   const line = ui.node("div", "", "pose-line");
   ui.board.append(instruction, target, line);
-  let stage = 1, cleared = 0, endAt = 0, nextStage = 0, failed = false;
+  let stage = 1, endAt = 0, nextStage = 0, failed = false;
   let selected;
   const button = ui.node("button", "", "pose-santa mini-button");
   const art = ui.node("canvas");
@@ -718,7 +718,7 @@ export function freezeSanta(ui) {
     if (failed) return;
     failed = true;
     ui.message(reason);
-    ui.end(freezeTimeScore(cleared,time), cleared + "단계 · " + winterTime(time));
+    ui.end(freezeTimeScore(stage,time), stage + "단계 · " + winterTime(time));
   }
   function advancePose(slot) {
     if (!slot.bag.length) slot.bag = poses.map((_, index) => index);
@@ -758,7 +758,6 @@ export function freezeSanta(ui) {
     button.dataset.result = "correct";
     draw(slot);
     ui.pulse(700);
-    cleared = stage;
     nextStage = time + .55;
     ui.message("🎉 STAGE CLEAR!");
   };
