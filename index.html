@@ -2174,7 +2174,9 @@
     }
     function sortGames() {
       const visible=gameCards.filter(card=>isGameVisible(card.id,publishedGames));
-      const categoryOrder=shuffledCards.filter(card=>isGameVisible(card.id,publishedGames));
+      const edition=publishedGames?.get(christmasEditionKey);
+      const editionGames=new Set(edition?.games??[]);
+      const categoryOrder=shuffledCards.filter(card=>!editionGames.has(card.id)&&isGameVisible(card.id,publishedGames));
       for(const card of gameCards){
         card.tile.hidden=!publishedGames;
         updatePlayCounter(card.tile,card.id);
@@ -2189,10 +2191,9 @@
       const ranks=new Map(ranked.map((id,index)=>[id,index+1]));
       const top=visible.filter(card=>ranks.has(card.id)).sort((a,b)=>ranks.get(a.id)-ranks.get(b.id));
       orderShelf("recommended",top.map(card=>copyShelfCard(card,featured,"recommended",ranks.get(card.id))));
-      const newGames = visible.filter(card => isNewGame(card.id))
+      const newGames = visible.filter(card => !editionGames.has(card.id) && isNewGame(card.id))
         .sort((a,b)=>compareNewRegistration(newGameKey(a.id),newGameKey(b.id)));
       orderShelf("new",newGames.map(card => copyShelfCard(card,newTiles,"new")));
-      const edition=publishedGames?.get(christmasEditionKey);
       const editionTab=categoryButtons.get("christmas-edition");
       editionTab.hidden=!edition?.published;
       if(editionTab.hidden&&selectedShelf===shelves.get("christmas-edition"))selectCategory("all",document.activeElement===editionTab);
