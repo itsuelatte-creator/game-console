@@ -192,3 +192,26 @@ test("Santa belly preserves four decimal places and scores a burst as zero",()=>
   assert.equal(inflationScore(3001,3000),0);
   assert.equal(miniScoreText("santa-belly",999824),"99.9824%");
 });
+
+test("Santa belly shuffles decorative digits and reveals the measured value only after release",()=>{
+  const original=Math.random;
+  try {
+    Math.random=()=>.25;
+    const {ui,listeners,ticks,timers,results}=makeUI();
+    quickExecutors["santa-belly"](ui);
+    const [digits,output]=ui.board.children[0].children;
+    assert.equal(output.textContent,"");
+    listeners.get("button:keydown")({key:" ",preventDefault(){}});
+    assert.equal(digits.textContent,"25.0000%");
+    Math.random=()=>.75;
+    ticks[0](performance.now()+80);
+    assert.equal(digits.textContent,"75.0000%");
+    assert.equal(output.textContent,"");
+    listeners.get("button:keyup")({key:" "});
+    timers.shift().callback();
+    assert.equal(output.textContent,miniScoreText("santa-belly",results[0].score));
+    assert.equal(digits.textContent,output.textContent);
+  } finally {
+    Math.random=original;
+  }
+});

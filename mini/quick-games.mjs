@@ -1,4 +1,4 @@
-import { santaBelly } from "./santa-belly.mjs";
+import { santaBelly } from "./santa-belly.mjs?v=art";
 import { drawEggBarn } from "./egg-barn.mjs";
 import { findSanta } from "./find-santa.mjs";
 
