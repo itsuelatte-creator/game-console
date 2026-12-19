@@ -12,7 +12,7 @@ import { isGameVisible } from "../js/game-visibility-policy.mjs";
 import { christmasEditionKey, gameVisibilityFields } from "../js/public-game-visibility.js";
 
 test("the seasonal games and the seasonal category start unpublished", () => {
-  assert.equal(christmasGameIds.length, 5);
+  assert.equal(christmasGameIds.length, 3);
   for (const id of christmasGameIds) {
     assert.equal(isGameVisible(id, new Map()), false);
     assert.equal(isGameVisible(id, new Map(), true), true);

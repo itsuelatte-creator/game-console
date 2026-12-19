@@ -1,0 +1,19 @@
+[data-game="traffic-start"] #play {max-width:630px;margin-inline:auto;background:#1b2236;border-color:#465875}
+[data-game="traffic-start"] #play-title {color:#f4c150;font-size:clamp(1.45rem,6vw,2.7rem);font-weight:900;text-shadow:0 3px #0c1224}
+[data-game="traffic-start"] #hud span {background:#273049;border-color:#536585}
+[data-game="traffic-start"] #hud strong {color:#faffff}
+[data-game="traffic-start"] #board {position:relative;padding:0;border:2px solid #7ebfd6;border-radius:18px;overflow:hidden;box-shadow:0 0 13px #65c6ed55}
+.kart-scene {position:relative;background:#142643}
+.kart-view {display:block;width:100%;height:auto;max-height:62svh;object-fit:contain}
+.kart-lights {position:absolute;top:8%;left:50%;transform:translateX(-50%);display:grid;gap:4px;padding:5px;background:#232f3e;border:2px solid #7b8b98;border-radius:7px}
+.kart-lights span {width:clamp(12px,4vw,25px);aspect-ratio:1;border-radius:50%;background:#435062}
+.kart-lights[data-phase="red"] span:first-child {background:#ff5158;box-shadow:0 0 12px #ff5158}
+.kart-lights[data-phase="amber"] span:nth-child(2) {background:#ffb353;box-shadow:0 0 12px #ffb353}
+.kart-lights[data-phase="green"] span:last-child {background:#5cffaf;box-shadow:0 0 12px #5cffaf}
+.kart-status {position:absolute;top:8px;right:8px;color:white;background:#293648ed;border-radius:20px;padding:4px 10px;font-weight:750}
+.kart-scene[data-foul="true"] .kart-status {background:#a62f3b}
+.kart-scene[data-foul="true"]::after {content:"";position:absolute;inset:0;pointer-events:none;background:#f6475b65;animation:kart-foul .7s ease-out both}
+@keyframes kart-foul {from{opacity:1}to{opacity:0}}
+[data-game="traffic-start"] #controls button {touch-action:none;min-height:52px;width:min(100%,360px);border:2px solid #f4c150;color:#f4c150;background:#273049;font-weight:850}
+@media(prefers-reduced-motion:reduce){.kart-scene[data-foul="true"]::after{animation:none;opacity:.3}}
+

@@ -1,3 +1,4 @@
+import { kartRankingId } from "./kart-race.mjs";
 import { freezeTimeRankingId } from "./christmas-edition.mjs?v=rank-play-ties";
 import { santaSprintRankingId } from "./santa-sprint.mjs";
 import "../js/game-controls.js?v=result-medals";
@@ -7,7 +8,7 @@ import { archery, colorBubbles } from "./aim-games.js?v=separate-aim";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js?v=chimney-santa";
 import { quickGames } from "./quick-game-catalog.mjs";
-import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=pouring-games";
+import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=kart-dash";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
@@ -26,7 +27,7 @@ const intro=el("intro"), play=el("play"), dialog=el("result");
 const header=el("play-title"), board=el("board"), hud=el("hud"), controls=el("controls"), feedback=el("feedback");
 const boardHeading=el("rank-intro"), boardResult=el("rank-result");
 let session, run, audio;
-const rankingId=gameId==="freeze-santa"?freezeTimeRankingId:gameId==="christmas-santa"?santaSprintRankingId:gameId==="lights-maze"?mazeSeasonRanking:gameId==="light-reflection"?"light-reflection-season-2":gameId;
+const rankingId=gameId==="traffic-start"?kartRankingId:gameId==="freeze-santa"?freezeTimeRankingId:gameId==="christmas-santa"?santaSprintRankingId:gameId==="lights-maze"?mazeSeasonRanking:gameId==="light-reflection"?"light-reflection-season-2":gameId;
 function addLikes(container){
   void import("../js/game-like-button.js?v=glass-result").then(({mountLikeButton})=>mountLikeButton(gameId,container,{intro:true})).catch(()=>{
     const unavailable=node("button","좋아요","mini-button");unavailable.disabled=true;
@@ -38,7 +39,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=pouring-games");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=kart-dash");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
@@ -127,7 +128,7 @@ async function start(){
     try {
       if (quickGame) {
         ui.difficulty = Number(el("quick-difficulty")?.value ?? 0);
-        const {quickExecutors} = await import("./quick-games.mjs?v=christmas-scenes");
+        const {quickExecutors} = await import("./quick-games.mjs?v=kart-dash");
         if (!controller.signal.aborted) {
           board.classList.add("quick-board");
           quickExecutors[gameId](ui);
@@ -148,7 +149,7 @@ function createUI(controller){
   return {
     node,board,signal,
     async personalRanking(){
-      const {getMyBest,getMyRank}=await import("../js/ranking.js?v=rank-play-ties");
+      const {getMyBest,getMyRank}=await import("../js/ranking.js?v=kart-100m");
       const [best,rank]=await Promise.all([getMyBest(rankingId),getMyRank(rankingId)]);
       return {best,rank};
     },
@@ -244,7 +245,7 @@ function showResult(score,text,id=crypto.randomUUID(),adminPractice=false,previe
 async function persist(entry){
 el("result-status").textContent="기록을 저장하고 있어요.";
   try{
-    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=rank-play-ties");
+    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=kart-100m");
     const saved=await saveScore(entry.game,entry.score,entry.id);
     if(run!==entry||!dialog.open)return;
     el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);
@@ -263,7 +264,7 @@ el("result-status").textContent="기록을 저장하고 있어요.";
 async function showPersonal(entry) {
   try {
     if(gameId==="freeze-santa")return;
-    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=rank-play-ties");
+    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=kart-100m");
     const [best,rank] = await Promise.all([getMyBest(entry.game),getMyRank(entry.game)]);
     if(run===entry && dialog.open && rank!==null)
       el("finish-personal").textContent=gameId==="santa-tower"

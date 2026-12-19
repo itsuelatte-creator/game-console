@@ -1,3 +1,4 @@
+import { advanceKart, kartScore, kartTime } from "../mini/kart-race.mjs";
 import { cocoaAmount, pourPercent, pourResult } from "../mini/pouring-games.mjs";
 import { giftThrowResult } from "../mini/tower-gift.mjs";
 import { inflationScore } from "../mini/santa-belly.mjs";
@@ -48,8 +49,8 @@ function makeUI(difficulty=0) {
   return {ui,listeners,ticks,timers,results,controls};
 }
 
-test("all 17 titles have a route, runner, ranking and challenge registration",()=>{
-  assert.equal(quickGameIds.length,17);
+test("all 16 titles have a route, runner, ranking and challenge registration",()=>{
+  assert.equal(quickGameIds.length,16);
   assert.deepEqual(Object.keys(quickExecutors).sort(),[...quickGameIds].sort());
   const home=readFileSync(new URL("../index.html",import.meta.url),"utf8");
   const rankings=readFileSync(new URL("../rankings/index.html",import.meta.url),"utf8");
@@ -82,12 +83,14 @@ test("number order adds one second for the wrong tap and records board size",()=
   assert.ok(results[0].score<=2999000);
   assert.match(miniScoreText("number-order",results[0].score),/^25개/);
 });
-test("a red-light start fails immediately",()=>{
-  const {ui,controls,timers,results}=makeUI();
+test("a red-light start restarts the countdown without recording a loss",()=>{
+  const {ui,listeners,timers,results,controls}=makeUI();
   quickExecutors["traffic-start"](ui);
-  controls[0].onclick();
+  listeners.get("button:pointerdown")({button:0,pointerId:1});
+  assert.equal(controls[0].disabled,true);
+  assert.equal(results.length,0);
   timers.shift().callback();
-  assert.deepEqual(results,[{score:0,text:"부정출발"}]);
+  assert.equal(controls[0].disabled,false);
 });
 test("zero-prefixed answers can clear all six digit-memory stages",()=>{
   const original=Math.random;
@@ -243,6 +246,8 @@ test("tower gifts score exact floor centers highest and distinguish centimeter e
   assert.equal(perfect.grade,"PERFECT");
   assert.ok(near.centimeters>0 && near.score<perfect.score && near.score>wrong.score);
   assert.equal(giftThrowResult(100,1).centimeters,0);
+  assert.ok(giftThrowResult(100,1.2).floor>100);
+  assert.equal(giftThrowResult(100,100).score,0);
 });
 
 test("pour games use exact precision, reject overfill and count cocoa in flight",()=>{
@@ -253,4 +258,16 @@ test("pour games use exact precision, reject overfill and count cocoa in flight"
   assert.ok(pourResult(999900,true).score>pourResult(999950,true).score);
   assert.ok(pourResult(999950,true).score>pourResult(999800,true).score);
   assert.equal(cocoaAmount(0,3000,320,14500),974500);
+});
+
+test("kart acceleration is time-based and scoring keeps four decimal places",()=>{
+  const first=advanceKart(0,2,10);
+  assert.equal(first.distance,20);
+  assert.equal(first.speed,20);
+  const second=advanceKart(first.speed,2,10);
+  const full=advanceKart(0,4,10);
+  assert.ok(Math.abs(first.distance+second.distance-full.distance)<1e-9);
+  assert.equal(advanceKart(10,2,-9).speed,0);
+  assert.equal(kartTime(6230.2),"6.2302초");
+  assert.ok(kartScore(6230.2)>kartScore(6230.3));
 });

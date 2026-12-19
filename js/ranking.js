@@ -22,6 +22,7 @@ import {
 
 export const GAME_IDS = [
   ...quickGameIds,
+  "traffic-kart-100m",
   "santa-gift-delivery", "santa-tower", "santa-snowball-storm", "freeze-santa", "freeze-santa-time", "freeze-santa-stage-time", "santa-gift-train",
   "galaga",
   "whackamole",
