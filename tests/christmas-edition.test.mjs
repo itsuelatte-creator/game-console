@@ -71,6 +71,7 @@ test("snowfall always has an adjacent safe lane at a reachable spawn interval", 
 
 test("pose records prioritize cleared stages, correct matches, then elapsed time", () => {
   assert.equal(poseInterval(1), 1);
+  for (let stage=2;stage<=18;stage++) assert.ok(poseInterval(stage)<poseInterval(stage-1));
   assert.equal(poseInterval(9), .45);
   assert.equal(poseInterval(100), .25);
   assert.ok(poseScore(3, 4, 45) > poseScore(2, 7, 1));
@@ -120,7 +121,10 @@ test("all five Christmas games start and render the first frame", async () => {
         frame(performance.now()+32);
       }
       if (game === snowballStorm) assert.equal(board.children[1].className,"storm-drag-zone");
-      if (game === freezeSanta) assert.match(board.children[2].children[0]["aria-label"],/^루돌프/);
+      if (game === freezeSanta) {
+        assert.equal(board.children[2].children.length,1);
+        assert.match(board.children[2].children[0]["aria-label"],/^루돌프/);
+      }
     }
   } finally { globalThis.window = previousWindow; }
 });

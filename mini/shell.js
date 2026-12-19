@@ -11,7 +11,7 @@ import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec07";
 
-import { giftDelivery, santaTower, snowballStorm, freezeSanta, santaGiftTrain } from "./christmas-edition.mjs?v=tower-fast";
+import { giftDelivery, santaTower, snowballStorm, freezeSanta, santaGiftTrain } from "./christmas-edition.mjs?v=one-reindeer";
 const gameId=document.body.dataset.game;
 const game=catalog[gameId];
 const el=id=>document.getElementById(id);
