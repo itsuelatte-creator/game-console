@@ -1,3 +1,4 @@
+import { santaBelly } from "./santa-belly.mjs";
 import { drawEggBarn } from "./egg-barn.mjs";
 import { findSanta } from "./find-santa.mjs";
 
@@ -517,6 +518,7 @@ function eggDrop(ui){
   });
 }
 const quickExecutors={
+  "santa-belly": santaBelly,
   "find-santa": findSanta,
   "up-down":upDown,"number-order":numberOrder,"odd-color":oddColor,"digit-memory":digitMemory,
   "red-dot":redDot,"balloon-limit":balloon,

@@ -1,3 +1,4 @@
+import { inflationScore } from "../mini/santa-belly.mjs";
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -45,8 +46,8 @@ function makeUI(difficulty=0) {
   return {ui,listeners,ticks,timers,results,controls};
 }
 
-test("all 13 titles have a route, runner, ranking and challenge registration",()=>{
-  assert.equal(quickGameIds.length,13);
+test("all 14 titles have a route, runner, ranking and challenge registration",()=>{
+  assert.equal(quickGameIds.length,14);
   assert.deepEqual(Object.keys(quickExecutors).sort(),[...quickGameIds].sort());
   const home=readFileSync(new URL("../index.html",import.meta.url),"utf8");
   const rankings=readFileSync(new URL("../rankings/index.html",import.meta.url),"utf8");
@@ -120,18 +121,16 @@ test("Santa search distinguishes a drag from a target tap and saves clears on ti
   const original = Math.random;
   Math.random = () => 0;
   try {
-    const {ui, listeners, ticks, results, controls} = makeUI();
+    const {ui, listeners, ticks, results} = makeUI();
     quickExecutors["find-santa"](ui);
     const event = (x,y) => ({pointerId:1, pointerType:"touch", clientX:x, clientY:y});
     const dispatch = (name,x,y) => listeners.get("canvas:" + name)(event(x,y));
     const target = santaSearchStage(1, () => 0).crowd.find(santa => santa.target);
     const time = performance.now();
     ticks[0](time);
-    assert.equal(controls[2].disabled, true);
     dispatch("pointerdown", target.x, target.y);
     dispatch("pointermove", target.x+30, target.y);
     dispatch("pointerup", target.x, target.y);
-    assert.equal(controls[2].disabled, true);
     dispatch("pointerdown", target.x, target.y);
     dispatch("pointerup", target.x, target.y);
     ticks[0](performance.now() + 28000);
@@ -185,4 +184,11 @@ test("up down updates the possible range and newest directional record", () => {
   } finally {
     Math.random=original;
   }
+});
+
+test("Santa belly preserves four decimal places and scores a burst as zero",()=>{
+  assert.equal(inflationScore(2999.999,3000),999999);
+  assert.equal(inflationScore(3000,3000),0);
+  assert.equal(inflationScore(3001,3000),0);
+  assert.equal(miniScoreText("santa-belly",999824),"99.9824%");
 });

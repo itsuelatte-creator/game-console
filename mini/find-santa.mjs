@@ -143,46 +143,28 @@ export function findSanta(ui) {
   canvas.width = width * 2;
   canvas.height = height * 2;
   canvas.tabIndex = 0;
-  canvas.setAttribute("aria-label", "산타 마을 탐색 지도. 방향키로 이동할 수 있어요.");
+  canvas.setAttribute("aria-label", "안경을 쓴 산타를 찾는 마을 지도");
   ui.board.append(canvas);
   const ctx = canvas.getContext("2d");
+  const banner = ui.node("div", "", "santa-search-banner");
+  banner.setAttribute("role","status");
+  ui.board.append(banner);
+  function announce(text) {
+    banner.textContent=text;
+    banner.getAnimations?.().forEach(animation=>animation.cancel());
+    banner.animate?.([{opacity:0},{opacity:1,offset:.18},{opacity:1,offset:.72},{opacity:0}],1050);
+  }
   let stage = 1;
   let scene = santaSearchStage(stage);
   let start = null;
   let penalty = 0;
-  let hints = 2;
-  let markedUntil = 0;
   let visible = [];
-  let zoom = 1;
-  let cameraX = 0;
-  let cameraY = 0;
   let gesture;
   let finished = false;
   let seconds = scene.seconds;
   let lastHud = "";
   const initialMessage = "둥근 안경을 쓴 산타를 한 명 찾아 터치하세요.";
   ui.message(initialMessage);
-
-  function camera(x, y) {
-    cameraX = clamp(x, 0, width - width / zoom);
-    cameraY = clamp(y, 0, height - height / zoom);
-  }
-
-  function changeZoom(value, x = cameraX + width / zoom / 2, y = cameraY + height / zoom / 2) {
-    zoom = clamp(value, 1, 2.5);
-    camera(x - width / zoom / 2, y - height / zoom / 2);
-  }
-
-  ui.control("− 축소", () => changeZoom(zoom - 0.5));
-  ui.control("+ 확대", () => changeZoom(zoom + 0.5));
-  const hint = ui.control("🔍 힌트", () => {
-    if (finished || hints === 0 || seconds > 12 || !visible.length) return;
-    const target = visible.find(santa => santa.target);
-    hints--;
-    markedUntil = performance.now() + 2200;
-    changeZoom(2, target.x, target.y);
-    ui.message("빛나는 원 안에서 안경 쓴 산타를 찾으세요.");
-  });
 
   function point(event) {
     const rect = canvas.getBoundingClientRect();
@@ -201,12 +183,13 @@ export function findSanta(ui) {
       scene = santaSearchStage(stage);
       seconds = scene.seconds;
       start = time;
-      penalty = markedUntil = 0;
+      penalty = 0;
       visible = [];
-      changeZoom(1);
+      announce(stage + "단계!");
       ui.message(stage + "단계 · " + scene.theme[0] + " · 안경 쓴 산타를 다시 찾아보세요.");
     } else {
       penalty += 2000;
+      announce("−2초");
       ui.message("다른 산타예요. 남은 시간 −2초");
     }
   }
@@ -215,7 +198,7 @@ export function findSanta(ui) {
   canvas.addEventListener("pointerdown", event => {
     if (gesture || (event.pointerType === "mouse" && event.button !== 0)) return;
     const p = point(event);
-    gesture = {id: event.pointerId, ...p, cameraX, cameraY, moved: false};
+    gesture = {id: event.pointerId, ...p, moved: false};
     canvas.setPointerCapture(event.pointerId);
   }, options);
   canvas.addEventListener("pointermove", event => {
@@ -224,31 +207,22 @@ export function findSanta(ui) {
     const dx = p.x - gesture.x;
     const dy = p.y - gesture.y;
     gesture.moved ||= Math.hypot(dx, dy) > 6;
-    if (gesture.moved) camera(gesture.cameraX - dx / zoom, gesture.cameraY - dy / zoom);
   }, options);
   canvas.addEventListener("pointerup", event => {
     if (event.pointerId !== gesture?.id) return;
     const p = point(event);
     const moved = gesture.moved || Math.hypot(p.x - gesture.x, p.y - gesture.y) > 6;
     gesture = null;
-    if (!moved) select(cameraX + p.x / zoom, cameraY + p.y / zoom);
+    if (!moved) select(p.x, p.y);
   }, options);
   for (const eventName of ["pointercancel", "lostpointercapture"]) {
     canvas.addEventListener(eventName, event => {
       if (event.pointerId === gesture?.id) gesture = null;
     }, options);
   }
-  canvas.addEventListener("keydown", event => {
-    const offsets = {ArrowLeft: [-32, 0], ArrowRight: [32, 0], ArrowUp: [0, -32], ArrowDown: [0, 32]};
-    if (!Object.hasOwn(offsets, event.key)) return;
-    event.preventDefault();
-    const [x, y] = offsets[event.key];
-    camera(cameraX + x, cameraY + y);
-  }, options);
-
   function draw(time, elapsed) {
     const [, sky, snow, trim, landmark] = scene.theme;
-    ctx.setTransform(zoom * 2, 0, 0, zoom * 2, -cameraX * zoom * 2, -cameraY * zoom * 2);
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.fillStyle = snow;
     ctx.fillRect(0, 0, width, height);
     ctx.fillStyle = sky;
@@ -278,16 +252,7 @@ export function findSanta(ui) {
     ctx.font="23px system-ui";
     ctx.fillText(landmark, 189, 39);
     visible = scene.crowd.map(santa => position(santa, elapsed)).sort((a, b) => Number(a.target) - Number(b.target) || a.y - b.y);
-    for (const santa of visible) {
-      if (santa.target && time < markedUntil) {
-        ctx.beginPath();
-        ctx.arc(santa.x, santa.y - 3, 28, 0, 2 * Math.PI);
-        ctx.strokeStyle = "#b36c11";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
-      drawSanta(ctx, santa);
-    }
+    for (const santa of visible) drawSanta(ctx, santa);
   }
 
   ui.loop((time = performance.now()) => {
@@ -295,10 +260,9 @@ export function findSanta(ui) {
     start ??= time;
     const elapsed = time - start;
     seconds = Math.max(0, Math.ceil((scene.seconds * 1000 - elapsed - penalty) / 1000));
-    const hud = [stage, seconds, hints].join("/");
+    const hud = [stage, seconds].join("/");
     if (hud !== lastHud) {
-      ui.hud(["단계", stage], ["남은 시간", seconds + "초"], ["힌트", hints + "회"]);
-      hint.disabled = hints === 0 || seconds > 12;
+      ui.hud(["단계", stage], ["남은 시간", seconds + "초"]);
       lastHud = hud;
     }
     draw(time, elapsed);

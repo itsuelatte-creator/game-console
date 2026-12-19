@@ -9,6 +9,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  onSnapshot,
   query,
   where,
   orderBy,
@@ -122,6 +123,21 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
 }
 
 // 게임별 랭킹 조회
+export async function watchRankingLeaders(gameId, next, onError) {
+  await initAuth();
+  return onSnapshot(query(scoresRef(gameId),where("score",">",0),orderBy("score","desc"),limit(20)),snapshot=>{
+    const rows=visibleRankingEntries(snapshot.docs.map(item=>{
+      const data=item.data();
+      return {...data,uid:data.uid ?? item.id.split("~")[0]};
+    }),10);
+    let rank=0;
+    next(rows.map((row,index)=>{
+      if(index===0||row.score!==rows[index-1].score)rank=index+1;
+      return {...row,rank};
+    }));
+  },onError);
+}
+
 export async function getRanking(gameId, count = 10) {
   await initAuth();
 

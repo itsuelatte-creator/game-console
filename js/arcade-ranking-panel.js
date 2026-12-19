@@ -1,9 +1,9 @@
 import { rankSeconds as seconds, stageTimeText } from "./ranking-time.mjs";
 import { formatThreadStageScore, threadRankMinimum } from "./thread-score.mjs?v=tension";
-import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=gold-tower";
+import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=santa-belly";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs?v=perfect-total";
 import { rankCard } from "./rank-card.js?v=public-profile";
-import { GAME_IDS, getRanking, countRankingRecords } from "./ranking.js?v=quick-games";
+import { GAME_IDS, getRanking, countRankingRecords, watchRankingLeaders } from "./ranking.js?v=live-leaders";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
 import { mazeSeasonRanking } from "../mini/maze-season.mjs";
@@ -52,7 +52,26 @@ export function makeRankingPanel(game,{onOpenProfile}={}){
       status.textContent=list.childElementCount?"":"아직 등록된 기록이 없어요.";
     }catch{if(version===request)status.textContent="랭킹을 불러오지 못했어요. 오락실에서 닉네임을 등록했는지 확인해 주세요.";}
   }
-  return {panel,refresh};
+  async function watch(signal) {
+    heading.textContent="명예의 전당 · 실시간 TOP 10";
+    const failed=()=>{if(!signal.aborted)status.textContent="실시간 기록에 연결하지 못했어요.";};
+    status.textContent="랭킹을 불러오는 중이에요.";
+    try {
+      const unsubscribe=await watchRankingLeaders(rankingId(game),rows=>{
+        if(signal.aborted)return;
+        list.replaceChildren();
+        for(const row of rows){
+          const item=document.createElement("li");
+          rankCard(item,row.rank,row.nickname,displayScore(game,row.score));
+          list.append(item);
+        }
+        status.textContent=rows.length?"":"아직 등록된 기록이 없어요.";
+      },failed);
+      if(signal.aborted)unsubscribe();
+      else signal.addEventListener("abort",unsubscribe,{once:true});
+    }catch{failed();}
+  }
+  return {panel,refresh,watch};
 }
 
 export function supportsGameRanking(game) {

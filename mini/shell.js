@@ -5,13 +5,13 @@ import { archery, colorBubbles } from "./aim-games.js?v=separate-aim";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js?v=chimney-santa";
 import { quickGames } from "./quick-game-catalog.mjs";
-import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=gold-tower";
+import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=santa-belly";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
 import { targetGame, reaction, rps } from "./arcade.js?v=dec07";
 
-import { giftDelivery, santaTower, snowballStorm, freezeSanta, santaGiftTrain } from "./christmas-edition.mjs?v=storm-items";
+import { giftDelivery, santaTower, snowballStorm, freezeSanta, santaGiftTrain } from "./christmas-edition.mjs?v=tower-fast";
 const gameId=document.body.dataset.game;
 const game=catalog[gameId];
 const el=id=>document.getElementById(id);
@@ -36,11 +36,15 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=gold-tower");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=santa-belly");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
-    await view.refresh();
+    if(gameId==="santa-belly"&&container===boardHeading){
+      const lifetime=new AbortController();
+      window.addEventListener("pagehide",()=>lifetime.abort(),{once:true});
+      await view.watch(lifetime.signal);
+    }else await view.refresh();
   }catch{
     if(Number(container.dataset.request)===version)container.textContent="랭킹에 연결하지 못했어요.";
   }
@@ -121,7 +125,7 @@ async function start(){
     try {
       if (quickGame) {
         ui.difficulty = Number(el("quick-difficulty")?.value ?? 0);
-        const {quickExecutors} = await import("./quick-games.mjs?v=star-count");
+        const {quickExecutors} = await import("./quick-games.mjs?v=santa-belly");
         if (!controller.signal.aborted) {
           board.classList.add("quick-board");
           quickExecutors[gameId](ui);
