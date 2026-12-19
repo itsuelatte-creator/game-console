@@ -7,7 +7,7 @@ import {
 
 export async function resetGameData(gameId, kind) {
   if (!["likes", "ranking"].includes(kind)) throw new Error("Invalid reset type");
-  const rankingId = ({snake:"snake-points","freeze-santa":"freeze-santa-time","christmas-santa":"christmas-santa-60s","light-reflection":"light-reflection-season-2","thread-puzzle":"thread-puzzle-season-2"})[gameId] ?? gameId;
+  const rankingId = ({snake:"snake-points","freeze-santa":"freeze-santa-stage-time","christmas-santa":"christmas-santa-60s","light-reflection":"light-reflection-season-2","thread-puzzle":"thread-puzzle-season-2"})[gameId] ?? gameId;
   const target = kind === "ranking" ? rankingId : gameId;
   const lock = doc(db, "arcadeResets", kind, "games", target);
   await setDoc(lock, { active: true });

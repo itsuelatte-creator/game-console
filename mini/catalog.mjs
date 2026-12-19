@@ -1,3 +1,4 @@
+import { giftScoreBase } from "./tower-gift.mjs";
 import { quickGames } from "./quick-game-catalog.mjs";
 import { rankSeconds, stageTimeText } from "../js/ranking-time.mjs";
 import { santaSprintRankingId } from "./santa-sprint.mjs";
@@ -35,6 +36,7 @@ export function packedScore(game, main, detail = 0) {
   return base ? main * base + Math.max(0,Math.min(base-1, detail)) : main;
 }
 export function miniScoreText(game, score) {
+  if(game==="tower-gift")return ((giftScoreBase-score)/100).toFixed(2)+"m 오차";
   if (game === "santa-belly") return (Number(score)/10000).toFixed(4) + "%";
   if (game === "find-santa") return Number(score) + "단계 통과";
   const base = scoreMultipliers[game];
@@ -48,8 +50,9 @@ export function miniScoreText(game, score) {
     }
     case "traffic-start": return score ? (1000000-score)+"ms" : "부정출발";
     case "santa-gift-delivery": return score+"집 배송";
-    case "santa-tower": return score <= 100000000 ? Math.floor(score/1000000)+"층" : "100층 · "+winterTime((towerScoreBase-score)/100);
+    case "santa-tower": return score <= 100000000 ? Math.floor(score/1000000)+"층" : winterTime((towerScoreBase-score)/100);
     case "santa-snowball-storm": return winterTime(score/100);
+    case "freeze-santa-time":
     case freezeTimeRankingId: return Math.floor(score/poseTimeBase)+"단계 · "+winterTime((poseTimeBase-1-score%poseTimeBase)/100);
     case "freeze-santa": {
       if (!score) return "0단계 · 0명";

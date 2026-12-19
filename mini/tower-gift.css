@@ -1,0 +1,9 @@
+[data-game="tower-gift"] #play {background:linear-gradient(#172449,#29395e);border-color:#829ac7}
+[data-game="tower-gift"] #play-title {text-align:center;color:#ffe594;text-shadow:0 3px #8d4126;font-size:clamp(1.35rem,5.5vw,2.6rem)}
+[data-game="tower-gift"] #hud strong {color:#ffe594}
+[data-game="tower-gift"] #board {position:relative;padding:0;overflow:hidden;border:2px solid #dbc58d;background:#14264b;border-radius:16px}
+.tower-gift-world {width:100%;height:auto;max-height:62svh;object-fit:contain;touch-action:none}
+.tower-gift-gauge {position:absolute;bottom:9%;left:48%;height:34%;width:12px;border:2px solid #ffe39a;border-radius:20px;background:#2b1937;overflow:hidden;pointer-events:none}
+.tower-gift-gauge div {height:100%;background:linear-gradient(#ffb93e,#f86da7,#78d5ff);transform-origin:bottom;transform:scaleY(var(--power,0))}
+[data-game="tower-gift"] #controls button {min-height:48px;width:min(100%,360px);touch-action:none;background:linear-gradient(#b95732,#8e3228);border:2px solid #ffda87;color:#fff0ca;font-weight:850}
+

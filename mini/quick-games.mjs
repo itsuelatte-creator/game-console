@@ -1,3 +1,4 @@
+import { towerGift } from "./tower-gift.mjs";
 import { santaBelly } from "./santa-belly.mjs?v=expression";
 import { drawEggBarn } from "./egg-barn.mjs";
 import { findSanta } from "./find-santa.mjs?v=ten-seconds";
@@ -518,6 +519,7 @@ function eggDrop(ui){
   });
 }
 const quickExecutors={
+  "tower-gift":towerGift,
   "santa-belly": santaBelly,
   "find-santa": findSanta,
   "up-down":upDown,"number-order":numberOrder,"odd-color":oddColor,"digit-memory":digitMemory,

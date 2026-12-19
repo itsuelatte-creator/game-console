@@ -1,3 +1,4 @@
+import { giftThrowResult } from "../mini/tower-gift.mjs";
 import { inflationScore } from "../mini/santa-belly.mjs";
 
 import assert from "node:assert/strict";
@@ -46,8 +47,8 @@ function makeUI(difficulty=0) {
   return {ui,listeners,ticks,timers,results,controls};
 }
 
-test("all 14 titles have a route, runner, ranking and challenge registration",()=>{
-  assert.equal(quickGameIds.length,14);
+test("all 15 titles have a route, runner, ranking and challenge registration",()=>{
+  assert.equal(quickGameIds.length,15);
   assert.deepEqual(Object.keys(quickExecutors).sort(),[...quickGameIds].sort());
   const home=readFileSync(new URL("../index.html",import.meta.url),"utf8");
   const rankings=readFileSync(new URL("../rankings/index.html",import.meta.url),"utf8");
@@ -229,4 +230,16 @@ test("Santa belly uses one control and renders a burst before ending at zero",()
   assert.equal(ui.board.children[0].children[1].textContent,"100.0000%");
   for(const timer of timers)timer.callback();
   assert.equal(results[0].score,0);
+});
+
+test("tower gifts score exact floor centers highest and distinguish centimeter error",()=>{
+  const power=Math.pow(73/99,1/1.35);
+  const perfect=giftThrowResult(74,power);
+  const near=giftThrowResult(74,power-.0003);
+  const wrong=giftThrowResult(74,.3);
+  assert.equal(perfect.floor,74);
+  assert.equal(perfect.centimeters,0);
+  assert.equal(perfect.grade,"PERFECT");
+  assert.ok(near.centimeters>0 && near.score<perfect.score && near.score>wrong.score);
+  assert.equal(giftThrowResult(100,1).centimeters,0);
 });

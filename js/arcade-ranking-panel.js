@@ -1,12 +1,12 @@
 import { championChangedAt } from "./champion-history.mjs";
-import { freezeTimeRankingId } from "../mini/christmas-edition.mjs?v=result-medals";
+import { freezeTimeRankingId } from "../mini/christmas-edition.mjs?v=rank-play-ties";
 import { santaSprintRankingId } from "../mini/santa-sprint.mjs";
 import { rankSeconds as seconds, stageTimeText } from "./ranking-time.mjs";
 import { formatThreadStageScore, threadRankMinimum } from "./thread-score.mjs?v=tension";
-import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=result-medals";
+import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=tower-gift";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs?v=perfect-total";
 import { rankCard } from "./rank-card.js?v=public-profile";
-import { GAME_IDS, getRanking, countRankingRecords, watchRankingLeaders } from "./ranking.js?v=result-medals";
+import { GAME_IDS, getRanking, countRankingRecords, watchRankingLeaders } from "./ranking.js?v=rank-play-ties";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
 import { mazeSeasonRanking } from "../mini/maze-season.mjs";
@@ -35,7 +35,7 @@ export function makeRankingPanel(game,{onOpenProfile}={}){
   const list=document.createElement("ol");
   list.tabIndex=0;
   list.setAttribute("aria-label","전체 랭킹");
-  list.style.maxHeight="min(55dvh, 440px)";
+  list.style.maxHeight="max(120px, min(72dvh, calc(92dvh - 225px)))";
   list.style.overflowY="auto";
   panel.append(heading,status,list);
   let request=0;
