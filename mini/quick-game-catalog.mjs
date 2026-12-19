@@ -1,7 +1,7 @@
 export const quickGames = {
   "santa-cocoa": {"name":"산타의 핫초코 딱 맞추기!","icon":"☕","group":"arcade","description":"주전자에서 핫초코를 따르고 손을 뗀 뒤 떨어지는 양까지 계산해 99.99%에 맞추세요."},
   "titanic-pour": {"name":"아슬아슬 타이타닉!","icon":"🍺","group":"arcade","description":"버튼을 눌러 소주잔을 채우고 가라앉기 직전에 손을 떼세요. 한 기기에서 2인 번갈아 하기도 할 수 있어요."},
-  "tower-gift": {"name":"산타의 100층 선물 던지기!","icon":"🎁","group":"arcade","description":"꾹 눌러 힘을 모으고 손을 떼어 목표 층 창문에 선물을 던지세요. 다섯 번 중 최소 오차가 기록됩니다."},
+  "tower-gift": {"name":"산타의 선물 던지기","icon":"🎁","group":"arcade","description":"꾹 눌러 힘을 모으고 손을 떼어 목표 층 창문에 선물을 던지세요. 다섯 번 중 최소 오차가 기록됩니다."},
   "santa-belly": {"name":"산타 배를 빵빵하게","icon":"🎅","group":"arcade","description":"산타할아버지 배를 최대한 빵빵하게 키워보세요."},
   "find-santa": {"name":"안경쓴 산타를 찾아라","icon":"🎅","group":"puzzle","description":"제한 시간 안에 움직이는 산타들 사이에서 둥근 안경을 쓴 산타 한 명을 찾으세요."},
   "up-down": {"name":"업다운","icon":"🔢","group":"puzzle","description":"1~100 사이의 숨은 수를 10번 안에 맞히세요. UP과 DOWN으로 범위를 좁힐 수 있어요."},

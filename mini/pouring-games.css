@@ -13,3 +13,9 @@
   [data-game="titanic-pour"] #hud,[data-game="santa-cocoa"] #hud {grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+
+[data-game="santa-cocoa"] #play {background:radial-gradient(ellipse at 50% 12%,#96623e,#4e3024 62%,#32231c)}
+[data-game="santa-cocoa"] #play-title {font-weight:900;text-shadow:0 -2px #fff2cc,0 3px #974e2b,0 6px #4e2c20}
+[data-game="santa-cocoa"] #hud span {background:linear-gradient(150deg,#935e3f,#553726);box-shadow:inset 0 0 7px #ffe2b35a}
+[data-game="santa-cocoa"] #board {border:3px solid #d5a06b;box-shadow:0 4px #673b28,inset 0 0 0 2px #7a4a31}
+[data-game="santa-cocoa"] #controls button:first-child {border-width:3px;background:linear-gradient(#ffe6a0,#e7a540,#ba7137)}
