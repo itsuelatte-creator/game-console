@@ -22,7 +22,7 @@ export function winterTime(seconds) {
 }
 
 export function poseInterval(stage) {
-  return [1, 1, 1, .9, .8, .7, .6, .5, .45, .4][stage - 1] ??
+  return [1, .93, .86, .79, .72, .65, .58, .51, .45, .4][stage - 1] ??
     Math.max(.25, .4 - (stage - 10) * .018);
 }
 
@@ -696,7 +696,15 @@ export function freezeSanta(ui) {
   const line = ui.node("div", "", "pose-line");
   ui.board.append(instruction, target, line);
   let stage = 1, cleared = 0, matches = 0, endAt = 0, nextStage = 0, failed = false;
-  let selected, slots = [], lastMatchTime = 0;
+  let selected, lastMatchTime = 0;
+  const button = ui.node("button", "", "pose-santa mini-button");
+  const art = ui.node("canvas");
+  art.width = art.height = 100;
+  art.setAttribute("aria-hidden","true");
+  button.type = "button";
+  button.append(art);
+  line.append(button);
+  const slot = {button, art, pose:-1, bag:[], next:0, locked:false};
   const started = performance.now();
   const elapsed = () => (performance.now() - started) / 1000;
   function finish(reason) {
@@ -723,54 +731,40 @@ export function freezeSanta(ui) {
     showPose(targetArt, selected);
     endAt = now + 15;
     nextStage = 0;
-    slots = [];
-    line.replaceChildren();
-    for (let i = 0; i < Math.min(stage,3); i++) {
-      const button = ui.node("button", "", "pose-santa mini-button");
-      const art = ui.node("canvas");
-      art.width = art.height = 100;
-      art.setAttribute("aria-hidden","true");
-      button.type = "button";
-      button.append(art);
-      const slot = {button, art, pose:-1, bag:[], next:now + poseInterval(stage) * (1 + i * .16), locked:false};
-      advancePose(slot);
-      draw(slot);
-      button.onclick = () => {
-        if (slot.locked || failed || nextStage) return;
-        const time = elapsed();
-        if (time >= endAt) { finish("제한시간이 끝났어요."); return; }
-        if (slot.pose !== selected) {
-          button.dataset.result = "wrong";
-          slots.forEach(other => { other.button.disabled = true; });
-          failed = true;
-          ui.message("실패!");
-          ui.later(420, () => { failed = false; finish("동작이 달라요."); });
-          return;
-        }
-        slot.locked = true;
-        matches++;
-        lastMatchTime = time;
-        button.dataset.result = "correct";
-        button.disabled = true;
-        draw(slot);
-        ui.pulse(700);
-        if (slots.every(other => other.locked)) {
-          cleared = stage;
-          nextStage = time + .55;
-          ui.message("🎉 STAGE CLEAR!");
-        }
-      };
-      line.append(button);
-      slots.push(slot);
-    }
+    Object.assign(slot,{pose:-1,bag:[],next:now+poseInterval(stage),locked:false});
+    button.disabled=false;
+    delete button.dataset.result;
+    advancePose(slot);
+    draw(slot);
   }
+  button.onclick = () => {
+    if (slot.locked || failed || nextStage) return;
+    const time = elapsed();
+    if (time >= endAt) { finish("제한시간이 끝났어요."); return; }
+    button.disabled = true;
+    if (slot.pose !== selected) {
+      button.dataset.result = "wrong";
+      failed = true;
+      ui.message("실패!");
+      ui.later(420, () => { failed = false; finish("동작이 달라요."); });
+      return;
+    }
+    slot.locked = true;
+    matches++;
+    lastMatchTime = time;
+    button.dataset.result = "correct";
+    draw(slot);
+    ui.pulse(700);
+    cleared = stage;
+    nextStage = time + .55;
+    ui.message("🎉 STAGE CLEAR!");
+  };
   begin(0);
   gameLoop(ui, (_dt, time) => {
     if (failed) return;
     if (nextStage && time >= nextStage) { stage++; begin(time); ui.message(""); }
     if (!nextStage && time >= endAt) { finish("제한시간이 끝났어요."); return; }
-    for (const slot of slots) {
-      if (slot.locked || time < slot.next) continue;
+    if (!slot.locked && time >= slot.next) {
       advancePose(slot);
       slot.next = time + poseInterval(stage);
       draw(slot);
