@@ -1,6 +1,6 @@
 import { santaBelly } from "./santa-belly.mjs?v=expression";
 import { drawEggBarn } from "./egg-barn.mjs";
-import { findSanta } from "./find-santa.mjs?v=stage-timer";
+import { findSanta } from "./find-santa.mjs?v=ten-seconds";
 
 const rand = (min,max) => min+Math.floor(Math.random()*(max-min+1));
 const clamp = (value,min,max) => Math.max(min,Math.min(max,value));

@@ -1780,7 +1780,7 @@
     async function refreshLeaders(){
       const version=++leaderVersion;
       try{
-        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=winter-timing");
+        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=result-medals");
         const cards=gameCards.filter(card=>!["lotto","saju","daily-tarot"].includes(card.id)&&canShowGame(card.id))
           .sort((a,b)=>titleOrder.compare(a.title,b.title));
         const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));
@@ -2982,7 +2982,7 @@
 
     async function loadProfileMedals(player) {
       const [{ supportsGameRanking, getGameMedalRows }, published] = await Promise.all([
-        import("./js/arcade-ranking-panel.js?v=winter-timing"),
+        import("./js/arcade-ranking-panel.js?v=result-medals"),
         publishedGames ?? import("./js/game-visibility-store.js?v=new-registration-order").then(module => module.getGameVisibility())
       ]);
       const ranked = gameCards.filter(card => isGameVisible(card.id, published) && supportsGameRanking(card.id));

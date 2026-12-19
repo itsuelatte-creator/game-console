@@ -99,3 +99,7 @@ dialog.glass-result :is(#result-text,#placement,#save-status,#result-status):emp
 }
 .friend-challenge-status:not([hidden]){flex-basis:100%;text-align:center;font-size:.85rem}
 .friend-challenge-status input{max-width:100%;color:inherit;background:#17243b}
+
+body[data-game="freeze-santa"] .glass-result-facts {grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-game="santa-tower"] .glass-result-facts {grid-template-columns:1fr}
+dialog.glass-result [hidden] {display:none!important}

@@ -2,7 +2,7 @@ import { quickGames } from "./quick-game-catalog.mjs";
 import { rankSeconds, stageTimeText } from "../js/ranking-time.mjs";
 import { santaSprintRankingId } from "./santa-sprint.mjs";
 import { penaltyStride } from "./penalty-kick.js";
-import { poseTimeBase, poseMatchBase, towerScoreBase, winterTime } from "./christmas-edition.mjs";
+import { freezeTimeRankingId, poseTimeBase, poseMatchBase, towerScoreBase, winterTime } from "./christmas-edition.mjs";
 export const christmasGameIds = ["santa-gift-delivery","santa-tower","santa-snowball-storm","freeze-santa","santa-gift-train"];
 export const catalog = {
   ...quickGames,
@@ -50,6 +50,7 @@ export function miniScoreText(game, score) {
     case "santa-gift-delivery": return score+"집 배송";
     case "santa-tower": return score <= 100000000 ? Math.floor(score/1000000)+"층" : "100층 · "+winterTime((towerScoreBase-score)/100);
     case "santa-snowball-storm": return winterTime(score/100);
+    case freezeTimeRankingId: return Math.floor(score/poseTimeBase)+"단계 · "+winterTime((poseTimeBase-1-score%poseTimeBase)/100);
     case "freeze-santa": {
       if (!score) return "0단계 · 0명";
       const total = Math.floor(score / poseTimeBase);

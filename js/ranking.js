@@ -22,7 +22,7 @@ import {
 
 export const GAME_IDS = [
   ...quickGameIds,
-  "santa-gift-delivery", "santa-tower", "santa-snowball-storm", "freeze-santa", "santa-gift-train",
+  "santa-gift-delivery", "santa-tower", "santa-snowball-storm", "freeze-santa", "freeze-santa-time", "santa-gift-train",
   "galaga",
   "whackamole",
   "snake", "snake-points",
@@ -117,7 +117,7 @@ export async function saveScore(gameId, score, runId = crypto.randomUUID()) {
   });
   if(typeof window!=="undefined"){
     void getCountFromServer(query(scores,where("score",">",score))).then(result=>{
-      window.dispatchEvent(new CustomEvent("arcade-run-rank",{detail:{gameId,score,rank:result.data().count+1}}));
+      window.dispatchEvent(new CustomEvent("arcade-run-rank",{detail:{gameId,score,runId,rank:result.data().count+1}}));
     }).catch(()=>{});
   }
   return saved;

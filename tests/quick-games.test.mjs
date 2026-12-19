@@ -114,7 +114,7 @@ test("Santa search keeps one target and increases crowd size and speed", () => {
   assert.ok(late.crowd.length > early.crowd.length);
   assert.ok(late.crowd[0].speed > early.crowd[0].speed);
   assert.equal(early.seconds,10);
-  assert.equal(late.seconds,20);
+  assert.equal(late.seconds,10);
   assert.equal(new Set([1,3,5,7,9].map(n => santaSearchStage(n).theme[0])).size, 5);
 });
 
@@ -134,7 +134,7 @@ test("Santa search distinguishes a drag from a target tap and saves clears on ti
     dispatch("pointerup", target.x, target.y);
     dispatch("pointerdown", target.x, target.y);
     dispatch("pointerup", target.x, target.y);
-    ticks[0](performance.now() + 21000);
+    ticks[0](performance.now() + 11000);
     assert.equal(results[0].score, 1);
   } finally {
     Math.random = original;
