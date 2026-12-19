@@ -3,10 +3,10 @@ const gradeFor=floors=>floors===0?"PERFECT":floors<=2?"GREAT":floors<=5?"GOOD":"
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 export const giftScoreBase=200000;
 export function giftThrowResult(target,power){
-  const height=1+99*power**1.35;
-  const floor=clamp(Math.round(height),1,100);
+  const height=1+99*(power<=1?power**1.35:1+1.35*(power-1));
+  const floor=Math.max(1,Math.round(height));
   const centimeters=Math.round(Math.abs(target-height)*floorHeight*100);
-  return {height,floor,centimeters,grade:gradeFor(Math.abs(target-floor)),score:giftScoreBase-centimeters};
+  return {height,floor,centimeters,grade:gradeFor(Math.abs(target-floor)),score:Math.max(0,giftScoreBase-centimeters)};
 }
 const box=(ctx,x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
 function text(ctx,value,x,y,size,color="#fff3c8"){
@@ -101,7 +101,9 @@ export function towerGift(ui){
   let throws=0,best=null,personal=null,rank=null,charging=null,shot=null,owner=null,done=false,lastHud="";
   let tone;
   const chargeMs=2200;
-  const powerAt=time=>clamp((time-charging)/chargeMs,0,1);
+  const powerAt=time=>Math.max(0,(time-charging)/chargeMs);
+  const santaImage=typeof Image==="undefined"?null:new Image();
+  if(santaImage)santaImage.src=new URL("../assets/tower-gift-santa.png",import.meta.url).href;
   const button=ui.control("꾹 눌러 파워 모으기!",()=>{});
   const prompt=()=>ui.message(target+"층 창문을 향해 파워를 모으고 손을 떼세요.");
   prompt();
@@ -173,7 +175,7 @@ export function towerGift(ui){
   }
   function draw(time,power,progress){
     const height=shot?1+(shot.height-1)*(1-(1-progress)**2):1;
-    const camera=clamp(height-8,0,91);
+    const camera=Math.max(0,height-8);
     const palette=camera<22?["#142a51","#5388ad"]:camera<56?["#131d4b","#39518c"]:["#111633","#2f747e"];
     ctx.setTransform(2,0,0,2,0,0);
     box(ctx,0,0,W,H,paint(ctx,0,0,W,H,palette[0],palette[1]));
@@ -232,7 +234,11 @@ export function towerGift(ui){
       ctx.beginPath();ctx.roundRect(aimX-62,aimY-48,124,25,7);ctx.fill();ctx.stroke();
       text(ctx,target+"층 (목표 "+(targetY<63?"↑":"↓")+")",aimX,aimY-31,14);
     }
-    if(camera===0)santaArt(ctx,power);
+    if(camera===0){
+      const sway=Math.sin(time/115)*Math.min(power,1)*2;
+      if(santaImage?.naturalWidth)ctx.drawImage(santaImage,24+sway,293,130,136);
+      else santaArt(ctx,Math.min(power,1));
+    }
     if(shot){
       const x=110+progress*163,y=floorY(height);
       if(!shot.resolved||shot.grade!=="PERFECT")giftArt(ctx,x,shot.resolved&&shot.grade==="MISS"?y+22+Math.sin(time/60)*8:y+9,26);
@@ -245,10 +251,11 @@ export function towerGift(ui){
   ui.loop((time=performance.now())=>{
     if(done)return;
     const power=charging===null?0:powerAt(time);
-    fill.style.setProperty("--power",String(power));
+    fill.style.setProperty("--power",String(1-Math.exp(-power*1.2)));
+    gauge.dataset.charging=String(charging!==null);
     const progress=shot?clamp((time-shot.start)/1450,0,1):0;
     if(tone){
-      if(charging!==null)tone.oscillator.frequency.value=92+260*power;
+      if(charging!==null)tone.oscillator.frequency.value=92+260*Math.min(2,power);
       else if(shot&&!shot.resolved){
         tone.oscillator.frequency.value=63;
         tone.volume.gain.value=progress>.66&&Math.abs(shot.height-target)<7?.025*(1+Math.sin(time/80)):0;

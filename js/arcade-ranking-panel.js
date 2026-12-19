@@ -1,19 +1,20 @@
+import { kartRankingId } from "../mini/kart-race.mjs";
 import { championChangedAt } from "./champion-history.mjs";
 import { freezeTimeRankingId } from "../mini/christmas-edition.mjs?v=rank-play-ties";
 import { santaSprintRankingId } from "../mini/santa-sprint.mjs";
 import { rankSeconds as seconds, stageTimeText } from "./ranking-time.mjs";
 import { formatThreadStageScore, threadRankMinimum } from "./thread-score.mjs?v=tension";
-import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=pouring-games";
+import { catalog as miniGames, miniScoreText } from "../mini/catalog.mjs?v=kart-dash";
 import { formatStackScore, STRIDE as stackStride } from "../timing-stack/stack-model.mjs?v=perfect-total";
 import { rankCard } from "./rank-card.js?v=public-profile";
-import { GAME_IDS, getRanking, countRankingRecords, watchRankingLeaders } from "./ranking.js?v=rank-play-ties";
+import { GAME_IDS, getRanking, countRankingRecords, watchRankingLeaders } from "./ranking.js?v=kart-100m";
 
 const continuous=new Set(["sudoku","one-stroke","blank-path","colorbottles"]);
 import { mazeSeasonRanking } from "../mini/maze-season.mjs";
 
-const rankingId=game=>game==="freeze-santa"?freezeTimeRankingId:game==="christmas-santa"?santaSprintRankingId:game==="snake"?"snake-points":game==="lights-maze"?mazeSeasonRanking:game==="light-reflection"?"light-reflection-season-2":game==="thread-puzzle"?"thread-puzzle-season-2":game;
+const rankingId=game=>game==="traffic-start"?kartRankingId:game==="freeze-santa"?freezeTimeRankingId:game==="christmas-santa"?santaSprintRankingId:game==="snake"?"snake-points":game==="lights-maze"?mazeSeasonRanking:game==="light-reflection"?"light-reflection-season-2":game==="thread-puzzle"?"thread-puzzle-season-2":game;
 function displayScore(game,score){
-  if(game===freezeTimeRankingId||game===santaSprintRankingId||Object.hasOwn(miniGames,game)||game==="mini-maze"||game===mazeSeasonRanking)return miniScoreText(game,score);
+  if(game===kartRankingId||game===freezeTimeRankingId||game===santaSprintRankingId||Object.hasOwn(miniGames,game)||game==="mini-maze"||game===mazeSeasonRanking)return miniScoreText(game,score);
   if(game==="timing-stack")return score<stackStride?null:formatStackScore(score);
   if(game==="number-baseball")return seconds(600000-score);
   if(game==="thread-puzzle")return formatThreadStageScore(score);

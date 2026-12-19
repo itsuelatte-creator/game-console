@@ -21,6 +21,30 @@ function caption(ctx,text,x,y,size){
   ctx.font="bold "+size+"px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff0c8";ctx.fillText(text,x,y);
 }
 
+function tavern(ctx){
+  fill(ctx,"#513127",0,0,WIDTH,275);
+  for(let y=18;y<266;y+=31)fill(ctx,"#624231",0,y,WIDTH,25);
+  for(const x of [0,121,282,393])fill(ctx,"#362723",x,11,7,267);
+  fill(ctx,"#302f36",269,89,100,112);
+  fill(ctx,"#69544d",318,89,4,112);
+  for(const [x,y] of [[55,56],[126,81],[204,62]]){
+    stroke(ctx,"#2c2724",2,()=>{ctx.moveTo(x,0);ctx.lineTo(x,y);});
+    ellipse(ctx,x,y,25,29,"#ffae4b32");
+    ellipse(ctx,x,y,13,20,"#ffd28e");
+    for(let i=-2;i<=2;i++)fill(ctx,"#ba7b484d",x-12,y+i*6,24,1);
+  }
+  for(const x of [30,330]){
+    fill(ctx,"#a2613e",x-23,204,74,12);
+    fill(ctx,"#513124",x+6,216,8,51);
+    ellipse(ctx,x+43,250,18,7,"#be7044");
+  }
+}
+function glassShade(ctx,x,y,width,colors){
+  const gradient=ctx.createLinearGradient(x,y,x+width,y);
+  if(!gradient)return colors[1];
+  for(let i=0;i<colors.length;i++)gradient.addColorStop(i/(colors.length-1),colors[i]);
+  return gradient;
+}
 function cocoaKitchen(ctx){
   fill(ctx,"#c59369",0,0,WIDTH,275);
   for(let y=32;y<275;y+=30)fill(ctx,"#ab7655",0,y,WIDTH,2);
@@ -63,7 +87,7 @@ function drawScene(ctx,time,ratio,{cocoa,cup,stream,guide,burst,perfect,marshmal
     ellipse(ctx,x,y,10+i%4*5,10+i%4*5,i%3?"#f7ad4650":"#f5df8370");
   }
   if(cocoa)cocoaKitchen(ctx);
-  else fill(ctx,"#98623d",0,275,WIDTH,115);
+  else { tavern(ctx);fill(ctx,"#98623d",0,275,WIDTH,115); }
   if(!cocoa)for(let y=280;y<390;y+=18) fill(ctx,"#62402e",0,y,WIDTH,1);
   const bodyWidth=cocoa?[140,103,164][cup]:147;
   const left=200-bodyWidth/2, right=200+bodyWidth/2, top=176, bottom=334;
@@ -75,7 +99,7 @@ function drawScene(ctx,time,ratio,{cocoa,cup,stream,guide,burst,perfect,marshmal
   ctx.clip();
   fill(ctx,cocoa?"#deaf72":"#b9d6cb44",left,top,bodyWidth,bottom-top);
   const liquidY=cocoa?bottom-148*Math.min(1,ratio):213;
-  fill(ctx,cocoa?"#68341f":"#b97722",left,liquidY,bodyWidth,bottom-liquidY-8);
+  fill(ctx,cocoa?"#68341f":glassShade(ctx,left,liquidY,bodyWidth,["#956022","#e8a83a","#ffcf65","#a26a2b"]),left,liquidY,bodyWidth,bottom-liquidY-8);
   fill(ctx,cocoa?"#d19060":"#f9c75b90",left+8,liquidY,13,bottom-liquidY-10);
   if(!cocoa){
     for(let i=0;i<26;i++)ellipse(ctx,left+9+i*19%(bodyWidth-18),324-(i*21+time*.07)%105,1+i%3*.55,1+i%3*.55,"#fff2bba4");
@@ -102,10 +126,13 @@ function drawScene(ctx,time,ratio,{cocoa,cup,stream,guide,burst,perfect,marshmal
   }
   let pourY=liquidY;
   if(!cocoa){
+    ellipse(ctx,200,bottom-9,65,8,"#fcfae275");
+    fill(ctx,glassShade(ctx,left,top,bodyWidth,["#eef8ff60","#ffffff00","#ffffff00","#f2f9ef60"]),left,top+13,bodyWidth,bottom-top-27);
     ctx.save();
     ctx.translate(200+Math.sin(time/85)*ratio*2,180+Math.min(ratio,1.17)*36);
     ctx.rotate(Math.sin(time/130)*ratio*.1);
-    fill(ctx,"#eef8ed7c",-36,0,72,78);
+    fill(ctx,glassShade(ctx,-36,0,72,["#eef8ed9c","#ffffff22","#d8f2ee88"]),-36,0,72,78);
+    ellipse(ctx,0,2,36,7,"#dceee876");
     const inside=Math.min(1,ratio)*68;
     fill(ctx,"#d7f3ee90",-31,73-inside,62,inside);
     stroke(ctx,"#fff9dd",3,()=>ctx.roundRect(-36,0,72,78,9));
@@ -117,7 +144,7 @@ function drawScene(ctx,time,ratio,{cocoa,cup,stream,guide,burst,perfect,marshmal
   if(cocoa)cocoaKettle(ctx,stream);
   else{
   ctx.save();ctx.translate(265,87);ctx.rotate(stream?-.58:-.16);
-  ctx.beginPath();ctx.roundRect(-8,-21,cocoa?97:110,46,12);ctx.fillStyle=cocoa?"#ecd3a9":"#488658";ctx.fill();
+  ctx.beginPath();ctx.roundRect(-8,-21,cocoa?97:110,46,12);ctx.fillStyle=cocoa?"#ecd3a9":glassShade(ctx,-8,-21,110,["#275239","#79af54","#28543a"]);ctx.fill();
   fill(ctx,cocoa?"#f9e4bf":"#9bc385",-31,-9,33,17);
   ctx.restore();
   }

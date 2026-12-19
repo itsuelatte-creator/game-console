@@ -1,3 +1,4 @@
+import { kartRankingId, kartScoreBase, kartTime } from "./kart-race.mjs";
 import { pourPercent } from "./pouring-games.mjs";
 import { giftScoreBase } from "./tower-gift.mjs";
 import { quickGames } from "./quick-game-catalog.mjs";
@@ -5,11 +6,9 @@ import { rankSeconds, stageTimeText } from "../js/ranking-time.mjs";
 import { santaSprintRankingId } from "./santa-sprint.mjs";
 import { penaltyStride } from "./penalty-kick.js";
 import { freezeTimeRankingId, poseTimeBase, poseMatchBase, towerScoreBase, winterTime } from "./christmas-edition.mjs";
-export const christmasGameIds = ["santa-gift-delivery","santa-tower","santa-snowball-storm","freeze-santa","santa-gift-train"];
+export const christmasGameIds = ["santa-tower","santa-snowball-storm","freeze-santa"];
 export const catalog = {
   ...quickGames,
-  "santa-gift-train": {"name":"루돌프 선물 열차","icon":"🚂","group":"arcade","description":"선물 상자를 눌러 색을 바꾸고, 같은 색의 옷을 입은 아이에게 선물을 드래그해 던지세요. 배송할수록 열차가 빨라져요."},
-  "santa-gift-delivery": {"name":"산타의 선물배송","icon":"🎁","group":"arcade","description":"60초 동안 선물을 드래그해 던지세요. 선물이 내려올 때 입구에 닿으면 배송 성공입니다."},
   "santa-tower": {"name":"산타의 100층 도전","icon":"🛷","group":"arcade","description":"화면을 터치해 움직이는 발판을 타고 100층에 도착하세요. 10층마다 다음 단계가 열립니다. 제한시간이 끝나거나 맨 아래 바닥까지 떨어지면 종료됩니다."},
   "santa-snowball-storm": {"name":"산타의 눈덩이 대소동","icon":"☃️","group":"arcade","description":"눈덩이를 피해 오래 살아남으세요. 우산은 충돌을 막고 부츠는 이동속도를 높여 줍니다."},
   "freeze-santa": {"name":"산타를 멈춰라!","icon":"🎅","group":"arcade","description":"15초 안에 산타와 같은 동작을 하는 루돌프 카드 한 장을 타이밍에 맞춰 멈추세요. 한 번 틀리면 게임이 끝나요."},
@@ -21,7 +20,6 @@ export const catalog = {
   "seven-seconds": {"name":"7초를 잡아라","icon":"⏱️","group":"arcade","description":"시작을 누르면 스톱워치가 0에서 출발해요. 흐르는 시간을 보며 7.0000000초에 맞춰 멈추세요. 세 번 중 7.0000000초에 가장 가까운 기록이 남아요."},
   "driving": {"name":"드라이빙","icon":"🚘","group":"arcade","description":"세 차선에서 좌우로 움직여 장애물을 피하세요. 보호막은 충돌 한 번을 막고, 슬로우는 4초 감속, 코인은 50점을 더해요."},
   "find-gorilla": {"name":"고릴라찾기","icon":"🦍","group":"puzzle","description":"움직이는 무리에서 멈춘 고릴라 한 마리를 찾으세요. 오답은 1.25초를 차감하고, 다음 단계에서는 마릿수가 늘고 시간이 줄어요."},
-  "light-reflection": { name:"빛의 반사", icon:"🔆", group:"puzzle", description:"반사판을 돌리거나 끌어 레이저를 모든 목표에 연결하세요." },
   "sweet-target": { name:"과녁 맞추기", icon:"🎯", group:"arcade", description:"움직이는 과녁의 중심을 맞히세요. 불스아이 3회 연속이면 피버가 시작됩니다." },
   "number-merge": { name:"2048", icon:"🟨", group:"puzzle", description:"스와이프나 방향키로 같은 숫자를 합치세요. 2048 이후에도 계속 도전할 수 있어요." },
   "tile-pairs": { name:"같은 그림 찾기", icon:"🧩", group:"puzzle", description:"위가 덮이지 않고 한쪽 옆이 열린 타일 중 같은 그림 두 장을 고르세요." },
@@ -51,6 +49,7 @@ export function miniScoreText(game, score) {
       const difficulty = Math.ceil(score/1000000);
       return (difficulty+2)**2+"개 · "+((difficulty*1000000-score)/1000).toFixed(2)+"초";
     }
+    case kartRankingId: return score?kartTime((kartScoreBase-score)/10):"미완주";
     case "traffic-start": return score ? (1000000-score)+"ms" : "부정출발";
     case "santa-gift-delivery": return score+"집 배송";
     case "santa-tower": return score <= 100000000 ? Math.floor(score/1000000)+"층" : winterTime((towerScoreBase-score)/100);

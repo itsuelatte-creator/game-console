@@ -15,3 +15,7 @@
 [data-game="tower-gift"] #board {border-color:#87adce}
 .tower-gift-gauge {border-color:#ffe49b;box-shadow:0 0 13px #ffcc74a6,inset 0 0 4px #ffd991}
 .tower-gift-gauge div {background:linear-gradient(#fff4a3,#f8ae42,#e96031)}
+
+.tower-gift-gauge {border:0;background:none;overflow:visible;box-shadow:none}
+.tower-gift-gauge div {border-radius:15px;box-shadow:0 0 15px #ffd16a;background:linear-gradient(transparent,#ffe8a2 23%,#ee7e30)}
+.tower-gift-gauge[data-charging="true"] div {outline:1px solid #ffe8a266}

@@ -17,6 +17,7 @@ export function knownPlayCount(tracked, history) {
 }
 
 const seasons = new Map([
+  ["traffic-start", ["traffic-start", "traffic-kart-100m"]],
   ["freeze-santa", ["freeze-santa", "freeze-santa-time", "freeze-santa-stage-time"]],
   ["christmas-santa", ["christmas-santa", "christmas-santa-60s"]],
   ["snake", ["snake", "snake-points"]],

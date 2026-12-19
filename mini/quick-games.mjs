@@ -1,5 +1,6 @@
-import { pouringGame } from "./pouring-games.mjs?v=copper";
-import { towerGift } from "./tower-gift.mjs?v=target-sky";
+import { kartRace } from "./kart-race.mjs?v=dash";
+import { pouringGame } from "./pouring-games.mjs?v=tavern";
+import { towerGift } from "./tower-gift.mjs?v=unlimited";
 import { santaBelly } from "./santa-belly.mjs?v=expression";
 import { drawEggBarn } from "./egg-barn.mjs";
 import { findSanta } from "./find-santa.mjs?v=ten-seconds";
@@ -419,80 +420,6 @@ function redDot(ui){
   };
   next();
 }
-function trafficStart(ui){
-  const {ctx,canvas}=court(ui,"경주 출발 신호등");
-  const delay=rand(2000,5000), started=now();
-  let greenAt=null, done=false;
-  function draw(green){
-    background(ctx);
-    disk(ctx,180,125,73,"#30364d");
-    disk(ctx,180,125,53,green?"#40f28d":"#ff4960");
-    caption(ctx,green?"출발":"대기",180,224);
-  }
-  const button=ui.control("출발",()=>{
-    if(done)return;
-    done=true;button.disabled=true;
-    if(greenAt===null){finishAfter(ui,0,"부정출발",260,canvas);return;}
-    const ms=Math.round(elapsed(greenAt));
-    finishAfter(ui,rankTime(ms),"반응 시간 "+ms+"ms · 등급 "+grade(ms,180,300),260,canvas);
-  });
-  draw(false);
-  ui.loop(()=>{
-    if(!done&&greenAt===null&&elapsed(started)>=delay){greenAt=now();draw(true);ui.message("출발!");}
-  });
-}
-
-
-function holdButton(ui,button,onStart,onEnd,onCancel){
-  let held=false;
-  const begin=()=>{
-    if(held||button.disabled)return;
-    held=true;onStart();
-  };
-  const end=cancelled=>{
-    if(!held)return;
-    held=false;
-    if(cancelled)onCancel();else onEnd();
-  };
-  button.addEventListener("pointerdown",event=>{
-    if(!event.isPrimary||event.button!==0)return;
-    button.setPointerCapture(event.pointerId);begin();
-  },{signal:ui.signal});
-  button.addEventListener("pointerup",event=>{if(event.isPrimary)end(false);},{signal:ui.signal});
-  button.addEventListener("lostpointercapture",()=>end(true),{signal:ui.signal});
-  button.addEventListener("pointercancel",()=>end(true),{signal:ui.signal});
-  for(const type of ["keydown","keyup"]){
-    button.addEventListener(type,event=>{
-      if(![" ","Enter"].includes(event.key))return;
-      event.preventDefault();
-      if(type==="keydown"){if(!event.repeat)begin();}else end(false);
-    },{signal:ui.signal});
-  }
-  button.addEventListener("blur",()=>end(true),{signal:ui.signal});
-}
-function balloon(ui){
-  const {canvas,ctx}=court(ui,"풍선");
-  const limit=rand(59,105);
-  let began=null,done=false;
-  const size=()=>22+(began===null?0:elapsed(began)*.036);
-  function draw(radius){
-    background(ctx,radius>70?"#472348":"#1d2246");
-    if(done&&radius>=limit){caption(ctx,"💥",180,164,"#fff",95);return;}
-    line(ctx,180,129+radius,165,246,"#efc1df");
-    disk(ctx,180,124,radius,"#ff679e");
-    disk(ctx,180-radius*.33,124-radius*.36,Math.max(3,radius*.12),"#ffd1e8");
-  }
-  function finish(popped){
-    if(done)return;
-    const radius=Math.min(limit,size());
-    done=true;button.disabled=true;
-    draw(radius);
-    finishAfter(ui,popped?0:Math.round(radius),(popped?"풍선이 터졌어요":"부풀리기 성공")+" · 최종 반지름 "+radius.toFixed(1)+"px",430,canvas);
-  }
-  const button=ui.control("길게 눌러 부풀리기",()=>{});
-  holdButton(ui,button,()=>{began=now();},()=>finish(size()>=limit),()=>{began=null;});
-  ui.loop(()=>{if(!done){const radius=size();if(radius>=limit)finish(true);else draw(radius);}});
-}
 function eggDrop(ui){
   const {ctx,canvas}=court(ui,"계란과 움직이는 바구니");
   const started=now(), phase=Math.random()*2, flight=730;
@@ -526,10 +453,10 @@ const quickExecutors={
   "santa-belly": santaBelly,
   "find-santa": findSanta,
   "up-down":upDown,"number-order":numberOrder,"odd-color":oddColor,"digit-memory":digitMemory,
-  "red-dot":redDot,"balloon-limit":balloon,
+  "red-dot":redDot,
   "quick-math":quickMath,
   "blink-count":blinkCount,
-  "traffic-start":trafficStart,
+  "traffic-start":kartRace,
   "egg-drop":ui=>eggDrop(ui),
 };
 for(const id of Object.keys(timingConfigs))quickExecutors[id]=ui=>timing(ui,id);

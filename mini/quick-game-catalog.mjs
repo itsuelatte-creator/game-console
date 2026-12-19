@@ -10,12 +10,11 @@ export const quickGames = {
   "odd-color": {"name":"다른색 찾기","icon":"🎨","group":"puzzle","description":"30초 동안 다른 색을 찾아보세요. 오답은 2초 차감됩니다."},
   "digit-memory": {"name":"숫자 기억하기","icon":"🧠","group":"puzzle","description":"숫자를 기억해 키패드로 입력하세요. 앞자리 0도 그대로 입력합니다."},
   "red-dot": {"name":"빨간 점 잡기","icon":"🔴","group":"arcade","description":"10초 동안 빨간 점을 누르세요. 빗나가면 1점이 차감됩니다."},
-  "balloon-limit": {"name":"풍선 한계까지","icon":"🎈","group":"arcade","description":"길게 눌러 풍선을 키우고 터지기 전에 손을 떼세요."},
   "rotating-arrow": {"name":"회전 화살표","icon":"🧭","group":"arcade","description":"화살표를 정확히 12시 방향에 멈추세요."},
   "egg-drop": {"name":"계란 떨어뜨리기","icon":"🥚","group":"arcade","description":"움직이는 바구니에 계란을 떨어뜨리세요."},
   "quick-math": {"name":"순간 계산왕","icon":"➕","group":"puzzle","description":"덧셈, 뺄셈, 곱셈, 나눗셈 10문제를 한 문제당 3초 안에 풀어 보세요."},
   "blink-count": {"name":"눈 깜빡하면 패배","icon":"👀","group":"puzzle","description":"잠깐 나타난 별이 몇 개인지 10라운드 동안 맞히세요."},
-  "traffic-start": {"name":"신호등 출발","icon":"🚥","group":"arcade","description":"초록불이 되는 순간 출발하세요. 빨간불에서 누르면 부정출발입니다."},
+  "traffic-start": {"name":"100M 드래그 대시","icon":"🚥","group":"arcade","description":"초록불에 액셀을 눌러 100m를 달리세요. 부정출발하면 신호가 다시 시작됩니다."},
 };
 
 export const quickGameIds = Object.keys(quickGames);
