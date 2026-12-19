@@ -127,7 +127,7 @@ async function start(){
     try {
       if (quickGame) {
         ui.difficulty = Number(el("quick-difficulty")?.value ?? 0);
-        const {quickExecutors} = await import("./quick-games.mjs?v=pouring-games");
+        const {quickExecutors} = await import("./quick-games.mjs?v=christmas-scenes");
         if (!controller.signal.aborted) {
           board.classList.add("quick-board");
           quickExecutors[gameId](ui);
@@ -233,6 +233,8 @@ function showResult(score,text,id=crypto.randomUUID(),adminPractice=false,previe
   el("placement").textContent="";
 
 
+  boardResult.dataset.request=Number(boardResult.dataset.request??0)+1;
+  boardResult.replaceChildren();
   dialog.showModal();
   if(gameId==="reaction-test")window.dispatchEvent(new CustomEvent("arcade-challenge-run",{detail:run}));
   if(adminPractice){ el("result-status").textContent="관리자 플레이는 랭킹에 저장되지 않아요.";void showRanking(boardResult,rankingId); }
@@ -245,7 +247,7 @@ el("result-status").textContent="기록을 저장하고 있어요.";
     const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=rank-play-ties");
     const saved=await saveScore(entry.game,entry.score,entry.id);
     if(run!==entry||!dialog.open)return;
-    el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; if(gameId!=="freeze-santa")void showRanking(boardResult,entry.game);
+    el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);
     if(!saved.excluded)void showPersonal(entry);
     if(entry.game==="reaction-test" && !saved.excluded && entry.score>0)window.dispatchEvent(new CustomEvent("arcade-challenge-saved",{detail:entry}));
     if(entry.game==="reaction-test"&&!saved.excluded){

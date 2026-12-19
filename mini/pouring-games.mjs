@@ -21,6 +21,40 @@ function caption(ctx,text,x,y,size){
   ctx.font="bold "+size+"px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff0c8";ctx.fillText(text,x,y);
 }
 
+function cocoaKitchen(ctx){
+  fill(ctx,"#c59369",0,0,WIDTH,275);
+  for(let y=32;y<275;y+=30)fill(ctx,"#ab7655",0,y,WIDTH,2);
+  fill(ctx,"#6a432f",0,0,WIDTH,38);
+  for(let i=0;i<6;i++)fill(ctx,"#8f5c3b",i*73,0,2,38);
+  fill(ctx,"#6d4734",17,51,89,133);
+  fill(ctx,"#ffedb4",23,57,77,121);
+  fill(ctx,"#9c6946",59,57,5,121);
+  fill(ctx,"#9c6946",23,110,77,5);
+  fill(ctx,"#815033",306,101,94,9);
+  fill(ctx,"#815033",306,158,94,8);
+  for(const [x,y,color] of [[321,102,"#986254"],[350,102,"#e2ba72"],[378,103,"#916260"],[331,159,"#e5bd87"],[366,158,"#aa7961"]]){
+    fill(ctx,color,x,y-27,14,25);fill(ctx,"#70503c",x-1,y-29,16,4);
+  }
+  fill(ctx,"#9a653f",0,275,WIDTH,115);
+  for(let y=281;y<390;y+=22){fill(ctx,"#704328",0,y,WIDTH,2);fill(ctx,"#bb8152",0,y+2,WIDTH,1);}
+  for(let i=0;i<11;i++)ellipse(ctx,(i*83)%WIDTH,288+i*9,17+i%3*9,1,"#77452c70");
+}
+
+function cocoaKettle(ctx,stream){
+  ctx.save();ctx.translate(147,89);
+  ctx.rotate(stream?.28:-.12);
+  stroke(ctx,"#633923",6,()=>ctx.ellipse(-22,-28,24,18,0,Math.PI,2*Math.PI));
+  stroke(ctx,"#ba8253",2,()=>ctx.ellipse(-22,-28,23,17,0,Math.PI,2*Math.PI));
+  const copper=ctx.createLinearGradient(-62,-48,22,34);
+  copper?.addColorStop(0,"#f4cc91");copper?.addColorStop(.40,"#bb7548");copper?.addColorStop(1,"#663324");
+  ellipse(ctx,-20,-5,40,32,copper??"#a9633d");
+  ellipse(ctx,-20,-29,25,7,"#a96b42");
+  ellipse(ctx,-20,-36,7,4,"#633c28");
+  stroke(ctx,"#78472e",14,()=>{ctx.moveTo(11,4);ctx.quadraticCurveTo(33,3,42,0);});
+  stroke(ctx,"#d0915b",6,()=>{ctx.moveTo(11,1);ctx.quadraticCurveTo(33,-2,42,-3);});
+  ctx.restore();
+}
+
 function drawScene(ctx,time,ratio,{cocoa,cup,stream,guide,burst,perfect,marshmallow}){
   ctx.setTransform(2,0,0,2,0,0);
   fill(ctx,cocoa?"#754730":"#25251f",0,0,WIDTH,HEIGHT);
@@ -28,8 +62,9 @@ function drawScene(ctx,time,ratio,{cocoa,cup,stream,guide,burst,perfect,marshmal
     const x=(i*79+23)%WIDTH,y=(i*53+15)%202;
     ellipse(ctx,x,y,10+i%4*5,10+i%4*5,i%3?"#f7ad4650":"#f5df8370");
   }
-  fill(ctx,"#98623d",0,275,WIDTH,115);
-  for(let y=280;y<390;y+=18) fill(ctx,"#62402e",0,y,WIDTH,1);
+  if(cocoa)cocoaKitchen(ctx);
+  else fill(ctx,"#98623d",0,275,WIDTH,115);
+  if(!cocoa)for(let y=280;y<390;y+=18) fill(ctx,"#62402e",0,y,WIDTH,1);
   const bodyWidth=cocoa?[140,103,164][cup]:147;
   const left=200-bodyWidth/2, right=200+bodyWidth/2, top=176, bottom=334;
   ellipse(ctx,"#351c18aa",201,342,105,13);
@@ -47,6 +82,14 @@ function drawScene(ctx,time,ratio,{cocoa,cup,stream,guide,burst,perfect,marshmal
     for(let i=0;i<12;i++)ellipse(ctx,left+i*12,216+Math.sin(i+time/320)*2,10,6,"#fff1d7");
   }
   ctx.restore();
+  if(cocoa){
+    for(let i=0;i<7;i++)ellipse(ctx,left+15+i*(bodyWidth-30)/6,249,3,3,"#fff4d4");
+    for(let i=0;i<3;i++){
+      ctx.fillStyle="#ef9984";ctx.font="bold 23px system-ui";ctx.textAlign="center";
+      ctx.fillText("♥",200+(i-1)*27,278);
+    }
+    for(let i=0;i<7;i++)ellipse(ctx,left+15+i*(bodyWidth-30)/6,297,3,3,"#fff4d4");
+  }
   stroke(ctx,cocoa?"#ffe1a6":"#e8f8ee99",3,()=>ctx.roundRect(left,top,bodyWidth,bottom-top,19));
   if(cocoa&&ratio>0){
     ellipse(ctx,"#a35f39",200,liquidY,bodyWidth/2-8,ratio>.95?9:5);
@@ -71,12 +114,15 @@ function drawScene(ctx,time,ratio,{cocoa,cup,stream,guide,burst,perfect,marshmal
     if(guide)stroke(ctx,ratio>.9?"#ff7460":"#fff0a5",2,()=>{ctx.moveTo(right+8,213);ctx.lineTo(right+35,213);});
   }
   if(cocoa)caption(ctx,burst?"🧻":perfect?"💛":"🎅",332,243,46);
+  if(cocoa)cocoaKettle(ctx,stream);
+  else{
   ctx.save();ctx.translate(265,87);ctx.rotate(stream?-.58:-.16);
   ctx.beginPath();ctx.roundRect(-8,-21,cocoa?97:110,46,12);ctx.fillStyle=cocoa?"#ecd3a9":"#488658";ctx.fill();
   fill(ctx,cocoa?"#f9e4bf":"#9bc385",-31,-9,33,17);
   ctx.restore();
+  }
   if(stream){
-    stroke(ctx,cocoa?"#b57542":"#e6fff8bc",5,()=>{ctx.moveTo(237,99);ctx.quadraticCurveTo(210,124,200,pourY);});
+    stroke(ctx,cocoa?"#b57542":"#e6fff8bc",5,()=>{ctx.moveTo(cocoa?186:237,99);ctx.quadraticCurveTo(205,124,200,pourY);});
     const spread=5+(time/20)%16;
     stroke(ctx,"#fff0c1a0",1.5,()=>ctx.ellipse(200,pourY,spread,spread*.25,0,0,Math.PI*2));
   }

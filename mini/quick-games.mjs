@@ -1,5 +1,5 @@
-import { pouringGame } from "./pouring-games.mjs";
-import { towerGift } from "./tower-gift.mjs";
+import { pouringGame } from "./pouring-games.mjs?v=copper";
+import { towerGift } from "./tower-gift.mjs?v=target-sky";
 import { santaBelly } from "./santa-belly.mjs?v=expression";
 import { drawEggBarn } from "./egg-barn.mjs";
 import { findSanta } from "./find-santa.mjs?v=ten-seconds";
