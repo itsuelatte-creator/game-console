@@ -3,21 +3,25 @@ export function inflationScore(elapsed, duration) {
 }
 
 export function santaBelly(ui) {
-  const gauge=ui.node("output","0.0000%","belly-readout");
+  const readout=ui.node("div","","belly-readout");
+  const digits=ui.node("span","—.————%","belly-digits");
+  digits.setAttribute("aria-hidden","true");
+  const resultOutput=ui.node("output","","belly-result-output");
+  readout.append(digits,resultOutput);
   const room=ui.node("div","","belly-room");
   room.setAttribute("aria-hidden","true");
-  const santa=ui.node("div","","belly-santa");
-  const head=ui.node("div","🎅","belly-head");
-  const belly=ui.node("div","","belly-coat");
-  const buttons=ui.node("span","●","belly-buttons");
-  belly.append(buttons);
-  santa.append(belly,head);
-  room.append(ui.node("span","🎄","belly-tree"),ui.node("span","🔥","belly-fire"),santa);
-  const meter=ui.node("progress","","belly-meter");
-  meter.max=1000000;
-  meter.value=0;
-  meter.setAttribute("aria-label","팽창률");
-  ui.board.append(gauge,room,meter);
+  const canvas=ui.node("canvas");
+  canvas.width=710;
+  canvas.height=646;
+  room.append(canvas);
+  ui.board.append(readout,room);
+  const art=typeof Image!=="undefined"?new Image():null;
+  const ctx=canvas.getContext("2d");
+  let distortion=0, lastShuffle=-Infinity;
+  if(art){
+    art.onload=()=>paintScene();
+    art.src=new URL("../assets/santa-belly-room.png",import.meta.url).href;
+  }
   let hidden=false, started=null, finished=false, alarm=false, owner=null;
   let sound, vibrationLevel=0;
   const duration=2800+Math.random()*900;
@@ -32,14 +36,30 @@ export function santaBelly(ui) {
   hide.setAttribute("aria-pressed","false");
   ui.message("100%가 되기 직전에 손을 떼세요.");
 
+  function paintScene(){
+    if(!art?.naturalWidth)return;
+    const {width,height}=canvas;
+    ctx.drawImage(art,0,0,width,height);
+    if(!distortion)return;
+    // Stretch the torso while keeping the face and the surrounding room fixed.
+    for(let y=321;y<603;y+=4){
+      const swell=Math.sin((y-321)/282*Math.PI)*distortion*88;
+      const left=187,right=523;
+      ctx.drawImage(art,0,y,left,4,0,y,left-swell,4);
+      ctx.drawImage(art,left,y,right-left,4,left-swell,y,right-left+2*swell,4);
+      ctx.drawImage(art,right,y,width-right,4,right+swell,y,width-right-swell,4);
+    }
+  }
+
   function draw(units){
-    const ratio=units/1000000;
-    gauge.textContent=hidden&&!finished?"— — — —":(units/10000).toFixed(4)+"%";
-    meter.hidden=hidden&&!finished;
-    meter.value=units;
-    room.style.setProperty("--belly-scale",String(0.85+ratio*.72));
-    room.style.setProperty("--belly-heat",String(ratio*.42));
-    room.dataset.strain=ratio>.86?"high":"low";
+    distortion=units/1000000;
+    paintScene();
+  }
+
+  function shuffleDigits(time){
+    if(hidden||time-lastShuffle<40)return;
+    lastShuffle=time;
+    digits.textContent=(Math.floor(Math.random()*1000000)/10000).toFixed(4)+"%";
   }
 
   function mute() {
@@ -51,6 +71,7 @@ export function santaBelly(ui) {
     owner=id;
     started=performance.now();
     hide.disabled=true;
+    shuffleDigits(started);
     const Audio=globalThis.AudioContext ?? globalThis.webkitAudioContext;
     if(Audio)try{
       const context=new Audio();
@@ -75,7 +96,10 @@ export function santaBelly(ui) {
     mute();
     button.disabled=hide.disabled=true;
     room.dataset.popped=String(popped);
+    const percentage=((popped?1000000:score)/10000).toFixed(4)+"%";
     draw(popped?1000000:score);
+    digits.textContent=percentage;
+    resultOutput.textContent=percentage;
     if(popped)vibrate(100);
     const result=popped?"펑! 100.0000%에 도달했어요.":"팽창률 "+(score/10000).toFixed(4)+"%";
     ui.message(result);
@@ -87,6 +111,8 @@ export function santaBelly(ui) {
     alarm=false;
     vibrationLevel=0;
     hide.disabled=false;
+    digits.textContent="—.————%";
+    lastShuffle=-Infinity;
     draw(0);
     mute();
   }
@@ -112,6 +138,7 @@ export function santaBelly(ui) {
     const elapsed=Math.max(0,time-started);
     if(elapsed>=duration){end(time);return;}
     draw(inflationScore(elapsed,duration));
+    shuffleDigits(time);
     if(sound){
       const ratio=elapsed/duration;
       sound.wind.frequency.value=85+ratio*160;
