@@ -1,6 +1,6 @@
 import { quickGames } from "./quick-game-catalog.mjs";
 import { rankSeconds, stageTimeText } from "../js/ranking-time.mjs";
-import { santaScoreStride } from "./season-arcade.js?v=santa-stage";
+import { santaSprintRankingId } from "./santa-sprint.mjs";
 import { penaltyStride } from "./penalty-kick.js";
 import { poseTimeBase, poseMatchBase, towerScoreBase, winterTime } from "./christmas-edition.mjs";
 export const christmasGameIds = ["santa-gift-delivery","santa-tower","santa-snowball-storm","freeze-santa","santa-gift-train"];
@@ -12,7 +12,7 @@ export const catalog = {
   "santa-snowball-storm": {"name":"산타의 눈덩이 대소동","icon":"☃️","group":"arcade","description":"눈덩이를 피해 오래 살아남으세요. 우산은 충돌을 막고 부츠는 이동속도를 높여 줍니다."},
   "freeze-santa": {"name":"산타를 멈춰라!","icon":"🎅","group":"arcade","description":"15초 안에 산타와 같은 동작을 하는 루돌프 카드 한 장을 타이밍에 맞춰 멈추세요. 한 번 틀리면 게임이 끝나요."},
   "penalty-kick": {"name":"축구","icon":"⚽","group":"arcade","description":"골대를 눌러 조준하고, 점선을 끌어 공이 휘는 궤적을 만드세요. 제한 시간 안에 슛하고, 5번 중 3골 이상 넣으면 다음 단계로 넘어갑니다."},
-  "christmas-santa": {"name":"굴뚝들어가는 산타","icon":"🎅","group":"arcade","description":"루돌프가 끄는 썰매에서 산타를 내려보내 움직이는 굴뚝에 착지하세요. 제한 시간 안에 굴뚝에 세 번 들어가면 다음 단계로 넘어갑니다. 단계가 오를수록 시간은 줄고 굴뚝은 더 빠르고 좁아집니다."},
+  "christmas-santa": {"name":"굴뚝들어가는 산타","icon":"🎅","group":"arcade","description":"연속으로 지나가는 집의 굴뚝에 선물을 배달하세요. 60초 동안 배달한 선물 수가 랭킹 기록이 됩니다."},
   "arcade-basketball": {"name":"농구","icon":"🏀","group":"arcade","description":"상하 조준을 먼저 고정한 뒤 좌우가 맞을 때 슛하세요. 오른쪽 아래 조준 패널을 보고 목표 점수를 채우세요. 1단계는 30초 동안 6점에 도전합니다. 금빛 3점 구간을 노리세요."},
   "archery": {"name":"양궁","icon":"🏹","group":"arcade","description":"상하 조준을 먼저 고정하고 좌우 조준을 고른 순간 발사하세요. 과녁은 1~10점이고, 10점을 연속으로 맞히면 보너스가 붙어요."},
   "color-bubbles": {"name":"컬러구슬","icon":"🟣","group":"puzzle","description":"쏘는 방향을 정해 같은 색 구슬을 3개 이상 연결하세요. 구슬이 위험선에 닿기 전에 보드를 정리하세요."},
@@ -58,9 +58,8 @@ export function miniScoreText(game, score) {
     case "seven-seconds": return "오차 "+((70001-score)/10000).toFixed(7)+"초";
     case "find-gorilla": return stageTimeText(score);
     case "penalty-kick": return Math.floor(score/penaltyStride)+"단계 · "+score%penaltyStride+"골";
-    case "christmas-santa": return score < santaScoreStride
-      ? "이전 기록 · "+score+"단계 클리어"
-      : Math.floor(score/santaScoreStride)+"단계 · "+score%santaScoreStride+"회 성공";
+    case "christmas-santa":
+    case santaSprintRankingId: return score+"개 배달";
     case "driving": return score.toLocaleString("ko-KR")+"점";
     case "reaction-test": return (inverseReaction-score)+" ms";
     case "sweet-target": return main+"점 · 콤보 "+detail;

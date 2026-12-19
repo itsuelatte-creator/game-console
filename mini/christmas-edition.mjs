@@ -5,6 +5,8 @@ const pick = items => items[Math.floor(Math.random() * items.length)];
 const choice = (size, except) => pick(Array.from({length:size}, (_, i) => i).filter(i => i !== except));
 
 export const towerScoreBase = 10000000000;
+export const towerFinishScoreMinimum = 100000001;
+export const towerFinishScore = seconds => towerScoreBase - Math.floor(seconds*100);
 export const poseTimeBase = 10000000;
 export const poseMatchBase = 10000;
 export const deliveryGravity = 480;
@@ -256,7 +258,7 @@ export function santaTower(ui) {
     }
   }
   function fail(reason) {
-    ui.end(highest * 1000000, stageOf(highest) + "단계 · " + highest + "층 · " + reason);
+    ui.end(0, stageOf(highest) + "단계 · " + highest + "층 · " + reason);
   }
   function jump() {
     if (standing && !ride && finishTime === undefined) {
@@ -286,7 +288,7 @@ export function santaTower(ui) {
         const spread = age * (90 + i % 5 * 29);
         dot(ctx,W/2 + Math.cos(angle)*spread,H*.37 + Math.sin(angle)*spread,3,i%2 ? "#ffe4a2" : "#a9ffdd");
       }
-      if (age >= .65) ui.end(Math.max(1,towerScoreBase-Math.floor(finishTime*100)), "100층 도착 · " + winterTime(finishTime));
+      if (age >= 1.25) ui.end(towerFinishScore(finishTime), "100층 도착 · " + winterTime(finishTime));
       return;
     }
     const stage = stageOf(highest);
@@ -327,6 +329,9 @@ export function santaTower(ui) {
     }
     if (highest === 100) {
       finishTime = time;
+      banner.textContent="100층 도전!";
+      banner.getAnimations?.().forEach(animation=>animation.cancel());
+      banner.animate?.([{opacity:0,scale:.68},{opacity:1,scale:1.12,offset:.22},{opacity:1,scale:1}],1200);
       ui.message("🎆 루돌프와 썰매가 기다리는 100층에 도착했어요!");
       ui.hud(["경과 시간", winterTime(time)], ["현재 층", "100 / 100층"], ["단계","10 / 10"]);
       return;
@@ -622,10 +627,10 @@ export function snowballStorm(ui) {
       ctx.strokeStyle="#fff3ff";ctx.lineWidth=4;ctx.stroke();
       drawStormItem(ctx,x,playerY-39,"shield");
     }
-    ui.hud(["♥ 생존 시간", winterTime(time)], ["🏅 단계", stage],
+    ui.hud(["♥ 누적 생존 시간", winterTime(time)], ["🏅 단계", stage],
       ["🛡️ 보호막", Math.ceil(Math.max(0,effects.shield - time)) + "초"],
       ["👢 부츠", Math.ceil(Math.max(0,effects.boots - time)) + "초"]);
-    if (hit) ui.end(Math.max(1,Math.floor(time * 100)), stage + "단계");
+    if (hit) ui.end(Math.max(1,Math.floor(time * 100)), stage + "단계 · 생존 " + winterTime(time));
   });
 }
 

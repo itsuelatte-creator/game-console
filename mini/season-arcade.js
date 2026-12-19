@@ -1,18 +1,10 @@
+import { santaDropSeconds, santaSprintSeconds, santaSprintStage, santaSprintHouses } from "./santa-sprint.mjs";
 import { santaBackdrop, santaCottage, santaSleigh, arcadeCabinet } from "./season-scene-art.js";
 
 const W=360, H=420;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const wave=(time,phase,speed)=>Math.sin(time*speed+phase);
-export const santaStageGoal=3;
-export const santaScoreStride=10000;
-export const santaScore=(stage,deliveries)=>stage*santaScoreStride+Math.min(deliveries,santaScoreStride-1);
-export const santaTuning=stage=>({
-  seconds:Math.max(20,34-(stage-1)*2),
-  roofSpeed:52+108*(1-Math.exp(-(stage-1)/6)),
-  mouth:Math.max(27,61-stage*3),
-  sledSpeed:Math.min(162,85+stage*5)
-});
 export const santaFits=(santa,chimney,mouth)=>Math.abs(santa-chimney)<=mouth/2-8;
 export const basketTuning=stage=>({
   target:stage===1?6:8+(stage-1)*3,
@@ -62,17 +54,20 @@ export function santaDrop(ui) {
   const village=loadArt("santa-winter-village.jpg");
   const cottage=loadArt("santa-cottage-illustrated.png");
   const sleigh=loadArt("santa-sleigh-illustrated.png");
-  let stage=1,stageDeliveries=0,deliveries=0,sled=18,roof=324,last,deadline,fall=null,readyAt=0,finished=false;
+  const mouth=58;
+  const deliveredHouses=new Set();
+  let stage=1,started,sled=18,fall=null,readyAt=0,finished=false;
+  const secondsAt=now=>Math.max(0,(now-started)/1000);
   let feedback="";
   const drop=()=>{
     const now=performance.now();
-    if(finished||fall||deadline===undefined||now>=deadline||now<readyAt)return;
-    fall={x:sled,y:96,vy:0};
+    if(finished||fall||started===undefined||secondsAt(now)>=santaSprintSeconds||now<readyAt)return;
+    fall={x:sled,y:96,started:secondsAt(now)};
     ui.message("굴뚝을 향해 내려가는 중…");
   };
   const button=ui.control("산타 내려보내기",drop);
   canvas.addEventListener("click",drop,{signal:ui.signal});
-  function draw(now) {
+  function draw(now,houses) {
     if(drawArt(ctx,village,0,0,W,H)){
       ctx.fillStyle="#f8fbffb0";
       for(let i=0;i<32;i++){
@@ -81,15 +76,19 @@ export function santaDrop(ui) {
         ctx.beginPath();ctx.arc(x,y,.7+(i%3)*.43,0,Math.PI*2);ctx.fill();
       }
     }else santaBackdrop(ctx,W,H,now);
-    const mouth=santaTuning(stage).mouth;
     // The chimney artwork has its opening at 50% x and 11% y.
-    if(drawArt(ctx,cottage,roof-100,230.5,200,150)){
-      ctx.save();
-      ctx.strokeStyle="#89fff0";
-      ctx.shadowColor="#69ffe8";ctx.shadowBlur=10;ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.ellipse(roof,247,(mouth-16)/2,4,0,0,Math.PI*2);ctx.stroke();
-      ctx.restore();
-    }else santaCottage(ctx,roof,mouth);
+    for(const {id,x:roof} of houses){
+      if(drawArt(ctx,cottage,roof-100,230.5,200,150)){
+        ctx.save();
+        ctx.strokeStyle="#89fff0";
+        ctx.shadowColor="#69ffe8";ctx.shadowBlur=10;ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.ellipse(roof,247,(mouth-16)/2,4,0,0,Math.PI*2);ctx.stroke();
+        ctx.restore();
+      }else santaCottage(ctx,roof,mouth);
+      if(deliveredHouses.has(id)){
+        ctx.font="bold 19px system-ui";ctx.fillStyle="#fff5bb";ctx.fillText("✓",roof-7,236);
+      }
+    }
     const bob=Math.sin(now/165)*1.8;
     if(!drawArt(ctx,sleigh,sled-45,51+bob,140,70))santaSleigh(ctx,sled,now);
     const sx=fall?.x??sled,sy=fall?.y??(93+bob);
@@ -100,49 +99,42 @@ export function santaDrop(ui) {
       ctx.font="bold 20px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff0b4";ctx.fillText(feedback,180,180);ctx.textAlign="start";
     }
   }
-  ui.message("제한 시간 안에 굴뚝에 세 번 들어가면 다음 단계로 넘어가요.");
+  ui.message("1분 동안 지나가는 굴뚝에 선물을 배달하세요.");
   ui.loop(now=>{
     if(finished)return;
-    const dt=last===undefined?0:Math.min(.04,(now-last)/1000);last=now;
-    const {seconds,roofSpeed,mouth,sledSpeed}=santaTuning(stage);
-    if(deadline===undefined&&now>=readyAt)deadline=now+seconds*1000;
-    if(deadline!==undefined&&now>=deadline){
+    started??=now;
+    const elapsed=secondsAt(now);
+    if(fall){
+      const landing=fall.started+santaDropSeconds;
+      if(elapsed>=landing && landing<=santaSprintSeconds){
+        const hit=santaSprintHouses(landing).find(house=>!deliveredHouses.has(house.id)&&santaFits(fall.x,house.x,mouth));
+        fall=null;
+        readyAt=now+320;
+        if(hit)deliveredHouses.add(hit.id);
+        feedback=hit?"선물 배달 성공!":"굴뚝을 놓쳤어요!";
+        ui.message(hit?"다음 굴뚝을 노려보세요.":"다음 집에 다시 도전하세요.");
+      }else fall.y=96+325*(elapsed-fall.started)**2;
+    }
+    if(elapsed>=santaSprintSeconds){
       finished=true;
-      ui.end(deliveries?santaScore(stage,deliveries):0,stage+"단계 도달 · 굴뚝 성공 "+deliveries+"회");
+      button.disabled=true;
+      ui.hud(["1분 카운트","00:00"],["단계",stage],["선물 배달",deliveredHouses.size+"개"]);
+      ui.end(deliveredHouses.size,"1분 완료 · 선물 "+deliveredHouses.size+"개 배달");
       return;
     }
-    sled+=sledSpeed*dt;if(sled>W+18)sled=-18;
-    roof-=roofSpeed*dt;if(roof<-85)roof=W+85;
-    if(fall){
-      fall.vy+=650*dt;
-      fall.y+=fall.vy*dt;
-      if(fall.y>=247){
-        const hit=santaFits(fall.x,roof,mouth);
-        fall=null;
-        readyAt=now+560;
-        if(hit){
-          stageDeliveries++;deliveries++;
-          feedback="선물 배달 성공!";
-          if(stageDeliveries===santaStageGoal){
-            stage++;stageDeliveries=0;
-            deadline=undefined;
-            readyAt=now+850;
-            feedback="단계 통과!";
-            ui.message("다음 단계는 굴뚝이 더 빠르고 시간이 짧아요.");
-          }else ui.message("다음 굴뚝을 노려보세요.");
-        }else{
-          feedback="굴뚝을 놓쳤어요!";
-          ui.message("남은 시간 안에 다시 도전하세요.");
-        }
-      }
+    const nextStage=santaSprintStage(elapsed);
+    if(nextStage!==stage){
+      stage=nextStage;
+      ui.message(stage+"단계! 집이 더 빨라져요.");
     }
+    sled=(36+elapsed*94)%(W+36)-18;
     if(now>=readyAt)feedback="";
-    const timeLeft=deadline===undefined?seconds:Math.max(0,(deadline-now)/1000);
-    button.disabled=Boolean(fall)||deadline===undefined||now<readyAt||timeLeft===0;
+    const timeLeft=Math.ceil(santaSprintSeconds-elapsed);
+    button.disabled=Boolean(fall)||now<readyAt;
     ui.board.parentElement?.classList.toggle("santa-urgent",timeLeft<=5);
-    ui.hud(["단계",stage],["단계 목표",stageDeliveries+" / "+santaStageGoal],["총 배달",deliveries+"회"],["남은 시간",Math.ceil(timeLeft)+"초"]);
-    draw(now);
-
+    const clock=timeLeft===60?"01:00":"00:"+String(timeLeft).padStart(2,"0");
+    ui.hud(["1분 카운트",clock],["단계",stage],["선물 배달",deliveredHouses.size+"개"]);
+    draw(now,santaSprintHouses(elapsed));
   });
 }
 

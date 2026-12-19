@@ -1,11 +1,12 @@
+import { santaSprintRankingId } from "./santa-sprint.mjs";
 import "../js/game-controls.js";
 import { penaltyKick } from "./penalty-kick.js?v=direct-aim";
-import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=chimney-pace";
+import { santaDrop, arcadeBasketball } from "./season-arcade.js?v=chimney-sprint";
 import { archery, colorBubbles } from "./aim-games.js?v=separate-aim";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js?v=chimney-santa";
 import { quickGames } from "./quick-game-catalog.mjs";
-import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=santa-belly";
+import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=chimney-sprint";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
@@ -24,7 +25,7 @@ const intro=el("intro"), play=el("play"), dialog=el("result");
 const header=el("play-title"), board=el("board"), hud=el("hud"), controls=el("controls"), feedback=el("feedback");
 const boardHeading=el("rank-intro"), boardResult=el("rank-result");
 let session, run, audio;
-const rankingId=gameId==="lights-maze"?mazeSeasonRanking:gameId==="light-reflection"?"light-reflection-season-2":gameId;
+const rankingId=gameId==="christmas-santa"?santaSprintRankingId:gameId==="lights-maze"?mazeSeasonRanking:gameId==="light-reflection"?"light-reflection-season-2":gameId;
 function addLikes(container){
   void import("../js/game-like-button.js?v=glass-result").then(({mountLikeButton})=>mountLikeButton(gameId,container,{intro:true})).catch(()=>{
     const unavailable=node("button","좋아요","mini-button");unavailable.disabled=true;
@@ -36,7 +37,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=santa-belly");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=winter-timing");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
@@ -125,7 +126,7 @@ async function start(){
     try {
       if (quickGame) {
         ui.difficulty = Number(el("quick-difficulty")?.value ?? 0);
-        const {quickExecutors} = await import("./quick-games.mjs?v=santa-belly-pop");
+        const {quickExecutors} = await import("./quick-games.mjs?v=winter-timing");
         if (!controller.signal.aborted) {
           board.classList.add("quick-board");
           quickExecutors[gameId](ui);
@@ -230,7 +231,7 @@ function showResult(score,text,id=crypto.randomUUID(),adminPractice=false,previe
 async function persist(entry){
 el("result-status").textContent="기록을 저장하고 있어요.";
   try{
-    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=quick-games");
+    const {saveScore,countRankingRecords}=await import("../js/ranking.js?v=winter-timing");
     const saved=await saveScore(entry.game,entry.score,entry.id);
     if(run!==entry||!dialog.open)return;
     el("result-status").textContent=saved.excluded?"관리자 플레이는 랭킹에 저장되지 않아요.":""; void showRanking(boardResult,entry.game);
@@ -248,7 +249,7 @@ el("result-status").textContent="기록을 저장하고 있어요.";
 }
 async function showPersonal(entry) {
   try {
-    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=quick-games");
+    const { getMyBest, getMyRank } = await import("../js/ranking.js?v=winter-timing");
     const [best,rank] = await Promise.all([getMyBest(entry.game),getMyRank(entry.game)]);
     if(run===entry && dialog.open && rank!==null)
       el("finish-personal").textContent="내 최고 기록 "+miniScoreText(entry.game,best)+" · 내 순위 "+rank+"위";

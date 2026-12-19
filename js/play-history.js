@@ -17,6 +17,7 @@ export function knownPlayCount(tracked, history) {
 }
 
 const seasons = new Map([
+  ["christmas-santa", ["christmas-santa", "christmas-santa-60s"]],
   ["snake", ["snake", "snake-points"]],
   ["lights-maze", ["lights-maze", "mini-maze", "mini-maze-season-2"]],
   ["thread-puzzle", ["thread-puzzle", "thread-puzzle-season-2"]],

@@ -18,7 +18,7 @@ export function santaSearchStage(stage, random = Math.random) {
     [cells[i], cells[j]] = [cells[j], cells[i]];
   }
   return {
-    seconds: Math.max(13, 28 - stage),
+    seconds: stage === 1 ? 10 : 20,
     theme: themes[Math.min(themes.length - 1, Math.floor((stage - 1) / 2))],
     crowd: cells.slice(0, count).map((cell, index) => ({
       x: 31 + cell % 7 * 59,

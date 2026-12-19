@@ -35,12 +35,29 @@ export function santaBelly(ui) {
     if(!distortion)return;
     // Stretch the torso while keeping the face and the surrounding room fixed.
     for(let y=321;y<603;y+=4){
-      const swell=Math.sin((y-321)/282*Math.PI)*distortion*88;
+      const swell=Math.sin((y-321)/282*Math.PI)*distortion*136;
       const left=187,right=523;
       ctx.drawImage(art,0,y,left,4,0,y,left-swell,4);
       ctx.drawImage(art,left,y,right-left,4,left-swell,y,right-left+2*swell,4);
       ctx.drawImage(art,right,y,width-right,4,right+swell,y,width-right-swell,4);
     }
+    ctx.save();
+    ctx.globalAlpha=Math.min(1,Math.max(0,(distortion-.18)/.65));
+    ctx.strokeStyle="#613122";
+    ctx.lineWidth=5;
+    ctx.lineCap="round";
+    for(const side of [-1,1]){
+      const eye=351+side*41;
+      ctx.beginPath();ctx.moveTo(eye-side*11,216-distortion*11);
+      ctx.quadraticCurveTo(eye,204-distortion*5,eye+side*12,220);ctx.stroke();
+      ctx.fillStyle="#fff6df";
+      ctx.beginPath();ctx.ellipse(eye,244,11,11+distortion*3,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#4e2b21";
+      ctx.beginPath();ctx.ellipse(eye+side*2,245,4,6,0,0,Math.PI*2);ctx.fill();
+    }
+    ctx.fillStyle="#542320";
+    ctx.beginPath();ctx.ellipse(352,295,12+distortion*3,5+distortion*9,0,0,Math.PI*2);ctx.fill();
+    ctx.restore();
   }
 
   function draw(units){
