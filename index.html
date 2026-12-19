@@ -1178,6 +1178,8 @@
       <a class="game-card" href="./quick-math/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/quick-math.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">순간 계산왕</span></div></a>
       <a class="game-card" href="./blink-count/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/blink-count.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">눈 깜빡하면 패배</span></div></a>
       <a class="game-card" href="./traffic-start/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/traffic-start.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">신호등 출발</span></div></a>
+      <a class="game-card" href="./titanic-pour/"><div class="thumb mini-game-thumb" aria-hidden="true">🍺</div><div class="label"><span class="name">아슬아슬 타이타닉!</span></div></a>
+      <a class="game-card" href="./santa-cocoa/"><div class="thumb mini-game-thumb" aria-hidden="true">☕</div><div class="label"><span class="name">산타의 핫초코 딱 맞추기!</span></div></a>
       <a class="game-card" href="./tower-gift/"><div class="thumb mini-game-thumb" aria-hidden="true">🎁</div><div class="label"><span class="name">산타의 100층 선물 던지기!</span></div></a>
       <a class="game-card" href="./santa-belly/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/santa-belly.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">산타 배를 빵빵하게</span></div></a>
       <a class="game-card" href="./find-santa/"><div class="thumb reference-game-icon" aria-hidden="true"><img src="./assets/game-icons/beta/find-santa.png" alt="" width="122" height="122" loading="lazy" decoding="async"></div><div class="label"><span class="name">안경쓴 산타를 찾아라</span></div></a>
@@ -1462,6 +1464,22 @@
         <table><thead><tr><th scope="col">닉네임</th><th scope="col">등록일</th><th scope="col">누적 접속</th><th scope="col">누적 플레이 (확인된 기록)</th><th scope="col">관리</th></tr></thead><tbody id="admin-game-id-rows"></tbody></table>
       </div>
     </section>
+    <section class="admin-section" aria-labelledby="admin-play-totals-title">
+      <h3 id="admin-play-totals-title">게임별 플레이 통계</h3>
+      <div class="admin-field">
+        <label for="admin-play-period">집계 기간</label>
+        <select id="admin-play-period">
+          <option value="all">전체</option>
+          <option value="10">최근 10일</option>
+          <option value="30">최근 30일</option>
+          <option value="60">최근 60일</option>
+        </select>
+      </div>
+      <p id="admin-play-totals-status" role="status"></p>
+      <div class="admin-game-id-list" tabindex="0">
+        <table><thead><tr><th scope="col">게임명</th><th scope="col">플레이 횟수</th></tr></thead><tbody id="admin-play-totals-rows"></tbody></table>
+      </div>
+    </section>
     <section class="admin-section" aria-labelledby="admin-game-title">
       <h3 id="admin-game-title">게임 기록 관리</h3>
       <div class="admin-field"><label for="admin-game">대상 게임</label><select id="admin-game"></select></div>
@@ -1553,7 +1571,7 @@
   </script>
   <script type="module">
     import { formatPlayTotal, startingPlayCount } from "./js/play-totals.mjs?v=starting-count";
-    import { rankRecommendations, shuffleCards } from "./js/console-rails.mjs?v=recent-plays";
+    import { rankRecommendations, recentPlayWindows, shuffleCards } from "./js/console-rails.mjs?v=recent-plays";
     import { isGameVisible } from "./js/game-visibility-policy.mjs?v=manual-publish";
     import { categoryOrderKey, christmasEditionKey, homeThemeKey, newRegistrationTimeKey, readPublicGameVisibility } from "./js/public-game-visibility.js?v=christmas-edition";
     import { languages, selectedLanguage, setLanguage, translate } from "./js/locale.js?v=google-profile";
@@ -1781,7 +1799,7 @@
     async function refreshLeaders(){
       const version=++leaderVersion;
       try{
-        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=tower-gift");
+        const {getGameLeader}=await import("./js/arcade-ranking-panel.js?v=pouring-games");
         const cards=gameCards.filter(card=>!["lotto","saju","daily-tarot"].includes(card.id)&&canShowGame(card.id))
           .sort((a,b)=>titleOrder.compare(a.title,b.title));
         const results=await Promise.allSettled(cards.map(card=>getGameLeader(card.id)));
@@ -1811,7 +1829,7 @@
       }catch(error){console.warn("게임별 1위 목록을 불러오지 못했습니다.",error);}
     }
     const categories = {
-      arcade: new Set(["tower-gift","santa-belly","exact-half","red-dot","balloon-limit","rotating-arrow","egg-drop","traffic-start","santa-gift-train","penalty-kick","christmas-santa","arcade-basketball","galaga","whackamole","snake","pinball","zodiac-run","brick-breaker","timing-stack","sweet-target","reaction-test","rps-streak","seven-seconds","driving","archery"]),
+      arcade: new Set(["santa-cocoa","titanic-pour","tower-gift","santa-belly","exact-half","red-dot","balloon-limit","rotating-arrow","egg-drop","traffic-start","santa-gift-train","penalty-kick","christmas-santa","arcade-basketball","galaga","whackamole","snake","pinball","zodiac-run","brick-breaker","timing-stack","sweet-target","reaction-test","rps-streak","seven-seconds","driving","archery"]),
       draw: new Set(["lotto","saju","daily-tarot"])
     };
 
@@ -1887,6 +1905,7 @@
     let activityModule;
     let likesModule;
     let playCounts = new Map(), lifetimePlayCounts = new Map(), recentPlayCounts = [];
+    let recentAdminCountsAvailable = false;
     let likeCounts = new Map();
     let havePlayCounts = false, playCountsFailed = false;
     let orderRequest = 0;
@@ -1894,7 +1913,7 @@
     let mountLikeControl, likeMountPromise;
 
     function loadActivity() {
-      activityModule ??= import("./js/game-popularity.js?v=starting-count");
+      activityModule ??= import("./js/game-popularity.js?v=admin-periods");
       return activityModule;
     }
 
@@ -2269,12 +2288,14 @@
     async function refreshGameOrder() {
       const version = ++orderRequest;
       likesModule ??= import("./js/game-likes.js?v=admin-login");
-      const plays = loadActivity().then(module => module.getHomePlayCounts()).then(({display,lifetime,recent})=>{
+      const plays = loadActivity().then(module => module.getHomePlayCounts()).then(({display,lifetime,recent,recentAvailable})=>{
         if(version!==orderRequest)return;
-        playCounts=display;lifetimePlayCounts=lifetime;recentPlayCounts=recent;havePlayCounts=true;playCountsFailed=false;sortGames();
+        playCounts=display;lifetimePlayCounts=lifetime;recentPlayCounts=recent;recentAdminCountsAvailable=recentAvailable;havePlayCounts=true;playCountsFailed=false;sortGames();
+        if(document.querySelector("#admin-play-period")?.closest("dialog")?.open)renderAdminPlayTotals();
       }).catch(()=>{
         if(version!==orderRequest)return;
         playCountsFailed=true;syncCategoryEmpty();
+        if(document.querySelector("#admin-play-period")?.closest("dialog")?.open)renderAdminPlayTotals();
       });
       const [likes] = await Promise.allSettled([likesModule.then(module=>module.getLikeCounts())]);
       if (version !== orderRequest) return;
@@ -2701,7 +2722,7 @@
     async function loadAdminIds(){
       idStatus.textContent="등록된 닉네임을 불러오는 중이에요.";
       try{
-        const {listRegisteredIds,deleteRegisteredId,prepareNicknameIndex}=await import("./js/admin-game-ids.js?v=historical-plays");
+        const {listRegisteredIds,deleteRegisteredId,prepareNicknameIndex}=await import("./js/admin-game-ids.js?v=name-order");
         await prepareNicknameIndex();
         const ids=await listRegisteredIds();
         idRows.replaceChildren();
@@ -2737,6 +2758,32 @@
         idStatus.textContent=ids.length ? "" : "등록된 닉네임이 없어요.";
       }catch{ idStatus.textContent="등록 목록을 불러오지 못했어요. 관리자 권한과 Firestore 규칙을 확인해 주세요."; }
     }
+    function renderAdminPlayTotals() {
+      const period=document.querySelector("#admin-play-period").value;
+      const rows=document.querySelector("#admin-play-totals-rows");
+      const status=document.querySelector("#admin-play-totals-status");
+      rows.replaceChildren();
+      if(!verifiedAdmin)return;
+      if(!havePlayCounts || period!=="all" && !recentAdminCountsAvailable){
+        status.textContent=playCountsFailed || havePlayCounts
+          ? "이 기간의 통계를 불러오지 못했어요." : "플레이 통계를 불러오는 중이에요.";
+        return;
+      }
+      const counts=period==="all"?lifetimePlayCounts:recentPlayCounts[recentPlayWindows.indexOf(Number(period))];
+      if(!counts)return;
+      const cards=[...gameCards].sort((a,b)=>titleOrder.compare(a.title,b.title));
+      const fragment=document.createDocumentFragment();
+      for(const card of cards){
+        const row=document.createElement("tr");
+        row.insertCell().textContent=card.title;
+        row.insertCell().textContent=(counts.get(card.id)??0).toLocaleString("ko-KR")+"회";
+        fragment.append(row);
+      }
+      rows.append(fragment);
+      status.textContent=period==="all"?"":"한국 시간 기준으로 오늘을 포함해 집계합니다.";
+    }
+    document.querySelector("#admin-play-period").addEventListener("change",renderAdminPlayTotals);
+
     function openAdminSettings() {
       homePopup?.loadEditor();
       syncVisibilityControls();
@@ -2745,6 +2792,7 @@
       resetControls(true);
       selectAdminTab(adminTabs[0]);
       adminDialog.showModal();
+      renderAdminPlayTotals();
       adminTabs[0].focus();
       void loadAdminIds();
     }
@@ -2753,7 +2801,7 @@
       void adminAuth().then(module => module.getAdmin()).then(admin => {
         if (revision !== adminAccessRevision) return;
         setAdminAccess(Boolean(admin));
-        if (admin) void import("./js/admin-game-ids.js?v=historical-plays")
+        if (admin) void import("./js/admin-game-ids.js?v=name-order")
           .then(module => module.prepareNicknameIndex())
           .catch(error => console.warn("닉네임 목록 초기화 실패", error));
       }).catch(error => {
@@ -2983,7 +3031,7 @@
 
     async function loadProfileMedals(player) {
       const [{ supportsGameRanking, getGameMedalRows }, published] = await Promise.all([
-        import("./js/arcade-ranking-panel.js?v=tower-gift"),
+        import("./js/arcade-ranking-panel.js?v=pouring-games"),
         publishedGames ?? import("./js/game-visibility-store.js?v=new-registration-order").then(module => module.getGameVisibility())
       ]);
       const ranked = gameCards.filter(card => isGameVisible(card.id, published) && supportsGameRanking(card.id));

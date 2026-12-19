@@ -1,3 +1,4 @@
+import { cocoaAmount, pourPercent, pourResult } from "../mini/pouring-games.mjs";
 import { giftThrowResult } from "../mini/tower-gift.mjs";
 import { inflationScore } from "../mini/santa-belly.mjs";
 
@@ -47,8 +48,8 @@ function makeUI(difficulty=0) {
   return {ui,listeners,ticks,timers,results,controls};
 }
 
-test("all 15 titles have a route, runner, ranking and challenge registration",()=>{
-  assert.equal(quickGameIds.length,15);
+test("all 17 titles have a route, runner, ranking and challenge registration",()=>{
+  assert.equal(quickGameIds.length,17);
   assert.deepEqual(Object.keys(quickExecutors).sort(),[...quickGameIds].sort());
   const home=readFileSync(new URL("../index.html",import.meta.url),"utf8");
   const rankings=readFileSync(new URL("../rankings/index.html",import.meta.url),"utf8");
@@ -242,4 +243,14 @@ test("tower gifts score exact floor centers highest and distinguish centimeter e
   assert.equal(perfect.grade,"PERFECT");
   assert.ok(near.centimeters>0 && near.score<perfect.score && near.score>wrong.score);
   assert.equal(giftThrowResult(100,1).centimeters,0);
+});
+
+test("pour games use exact precision, reject overfill and count cocoa in flight",()=>{
+  assert.equal(pourPercent(999412),"99.9412%");
+  assert.equal(pourResult(999412,false).score,999412);
+  assert.equal(pourResult(1000000,false).score,0);
+  assert.equal(pourResult(1000000,true).score,0);
+  assert.ok(pourResult(999900,true).score>pourResult(999950,true).score);
+  assert.ok(pourResult(999950,true).score>pourResult(999800,true).score);
+  assert.equal(cocoaAmount(0,3000,320,14500),974500);
 });

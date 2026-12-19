@@ -1,3 +1,4 @@
+import { pouringGame } from "./pouring-games.mjs";
 import { towerGift } from "./tower-gift.mjs";
 import { santaBelly } from "./santa-belly.mjs?v=expression";
 import { drawEggBarn } from "./egg-barn.mjs";
@@ -519,6 +520,8 @@ function eggDrop(ui){
   });
 }
 const quickExecutors={
+  "titanic-pour":ui=>pouringGame(ui,false),
+  "santa-cocoa":ui=>pouringGame(ui,true),
   "tower-gift":towerGift,
   "santa-belly": santaBelly,
   "find-santa": findSanta,

@@ -7,7 +7,7 @@ import { archery, colorBubbles } from "./aim-games.js?v=separate-aim";
 import { sevenSeconds, driving, findGorilla } from "./new-games.js?v=driving-input";
 import { mountChallengeShare } from "../challenge/share.js?v=chimney-santa";
 import { quickGames } from "./quick-game-catalog.mjs";
-import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=tower-gift";
+import { christmasGameIds, catalog, miniScoreText } from "./catalog.mjs?v=pouring-games";
 import { pairs, merge } from "./puzzles.js?v=admin-practice";
 import { mazeGame } from "./maze-game.js";
 import { mazeSeasonRanking } from "./maze-season.mjs";
@@ -38,7 +38,7 @@ async function showRanking(container,id){
   const version=Number(container.dataset.request??0)+1;
   container.dataset.request=version;
   try{
-    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=viewport-ranks");
+    const {makeRankingPanel}=await import("../js/arcade-ranking-panel.js?v=pouring-games");
     if(Number(container.dataset.request)!==version)return;
     const view=makeRankingPanel(id);
     container.replaceChildren(view.panel);
@@ -127,7 +127,7 @@ async function start(){
     try {
       if (quickGame) {
         ui.difficulty = Number(el("quick-difficulty")?.value ?? 0);
-        const {quickExecutors} = await import("./quick-games.mjs?v=tower-gift");
+        const {quickExecutors} = await import("./quick-games.mjs?v=pouring-games");
         if (!controller.signal.aborted) {
           board.classList.add("quick-board");
           quickExecutors[gameId](ui);

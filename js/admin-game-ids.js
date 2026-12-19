@@ -48,7 +48,7 @@ export async function listRegisteredIds(){
     add(nickname,names.length===1&&names[0]===nickname ? createdAt : null);
   }
   for(const id of pending)add(id,null);
-  return [...ids].map(([id,registeredAt])=>({id,registeredAt,visits:totals.get(id)??0,plays:knownPlayCount(plays.get(id)??0, recorded.get(id)),pending:pending.has(id)})).sort((a,b)=>b.plays-a.plays || a.id.localeCompare(b.id,"ko"));
+  return [...ids].map(([id,registeredAt])=>({id,registeredAt,visits:totals.get(id)??0,plays:knownPlayCount(plays.get(id)??0, recorded.get(id)),pending:pending.has(id)})).sort((a,b)=>a.id.localeCompare(b.id,"ko"));
 }
 async function deletePages(target,filter){
   for(;;){
